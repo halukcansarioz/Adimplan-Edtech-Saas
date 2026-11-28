@@ -1101,3 +1101,37 @@ def test_coach_records_come_from_database(frontend_url):
             assert modal.get_by_role("link", name="Veli raporunu aç").count() == 1
             href = modal.get_by_role("link", name="Veli raporunu aç").get_attribute("href")
             assert href.startswith("./parent-report.html#") and "questions=25" in href and "pomodoro=50" in href
+
+
+@pytest.mark.parametrize("signed_in", [True, False])
+def test_cloud_backup_uses_only_the_signed_in_session(frontend_url, signed_in):
+    session = "{access_token: 'user-token'}" if signed_in else "null"
+    stub = f"window.supabase = {{createClient: () => ({{auth: {{getSession: async () => ({{data: {{session: {session}}}}})}}}})}};"
+    sent = []
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = browser.new_context(service_workers="block")
+            context.add_init_script(SIGNED_IN)
+            page = context.new_page()
+            page.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
+            page.route("**/cdn.jsdelivr.net/**", lambda r: r.fulfill(body=stub, content_type="application/javascript"))
+
+            def rpc(route):
+                sent.append((route.request.url, route.request.headers.get("authorization")))
+                route.fulfill(status=204, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"})
+
+            page.route("**/rest/v1/rpc/**", rpc)
+            page.goto(f"{frontend_url}/app.html")
+            # Elle girilen başka adres, oturum anahtarının gideceği yeri değiştirmez.
+            page.evaluate("""() => {
+                document.getElementById('supaUrlInput').value = 'https://baska.example';
+                document.getElementById('supaKeyInput').value = 'k';
+                pushWorkspaceSnapshot();
+            }""")
+            expected = "Çalışma alanı buluta yedeklendi" if signed_in else "hesabınızla giriş yapın"
+            page.wait_for_function(f"document.getElementById('supaSyncAlert').textContent.includes('{expected}')")
+            if signed_in:
+                assert all(u.startswith("https://mkimvsmlxassitajminz.supabase.co/") and a == "Bearer user-token" for u, a in sent)
+                assert sent
+            else:
+                assert sent == []
