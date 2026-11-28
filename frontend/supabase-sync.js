@@ -186,20 +186,6 @@
     };
   }
 
-  function fallbackWeeklyParentReport(input) {
-    const data = input && typeof input === 'object' ? input : {};
-    const totalQuestions = Number(data.total_questions) || 0;
-    const totalPomodoro = Number(data.total_pomodoro_minutes) || 0;
-    return {
-      ok: true,
-      fallback: true,
-      week_start: data.week_start || new Date().toISOString().slice(0, 10),
-      total_questions: totalQuestions,
-      total_pomodoro_minutes: totalPomodoro,
-      summary: 'Haftalık özet: ' + totalQuestions + ' soru, ' + totalPomodoro + ' dakika odaklanma kaydedildi.'
-    };
-  }
-
   function fallbackSessionLedger(input) {
     const data = input && typeof input === 'object' ? input : {};
     const delta = Number(data.delta_sessions) || 0;
@@ -216,7 +202,8 @@
     logPomodoro: logPomodoro,
     logQuestions: logQuestions,
     flushQueue: flushQueue,
-    getPendingQueue: readQueue
+    getPendingQueue: readQueue,
+    getClient: getSupabaseClient
   });
 
   if (global.addEventListener) {
@@ -227,9 +214,6 @@
   global.AdimplanAPI = Object.freeze({
     suggestPlan: function (payload) {
       return postJson('/api/v1/ai/suggest-plan', payload, fallbackSuggestPlan);
-    },
-    getWeeklyParentReport: function (payload) {
-      return postJson('/api/v1/reports/weekly-parent', payload, fallbackWeeklyParentReport);
     },
     recordSessionLedger: function (payload) {
       return postJson('/api/v1/sessions/ledger', payload, fallbackSessionLedger);

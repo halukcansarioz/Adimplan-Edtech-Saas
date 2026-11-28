@@ -1045,3 +1045,59 @@ def test_student_quick_records_survive_reload_and_reach_database(frontend_url):
             table, row = page.evaluate("JSON.parse(sessionStorage.getItem('sent'))")
             assert (table, row["tenant_id"], row["student_id"], row["duration_minutes"]) == ("pomodoro_sessions", "t1", "u1", 25)
             page.wait_for_function("localStorage.getItem('adimplan_sync_queue') === '[]'")
+
+
+def test_parent_report_never_fills_missing_fields(frontend_url):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = _offline_context(browser).new_page()
+            page.goto(f"{frontend_url}/parent-report.html#student=Ali&net=42.50&correct=45&wrong=10&blank=5")
+            assert page.locator("#reportStudent").inner_text() == "Ali"
+            assert page.locator("#kpiQuestions").text_content() == "60 soru"
+            hidden = "id => { const n = document.getElementById(id); return !!n.closest('.hidden'); }"
+            for element_id in ["kpiCompletion", "kpiPomodoro", "kpiStreak", "reportNote", "subjectList",
+                               "dailySummary", "reportExam", "reportWeek", "statusBadge", "sampleBanner"]:
+                assert page.evaluate(hidden, element_id), element_id
+            body = page.locator("body").text_content()
+            assert "Ayşe Yılmaz" not in body.split("(function")[0]
+
+
+def test_parent_report_without_data_is_marked_as_sample(frontend_url):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = _offline_context(browser).new_page()
+            page.goto(f"{frontend_url}/parent-report.html")
+            assert "hidden" not in page.locator("#sampleBanner").get_attribute("class").split()
+
+
+def test_coach_records_come_from_database(frontend_url):
+    stub = """window.supabase = {createClient: () => ({
+        auth: {getSession: async () => ({data: {session: {user: {id: 'c1'}}}})},
+        from: (table) => {
+            const rows = {
+                memberships: [{tenant_id: 't1'}],
+                students: [{user_id: 's1', full_name: 'Ali <img src=x>'}, {user_id: null, full_name: 'Veli'}],
+                daily_question_logs: [{student_id: 's1', correct_count: 20, wrong_count: 4, blank_count: 1}],
+                pomodoro_sessions: [{student_id: 's1', duration_minutes: 25}, {student_id: 's1', duration_minutes: 25}],
+            }[table];
+            const q = {select: () => q, eq: () => q, in: () => q, gte: () => q, order: () => q,
+                limit: async () => ({data: rows, error: null}), range: async () => ({data: rows, error: null})};
+            return q;
+        },
+    })};"""
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = browser.new_context(service_workers="block")
+            context.add_init_script(SIGNED_IN)
+            page = context.new_page()
+            page.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
+            page.route("**/cdn.jsdelivr.net/**", lambda r: r.fulfill(body=stub, content_type="application/javascript"))
+            page.goto(f"{frontend_url}/coach-panel.html")
+            page.get_by_role("button", name="Öğrenci Kayıtları ve Veli Raporu").click()
+            modal = page.locator("#adimplan-live-api-modal")
+            modal.get_by_text("25 soru (D 20 · Y 4 · B 1) · 50 dk odak").wait_for()
+            assert modal.locator("img").count() == 0
+            assert page.locator(".demo-data-note").is_visible()
+            assert modal.get_by_role("link", name="Veli raporunu aç").count() == 1
+            href = modal.get_by_role("link", name="Veli raporunu aç").get_attribute("href")
+            assert href.startswith("./parent-report.html#") and "questions=25" in href and "pomodoro=50" in href

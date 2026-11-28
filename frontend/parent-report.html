@@ -17,6 +17,7 @@
     .report-header {
       background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
     }
+    .hidden { display: none; }
     .progress-fill {
       transition: width 0.35s ease;
     }
@@ -102,6 +103,10 @@
       </div>
     </section>
 
+    <p id="sampleBanner" class="hidden rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-900 text-sm font-bold px-4 py-3">
+      ÖRNEK RAPOR · Buradaki isim ve sayılar gerçek bir öğrenciye ait değildir.
+    </p>
+
     <!-- Ana Veli Raporu Kartı -->
     <main class="report-card bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
       <!-- Üst Koyu Lacivert/İndigo Başlık Bandı -->
@@ -126,11 +131,16 @@
 
       <div class="p-6 sm:p-8 space-y-8">
         <!-- 4 KPI Kartı -->
-        <section aria-label="Temel Performans Göstergeleri" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <section aria-label="Temel Performans Göstergeleri" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Görev Tamamlama</p>
             <p id="kpiCompletion" class="text-xl font-extrabold text-slate-900 mt-1">8/10 · %80</p>
             <p class="text-xs text-slate-500 mt-1">Haftalık plan hedefleri</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Çözülen Soru</p>
+            <p id="kpiQuestions" class="text-xl font-extrabold text-sky-700 mt-1"></p>
+            <p id="kpiBreakdown" class="text-xs text-slate-500 mt-1"></p>
           </div>
           <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Haftalık Odak Süresi</p>
@@ -150,7 +160,7 @@
         </section>
 
         <!-- Ders Bazlı İlerleme & Haftalık Gün Gün Özet -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div id="sampleCharts" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <section class="rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-bold text-slate-900 mb-4">Ders Bazlı İlerleme</h2>
             <div id="subjectList" class="space-y-4"></div>
@@ -164,7 +174,7 @@
         </div>
 
         <!-- Koç Değerlendirme Notu -->
-        <section class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-5">
+        <section id="noteSection" class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-5">
           <h2 class="text-sm font-bold uppercase tracking-wider text-indigo-900 mb-2">Koç Değerlendirme Notu</h2>
           <p id="reportNote" class="text-sm leading-relaxed text-slate-700"></p>
         </section>
@@ -191,25 +201,30 @@
         note: 'Haftalık çalışma disiplini oldukça istikrarlı. Matematik problem ve paragraf rutinleri aksatılmadan sürdürüldü; önümüzdeki hafta fizik deneme analizlerine ağırlık verilecek.'
       };
 
-      const params = new URLSearchParams(window.location.search);
+      // Kişisel veri sunucu kayıtlarına düşmesin diye yeni bağlantılar '#' kullanır; eski '?' bağlantıları da okunur.
+      const params = new URLSearchParams(window.location.hash.length > 1
+        ? window.location.hash.slice(1)
+        : window.location.search);
+      const TEXT_KEYS = ['student', 'exam', 'week', 'net', 'note'];
+      const NUMBER_KEYS = ['done', 'total', 'questions', 'correct', 'wrong', 'blank', 'pomodoro', 'streak'];
+      // Veri verilmediyse açıkça işaretli örnek gösterilir. Verildiyse eksik alan asla doldurulmaz.
+      const isSample = !TEXT_KEYS.concat(NUMBER_KEYS).some(function (key) { return params.has(key); });
 
-      function parseNonNegativeInt(val, fallback) {
-        if (val === null || val === '') return fallback;
+      function parseNonNegativeInt(val) {
+        if (val === null || val === '') return null;
         const parsed = parseInt(val, 10);
-        return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+        return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
       }
 
-      const state = {
-        student: (params.get('student') || DEFAULTS.student).trim() || DEFAULTS.student,
-        exam: (params.get('exam') || DEFAULTS.exam).trim() || DEFAULTS.exam,
-        week: (params.get('week') || DEFAULTS.week).trim() || DEFAULTS.week,
-        done: parseNonNegativeInt(params.get('done'), DEFAULTS.done),
-        total: Math.max(1, parseNonNegativeInt(params.get('total'), DEFAULTS.total)),
-        pomodoro: parseNonNegativeInt(params.get('pomodoro'), DEFAULTS.pomodoro),
-        net: (params.get('net') || DEFAULTS.net).trim() || DEFAULTS.net,
-        streak: parseNonNegativeInt(params.get('streak'), DEFAULTS.streak),
-        note: (params.get('note') || DEFAULTS.note).trim() || DEFAULTS.note
-      };
+      const state = {};
+      TEXT_KEYS.forEach(function (key) {
+        state[key] = isSample ? (DEFAULTS[key] || '') : (params.get(key) || '').trim();
+      });
+      NUMBER_KEYS.forEach(function (key) {
+        state[key] = isSample
+          ? (key in DEFAULTS ? DEFAULTS[key] : null)
+          : parseNonNegativeInt(params.get(key));
+      });
 
       const el = {
         reportStudent: document.getElementById('reportStudent'),
@@ -220,6 +235,11 @@
         kpiPomodoro: document.getElementById('kpiPomodoro'),
         kpiNet: document.getElementById('kpiNet'),
         kpiStreak: document.getElementById('kpiStreak'),
+        kpiQuestions: document.getElementById('kpiQuestions'),
+        kpiBreakdown: document.getElementById('kpiBreakdown'),
+        noteSection: document.getElementById('noteSection'),
+        sampleCharts: document.getElementById('sampleCharts'),
+        sampleBanner: document.getElementById('sampleBanner'),
         subjectList: document.getElementById('subjectList'),
         dailySummary: document.getElementById('dailySummary'),
         reportNote: document.getElementById('reportNote'),
@@ -247,10 +267,30 @@
         }
       }
 
+      // Görev bilgisi yoksa null döner.
       function computeCompletionPct() {
-        const safeTotal = Math.max(1, state.total);
-        const safeDone = Math.max(0, Math.min(state.done, safeTotal));
-        return Math.round((safeDone / safeTotal) * 100);
+        if (state.done === null || !state.total) return null;
+        return Math.round((Math.min(state.done, state.total) / state.total) * 100);
+      }
+
+      function questionTotal() {
+        if (state.questions !== null) return state.questions;
+        const parts = [state.correct, state.wrong, state.blank];
+        return parts.every(function (v) { return v === null; })
+          ? null
+          : parts.reduce(function (sum, v) { return sum + (v || 0); }, 0);
+      }
+
+      function breakdownText() {
+        return [['Doğru', state.correct], ['Yanlış', state.wrong], ['Boş', state.blank]]
+          .filter(function (pair) { return pair[1] !== null; })
+          .map(function (pair) { return pair[0] + ' ' + pair[1]; })
+          .join(' · ');
+      }
+
+      function setKpi(node, text) {
+        node.textContent = text === null ? '' : text;
+        node.parentElement.classList.toggle('hidden', text === null);
       }
 
       function renderSubjects(pct) {
@@ -320,46 +360,51 @@
       }
 
       function renderReport() {
-        const safeTotal = Math.max(1, state.total);
         const pct = computeCompletionPct();
+        const questions = questionTotal();
 
-        el.reportStudent.textContent = state.student;
+        el.sampleBanner.classList.toggle('hidden', !isSample);
+        el.reportStudent.textContent = state.student || 'Öğrenci';
         el.reportExam.textContent = state.exam;
         el.reportWeek.textContent = state.week;
-        el.kpiCompletion.textContent = state.done + '/' + safeTotal + ' · %' + pct;
-        el.kpiPomodoro.textContent = state.pomodoro + ' dk';
-        el.kpiNet.textContent = state.net + ' Net';
-        el.kpiStreak.textContent = state.streak + ' Gün';
-        el.reportNote.textContent = state.note;
+        [el.reportExam, el.reportWeek].forEach(function (node) {
+          node.classList.toggle('hidden', !node.textContent);
+        });
+        el.reportExam.nextElementSibling.classList.toggle('hidden', !state.exam || !state.week);
 
-        if (pct >= 75) {
-          el.statusBadge.textContent = 'Güçlü İlerleme';
-          el.statusBadge.className = 'inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold tracking-wide bg-emerald-400/20 text-emerald-200 border border-emerald-300/30';
-        } else if (pct >= 50) {
-          el.statusBadge.textContent = 'Gelişime Açık';
-          el.statusBadge.className = 'inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold tracking-wide bg-amber-400/20 text-amber-200 border border-amber-300/30';
-        } else {
-          el.statusBadge.textContent = 'Yakın Takip';
-          el.statusBadge.className = 'inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold tracking-wide bg-rose-400/20 text-rose-200 border border-rose-300/30';
+        setKpi(el.kpiCompletion, pct === null ? null : state.done + '/' + state.total + ' · %' + pct);
+        setKpi(el.kpiQuestions, questions === null ? null : questions + ' soru');
+        el.kpiBreakdown.textContent = breakdownText();
+        setKpi(el.kpiPomodoro, state.pomodoro === null ? null : state.pomodoro + ' dk');
+        setKpi(el.kpiNet, state.net ? state.net + ' Net' : null);
+        setKpi(el.kpiStreak, state.streak === null ? null : state.streak + ' Gün');
+        el.reportNote.textContent = state.note;
+        el.noteSection.classList.toggle('hidden', !state.note);
+
+        el.statusBadge.classList.toggle('hidden', pct === null);
+        if (pct !== null) {
+          const look = pct >= 75 ? ['Güçlü İlerleme', 'emerald'] : pct >= 50 ? ['Gelişime Açık', 'amber'] : ['Yakın Takip', 'rose'];
+          el.statusBadge.textContent = look[0];
+          el.statusBadge.className = 'inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold tracking-wide bg-' +
+            look[1] + '-400/20 text-' + look[1] + '-200 border border-' + look[1] + '-300/30';
         }
 
-        renderSubjects(pct);
-        renderDailySummary(pct);
+        // Ders ve gün grafikleri için veri yoktur; yalnızca örnek raporda gösterilir.
+        el.sampleCharts.classList.toggle('hidden', !isSample);
+        if (isSample) {
+          renderSubjects(pct);
+          renderDailySummary(pct);
+        }
 
         const now = new Date();
         el.reportGeneratedDate.textContent = 'Rapor Tarihi: ' + now.toLocaleDateString('tr-TR');
       }
 
       function syncInputs() {
-        el.inputStudent.value = state.student;
-        el.inputExam.value = state.exam;
-        el.inputWeek.value = state.week;
-        el.inputStreak.value = String(state.streak);
-        el.inputDone.value = String(state.done);
-        el.inputTotal.value = String(state.total);
-        el.inputPomodoro.value = String(state.pomodoro);
-        el.inputNet.value = state.net;
-        el.inputNote.value = state.note;
+        TEXT_KEYS.concat(NUMBER_KEYS).forEach(function (key) {
+          const input = el['input' + key.charAt(0).toUpperCase() + key.slice(1)];
+          if (input) input.value = state[key] === null ? '' : String(state[key]);
+        });
       }
 
       function showFeedback(message) {
@@ -372,15 +417,15 @@
 
       function buildShareUrl() {
         const url = new URL(window.location.href);
-        url.searchParams.set('student', state.student);
-        url.searchParams.set('exam', state.exam);
-        url.searchParams.set('week', state.week);
-        url.searchParams.set('done', String(state.done));
-        url.searchParams.set('total', String(state.total));
-        url.searchParams.set('pomodoro', String(state.pomodoro));
-        url.searchParams.set('net', state.net);
-        url.searchParams.set('streak', String(state.streak));
-        url.searchParams.set('note', state.note);
+        const share = new URLSearchParams();
+        // Örnek rapor, örnek olarak paylaşılır.
+        if (!isSample) {
+          TEXT_KEYS.concat(NUMBER_KEYS).forEach(function (key) {
+            if (state[key] !== null && state[key] !== '') share.set(key, String(state[key]));
+          });
+        }
+        url.search = '';
+        url.hash = share.toString();
         return url.toString();
       }
 
@@ -406,16 +451,19 @@
 
       el.copyWhatsappBtn.addEventListener('click', function () {
         const pct = computeCompletionPct();
+        const questions = questionTotal();
         const summary = [
-          'Merhaba, ' + state.student + ' için ' + state.week + ' Adımplan Haftalık Gelişim Özeti:',
-          '• Sınav Alanı: ' + state.exam,
-          '• Görev Tamamlama: ' + state.done + '/' + state.total + ' (%' + pct + ')',
-          '• Haftalık Odak Süresi: ' + state.pomodoro + ' dk',
-          '• Son Deneme Neti: ' + state.net + ' Net',
-          '• Çalışma Serisi: ' + state.streak + ' Gün',
-          '• Koç Notu: ' + state.note,
+          isSample ? 'ÖRNEK RAPOR (gerçek öğrenci verisi değildir)' : null,
+          'Merhaba, ' + (state.student || 'öğrencimiz') + ' için ' + (state.week ? state.week + ' ' : '') + 'Adımplan Gelişim Özeti:',
+          state.exam ? '• Sınav Alanı: ' + state.exam : null,
+          pct === null ? null : '• Görev Tamamlama: ' + state.done + '/' + state.total + ' (%' + pct + ')',
+          questions === null ? null : '• Çözülen Soru: ' + questions + (breakdownText() ? ' (' + breakdownText() + ')' : ''),
+          state.pomodoro === null ? null : '• Odak Süresi: ' + state.pomodoro + ' dk',
+          state.net ? '• Son Deneme Neti: ' + state.net + ' Net' : null,
+          state.streak === null ? null : '• Çalışma Serisi: ' + state.streak + ' Gün',
+          state.note ? '• Koç Notu: ' + state.note : null,
           'Detaylı rapor: ' + buildShareUrl()
-        ].join('\n');
+        ].filter(Boolean).join('\n');
         copyText(summary, 'WhatsApp özet metni panoya kopyalandı.');
       });
 
@@ -438,10 +486,8 @@
         const key = pair[1];
         const kind = pair[2];
         inputEl.addEventListener('input', function () {
-          if (kind === 'int') {
-            state[key] = parseNonNegativeInt(inputEl.value, 0);
-          } else if (kind === 'total') {
-            state[key] = Math.max(1, parseNonNegativeInt(inputEl.value, 1));
+          if (kind === 'int' || kind === 'total') {
+            state[key] = parseNonNegativeInt(inputEl.value);
           } else {
             state[key] = inputEl.value;
           }
