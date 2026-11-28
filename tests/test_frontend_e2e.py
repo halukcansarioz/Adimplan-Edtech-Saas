@@ -1011,3 +1011,37 @@ def test_login_keeps_selected_role_and_routes_unlinked_institution(frontend_url,
             page.wait_for_url(f"**/{target}")
             user = page.evaluate("JSON.parse(localStorage.getItem('ivme_user'))")
             assert (user["role"], user["name"]) == (label, "a")
+
+
+def test_student_quick_records_survive_reload_and_reach_database(frontend_url):
+    # İlk yüklemede veritabanı hata verir; kayıt bekler, yenilemeden sonra gönderilir.
+    stub = """window.supabase = {createClient: () => ({
+        auth: {getSession: async () => ({data: {session: {user: {id: 'u1'}}}})},
+        from: (table) => {
+            if (table === 'memberships') {
+                const q = {select: () => q, eq: () => q, limit: async () => ({data: [{tenant_id: 't1'}], error: null})};
+                return q;
+            }
+            return {insert: async (row) => {
+                if (!sessionStorage.getItem('online')) return {error: {code: 'XX000'}};
+                sessionStorage.setItem('sent', JSON.stringify([table, row]));
+                return {error: null};
+            }};
+        },
+    })};"""
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = browser.new_context(service_workers="block")
+            context.add_init_script(SIGNED_IN)
+            page = context.new_page()
+            page.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
+            page.route("**/cdn.jsdelivr.net/**", lambda r: r.fulfill(body=stub, content_type="application/javascript"))
+            page.goto(f"{frontend_url}/student.html")
+            page.get_by_role("button", name="+25 dk Pomodoro Kaydet").click()
+            page.get_by_text("henüz gönderilmedi").wait_for()
+            page.evaluate("sessionStorage.setItem('online', '1')")
+            page.reload()
+            page.wait_for_function("sessionStorage.getItem('sent') !== null")
+            table, row = page.evaluate("JSON.parse(sessionStorage.getItem('sent'))")
+            assert (table, row["tenant_id"], row["student_id"], row["duration_minutes"]) == ("pomodoro_sessions", "t1", "u1", 25)
+            page.wait_for_function("localStorage.getItem('adimplan_sync_queue') === '[]'")

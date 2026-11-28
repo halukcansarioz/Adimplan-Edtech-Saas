@@ -22,6 +22,28 @@
     }, 3600);
   }
 
+  var WAITING = {
+    offline: 'İnternet bağlantısı gelince gönderilecek.',
+    not_student: 'Hesabınız bir kuruma öğrenci olarak bağlanınca gönderilecek.',
+    error: '"Senkronize Et" ile tekrar deneyin.'
+  };
+  var REFUSED = {
+    demo: 'Demo modunda kayıt saklanmaz.',
+    no_session: 'Kaydedilmedi: hesabınızla yeniden giriş yapın.',
+    storage: 'Kaydedilmedi: tarayıcı depolaması kullanılamıyor.'
+  };
+
+  // Mesaj, kaydın gerçekte nereye gittiğini söyler. Kayıt alınamadıysa hata fırlatır.
+  function describe(result, what) {
+    if (!result.ok) {
+      throw new Error(REFUSED[result.reason] || 'Kaydedilemedi.');
+    }
+    if (!result.queued) {
+      return what + ' kaydedildi.';
+    }
+    return what + ' henüz gönderilmedi, bu cihazda saklandı. ' + (WAITING[result.reason] || WAITING.error);
+  }
+
   function makeBtn(label, bg) {
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -142,9 +164,10 @@
           logged_at: new Date().toISOString(),
         })
       )
-        .then(function () {
+        .then(function (result) {
+          var message = describe(result, subject + ' soru kaydı (Net: ' + net.toFixed(2) + ')');
           overlay.remove();
-          showToast(subject + ' soru kaydı alındı (Net: ' + net.toFixed(2) + ').');
+          showToast(message, result.queued);
         })
         .catch(function (err) {
           saveBtn.disabled = false;
@@ -196,8 +219,8 @@
           completed_at: new Date().toISOString(),
         })
       )
-        .then(function () {
-          showToast('25 dk Pomodoro oturumu kaydedildi.');
+        .then(function (result) {
+          showToast(describe(result, '25 dk Pomodoro oturumu'), result.queued);
         })
         .catch(function (err) {
           showToast((err && err.message) || 'Pomodoro kaydedilemedi.', true);
@@ -222,7 +245,7 @@
         .then(function (res) {
           var flushed = res && typeof res.flushed === 'number' ? res.flushed : 0;
           var remaining = res && typeof res.remaining === 'number' ? res.remaining : 0;
-          showToast('Senkronizasyon tamam: ' + flushed + ' gönderildi, ' + remaining + ' bekliyor.');
+          showToast(flushed + ' kayıt gönderildi, ' + remaining + ' kayıt bekliyor.', remaining > 0);
         })
         .catch(function (err) {
           showToast((err && err.message) || 'Senkronizasyon başarısız.', true);
