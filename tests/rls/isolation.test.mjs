@@ -181,5 +181,26 @@ check('kurum sahibi yalnızca kendi kurumunu görür', same(ids(result), [B]), r
 result = await as(U.ownerB, 'select count(*)::int as n from public.student_topic_heatmap where tenant_id = $1', [A]);
 check('ısı haritası görünümü kurum dışına veri vermez', result.rows?.[0].n === 0, result);
 
+// Gerçek izinlerle (013): öğrenci yalnızca kendi adına ve kendi kurumuna kayıt ekler.
+await db.exec(fs.readFileSync(new URL('013_student_log_grants.sql', dir), 'utf8'));
+const logs = {
+  pomodoro_sessions: 'insert into public.pomodoro_sessions (tenant_id, student_id, duration_minutes) values ($1, $2, 25)',
+  daily_question_logs: "insert into public.daily_question_logs (tenant_id, student_id, subject) values ($1, $2, 'Mat')",
+};
+for (const [table, sql] of Object.entries(logs)) {
+  result = await as(U.studentA, sql, [A, U.studentA]);
+  check(`${table}: öğrenci kendi kaydını ekler`, !result.error, result);
+  for (const [name, tenant, student] of [['başkasının adına', A, U.peerA], ['başka kuruma', B, U.studentA]]) {
+    result = await as(U.studentA, sql, [tenant, student]);
+    check(`${table}: ${name} ekleyemez`, result.error?.includes('row-level security'), result);
+  }
+  result = await as(U.coachA, `select count(*)::int as n from public.${table} where student_id = $1`, [U.studentA]);
+  check(`${table}: koç öğrencisinin kaydını görür`, result.rows?.[0].n === 2, result);
+  for (const verb of [`delete from public.${table}`, `update public.${table} set tenant_id = tenant_id`]) {
+    result = await as(U.studentA, verb);
+    check(`${table}: güncelleme ve silme izni yok`, result.error?.includes('permission denied'), result);
+  }
+}
+
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);

@@ -1,163 +1,137 @@
 (function (global) {
   'use strict';
 
-  const TABLES = Object.freeze([
-    'weekly_tasks',
-    'pomodoro_sessions',
-    'question_logs',
-    'exam_results',
-    'student_mistakes',
-    'session_ledger',
-    'weekly_parent_reports'
-  ]);
-
-  const ALLOWED_FIELDS = Object.freeze({
-    weekly_tasks: ['id', 'tenant_id', 'student_id', 'title', 'subject', 'due_date', 'status', 'created_at', 'updated_at'],
-    pomodoro_sessions: ['id', 'tenant_id', 'student_id', 'subject', 'duration_minutes', 'completed_at'],
-    question_logs: ['id', 'tenant_id', 'student_id', 'subject', 'topic', 'correct_count', 'wrong_count', 'blank_count', 'logged_at'],
-    exam_results: ['id', 'tenant_id', 'student_id', 'exam_name', 'exam_type', 'total_net', 'taken_at', 'created_at'],
-    student_mistakes: ['id', 'tenant_id', 'student_id', 'subject', 'topic', 'note', 'resolved', 'created_at'],
-    session_ledger: ['id', 'tenant_id', 'coach_id', 'student_id', 'delta_sessions', 'reason', 'recorded_at'],
-    weekly_parent_reports: ['id', 'tenant_id', 'student_id', 'week_start', 'summary', 'total_questions', 'total_pomodoro_minutes', 'created_at']
-  });
-
-  const memoryStore = new Map();
-  TABLES.forEach(function (t) {
-    memoryStore.set(t, []);
-  });
-  const pendingQueue = [];
-
-  function pickAllowed(table, record) {
-    const fields = ALLOWED_FIELDS[table] || [];
-    const src = record && typeof record === 'object' ? record : {};
-    const out = {};
-    for (let i = 0; i < fields.length; i += 1) {
-      const key = fields[i];
-      if (Object.prototype.hasOwnProperty.call(src, key) && src[key] !== undefined) {
-        out[key] = src[key];
-      }
-    }
-    return out;
-  }
+  // Gönderilemeyen kayıtlar sayfa yenilense de kaybolmasın diye tarayıcıda bekler.
+  // Her kayıt sahibinin hesabıyla etiketlenir; başka hesapla gönderilmez.
+  const QUEUE_KEY = 'adimplan_sync_queue';
+  let client = null;
+  let flushing = Promise.resolve();
 
   function isOnline() {
     return typeof navigator === 'undefined' || navigator.onLine !== false;
   }
 
   function getSupabaseClient() {
-    const client = global.__adimplanSupabase;
-    if (client && typeof client.from === 'function') {
-      return client;
+    const cfg = global.ADIMPLAN_CONFIG;
+    if (!client && global.supabase && cfg && cfg.supabaseUrl && cfg.supabaseAnonKey) {
+      client = global.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
     }
-    return null;
+    return client;
   }
 
-  function upsertMemory(table, items) {
-    const list = memoryStore.get(table) || [];
-    const next = list.slice();
-    for (let i = 0; i < items.length; i += 1) {
-      const item = items[i];
-      const idx = item.id !== undefined ? next.findIndex(function (x) { return x.id === item.id; }) : -1;
-      if (idx >= 0) {
-        next[idx] = Object.assign({}, next[idx], item);
-      } else {
-        next.push(item);
-      }
-    }
-    memoryStore.set(table, next);
+  function isDemo() {
+    return global.localStorage.getItem('ivme_demo') === 'true';
   }
 
-  async function writeRecord(table, payload, mode) {
-    const items = Array.isArray(payload)
-      ? payload.map(function (r) { return pickAllowed(table, r); })
-      : [pickAllowed(table, payload)];
-
-    upsertMemory(table, items);
-
-    const client = getSupabaseClient();
-    if (!client || !isOnline()) {
-      pendingQueue.push({ table: table, mode: mode, payload: items, queuedAt: new Date().toISOString() });
-      return { ok: true, offline: true, data: Array.isArray(payload) ? items : items[0] };
-    }
-
+  async function currentUserId() {
+    const sb = getSupabaseClient();
+    if (!sb) return null;
     try {
-      const query = mode === 'upsert'
-        ? client.from(table).upsert(items).select()
-        : client.from(table).insert(items).select();
-      const res = await query;
-      if (res && res.error) {
-        pendingQueue.push({ table: table, mode: mode, payload: items, queuedAt: new Date().toISOString() });
-        return { ok: true, offline: true, error: res.error.message || 'sync_queued', data: Array.isArray(payload) ? items : items[0] };
-      }
-      const rows = res && Array.isArray(res.data) ? res.data : items;
-      upsertMemory(table, rows);
-      return { ok: true, offline: false, data: Array.isArray(payload) ? rows : rows[0] };
-    } catch (err) {
-      pendingQueue.push({ table: table, mode: mode, payload: items, queuedAt: new Date().toISOString() });
-      return { ok: true, offline: true, error: err && err.message ? err.message : 'network_error', data: Array.isArray(payload) ? items : items[0] };
+      const res = await sb.auth.getSession();
+      const session = res && res.data && res.data.session;
+      return session && session.user ? session.user.id : null;
+    } catch (_err) {
+      return null;
     }
   }
 
-  async function fetchTasks(filters) {
-    const opts = filters && typeof filters === 'object' ? filters : {};
-    const client = getSupabaseClient();
-    if (client && isOnline()) {
-      try {
-        let query = client.from('weekly_tasks').select('*');
-        if (opts.student_id) {
-          query = query.eq('student_id', String(opts.student_id));
-        }
-        if (opts.tenant_id) {
-          query = query.eq('tenant_id', String(opts.tenant_id));
-        }
-        if (opts.status) {
-          query = query.eq('status', String(opts.status));
-        }
-        const res = await query;
-        if (res && !res.error && Array.isArray(res.data)) {
-          memoryStore.set('weekly_tasks', res.data.slice());
-          return { ok: true, offline: false, data: res.data };
-        }
-      } catch (_err) {
-        // Fallback to in-memory cache
-      }
+  function readQueue() {
+    try {
+      const list = JSON.parse(global.localStorage.getItem(QUEUE_KEY) || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (_err) {
+      return [];
     }
-
-    const cached = (memoryStore.get('weekly_tasks') || []).filter(function (row) {
-      if (opts.student_id && row.student_id !== opts.student_id) return false;
-      if (opts.tenant_id && row.tenant_id !== opts.tenant_id) return false;
-      if (opts.status && row.status !== opts.status) return false;
-      return true;
-    });
-    return { ok: true, offline: true, data: cached };
   }
 
-  async function flushQueue() {
-    const client = getSupabaseClient();
-    if (!client || !isOnline() || pendingQueue.length === 0) {
-      return { flushed: 0, remaining: pendingQueue.length };
-    }
+  function writeQueue(list) {
+    global.localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
+  }
+
+  async function sendQueue() {
+    const owner = isDemo() ? null : await currentUserId();
+    const mine = function () {
+      return readQueue().filter(function (e) { return e.owner === owner; });
+    };
+    if (!owner) return { flushed: 0, remaining: 0, reason: 'no_session' };
+    if (!mine().length) return { flushed: 0, remaining: 0 };
+    if (!isOnline()) return { flushed: 0, remaining: mine().length, reason: 'offline' };
+
     let flushed = 0;
-    const remaining = [];
-    while (pendingQueue.length > 0) {
-      const entry = pendingQueue.shift();
-      try {
-        const res = entry.mode === 'upsert'
-          ? await client.from(entry.table).upsert(entry.payload)
-          : await client.from(entry.table).insert(entry.payload);
-        if (res && res.error) {
-          remaining.push(entry);
-        } else {
-          flushed += 1;
-        }
-      } catch (_err) {
-        remaining.push(entry);
+    let reason;
+    try {
+      const sb = getSupabaseClient();
+      const found = await sb.from('memberships').select('tenant_id')
+        .eq('user_id', owner).eq('role', 'student').limit(1);
+      if (found.error) throw found.error;
+      if (!found.data.length) {
+        return { flushed: 0, remaining: mine().length, reason: 'not_student' };
       }
+      const identity = { tenant_id: found.data[0].tenant_id, student_id: owner };
+      for (const entry of mine()) {
+        const res = await sb.from(entry.table).insert(Object.assign({}, entry.row, identity));
+        // 23505: kayıt daha önce ulaşmış.
+        if (res.error && res.error.code !== '23505') {
+          reason = 'error';
+          continue;
+        }
+        writeQueue(readQueue().filter(function (e) { return e.row.id !== entry.row.id; }));
+        flushed += 1;
+      }
+    } catch (_err) {
+      reason = 'error';
     }
-    for (let i = 0; i < remaining.length; i += 1) {
-      pendingQueue.push(remaining[i]);
+    return { flushed: flushed, remaining: mine().length, reason: reason };
+  }
+
+  function flushQueue() {
+    flushing = flushing.then(sendQueue, sendQueue);
+    return flushing;
+  }
+
+  async function save(table, row) {
+    if (isDemo()) return { ok: false, reason: 'demo' };
+    const owner = await currentUserId();
+    if (!owner) return { ok: false, reason: 'no_session' };
+    row.id = global.crypto.randomUUID();
+    try {
+      writeQueue(readQueue().concat({ owner: owner, table: table, row: row }));
+    } catch (_err) {
+      return { ok: false, reason: 'storage' };
     }
-    return { flushed: flushed, remaining: pendingQueue.length };
+    const result = await flushQueue();
+    const waiting = readQueue().some(function (e) { return e.row.id === row.id; });
+    return { ok: true, queued: waiting, reason: waiting ? result.reason : undefined };
+  }
+
+  function count(value) {
+    return Math.min(1000, Math.max(0, Math.floor(Number(value) || 0)));
+  }
+
+  function logPomodoro(session) {
+    const minutes = Math.min(600, Math.max(1, Math.floor(Number(session.duration_minutes) || 0)));
+    const ended = new Date();
+    return save('pomodoro_sessions', {
+      duration_minutes: minutes,
+      started_at: new Date(ended.getTime() - minutes * 60000).toISOString(),
+      ended_at: ended.toISOString()
+    });
+  }
+
+  function logQuestions(entry) {
+    const correct = count(entry.correct_count);
+    const wrong = count(entry.wrong_count);
+    const now = new Date();
+    const pad = function (n) { return String(n).padStart(2, '0'); };
+    return save('daily_question_logs', {
+      log_date: now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()),
+      subject: String(entry.subject || '').trim().slice(0, 80) || 'Genel',
+      correct_count: correct,
+      wrong_count: wrong,
+      blank_count: count(entry.blank_count),
+      net_score: correct - wrong * 0.25,
+      created_at: now.toISOString()
+    });
   }
 
   function sanitizeApiBase(rawBase) {
@@ -239,18 +213,16 @@
   }
 
   global.AdimplanSync = Object.freeze({
-    tables: TABLES,
-    upsertTasks: function (tasks) { return writeRecord('weekly_tasks', tasks, 'upsert'); },
-    fetchTasks: fetchTasks,
-    logPomodoro: function (session) { return writeRecord('pomodoro_sessions', session, 'insert'); },
-    logQuestions: function (entry) { return writeRecord('question_logs', entry, 'insert'); },
-    saveExamResult: function (result) { return writeRecord('exam_results', result, 'insert'); },
-    saveMistake: function (mistake) { return writeRecord('student_mistakes', mistake, 'insert'); },
-    recordSessionDelta: function (entry) { return writeRecord('session_ledger', entry, 'insert'); },
-    saveWeeklyReport: function (report) { return writeRecord('weekly_parent_reports', report, 'upsert'); },
+    logPomodoro: logPomodoro,
+    logQuestions: logQuestions,
     flushQueue: flushQueue,
-    getPendingQueue: function () { return pendingQueue.slice(); }
+    getPendingQueue: readQueue
   });
+
+  if (global.addEventListener) {
+    global.addEventListener('online', flushQueue);
+    flushQueue();
+  }
 
   global.AdimplanAPI = Object.freeze({
     suggestPlan: function (payload) {
