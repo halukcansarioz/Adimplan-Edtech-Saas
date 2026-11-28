@@ -49,3 +49,17 @@ jobs:
 
       - name: Run Frontend Playwright E2E tests
         run: pytest -v tests/test_frontend_e2e.py
+  rls-isolation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Run RLS isolation tests
+        working-directory: tests/rls
+        run: npm ci --no-audit --no-fund && npm test

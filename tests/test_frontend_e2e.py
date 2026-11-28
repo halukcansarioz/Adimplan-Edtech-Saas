@@ -984,6 +984,8 @@ def test_invite_token_leaves_address_bar_and_survives_login(frontend_url):
         ("Dershane Kurumu", "[]", "Dershane Kurumu", "kurum-basvuru.html"),
         ("Dershane Kurumu", "[{role: 'owner'}]", "Dershane Kurumu", "app.html"),
         ("Bireysel Koç", "[]", "Bireysel Koç", "app.html"),
+        ("Bireysel Koç", "[{role: 'student'}]", "Öğrenci", "app.html"),
+        ("Öğrenci", "[{role: 'coach'}]", "Koç", "app.html"),
     ],
 )
 def test_login_keeps_selected_role_and_routes_unlinked_institution(frontend_url, role, memberships, label, target):
