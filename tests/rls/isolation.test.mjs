@@ -202,5 +202,34 @@ for (const [table, sql] of Object.entries(logs)) {
   }
 }
 
+// Bulut yedeği (014): yalnızca personel, yalnızca kendi yedeği.
+const push = (who, key, data = '{"v":1}') =>
+  as(U[who], 'select public.push_workspace_snapshot($1, $2::jsonb)', [key, data]);
+const pull = (who, key) => as(U[who], 'select payload from public.pull_workspace_snapshot($1)', [key]);
+const key = (n) => `ws-${String(n).padStart(24, '0')}`;
+for (const fn of ['push_workspace_snapshot(text, jsonb)', 'pull_workspace_snapshot(text)']) {
+  const row = await one("select has_function_privilege('anon', $1, 'execute') as allowed", [`public.${fn}`]);
+  check(`yedek: giriş yapmayan ${fn} çağıramaz`, row.allowed === false);
+}
+result = await push('studentA', key(1));
+check('yedek: öğrenci yedekleyemez', result.error?.includes('not_allowed'), result);
+result = await push('coachA', key(1));
+check('yedek: koç yedekler', !result.error, result);
+result = await push('coachA', key(1), '{"v":2}');
+check('yedek: koç kendi yedeğini günceller', !result.error, result);
+result = await pull('coachA', key(1));
+check('yedek: koç kendi yedeğini çeker', result.rows?.[0]?.payload.v === 2, result);
+for (const other of ['ownerA', 'ownerB', 'studentA']) {
+  result = await pull(other, key(1));
+  check(`yedek: ${other} başkasının yedeğini okuyamaz`, result.rows?.length === 0, result);
+  result = await push(other, key(1), '{"v":9}');
+  check(`yedek: ${other} başkasının yedeğine yazamaz`, result.error?.includes('not_allowed'), result);
+}
+for (let n = 2; n <= 5; n++) await push('coachA', key(n));
+result = await push('coachA', key(6));
+check('yedek: hesap başına en fazla 5 anahtar', result.error?.includes('too_many_snapshots'), result);
+result = await push('coachA', key(5));
+check('yedek: sınırda mevcut anahtar güncellenir', !result.error, result);
+
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);
