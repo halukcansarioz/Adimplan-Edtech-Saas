@@ -1,0 +1,185 @@
+// Kurum ve öğrenci izolasyonu testi. Migration'ları bellekteki Postgres'e (PGlite)
+// uygular. Tablo izinleri bilerek tamamen açılır: veriyi yalnızca RLS korumalıdır.
+// 009 canlıya uygulanmadığı için dışarıda tutulur.
+// Çalıştırma: cd tests/rls && npm ci && npm test
+import { PGlite } from '@electric-sql/pglite';
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
+import fs from 'node:fs';
+
+const dir = new URL('../../supabase/migrations/', import.meta.url);
+const db = new PGlite({ extensions: { pgcrypto } });
+await db.exec(`
+create role anon nologin; create role authenticated nologin;
+create schema auth;
+create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz,
+  raw_user_meta_data jsonb default '{}', raw_app_meta_data jsonb default '{}');
+create function auth.jwt() returns jsonb language sql stable as
+  $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt()->>'sub')::uuid $$;
+create function auth.role() returns text language sql stable as $$ select auth.jwt()->>'role' $$;
+grant usage on schema auth, public to anon, authenticated;
+grant execute on all functions in schema auth to anon, authenticated;
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant execute on functions to anon, authenticated;`);
+for (const file of fs.readdirSync(dir).sort()) {
+  if (file.startsWith('009')) continue;
+  await db.exec(fs.readFileSync(new URL(file, dir), 'utf8'));
+}
+await db.exec('grant all on all tables in schema public to authenticated');
+
+let failures = 0;
+let checks = 0;
+function check(name, ok, detail) {
+  checks++;
+  if (!ok) { failures++; console.log('HATA', name, detail === undefined ? '' : JSON.stringify(detail)); }
+}
+const one = async (sql, params) => (await db.query(sql, params)).rows[0];
+const insert = async (table, row) => {
+  const keys = Object.keys(row);
+  return one(`insert into public.${table} (${keys}) values (${keys.map((_, i) => '$' + (i + 1))}) returning *`,
+    Object.values(row));
+};
+async function as(userId, sql, params = []) {
+  await db.query("select set_config('request.jwt.claims', $1, false)",
+    [JSON.stringify({ sub: userId, role: 'authenticated' })]);
+  await db.exec('set role authenticated');
+  try {
+    const result = await db.query(sql, params);
+    return { rows: result.rows, affected: result.affectedRows };
+  } catch (error) {
+    return { error: error.message };
+  } finally {
+    await db.exec('reset role');
+  }
+}
+
+const user = (n) => `00000000-0000-0000-0000-0000000000${n}`;
+const U = { ownerA: user('a0'), coachA: user('a1'), studentA: user('a2'), peerA: user('a3'),
+  ownerB: user('b0'), studentB: user('b2') };
+for (const [name, id] of Object.entries(U)) {
+  await db.query('insert into auth.users(id, email) values ($1, $2)', [id, `${name}@t.com`]);
+  await insert('profiles', { id, full_name: name });
+}
+const A = (await insert('tenants', { name: 'A', slug: 'a' })).id;
+const B = (await insert('tenants', { name: 'B', slug: 'b' })).id;
+for (const [tenant_id, name, role] of [[A, 'ownerA', 'owner'], [A, 'coachA', 'coach'], [A, 'studentA', 'student'],
+  [A, 'peerA', 'student'], [B, 'ownerB', 'owner'], [B, 'studentB', 'student']]) {
+  await insert('memberships', { tenant_id, user_id: U[name], role });
+}
+
+// A kurumuna, studentA'ya ait birer satır.
+const t = { tenant_id: A };
+const own = { tenant_id: A, student_id: U.studentA };
+const record = (await insert('students', { ...t, user_id: U.studentA, full_name: 'studentA' })).id;
+const subject = (await insert('exam_subjects', { name: 'Test', code: 'TEST-RLS' })).id;
+const topic = (await insert('exam_topics', { subject_id: subject, name: 'Konu' })).id;
+const attempt = (await insert('exam_attempts', { ...own, exam_name: 'D1' })).id;
+await insert('study_tasks', { tenant_id: A, student_id: record, title: 'Görev' });
+await insert('exam_topic_stats', { ...own, attempt_id: attempt, topic_id: topic });
+await insert('pomodoro_sessions', { ...own, duration_minutes: 25 });
+await insert('mistake_vault', { ...own, question_note: 'not' });
+const rows = {};
+async function seed(table, base) {
+  // Zorunlu ve varsayılanı olmayan kalan sütunları türüne göre doldurur.
+  const columns = (await db.query(`
+    select a.attname as name, format_type(a.atttypid, null) as type,
+      (select pg_get_constraintdef(c.oid) from pg_constraint c
+        where c.conrelid = a.attrelid and c.contype = 'c' and c.conkey = array[a.attnum] limit 1) as rule
+    from pg_attribute a
+    where a.attrelid = ('public.' || $1)::regclass and a.attnum > 0 and not a.attisdropped
+      and a.attnotnull and not a.atthasdef`, [table])).rows;
+  const row = { ...base };
+  for (const c of columns) {
+    if (c.name in row) continue;
+    const allowed = c.rule && /'([^']*)'/.exec(c.rule);
+    if (allowed) row[c.name] = allowed[1];
+    else if (/int|numeric/.test(c.type)) row[c.name] = 1;
+    else if (c.type === 'boolean') row[c.name] = false;
+    else if (c.type === 'date') row[c.name] = '2026-01-01';
+    else if (c.type.startsWith('timestamp')) row[c.name] = '2026-01-01T10:00:00Z';
+    else if (c.type === 'uuid') throw new Error(`${table}.${c.name} için test verisi tanımlayın`);
+    else row[c.name] = 'test';
+  }
+  rows[table] = await insert(table, row);
+  return rows[table];
+}
+for (const table of ['daily_question_logs', 'daily_mood_logs', 'book_progress', 'attendance_records']) {
+  await seed(table, own);
+}
+const progress = (await seed('student_curriculum_progress', own)).id;
+const session = (await seed('coaching_sessions', { ...own, coach_id: U.coachA })).id;
+const payment = (await seed('payment_records', own)).id;
+await seed('coaching_session_notes', { ...t, session_id: session });
+await seed('curriculum_progress_notes', { ...t, progress_id: progress });
+await seed('payment_record_notes', { ...t, payment_id: payment });
+await seed('class_groups', t);
+await seed('task_templates', t);
+await seed('announcements', { ...t, target_role: 'coach' });
+await seed('messages', { ...t, sender_id: U.studentA, recipient_id: U.coachA });
+await seed('organization_requests', { user_id: U.ownerA, tenant_id: A });
+await seed('invitations', { ...t, email: 'x@t.com', invited_by: U.ownerA, token_hash: new Uint8Array([1]) });
+
+const unprotected = (await db.query(`select relname from pg_class
+  where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`)).rows;
+check('her tabloda RLS açık', unprotected.length === 0, unprotected);
+
+// Yeni bir tenant_id'li tablo eklenirse otomatik denetlenir; verisi yoksa test kalır.
+const tables = (await db.query(`select c.relname as name from pg_class c
+  join pg_attribute a on a.attrelid = c.oid and a.attname = 'tenant_id' and not a.attisdropped
+  where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' order by 1`)).rows.map((r) => r.name);
+
+// Yalnızca RPC üzerinden erişilen tablolar; personel de doğrudan göremez.
+const rpcOnly = ['invitations', 'organization_requests'];
+
+for (const table of tables) {
+  const count = `select count(*)::int as n from public.${table} where tenant_id = $1`;
+  const total = (await one(count, [A])).n;
+  check(`${table}: test verisi var`, total > 0);
+  if (!rpcOnly.includes(table)) {
+    const staff = await as(U.ownerA, count, [A]);
+    check(`${table}: kendi kurum sahibi görür`, staff.rows?.[0].n === total, staff);
+  }
+  const columns = (await db.query(`select attname from pg_attribute where attrelid = ('public.' || $1)::regclass
+    and attnum > 0 and not attisdropped and attgenerated = ''`, [table])).rows.map((r) => r.attname);
+  const copy = (await one(`select to_jsonb(x) as row from public.${table} x where tenant_id = $1 limit 1`, [A])).row;
+  if ('id' in copy) copy.id = crypto.randomUUID();
+
+  for (const outsider of ['ownerB', 'studentB']) {
+    const read = await as(U[outsider], count, [A]);
+    check(`${table}: ${outsider} okuyamaz`, read.rows?.[0].n === 0, read);
+    const update = await as(U[outsider], `update public.${table} set tenant_id = tenant_id where tenant_id = $1`, [A]);
+    check(`${table}: ${outsider} güncelleyemez`, !update.error && update.affected === 0, update);
+    const remove = await as(U[outsider], `delete from public.${table} where tenant_id = $1`, [A]);
+    check(`${table}: ${outsider} silemez`, !remove.error && remove.affected === 0, remove);
+    const add = await as(U[outsider], `insert into public.${table} (${columns})
+      select ${columns} from jsonb_populate_record(null::public.${table}, $1::jsonb)`, [JSON.stringify(copy)]);
+    check(`${table}: ${outsider} ekleyemez`, add.error?.includes('row-level security'), add);
+  }
+  check(`${table}: satır sayısı değişmedi`, (await one(count, [A])).n === total);
+
+  // Aynı kurumdaki başka öğrenci, kişisel ve personele özel kayıtları göremez.
+  if (!['memberships', 'class_groups'].includes(table)) {
+    const peer = await as(U.peerA, count, [A]);
+    check(`${table}: aynı kurumdaki başka öğrenci göremez`, peer.rows?.[0].n === 0, peer);
+  }
+}
+
+const ids = (result) => result.rows?.map((r) => r.id).sort();
+const expected = (...names) => names.map((n) => U[n]).sort();
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+let result = await as(U.peerA, 'select user_id as id from public.memberships');
+check('öğrenci üye listesinde yalnızca kendisini ve personeli görür',
+  same(ids(result), expected('peerA', 'ownerA', 'coachA')), result);
+result = await as(U.peerA, 'select id from public.profiles');
+check('öğrenci yalnızca kendi ve personel profillerini görür',
+  same(ids(result), expected('peerA', 'ownerA', 'coachA')), result);
+result = await as(U.coachA, 'select id from public.profiles');
+check('koç kendi kurumundaki herkesi, yalnızca onları görür',
+  same(ids(result), expected('ownerA', 'coachA', 'studentA', 'peerA')), result);
+result = await as(U.ownerB, 'select id from public.tenants');
+check('kurum sahibi yalnızca kendi kurumunu görür', same(ids(result), [B]), result);
+result = await as(U.ownerB, 'select count(*)::int as n from public.student_topic_heatmap where tenant_id = $1', [A]);
+check('ısı haritası görünümü kurum dışına veri vermez', result.rows?.[0].n === 0, result);
+
+console.log(`${checks} kontrol, ${failures} hata`);
+process.exit(failures ? 1 : 0);

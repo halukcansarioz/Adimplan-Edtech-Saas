@@ -10,6 +10,13 @@ Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürü
 - **Veritabanı Migrasyonu:** Çift `006_` önek çakışmasını gidermek için `supabase/migrations/006_full_panels_rls.sql` dosyası `009_full_panels_rls.sql` olarak yeniden adlandırıldı.
 - **Docker Compose:** `backend` servisine opsiyonel `.env` yüklemesi ve `SUPABASE_URL`/`SUPABASE_ANON_KEY` ortam değişkenleri eklendi; `8080` portunda `frontend/` statik önizleme servisi (`python:3.11-slim`) tanımlandı.
   
+## [v2.5.0]
+
+### Güvenlik
+- Öğrenciler artık birbirinin üyelik ve profil kaydını göremez (`012_member_privacy.sql`, elle uygulanmalıdır).
+- Üyelik kaydı olan kullanıcının panel rolü kayıt formundan değil üyelikten gelir. Service worker önbelleği `adimplan-pwa-v32` oldu.
+- Kurum ve öğrenci izolasyonu testi (`tests/rls`) CI'a eklendi.
+
 ## [v2.4.1]
 
 ### Düzeltmeler

@@ -90,6 +90,17 @@ li button{border:0;background:none;color:#B91C1C;font-weight:600;cursor:pointer}
   var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
   var tenantId = null;
 
+  // Panel, kayıtta seçilen rolü değil davetle verilen rolü göstersin.
+  function applyRole(role) {
+    var label = role === 'student' ? 'Öğrenci' : 'Koç';
+    try {
+      [['ivme_user', label], ['adimplan_v2_state', label]].forEach(function (pair) {
+        var saved = JSON.parse(localStorage.getItem(pair[0]) || 'null');
+        if (saved) { saved.role = pair[1]; localStorage.setItem(pair[0], JSON.stringify(saved)); }
+      });
+    } catch (e) { /* bir sonraki girişte üyelik kaydından okunur */ }
+  }
+
   async function loadPending() {
     var rows = check(await sb.rpc('list_invitations', { p_tenant_id: tenantId })) || [];
     $('pending').textContent = '';
@@ -170,6 +181,7 @@ li button{border:0;background:none;color:#B91C1C;font-weight:600;cursor:pointer}
     try {
       var role = check(await sb.rpc('accept_invitation', { p_token: sessionStorage.getItem('adimplan_invite') }));
       sessionStorage.removeItem('adimplan_invite');
+      applyRole(role);
       show('accept', false); show('switchAccount', false);
       $('status').textContent = 'Davet kabul edildi. Kuruma ' + ROLES[role].toLocaleLowerCase('tr-TR') + ' olarak katıldınız.';
     } catch (e) {
