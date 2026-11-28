@@ -193,90 +193,147 @@
         });
     });
 
-    var reportBtn = createButton("Veli Raporu Üret", "#7c3aed");
-    reportBtn.addEventListener("click", function () {
-      var api = window.AdimplanAPI;
-      if (!api || typeof api.getWeeklyParentReport !== "function") {
-        setStatus("AdimplanAPI.getWeeklyParentReport kullanılamıyor.", true);
-        return;
+    // PostgREST tek istekte en fazla 1000 satır döndürür.
+    async function fetchAll(buildQuery) {
+      var all = [];
+      for (var from = 0; ; from += 1000) {
+        var res = await buildQuery().order("id").range(from, from + 999);
+        if (res.error) throw res.error;
+        all = all.concat(res.data);
+        if (res.data.length < 1000) return all;
       }
-      setStatus("Pazar 15:00 veli raporu hazırlanıyor...", false);
-      Promise.resolve(api.getWeeklyParentReport({ total_questions: 120, total_pomodoro_minutes: 300 }))
-        .then(function (res) {
-          setStatus("Veli raporu hazır.", false);
-          openModal("Pazar 15:00 Veli Raporu Özeti", function (container) {
-            var scheduleNote = document.createElement("p");
-            scheduleNote.style.margin = "0 0 8px 0";
-            scheduleNote.style.fontWeight = "600";
-            scheduleNote.textContent = "Gönderim Zamanı: Pazar 15:00";
-            container.appendChild(scheduleNote);
+    }
 
-            var stats = document.createElement("p");
-            stats.style.margin = "0 0 8px 0";
-            stats.style.color = "#475569";
-            var week = res && res.week_start ? String(res.week_start) : "-";
-            var qCount = res && res.total_questions !== undefined ? String(res.total_questions) : "0";
-            var pMins = res && res.total_pomodoro_minutes !== undefined ? String(res.total_pomodoro_minutes) : "0";
-            stats.textContent = "Hafta: " + week + " | Soru: " + qCount + " | Pomodoro: " + pMins + " dk";
-            container.appendChild(stats);
+    // Son 7 günün veritabanındaki kayıtlarını öğrenci başına toplar.
+    async function loadRecords() {
+      if (localStorage.getItem("ivme_demo") === "true") {
+        throw new Error("Demo modunda gerçek öğrenci kaydı gösterilmez.");
+      }
+      var sb = window.AdimplanSync && window.AdimplanSync.getClient();
+      var session = sb && (await sb.auth.getSession()).data.session;
+      if (!session) throw new Error("Kayıtları görmek için hesabınızla yeniden giriş yapın.");
+      var member = await sb.from("memberships").select("tenant_id")
+        .eq("user_id", session.user.id).in("role", ["owner", "coach"]).limit(1);
+      if (member.error) throw member.error;
+      if (!member.data.length) throw new Error("Hesabınız bir kuruma koç veya sahip olarak bağlı değil.");
+      var tenant = member.data[0].tenant_id;
 
-            var summary = document.createElement("p");
-            summary.style.margin = "0";
-            summary.textContent = res && res.summary ? String(res.summary) : "Özet bilgisi mevcut değil.";
-            container.appendChild(summary);
+      var start = new Date();
+      start.setHours(0, 0, 0, 0);
+      start.setDate(start.getDate() - 6);
+      var pad = function (n) { return String(n).padStart(2, "0"); };
+      var startDay = start.getFullYear() + "-" + pad(start.getMonth() + 1) + "-" + pad(start.getDate());
 
-          var params = new URLSearchParams();
-          params.set("student", res && res.student_name ? String(res.student_name) : "Öğrenci");
-          params.set("week", week);
-          params.set("done", qCount);
-          params.set("total", qCount);
-          params.set("pomodoro", pMins);
-          params.set("net", res && res.net_score !== undefined ? String(res.net_score) : "0");
-          params.set("note", summary.textContent);
+      var students = await fetchAll(function () {
+        return sb.from("students").select("user_id,full_name").eq("tenant_id", tenant);
+      });
+      var questions = await fetchAll(function () {
+        return sb.from("daily_question_logs").select("student_id,correct_count,wrong_count,blank_count")
+          .eq("tenant_id", tenant).gte("log_date", startDay);
+      });
+      var focus = await fetchAll(function () {
+        return sb.from("pomodoro_sessions").select("student_id,duration_minutes")
+          .eq("tenant_id", tenant).gte("started_at", start.toISOString());
+      });
 
-          var reportLink = document.createElement("a");
-          reportLink.href = "./parent-report.html?" + params.toString();
-          reportLink.target = "_blank";
-          reportLink.rel = "noopener noreferrer";
-          reportLink.textContent = "Paylaşılabilir Raporu Aç";
-          reportLink.style.display = "inline-block";
-          reportLink.style.marginTop = "12px";
-          reportLink.style.padding = "8px 12px";
-          reportLink.style.borderRadius = "8px";
-          reportLink.style.background = "#7c3aed";
-          reportLink.style.color = "#ffffff";
-          reportLink.style.textDecoration = "none";
-          reportLink.style.fontWeight = "600";
-          container.appendChild(reportLink);
-          });
+      var totals = {};
+      var of = function (id) {
+        totals[id] = totals[id] || { correct: 0, wrong: 0, blank: 0, pomodoro: 0, count: 0 };
+        return totals[id];
+      };
+      questions.forEach(function (q) {
+        var t = of(q.student_id);
+        t.correct += q.correct_count; t.wrong += q.wrong_count; t.blank += q.blank_count; t.count += 1;
+      });
+      focus.forEach(function (f) {
+        var t = of(f.student_id);
+        t.pomodoro += f.duration_minutes; t.count += 1;
+      });
+
+      students.sort(function (a, b) { return a.full_name.localeCompare(b.full_name, "tr"); });
+      return {
+        week: start.toLocaleDateString("tr-TR") + " - " + new Date().toLocaleDateString("tr-TR"),
+        students: students.map(function (s) {
+          return { name: s.full_name, hasAccount: !!s.user_id, totals: s.user_id ? totals[s.user_id] : undefined };
         })
-        .catch(function (err) {
-          setStatus("Veli raporu hatası: " + (err && err.message ? err.message : "Bilinmeyen hata"), true);
+      };
+    }
+
+    function reportUrl(student, week) {
+      var t = student.totals;
+      var params = new URLSearchParams({
+        student: student.name,
+        week: week,
+        questions: String(t.correct + t.wrong + t.blank),
+        correct: String(t.correct),
+        wrong: String(t.wrong),
+        blank: String(t.blank),
+        pomodoro: String(t.pomodoro)
+      });
+      return "./parent-report.html#" + params.toString();
+    }
+
+    function addLine(parent, text, color) {
+      var p = document.createElement("p");
+      p.style.margin = "0 0 8px 0";
+      if (color) p.style.color = color;
+      p.textContent = text;
+      parent.appendChild(p);
+      return p;
+    }
+
+    function showRecords(data) {
+      openModal("Öğrenci Kayıtları (son 7 gün)", function (container) {
+        addLine(container, data.week + ". Yalnızca öğrencilerin Hızlı Araçlar ile eklediği, veritabanına ulaşan kayıtlar.", "#475569");
+        if (!data.students.length) {
+          addLine(container, "Kurumunuzda henüz öğrenci kaydı yok.");
+        }
+        data.students.forEach(function (student) {
+          var row = document.createElement("div");
+          row.setAttribute("data-student-row", "");
+          row.style.borderTop = "1px solid #e2e8f0";
+          row.style.padding = "10px 0 2px";
+          addLine(row, student.name).style.fontWeight = "700";
+          var t = student.totals;
+          if (!t) {
+            addLine(row, student.hasAccount ? "Bu dönemde kayıt yok." : "Henüz hesabı yok (davet edilmedi veya kabul etmedi).", "#64748b");
+          } else {
+            addLine(row, (t.correct + t.wrong + t.blank) + " soru (D " + t.correct + " · Y " + t.wrong + " · B " + t.blank + ") · " + t.pomodoro + " dk odak");
+            var link = document.createElement("a");
+            link.href = reportUrl(student, data.week);
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Veli raporunu aç";
+            link.style.color = "#6d28d9";
+            link.style.fontWeight = "600";
+            addLine(row, "").appendChild(link);
+          }
+          container.appendChild(row);
         });
-    });
+      });
+    }
 
-    var syncBtn = createButton("Senkronize Et", "#059669");
-    syncBtn.addEventListener("click", function () {
-      var sync = window.AdimplanSync;
-      if (!sync || typeof sync.flushQueue !== "function") {
-        setStatus("AdimplanSync.flushQueue kullanılamıyor.", true);
-        return;
-      }
-      setStatus("Senkronizasyon başlatılıyor...", false);
-      Promise.resolve(sync.flushQueue())
-        .then(function (res) {
-          var flushed = res && typeof res.flushed === "number" ? res.flushed : 0;
-          var remaining = res && typeof res.remaining === "number" ? res.remaining : 0;
-          setStatus("Senkronize edildi: " + flushed + " gönderildi, " + remaining + " bekliyor.", false);
+    var recordsBtn = createButton("Öğrenci Kayıtları ve Veli Raporu", "#7c3aed");
+    recordsBtn.addEventListener("click", function () {
+      recordsBtn.disabled = true;
+      setStatus("Kayıtlar yükleniyor...", false);
+      loadRecords()
+        .then(function (data) {
+          setStatus("", false);
+          showRecords(data);
         })
         .catch(function (err) {
-          setStatus("Senkronizasyon hatası: " + (err && err.message ? err.message : "Bilinmeyen hata"), true);
+          // Yalnızca kendi Türkçe mesajlarımız gösterilir; sunucu hata metni gösterilmez.
+          var own = err instanceof Error && !err.code;
+          setStatus(own && /[.]$/.test(err.message) ? err.message : "Kayıtlar yüklenemedi. Daha sonra tekrar deneyin.", true);
+        })
+        .finally(function () {
+          recordsBtn.disabled = false;
         });
     });
 
     btnRow.appendChild(aiBtn);
-    btnRow.appendChild(reportBtn);
-    btnRow.appendChild(syncBtn);
+    btnRow.appendChild(recordsBtn);
     document.body.appendChild(bar);
   }
 

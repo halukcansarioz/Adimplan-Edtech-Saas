@@ -10,6 +10,16 @@ Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürü
 - **Veritabanı Migrasyonu:** Çift `006_` önek çakışmasını gidermek için `supabase/migrations/006_full_panels_rls.sql` dosyası `009_full_panels_rls.sql` olarak yeniden adlandırıldı.
 - **Docker Compose:** `backend` servisine opsiyonel `.env` yüklemesi ve `SUPABASE_URL`/`SUPABASE_ANON_KEY` ortam değişkenleri eklendi; `8080` portunda `frontend/` statik önizleme servisi (`python:3.11-slim`) tanımlandı.
   
+## [v2.6.0]
+
+### Düzeltmeler
+- Veli raporu eksik alanları artık örnek değerlerle doldurmuyor; verisi olmayan alan gizleniyor. Parametresiz açılan rapor "ÖRNEK RAPOR" olarak işaretleniyor.
+- Koç panelindeki, sabit sayılarla rapor üreten "Veli Raporu Üret" düğmesi kaldırıldı.
+
+### Eklenenler
+- Koç panelinde son 7 günün veritabanındaki soru ve Pomodoro kayıtları ile bunlardan veli raporu.
+- Koç, öğrenci ve program ekranlarında "Örnek veri" uyarısı. Service worker önbelleği `adimplan-pwa-v34` oldu.
+
 ## [v2.5.1]
 
 ### Düzeltmeler
