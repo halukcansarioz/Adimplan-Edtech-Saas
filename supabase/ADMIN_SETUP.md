@@ -54,3 +54,24 @@ oluşturur ve başvuranı `owner` yapar.
 `/davet.html` sayfasından davet bağlantısı oluşturur. Bağlantı otomatik e-posta
 ile gönderilmez; elle iletilir. Yalnızca yazılan e-postanın doğrulanmış hesabı
 kabul edebilir, 7 gün geçerlidir ve tek kullanımlıktır.
+
+## Veri talepleri (015)
+
+Talepler süper yönetici panelindeki "Veri Talepleri" sekmesinde görünür. Panel
+yalnızca sonucu kaydeder. Süre, saklama yükümlülükleri ve ret gerekçeleri için
+hukuk danışmanına başvurun. İşlemden önce talep sahibinin kimliğinden emin olun.
+
+**Silme talebinde kontrol listesi.** Yalnızca hesabı silmek yeterli değildir:
+
+1. Kullanıcı kimliğini ve e-postasını not edin.
+2. Kurum sahibiyse kurumun sahipsiz kalmaması için önce ne olacağına karar verin.
+3. `students` satırları hesap silinince **ad bilgisiyle kalır** (yalnızca `user_id`
+   boşalır). Hesabı silmeden önce `user_id` ile bulup silin.
+4. `invitations` tablosundaki e-posta adresini silin.
+5. Koçların bulut yedekleri (`workspace_snapshots.payload`) ve tarayıcılarındaki
+   yerel veriler öğrenci bilgisi içerebilir; ilgili koçlardan silmelerini isteyin.
+6. Supabase Authentication ekranından kullanıcıyı silin. Bağlı kayıtlar silinir;
+   talep kaydı kimliksiz olarak kalır, onay kayıtları silinir.
+7. Veritabanı yedekleri, e-posta sağlayıcısı kayıtları ve daha önce gönderilmiş
+   raporlar için saklama sürelerinizi uygulayın.
+8. Talebi panelde "Tamamlandı" olarak kaydedin.

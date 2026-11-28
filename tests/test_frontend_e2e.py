@@ -1135,3 +1135,32 @@ def test_cloud_backup_uses_only_the_signed_in_session(frontend_url, signed_in):
                 assert sent
             else:
                 assert sent == []
+
+
+def test_data_request_page_lists_records_and_sends_request(frontend_url):
+    stub = """window.calls = []; window.supabase = {createClient: () => ({
+        auth: {getSession: async () => ({data: {session: {user: {email: 'a@t.com'}}}})},
+        rpc: async (name, args) => {
+            window.calls.push([name, args]);
+            if (name === 'my_consents') return {data: [{version: 'v1', recorded_at: '2026-11-28T10:00:00Z'}]};
+            if (name === 'my_data_requests') return {data: [{id: 'r1', type: 'access', status: 'rejected',
+                created_at: '2026-11-01T10:00:00Z', resolution_note: '<img src=x>'}]};
+            return {data: null};
+        },
+    })};"""
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = browser.new_context(service_workers="block").new_page()
+            page.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
+            page.route("**/cdn.jsdelivr.net/**", lambda r: r.fulfill(body=stub, content_type="application/javascript"))
+            page.goto(f"{frontend_url}/verilerim.html")
+            page.get_by_text("Metin sürümü v1").wait_for()
+            assert page.locator("#requests img").count() == 0
+            # Silme talebi onaylanmadan gönderilmez.
+            page.select_option("#type", "delete")
+            page.once("dialog", lambda d: d.dismiss())
+            page.click("#send")
+            assert page.evaluate("calls.filter(c => c[0] === 'create_data_request').length") == 0
+            page.once("dialog", lambda d: d.accept())
+            page.click("#send")
+            page.wait_for_function("calls.some(c => c[0] === 'create_data_request' && c[1].p_type === 'delete')")
