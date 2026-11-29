@@ -122,4 +122,84 @@ def test_get_system_capabilities():
     assert "TYT" in data["exam_groups"]
     assert "study_plan" in data["active_modules"]
     assert "pwa_offline_sync" in data["active_modules"]
+
+
+def test_sessions_ledger_persists_for_get(monkeypatch):
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_ANON_KEY", raising=False)
+    payload = {
+        "coach_id": "coach-persist",
+        "student_id": "stu-persist-99",
+        "entries": [
+            {"delta_sessions": 6, "reason": "Paket"},
+            {"delta_sessions": -2, "reason": "Tamamlandi"},
+        ],
+    }
+    post_res = client.post("/api/v1/sessions/ledger", json=payload)
+    assert post_res.status_code == 200
+
+    get_res = client.get("/api/v1/sessions/ledger/stu-persist-99")
+    assert get_res.status_code == 200
+    data = get_res.json()
+    assert data["coach_id"] == "coach-persist"
+    assert data["student_id"] == "stu-persist-99"
+    assert data["total_added"] == 6
+    assert data["total_used"] == 2
+    assert data["remaining_balance"] == 4
+    assert data["status"] == "active"
+
+
+def test_staff_auth_required_when_supabase_configured(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "test-anon-key")
+
+    res_plan = client.post(
+        "/api/v1/ai/suggest-plan",
+        json={"student_id": "stu-auth", "weak_topics": ["Matematik"], "daily_hours": 2.0},
+    )
+    assert res_plan.status_code == 401
+
+    res_report = client.post(
+        "/api/v1/reports/weekly-parent",
+        json={
+            "student_id": "stu-auth",
+            "student_name": "Ali",
+            "week_start": "2026-11-23",
+        },
+    )
+    assert res_report.status_code == 401
+
+    res_ledger_get = client.get("/api/v1/sessions/ledger/stu-auth")
+    assert res_ledger_get.status_code == 401
+
+    res_authorized = client.get(
+        "/api/v1/sessions/ledger/stu-auth",
+        headers={"Authorization": "Bearer valid-staff-token"},
+    )
+    assert res_authorized.status_code == 200
+
+
+def test_dispatch_approved_reports_cron_secret(monkeypatch):
+    monkeypatch.delenv("CRON_SECRET", raising=False)
+    res_dry = client.post("/api/v1/reports/dispatch-approved")
+    assert res_dry.status_code == 200
+    assert res_dry.json()["dry_run"] is True
+
+    monkeypatch.setenv("CRON_SECRET", "super-secret-cron")
+    res_forbidden = client.post("/api/v1/reports/dispatch-approved")
+    assert res_forbidden.status_code == 403
+
+    res_wrong = client.post(
+        "/api/v1/reports/dispatch-approved",
+        headers={"X-Cron-Secret": "wrong-secret"},
+    )
+    assert res_wrong.status_code == 403
+
+    res_ok = client.post(
+        "/api/v1/reports/dispatch-approved",
+        headers={"X-Cron-Secret": "super-secret-cron"},
+    )
+    assert res_ok.status_code == 200
+    assert res_ok.json()["dry_run"] is False
+    assert res_ok.json()["status"] == "dispatched"
     
