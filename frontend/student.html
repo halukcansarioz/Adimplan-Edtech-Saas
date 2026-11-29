@@ -1091,8 +1091,16 @@
           return '<div class="flex-1 flex flex-col items-center gap-1"><span class="text-xs font-bold">' + escapeHtml(g.net) + '</span><div class="w-full max-w-[48px] bg-brand-600 rounded-t-lg" style="height:' + h + '%"></div><span class="text-[11px] text-slate-500">' + escapeHtml(g.name) + '</span></div>';
         }).join('') + '</div>';
       } else if (chartType === 'line') {
-        const pts = state.generalExams.map((g, i) => (30 + i * 80) + ',' + (120 - Math.min(100, g.net))).join(' ');
-        box.innerHTML = '<svg viewBox="0 0 320 130" class="w-full h-36"><polyline fill="none" stroke="#4f46e5" stroke-width="3" points="' + escapeHtml(pts) + '" /></svg>';
+        // Tüm denemeler çizim alanına sığar; ölçek en yüksek nete göre (en az 120) belirlenir.
+        const exams = state.generalExams;
+        const top = Math.max(120, ...exams.map(g => Number(g.net) || 0));
+        const coords = exams.map((g, i) => ({
+          x: exams.length > 1 ? Math.round(20 + i * 280 / (exams.length - 1)) : 160,
+          y: Math.round((120 - Math.max(0, Number(g.net) || 0) / top * 110) * 10) / 10,
+          label: g.name + ': ' + g.net + ' net'
+        }));
+        box.innerHTML = '<svg viewBox="0 0 320 130" class="w-full h-36"><polyline fill="none" stroke="#4f46e5" stroke-width="3" points="' + escapeHtml(coords.map(c => c.x + ',' + c.y).join(' ')) + '" />' +
+          coords.map(c => '<circle cx="' + escapeHtml(c.x) + '" cy="' + escapeHtml(c.y) + '" r="3.5" fill="#4f46e5"><title>' + escapeHtml(c.label) + '</title></circle>').join('') + '</svg>';
       } else {
         const avg = state.generalExams.length ? Math.round(state.generalExams.reduce((s, g) => s + g.net, 0) / state.generalExams.length) : 0;
         const pct = Math.min(100, Math.round((avg / 120) * 100));
