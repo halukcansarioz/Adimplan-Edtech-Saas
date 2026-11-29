@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -34,6 +33,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="./tw-parent-report.css">
 </head>
 <body class="min-h-screen py-6 px-4 sm:px-6 lg:px-8">
   <div class="max-w-4xl mx-auto space-y-6">
@@ -383,10 +383,11 @@
 
         el.statusBadge.classList.toggle('hidden', pct === null);
         if (pct !== null) {
-          const look = pct >= 75 ? ['Güçlü İlerleme', 'emerald'] : pct >= 50 ? ['Gelişime Açık', 'amber'] : ['Yakın Takip', 'rose'];
+          const look = pct >= 75 ? ['Güçlü İlerleme', 'bg-emerald-400/20 text-emerald-200 border-emerald-300/30']
+            : pct >= 50 ? ['Gelişime Açık', 'bg-amber-400/20 text-amber-200 border-amber-300/30']
+              : ['Yakın Takip', 'bg-rose-400/20 text-rose-200 border-rose-300/30'];
           el.statusBadge.textContent = look[0];
-          el.statusBadge.className = 'inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold tracking-wide bg-' +
-            look[1] + '-400/20 text-' + look[1] + '-200 border border-' + look[1] + '-300/30';
+          el.statusBadge.className = 'inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold tracking-wide border ' + look[1];
         }
 
         // Ders ve gün grafikleri için veri yoktur; yalnızca örnek raporda gösterilir.
