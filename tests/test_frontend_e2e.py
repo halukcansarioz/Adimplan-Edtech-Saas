@@ -2,7 +2,6 @@ import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
-import threading_placeholder
 import threading
 
 import pytest
