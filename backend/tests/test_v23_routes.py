@@ -3,12 +3,17 @@ import hmac
 import json
 from datetime import datetime, timedelta, timezone
 
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 try:
-    from main import app
+    import main
+    import v23_routes as v23
 except ImportError:
-    from backend.main import app
+    from backend import main
+    from backend import v23_routes as v23
+
+app = main.app
 
 client = TestClient(app)
 
@@ -119,3 +124,46 @@ def test_invites_create_and_resolve():
 
     missing_res = client.get("/api/v1/invites/nonexistent-token-xyz")
     assert missing_res.status_code == 404
+
+
+def test_invite_create_requires_staff_of_that_tenant(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "test-anon-key")
+
+    def fake_get(path, token):
+        if token != "coach-token":
+            raise HTTPException(status_code=401, detail="invalid token")
+        if path == "/auth/v1/user":
+            return {"id": "coach-user"}
+        if "tenant_id=" in path and "tenant_id=eq.own-tenant&" not in path:
+            return []
+        return [{"role": "coach"}]
+
+    monkeypatch.setattr(main, "_supabase_get", fake_get)
+
+    def create(tenant, headers=None):
+        body = {"tenant_id": tenant, "coach_id": "spoofed", "student_name": "Mehmet"}
+        return client.post("/api/v1/invites/create", json=body, headers=headers or {})
+
+    good = {"Authorization": "Bearer coach-token"}
+    assert create("own-tenant").status_code == 401
+    assert create("own-tenant", {"Authorization": "Bearer made-up"}).status_code == 401
+    assert create("other-tenant", good).status_code == 403
+    assert create("own-tenant&tenant_id=neq.x", good).status_code == 403
+    ok = create("own-tenant", good)
+    assert ok.status_code == 200
+    token = ok.json()["token"]
+    assert v23._INVITE_STORE[token]["coach_id"] == "coach-user"
+
+    public = client.get(f"/api/v1/invites/{token}").json()
+    assert set(public) == {"valid", "student_name", "exam_type", "expires_at"}
+
+    v23._INVITE_STORE[token]["expires_at"] = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat()
+    assert client.get(f"/api/v1/invites/{token}").status_code == 404
+
+
+def test_unsigned_billing_webhook_is_not_stored(monkeypatch):
+    monkeypatch.delenv("BILLING_WEBHOOK_SECRET", raising=False)
+    res = client.post("/api/v1/billing/webhook", json={"tenant_id": "t-unsigned", "plan_code": "kurumsal"})
+    assert res.json()["mode"] == "dry_run"
+    assert "t-unsigned" not in v23._SUBSCRIPTION_STORE

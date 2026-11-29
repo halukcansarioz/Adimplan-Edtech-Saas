@@ -11,21 +11,13 @@ from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/v1", tags=["v1.7"])
 
-_SESSION_LEDGER_STORE: Dict[str, Dict[str, object]] = {}
+# Keyed by (signed-in user id, student id) so one coach cannot read another coach's entries.
+_SESSION_LEDGER_STORE: Dict[tuple, Dict[str, object]] = {}
 
 
-def _require_staff_if_configured(request: Request) -> None:
-    supabase_url = os.getenv("SUPABASE_URL", "").strip()
-    supabase_anon_key = os.getenv("SUPABASE_ANON_KEY", "").strip()
-    if not supabase_url or not supabase_anon_key:
-        return
-
-    auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Missing Bearer token")
-    token = auth_header.split(" ", 1)[1].strip()
-    if not token:
-        raise HTTPException(status_code=401, detail="Empty Bearer token")
+def _require_staff(request: Request) -> Optional[str]:
+    """Verified user id of a coach or owner; None only in demo mode (Supabase not configured)."""
+    return request.app.state.require_staff(request)
 
 
 def _compute_ledger_status(balance: int) -> str:
@@ -36,26 +28,28 @@ def _compute_ledger_status(balance: int) -> str:
     return "overdrawn"
 
 
-def _supabase_rest_headers() -> Optional[Dict[str, str]]:
+def _supabase_rest_headers(token: Optional[str]) -> Optional[Dict[str, str]]:
+    """Calls run as the signed-in user so row level security applies. No service role key."""
     supabase_url = os.getenv("SUPABASE_URL", "").strip()
-    api_key = (
-        os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
-        or os.getenv("SUPABASE_ANON_KEY", "").strip()
-    )
-    if not supabase_url or not api_key:
+    anon_key = os.getenv("SUPABASE_ANON_KEY", "").strip()
+    if not supabase_url or not anon_key or not token:
         return None
     return {
-        "apikey": api_key,
-        "Authorization": f"Bearer {api_key}",
+        "apikey": anon_key,
+        "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
     }
 
 
+def _bearer_token(request: Request) -> Optional[str]:
+    return request.headers.get("Authorization", "").partition(" ")[2].strip() or None
+
+
 def _persist_ledger_to_supabase(
-    coach_id: str, student_id: str, entries: List["LedgerEntry"]
+    coach_id: str, student_id: str, entries: List["LedgerEntry"], token: Optional[str]
 ) -> None:
     supabase_url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
-    headers = _supabase_rest_headers()
+    headers = _supabase_rest_headers(token)
     if not supabase_url or not headers or not entries:
         return
     rows = [
@@ -77,9 +71,9 @@ def _persist_ledger_to_supabase(
         pass
 
 
-def _fetch_ledger_from_supabase(student_id: str) -> Optional[Dict[str, object]]:
+def _fetch_ledger_from_supabase(student_id: str, token: Optional[str]) -> Optional[Dict[str, object]]:
     supabase_url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
-    headers = _supabase_rest_headers()
+    headers = _supabase_rest_headers(token)
     if not supabase_url or not headers:
         return None
     encoded_id = urllib.parse.quote(student_id, safe="")
@@ -166,7 +160,7 @@ class DispatchApprovedResponse(BaseModel):
 @router.post(
     "/ai/suggest-plan",
     response_model=SuggestPlanResponse,
-    dependencies=[Depends(_require_staff_if_configured)],
+    dependencies=[Depends(_require_staff)],
 )
 def suggest_plan(payload: SuggestPlanRequest) -> SuggestPlanResponse:
     num_days = 7
@@ -194,7 +188,7 @@ def suggest_plan(payload: SuggestPlanRequest) -> SuggestPlanResponse:
 @router.post(
     "/reports/weekly-parent",
     response_model=WeeklyParentReportResponse,
-    dependencies=[Depends(_require_staff_if_configured)],
+    dependencies=[Depends(_require_staff)],
 )
 def weekly_parent_report(payload: WeeklyParentReportRequest) -> WeeklyParentReportResponse:
     accuracy = (
@@ -227,26 +221,31 @@ def weekly_parent_report(payload: WeeklyParentReportRequest) -> WeeklyParentRepo
 @router.post(
     "/sessions/ledger",
     response_model=SessionLedgerResponse,
-    dependencies=[Depends(_require_staff_if_configured)],
 )
-def record_session_ledger(payload: SessionLedgerRequest) -> SessionLedgerResponse:
+def record_session_ledger(
+    payload: SessionLedgerRequest,
+    request: Request,
+    user_id: Optional[str] = Depends(_require_staff),
+) -> SessionLedgerResponse:
+    # The signed-in user is the coach; a client-supplied id is only used in demo mode.
+    coach_id = user_id or payload.coach_id
     total_added = sum(e.delta_sessions for e in payload.entries if e.delta_sessions > 0)
     total_used = sum(-e.delta_sessions for e in payload.entries if e.delta_sessions < 0)
 
-    _SESSION_LEDGER_STORE[payload.student_id] = {
-        "coach_id": payload.coach_id,
+    _SESSION_LEDGER_STORE[(user_id, payload.student_id)] = {
+        "coach_id": coach_id,
         "total_added": total_added,
         "total_used": total_used,
     }
 
     try:
-        _persist_ledger_to_supabase(payload.coach_id, payload.student_id, payload.entries)
+        _persist_ledger_to_supabase(coach_id, payload.student_id, payload.entries, _bearer_token(request))
     except (urllib.error.URLError, TimeoutError, ValueError):
         pass
 
     balance = total_added - total_used
     return SessionLedgerResponse(
-        coach_id=payload.coach_id,
+        coach_id=coach_id,
         student_id=payload.student_id,
         total_added=total_added,
         total_used=total_used,
@@ -258,17 +257,20 @@ def record_session_ledger(payload: SessionLedgerRequest) -> SessionLedgerRespons
 @router.get(
     "/sessions/ledger/{student_id}",
     response_model=SessionLedgerResponse,
-    dependencies=[Depends(_require_staff_if_configured)],
 )
-def get_session_ledger(student_id: str) -> SessionLedgerResponse:
+def get_session_ledger(
+    student_id: str,
+    request: Request,
+    user_id: Optional[str] = Depends(_require_staff),
+) -> SessionLedgerResponse:
     record = None
     try:
-        record = _fetch_ledger_from_supabase(student_id)
+        record = _fetch_ledger_from_supabase(student_id, _bearer_token(request))
     except (urllib.error.URLError, TimeoutError, ValueError):
         record = None
 
     if record is None:
-        record = _SESSION_LEDGER_STORE.get(student_id)
+        record = _SESSION_LEDGER_STORE.get((user_id, student_id))
 
     if record is None:
         return SessionLedgerResponse(

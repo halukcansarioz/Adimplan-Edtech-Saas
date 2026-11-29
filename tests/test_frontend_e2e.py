@@ -1241,3 +1241,22 @@ def test_login_page_has_no_stray_markup_text(frontend_url):
         page.goto(f"{frontend_url}/login.html", wait_until="load")
         assert "/html>" not in page.inner_text("body")
         browser.close()
+
+
+def test_coach_panel_links_to_real_invites_and_login_has_no_fake_invite_banner(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        context = browser.new_context(service_workers="block")
+        context.add_init_script(SIGNED_IN)
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        page.goto(f"{frontend_url}/coach-panel.html", wait_until="load")
+        assert page.locator("#adimplanCoachToolsBar").count() == 0
+        assert page.locator('#mainContent a[href="./davet.html"]').count() == 1
+        guest = browser.new_context(service_workers="block").new_page()
+        guest.on("pageerror", lambda err: errors.append(str(err)))
+        guest.goto(f"{frontend_url}/login.html?invite=KOC-UYDURMA", wait_until="load")
+        assert guest.locator("#adimplanInviteBanner").count() == 0
+        assert errors == []
+        browser.close()

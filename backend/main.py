@@ -214,6 +214,31 @@ def require_staff(request: Request) -> Optional[str]:
     return user_id
 
 
+def require_tenant_staff(request: Request, tenant_id: str) -> Optional[str]:
+    """Like require_staff, but the caller must be owner or coach of this tenant."""
+    user_id = require_staff(request)
+    if user_id is None:
+        return None
+    token = (request.headers.get("Authorization") or "").partition(" ")[2].strip()
+    query = urllib.parse.urlencode(
+        {
+            "select": "role",
+            "user_id": f"eq.{user_id}",
+            "tenant_id": f"eq.{tenant_id}",
+            "role": "in.(owner,coach)",
+            "limit": "1",
+        }
+    )
+    if not _supabase_get(f"/rest/v1/memberships?{query}", token):
+        raise HTTPException(status_code=403, detail="Bu kurum icin yetkiniz yok.")
+    return user_id
+
+
+# Routers read these from app.state so they share the checks above without a circular import.
+app.state.require_staff = require_staff
+app.state.require_tenant_staff = require_tenant_staff
+
+
 def _make_cache_key(prefix: str, payload: BaseModel) -> str:
     raw = json.dumps(payload.model_dump(), sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(f"{prefix}:{raw}".encode("utf-8")).hexdigest()
