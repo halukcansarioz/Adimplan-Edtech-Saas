@@ -118,7 +118,12 @@ await seed('announcements', { ...t, target_role: 'coach' });
 await seed('messages', { ...t, sender_id: U.studentA, recipient_id: U.coachA });
 await seed('organization_requests', { user_id: U.ownerA, tenant_id: A });
 await seed('invitations', { ...t, email: 'x@t.com', invited_by: U.ownerA, token_hash: new Uint8Array([1]) });
-
+await seed('subscriptions', t);
+await seed('student_invites', { ...t, token: 'test-invite-a', coach_id: U.coachA });
+await seed('attendance_logs', { ...own, coach_id: U.coachA });
+await insert('subscriptions', { tenant_id: B });
+await insert('student_invites', { tenant_id: B, token: 'test-invite-b', coach_id: U.ownerB });
+await insert('attendance_logs', { tenant_id: B, student_id: U.ownerB, coach_id: U.ownerB });
 const unprotected = (await db.query(`select relname from pg_class
   where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`)).rows;
 check('her tabloda RLS açık', unprotected.length === 0, unprotected);
