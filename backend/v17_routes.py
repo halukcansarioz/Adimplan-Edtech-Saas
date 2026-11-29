@@ -318,14 +318,6 @@ def dispatch_approved_reports(request: Request) -> DispatchApprovedResponse:
 
 @router.get("/system/capabilities")
 def get_system_capabilities() -> dict:
-    return {
-        "optical_parser_configured": bool(os.getenv("ANTHROPIC_API_KEY")),
-        "supabase_configured": bool(os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_ANON_KEY")),
-        "version": "2.0.0",
-        "features": [
-            "ai_study_planner",
-            "weekly_parent_reports",
-            "session_ledger",
-            "optical_omr_parsing",
-        ],
-    }
+    exam_groups = ["LGS", "TYT", "AYT", "YDT", "KPSS", "DGS", "ALES", "YDS"]
+    active_modules = ["study_plan", "weekly_parent_report", "session_ledger", "pomodoro", "question_logs", "pwa_offline_sync"]
+    return {"status": "ok", "exam_groups": exam_groups, "exam_group_count": len(exam_groups), "active_modules": active_modules}
