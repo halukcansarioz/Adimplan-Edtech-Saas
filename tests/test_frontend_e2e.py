@@ -1,8 +1,9 @@
 import functools
 import json
+from datetime import date, timedelta
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlparse
 import threading
 
 import pytest
@@ -1080,8 +1081,9 @@ def test_coach_records_come_from_database(frontend_url):
                 students: [{user_id: 's1', full_name: 'Ali <img src=x>'}, {user_id: null, full_name: 'Veli'}],
                 daily_question_logs: [{student_id: 's1', correct_count: 20, wrong_count: 4, blank_count: 1}],
                 pomodoro_sessions: [{student_id: 's1', duration_minutes: 25}, {student_id: 's1', duration_minutes: 25}],
+                study_tasks: [], exam_attempts: [],
             }[table];
-            const q = {select: () => q, eq: () => q, in: () => q, gte: () => q, order: () => q,
+            const q = {select: () => q, eq: () => q, in: () => q, gte: () => q, lte: () => q, order: () => q,
                 limit: async () => ({data: rows, error: null}), range: async () => ({data: rows, error: null})};
             return q;
         },
@@ -1094,7 +1096,7 @@ def test_coach_records_come_from_database(frontend_url):
             page.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
             page.route("**/cdn.jsdelivr.net/**", lambda r: r.fulfill(body=stub, content_type="application/javascript"))
             page.goto(f"{frontend_url}/coach-panel.html")
-            page.get_by_role("button", name="Öğrenci Kayıtları ve Veli Raporu").click()
+            page.get_by_role("button", name="Haftalık Veli Özeti").click()
             modal = page.locator("#adimplan-live-api-modal")
             modal.get_by_text("25 soru (D 20 · Y 4 · B 1) · 50 dk odak").wait_for()
             assert modal.locator("img").count() == 0
@@ -1276,7 +1278,8 @@ window.supabase = {createClient: () => {
       window.__calls.push({table, op: q.op, payload: q.payload, filters: q.filters});
       if (window.__fail && window.__fail.table === table && window.__fail.op === q.op) return window.__fail.response;
       const match = (r) => q.filters.every(([kind, key, value]) =>
-        kind === 'eq' ? r[key] === value : value.includes(r[key]));
+        kind === 'eq' ? r[key] === value : kind === 'gte' ? r[key] >= value :
+        kind === 'lte' ? r[key] <= value : value.includes(r[key]));
       const rows = window.__db[table] = window.__db[table] || [];
       if (q.op === 'insert') {
         rows.unshift(Object.assign({id: 'new-' + rows.length, status: 'pending'}, q.payload));
@@ -1288,7 +1291,9 @@ window.supabase = {createClient: () => {
       return {data: found.map((r) => Object.assign({}, r)), error: null};
     };
     const api = {
-      select: () => api, order: () => api, limit: () => api, range: () => api, gte: () => api,
+      select: () => api, order: () => api, limit: () => api, range: () => api,
+      gte: (k, v) => { q.filters.push(['gte', k, v]); return api; },
+      lte: (k, v) => { q.filters.push(['lte', k, v]); return api; },
       eq: (k, v) => { q.filters.push(['eq', k, v]); return api; },
       in: (k, v) => { q.filters.push(['in', k, v]); return api; },
       insert: (p) => { q.op = 'insert'; q.payload = p; return api; },
@@ -1567,5 +1572,62 @@ def test_student_sees_only_own_exam_nets_by_type(frontend_url, viewport):
         section.locator("li", has_text="AYT ilk").wait_for()
         assert "TYT Ekim" not in section.inner_text() and section.locator("svg").count() == 0
         assert page.evaluate("window.__calls.filter(c => c.table === 'exam_attempts' && c.op !== 'select')") == []
+        assert errors == []
+        browser.close()
+
+
+def test_weekly_parent_summary_uses_this_weeks_tasks_and_nets(frontend_url):
+    today = date.today()
+    day = lambda back: (today - timedelta(days=back)).isoformat()
+    db = {
+        "memberships": [{"tenant_id": "ten", "user_id": "me", "role": "coach"}],
+        "students": [
+            {"id": "s1", "tenant_id": "ten", "user_id": "u1", "full_name": "Ayla"},
+            {"id": "s2", "tenant_id": "ten", "user_id": None, "full_name": "Bora"},
+            {"id": "s3", "tenant_id": "ten", "user_id": "u3", "full_name": "Cem"},
+        ],
+        "daily_question_logs": [], "pomodoro_sessions": [],
+        "study_tasks": [
+            _task("t1", "s1", "Bu hafta biten", "completed", day(2)),
+            _task("t2", "s1", "Bugün son gün", "pending", day(0)),
+            _task("t3", "s1", "Pencerenin ilk günü", "completed", day(6)),
+            _task("t4", "s1", "Eski", "completed", day(7)),
+            _task("t5", "s1", "Gelecek", "pending", day(-1)),
+            _task("t6", "s1", "Tarihsiz", "completed"),
+            _task("t7", "s3", "Eski", "pending", day(30)),
+        ],
+        "exam_attempts": [
+            _exam("e1", "s1", "Önceki TYT", 50, day(4)),
+            _exam("e2", "s1", "Yeni TYT", "64.75", day(1)),
+            _exam("e3", "s1", "AYT", 38.25, day(3), "AYT"),
+            _exam("e4", "s2", "Hesapsız TYT", 71, day(0)),
+            _exam("e5", "s2", "Gelecek", 99, day(-3)),
+            _exam("e6", "s3", "Eski", 20, day(7)),
+        ],
+    }
+    for row in db["students"]:
+        row["tenant_id"] = "ten"
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.get_by_role("button", name="Haftalık Veli Özeti").click()
+        rows = page.locator("#adimplan-live-api-modal [data-student-row]")
+        rows.nth(2).wait_for()
+        ayla, bora, cem = (rows.nth(i) for i in range(3))
+        assert "Görev: 2/3 tamamlandı" in ayla.inner_text()
+        assert "Deneme neti: TYT 64,75 · AYT 38,25" in ayla.inner_text()
+        # Kaydı olmayan alan sıfır olarak yazılmaz.
+        assert "soru" not in ayla.inner_text() and "odak" not in ayla.inner_text()
+        assert "hesabı yok" in bora.inner_text() and "Deneme neti: TYT 71" in bora.inner_text()
+        assert "99" not in bora.inner_text()
+        assert "Bu dönemde kayıt yok" in cem.inner_text() and cem.get_by_role("link").count() == 0
+        href = ayla.get_by_role("link", name="Veli raporunu aç").get_attribute("href")
+        params = dict(parse_qsl(href.split("#", 1)[1]))
+        assert set(params) == {"student", "week", "done", "total", "net"}
+        assert (params["done"], params["total"], params["net"]) == ("2", "3", "TYT 64,75 · AYT 38,25")
+        page.goto(frontend_url + href[1:])
+        assert page.locator("#kpiCompletion").text_content() == "2/3 · %67"
+        assert page.locator("#kpiNet").text_content() == "TYT 64,75 · AYT 38,25 Net"
+        assert page.evaluate("!!document.getElementById('kpiQuestions').closest('.hidden')")
         assert errors == []
         browser.close()

@@ -1,6 +1,12 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [v2.6.0]
+### Yenilikler
+- **Haftalık Veli Özeti:** Koç panelindeki rapor listesi artık gerçek görev tamamlama sayısını (son günü bu 7 günde olanlar) ve bu haftaki deneme netlerini (her türün en yenisi) de içerir. Hesabı olmayan öğrenci için de rapor açılır. Veritabanı değişikliği yoktur. PWA `adimplan-pwa-v47`.
+### Düzeltmeler
+- Soru veya odak kaydı olmayan öğrencinin raporunda "0 soru" yazılmaz; alan gösterilmez.
+
 ## [v2.5.0]
 ### Yenilikler
 - **Gerçek deneme netleri:** Koç, "Deneme Netleri" bölümünden TYT, AYT, LGS veya diğer deneme neti girer ve siler; öğrenci "Deneme Netlerim" bölümünde tür bazında liste, değişim ve grafik görür. `017_exam_attempts_students.sql` gerekir.

@@ -204,7 +204,7 @@
       }
     }
 
-    // Son 7 günün veritabanındaki kayıtlarını öğrenci başına toplar.
+    // Son 7 günün (bugün dahil) veritabanındaki kayıtlarını öğrenci başına toplar.
     async function loadRecords() {
       if (localStorage.getItem("ivme_demo") === "true") {
         throw new Error("Demo modunda gerçek öğrenci kaydı gösterilmez.");
@@ -222,10 +222,12 @@
       start.setHours(0, 0, 0, 0);
       start.setDate(start.getDate() - 6);
       var pad = function (n) { return String(n).padStart(2, "0"); };
-      var startDay = start.getFullYear() + "-" + pad(start.getMonth() + 1) + "-" + pad(start.getDate());
+      var isoDay = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+      var startDay = isoDay(start);
+      var today = isoDay(new Date());
 
       var students = await fetchAll(function () {
-        return sb.from("students").select("user_id,full_name").eq("tenant_id", tenant);
+        return sb.from("students").select("id,user_id,full_name").eq("tenant_id", tenant);
       });
       var questions = await fetchAll(function () {
         return sb.from("daily_question_logs").select("student_id,correct_count,wrong_count,blank_count")
@@ -235,42 +237,103 @@
         return sb.from("pomodoro_sessions").select("student_id,duration_minutes")
           .eq("tenant_id", tenant).gte("started_at", start.toISOString());
       });
+      // Tamamlanma tarihi tutulmadığı için görevler son güne göre haftaya sayılır.
+      var tasks = await fetchAll(function () {
+        return sb.from("study_tasks").select("student_id,status")
+          .eq("tenant_id", tenant).gte("due_date", startDay).lte("due_date", today);
+      });
+      var exams = await fetchAll(function () {
+        return sb.from("exam_attempts").select("student_id,exam_type,exam_date,total_net,created_at")
+          .eq("tenant_id", tenant).gte("exam_date", startDay).lte("exam_date", today);
+      });
 
-      var totals = {};
-      var of = function (id) {
-        totals[id] = totals[id] || { correct: 0, wrong: 0, blank: 0, pomodoro: 0, count: 0 };
-        return totals[id];
+      // Soru ve odak kayıtları hesaba (profil), görev ve netler öğrenci kaydına bağlıdır.
+      var logs = {};
+      var logOf = function (id) {
+        logs[id] = logs[id] || {};
+        return logs[id];
       };
       questions.forEach(function (q) {
-        var t = of(q.student_id);
-        t.correct += q.correct_count; t.wrong += q.wrong_count; t.blank += q.blank_count; t.count += 1;
+        var t = logOf(q.student_id);
+        t.questions = t.questions || { correct: 0, wrong: 0, blank: 0 };
+        t.questions.correct += q.correct_count;
+        t.questions.wrong += q.wrong_count;
+        t.questions.blank += q.blank_count;
       });
       focus.forEach(function (f) {
-        var t = of(f.student_id);
-        t.pomodoro += f.duration_minutes; t.count += 1;
+        var t = logOf(f.student_id);
+        t.pomodoro = (t.pomodoro || 0) + f.duration_minutes;
       });
+
+      var taskTotals = {};
+      tasks.forEach(function (task) {
+        var t = taskTotals[task.student_id] = taskTotals[task.student_id] || { done: 0, total: 0 };
+        t.total += 1;
+        if (task.status === "completed") t.done += 1;
+      });
+
+      // Farklı sınav türleri karşılaştırılamaz: her türün en yeni neti ayrı yazılır.
+      exams.sort(function (a, b) {
+        return b.exam_date.localeCompare(a.exam_date) || String(b.created_at || "").localeCompare(String(a.created_at || ""));
+      });
+      var nets = {};
+      exams.forEach(function (exam) {
+        var byType = nets[exam.student_id] = nets[exam.student_id] || {};
+        if (!(exam.exam_type in byType)) byType[exam.exam_type] = exam.total_net;
+      });
+      var netText = function (byType) {
+        return ["TYT", "AYT", "LGS", "Diğer"].filter(function (type) { return byType && type in byType; })
+          .map(function (type) {
+            return type + " " + Number(byType[type]).toLocaleString("tr-TR", { maximumFractionDigits: 2 });
+          }).join(" · ");
+      };
 
       students.sort(function (a, b) { return a.full_name.localeCompare(b.full_name, "tr"); });
       return {
         week: start.toLocaleDateString("tr-TR") + " - " + new Date().toLocaleDateString("tr-TR"),
         students: students.map(function (s) {
-          return { name: s.full_name, hasAccount: !!s.user_id, totals: s.user_id ? totals[s.user_id] : undefined };
+          var own = (s.user_id && logs[s.user_id]) || {};
+          return {
+            name: s.full_name,
+            hasAccount: !!s.user_id,
+            questions: own.questions,
+            pomodoro: own.pomodoro,
+            tasks: taskTotals[s.id],
+            net: netText(nets[s.id])
+          };
         })
       };
     }
 
+    // Kaydı olmayan alan bağlantıya eklenmez; rapor onu sıfır gibi göstermez.
     function reportUrl(student, week) {
-      var t = student.totals;
-      var params = new URLSearchParams({
-        student: student.name,
-        week: week,
-        questions: String(t.correct + t.wrong + t.blank),
-        correct: String(t.correct),
-        wrong: String(t.wrong),
-        blank: String(t.blank),
-        pomodoro: String(t.pomodoro)
-      });
-      return "./parent-report.html#" + params.toString();
+      var values = { student: student.name, week: week };
+      var q = student.questions;
+      if (q) {
+        values.questions = q.correct + q.wrong + q.blank;
+        values.correct = q.correct;
+        values.wrong = q.wrong;
+        values.blank = q.blank;
+      }
+      if (student.pomodoro !== undefined) values.pomodoro = student.pomodoro;
+      if (student.tasks) {
+        values.done = student.tasks.done;
+        values.total = student.tasks.total;
+      }
+      if (student.net) values.net = student.net;
+      return "./parent-report.html#" + new URLSearchParams(values).toString();
+    }
+
+    function summaryLines(student) {
+      var lines = [];
+      var work = [];
+      var q = student.questions;
+      if (q) work.push((q.correct + q.wrong + q.blank) + " soru (D " + q.correct + " · Y " + q.wrong + " · B " + q.blank + ")");
+      if (student.pomodoro !== undefined) work.push(student.pomodoro + " dk odak");
+      if (work.length) lines.push(work.join(" · "));
+      if (student.tasks) lines.push("Görev: " + student.tasks.done + "/" + student.tasks.total + " tamamlandı");
+      if (student.net) lines.push("Deneme neti: " + student.net);
+      return lines;
     }
 
     function addLine(parent, text, color) {
@@ -283,8 +346,10 @@
     }
 
     function showRecords(data) {
-      openModal("Öğrenci Kayıtları (son 7 gün)", function (container) {
-        addLine(container, data.week + ". Yalnızca öğrencilerin Hızlı Araçlar ile eklediği, veritabanına ulaşan kayıtlar.", "#475569");
+      openModal("Haftalık Veli Özeti (son 7 gün)", function (container) {
+        addLine(container, data.week + ". Soru ve odak süresi öğrencinin Hızlı Araçlar ile eklediği kayıtlardır. " +
+          "Görevlerde yalnızca son günü bu 7 günde olanlar sayılır. Deneme netinde bu 7 günde tarihli her sınav türünün en yenisi yazılır.", "#475569");
+        addLine(container, "Raporu açıp kontrol edin; koç notunu \"Raporu Özelleştir\" ile ekleyebilirsiniz. Bu liste kendiliğinden bir şey göndermez.", "#475569");
         if (!data.students.length) {
           addLine(container, "Kurumunuzda henüz öğrenci kaydı yok.");
         }
@@ -294,11 +359,14 @@
           row.style.borderTop = "1px solid #e2e8f0";
           row.style.padding = "10px 0 2px";
           addLine(row, student.name).style.fontWeight = "700";
-          var t = student.totals;
-          if (!t) {
-            addLine(row, student.hasAccount ? "Bu dönemde kayıt yok." : "Henüz hesabı yok (davet edilmedi veya kabul etmedi).", "#64748b");
+          if (!student.hasAccount) {
+            addLine(row, "Henüz hesabı yok (davet edilmedi veya kabul etmedi).", "#64748b");
+          }
+          var lines = summaryLines(student);
+          if (!lines.length) {
+            addLine(row, "Bu dönemde kayıt yok.", "#64748b");
           } else {
-            addLine(row, (t.correct + t.wrong + t.blank) + " soru (D " + t.correct + " · Y " + t.wrong + " · B " + t.blank + ") · " + t.pomodoro + " dk odak");
+            lines.forEach(function (text) { addLine(row, text); });
             var link = document.createElement("a");
             link.href = reportUrl(student, data.week);
             link.target = "_blank";
@@ -313,7 +381,7 @@
       });
     }
 
-    var recordsBtn = createButton("Öğrenci Kayıtları ve Veli Raporu", "#7c3aed");
+    var recordsBtn = createButton("Haftalık Veli Özeti", "#7c3aed");
     recordsBtn.addEventListener("click", function () {
       recordsBtn.disabled = true;
       setStatus("Kayıtlar yükleniyor...", false);
