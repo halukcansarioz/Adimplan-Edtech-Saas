@@ -1,7 +1,11 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
-
+## [v2.3.0]
+### Yenilikler ve İyileştirmeler
+- **Abonelik Kotası, Webhook, AI Deneme Yorumu ve Davet API (PR #72):** `011_billing_invites_attendance.sql` migrasyonu ve `public.is_tenant_staff` RLS testleri, `backend/v23_routes.py` abonelik kotası, deneme kilidi, HMAC billing webhook, AI deneme yorumu ve davet token API uçları eklendi.
+- **Kurumsal CSV/Yoklama, Koç Davet/Bildirim ve PWA v41 (PR #73):** `frontend/admin-enterprise.js` ile toplu CSV aktarımı ve yoklama, `frontend/coach-reminders-invites.js` ile davet linki, 30 dk Notification API bildirimi ve `?invite=` karşılama ile `adimplan-pwa-v41` servis çalışanı güncellemesi eklendi.
+  - 
 ## [v2.2.0]
 
 ### Yenilikler ve İyileştirmeler
