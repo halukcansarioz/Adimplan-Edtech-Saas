@@ -398,9 +398,10 @@
 
             ${w.quick ? `<div class="bg-white border border-slate-200 rounded-2xl p-4 lg:col-span-2">
               <h3 class="font-bold text-slate-900 text-sm mb-3">Hızlı İşlemler</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <button id="quickAddSessionBtn" class="p-3 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 font-semibold text-xs hover:bg-indigo-100">+ Görüşme oluştur</button>
                 <button id="quickWeeklyReportBtn" class="p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 font-semibold text-xs hover:bg-amber-100">Haftalık raporları aç</button>
+                <a href="./davet.html" class="p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 font-semibold text-xs hover:bg-emerald-100 text-center">Koç veya öğrenci davet et</a>
               </div>
             </div>` : ''}
           </div>
@@ -1203,6 +1204,5 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="./supabase-sync.js" defer></script>
 <script src="./coach-live-hooks.js" defer></script>
-<script src="./coach-reminders-invites.js" defer></script>
 </body>
 </html>

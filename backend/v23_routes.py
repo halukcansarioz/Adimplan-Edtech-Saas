@@ -92,6 +92,7 @@ async def billing_webhook(request: Request) -> dict[str, Any]:
             raise HTTPException(status_code=401, detail="Invalid webhook signature")
         mode = "verified"
     else:
+        # Unsigned requests cannot be trusted: preview only, nothing is stored.
         mode = "dry_run"
 
     try:
@@ -105,7 +106,7 @@ async def billing_webhook(request: Request) -> dict[str, Any]:
     provider_ref = data.get("provider_ref")
     student_limit = PLAN_LIMITS.get(plan_code, PLAN_LIMITS["trial"])
 
-    _SUBSCRIPTION_STORE[tenant_id] = {
+    subscription = {
         "tenant_id": tenant_id,
         "plan_code": plan_code,
         "student_limit": student_limit,
@@ -113,11 +114,13 @@ async def billing_webhook(request: Request) -> dict[str, Any]:
         "provider_ref": provider_ref,
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
+    if mode == "verified":
+        _SUBSCRIPTION_STORE[tenant_id] = subscription
 
     return {
         "ok": True,
         "mode": mode,
-        "subscription": _SUBSCRIPTION_STORE[tenant_id],
+        "subscription": subscription,
     }
 
 
@@ -165,13 +168,14 @@ def generate_exam_commentary(payload: ExamCommentaryRequest) -> dict[str, Any]:
 
 
 @router.post("/invites/create")
-def create_student_invite(payload: InviteCreateRequest) -> dict[str, Any]:
+def create_student_invite(payload: InviteCreateRequest, request: Request) -> dict[str, Any]:
+    user_id = request.app.state.require_tenant_staff(request, payload.tenant_id)
     token = secrets.token_urlsafe(24)
     expires_at = (datetime.now(timezone.utc) + timedelta(hours=payload.expires_in_hours)).isoformat()
     invite_record = {
         "token": token,
         "tenant_id": payload.tenant_id,
-        "coach_id": payload.coach_id,
+        "coach_id": user_id or payload.coach_id,
         "student_name": payload.student_name,
         "exam_type": payload.exam_type,
         "expires_at": expires_at,
@@ -190,9 +194,12 @@ def create_student_invite(payload: InviteCreateRequest) -> dict[str, Any]:
 @router.get("/invites/{token}")
 def resolve_student_invite(token: str) -> dict[str, Any]:
     invite = _INVITE_STORE.get(token)
-    if not invite:
+    if not invite or datetime.fromisoformat(invite["expires_at"]) < datetime.now(timezone.utc):
         raise HTTPException(status_code=404, detail="Invite not found")
+    # Public lookup: return only what the invitee needs, never internal ids.
     return {
         "valid": True,
-        **invite,
+        "student_name": invite["student_name"],
+        "exam_type": invite["exam_type"],
+        "expires_at": invite["expires_at"],
     }

@@ -1,6 +1,16 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [v2.3.2]
+### Güvenlik
+- Plan önerisi, veli rapor özeti ve seans kaydı uçları artık giriş anahtarını Supabase ile doğrular ve koç veya kurum sahibi üyeliği arar. Önceden herhangi bir metin kabul ediliyordu.
+- Seans kayıtlarında `SUPABASE_SERVICE_ROLE_KEY` kullanılmaz; istekler kullanıcının kendi oturumuyla yapılır. Bellekteki kayıtlar kullanıcıya göre ayrılır.
+- Davet oluşturma yalnızca ilgili kurumun koçu veya sahibi içindir; herkese açık davet sorgusu iç kimlikleri döndürmez ve süresi dolan daveti reddeder.
+- İmzasız ödeme bildirimi saklanmaz.
+
+### Düzeltmeler
+- Kimseyi bağlamayan "Öğrenci Davet Linki Üret" kutusu, görüşme saatinden bağımsız hatırlatıcı ve girişteki davet bandı kaldırıldı; koç panelinde `davet.html` bağlantısı var. PWA `adimplan-pwa-v43`.
+
 ## [v2.3.1]
 ### Düzeltmeler
 - Koç paneli: uydurma bildirim listesi, hiçbir bildirim göndermeyen hatırlatıcı ayarı, sabit isim ve tarihle taslak üreten "Şimdi Oluştur" düğmesi ve mesaj göndermeden "iletildi" diyen toplu mesaj düğmesi kaldırıldı.

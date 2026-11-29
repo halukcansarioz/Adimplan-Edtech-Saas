@@ -1,9 +1,15 @@
+import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 try:
-    from main import app
+    import main
+    import v17_routes as v17
 except ImportError:
-    from backend.main import app
+    from backend import main
+    from backend import v17_routes as v17
+
+app = main.app
 
 client = TestClient(app)
 
@@ -172,11 +178,73 @@ def test_staff_auth_required_when_supabase_configured(monkeypatch):
     res_ledger_get = client.get("/api/v1/sessions/ledger/stu-auth")
     assert res_ledger_get.status_code == 401
 
-    res_authorized = client.get(
-        "/api/v1/sessions/ledger/stu-auth",
-        headers={"Authorization": "Bearer valid-staff-token"},
-    )
-    assert res_authorized.status_code == 200
+
+
+STAFF = {"token-a": "user-a", "token-b": "user-b"}
+
+
+def _fake_supabase(monkeypatch):
+    """Stand-in for Supabase: two coaches, one student; every other token is invalid."""
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "test-anon-key")
+    users = dict(STAFF, **{"token-student": "user-student"})
+
+    def fake_get(path, token):
+        if token not in users:
+            raise HTTPException(status_code=401, detail="invalid token")
+        if path == "/auth/v1/user":
+            return {"id": users[token]}
+        return [{"role": "coach"}] if token in STAFF else []
+
+    monkeypatch.setattr(main, "_supabase_get", fake_get)
+
+
+def _bearer(token):
+    return {"Authorization": f"Bearer {token}"}
+
+
+PROTECTED = [
+    ("post", "/api/v1/ai/suggest-plan", {"student_id": "s", "weak_topics": ["Matematik"]}),
+    ("post", "/api/v1/reports/weekly-parent", {"student_id": "s", "student_name": "Ali", "week_start": "2026-11-23"}),
+    ("post", "/api/v1/sessions/ledger", {"coach_id": "x", "student_id": "s", "entries": []}),
+    ("get", "/api/v1/sessions/ledger/s", None),
+]
+
+
+@pytest.mark.parametrize("method,path,body", PROTECTED)
+@pytest.mark.parametrize("token,status", [("made-up", 401), ("token-student", 403), ("token-a", 200)])
+def test_only_verified_staff_may_call(monkeypatch, method, path, body, token, status):
+    _fake_supabase(monkeypatch)
+    kwargs = {"headers": _bearer(token)}
+    if body is not None:
+        kwargs["json"] = body
+    monkeypatch.setattr(v17.urllib.request, "urlopen", _offline)
+    assert client.request(method.upper(), path, **kwargs).status_code == status
+
+
+def _offline(*args, **kwargs):
+    raise v17.urllib.error.URLError("offline in tests")
+
+
+def test_ledger_uses_caller_session_and_is_isolated(monkeypatch):
+    _fake_supabase(monkeypatch)
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "must-never-be-used")
+    sent = []
+
+    def record(req, timeout=None):
+        sent.append(req)
+        raise v17.urllib.error.URLError("offline in tests")
+
+    monkeypatch.setattr(v17.urllib.request, "urlopen", record)
+    body = {"coach_id": "someone-else", "student_id": "stu-iso", "entries": [{"delta_sessions": 5, "reason": "Paket"}]}
+    res = client.post("/api/v1/sessions/ledger", json=body, headers=_bearer("token-a"))
+    assert res.json()["coach_id"] == "user-a"
+    mine = client.get("/api/v1/sessions/ledger/stu-iso", headers=_bearer("token-a")).json()
+    other = client.get("/api/v1/sessions/ledger/stu-iso", headers=_bearer("token-b")).json()
+    assert mine["remaining_balance"] == 5
+    assert other["remaining_balance"] == 0 and other["coach_id"] == "system"
+    assert [r.get_header("Authorization") for r in sent] == ["Bearer token-a", "Bearer token-a", "Bearer token-b"]
+    assert all(r.get_header("Apikey") == "test-anon-key" for r in sent)
 
 
 def test_dispatch_approved_reports_cron_secret(monkeypatch):
