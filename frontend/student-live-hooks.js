@@ -197,7 +197,7 @@
     var bar = document.createElement('div');
     bar.id = 'adimplan-student-live-bar';
     bar.style.cssText =
-      'position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:rgba(15,23,42,0.92);backdrop-filter:blur(8px);box-shadow:0 12px 32px rgba(0,0,0,0.28);max-width:calc(100vw - 32px);';
+      'position:static;margin:16px auto;max-width:1200px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:rgba(15,23,42,0.92);backdrop-filter:blur(8px);box-shadow:0 12px 32px rgba(0,0,0,0.28);max-width:calc(100vw - 32px);';
 
     var label = document.createElement('span');
     label.textContent = 'Öğrenci Hızlı Araçları';
@@ -272,7 +272,7 @@
       btnToggle.textContent = open ? 'Gizle' : 'Hızlı Araçlar';
     });
     bar.appendChild(btnToggle);
-    document.body.appendChild(bar);
+    (document.querySelector('main') || document.body).appendChild(bar);
   }
 
   if (document.readyState === 'loading') {
