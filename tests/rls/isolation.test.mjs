@@ -286,5 +286,62 @@ check('kvkk: silinen hesabın talebi sonuçlandırılır', !result.error, result
 check('kvkk: tamamlanan silme talebinde açıklama temizlenir',
   (await one('select details from public.data_requests where id = $1', [requestId])).details === null);
 
+// 016: görev izinleri. Test başında tüm izinler açıldığı için migration yeniden uygulanır.
+await db.exec(fs.readFileSync(new URL('016_study_task_grants.sql', dir), 'utf8'));
+await db.exec(fs.readFileSync(new URL('016_study_task_grants.sql', dir), 'utf8'));
+const mine = (await one('select id from public.students where tenant_id = $1 and user_id = $2', [A, U.studentA])).id;
+const stranger = (await insert('students', { tenant_id: B, user_id: U.studentB, full_name: 'studentB' })).id;
+const add = 'insert into public.study_tasks (tenant_id, student_id, title) values ($1, $2, $3) returning *';
+result = await as(U.coachA, add, [A, mine, 'Paragraf 20 soru']);
+const task = result.rows?.[0];
+check('görev: koç kendi öğrencisine görev verir', task?.coach_id === U.coachA && task?.status === 'pending', result);
+result = await as(U.coachA, 'insert into public.study_tasks (tenant_id, student_id, title, coach_id) values ($1,$2,$3,$4)',
+  [A, mine, 'x', U.ownerA]);
+check('görev: veren kişi istemciden yazılamaz', result.error?.includes('permission denied'), result);
+for (const [who, tenant, student, label] of [[U.studentA, A, mine, 'öğrenci kendine görev ekleyemez'],
+  [U.ownerB, A, mine, 'başka kurum görev ekleyemez'], [U.coachA, A, stranger, 'başka kurumun öğrencisine verilemez'],
+  [U.coachA, B, stranger, 'koç başka kuruma yazamaz']]) {
+  result = await as(who, add, [tenant, student, 'x']);
+  check(`görev: ${label}`, Boolean(result.error), result);
+}
+result = await as(U.coachA, add, [A, mine, '   ']);
+check('görev: boş başlık reddedilir', Boolean(result.error), result);
+result = await as(U.coachA, add, [A, mine, 'x'.repeat(201)]);
+check('görev: çok uzun başlık reddedilir', Boolean(result.error), result);
+const seen = 'select id from public.study_tasks where id = $1';
+result = await as(U.studentA, seen, [task.id]);
+check('görev: öğrenci kendi görevini görür', result.rows?.length === 1, result);
+for (const who of [U.studentB, U.ownerB]) {
+  result = await as(who, seen, [task.id]);
+  check('görev: başka kurum göremez', result.rows?.length === 0, result);
+}
+const other = (await insert('students', { tenant_id: A, full_name: 'hesapsız' })).id;
+const otherTask = (await as(U.coachA, add, [A, other, 'Başka öğrencinin görevi'])).rows[0].id;
+result = await as(U.studentA, seen, [otherTask]);
+check('görev: öğrenci aynı kurumdaki başkasının görevini göremez', result.rows?.length === 0, result);
+const finish = "update public.study_tasks set status = 'completed' where id = $1 returning status";
+result = await as(U.studentA, finish, [task.id]);
+check('görev: öğrenci kendi görevini tamamlar', result.rows?.[0]?.status === 'completed', result);
+for (const [who, id] of [[U.studentA, otherTask], [U.studentB, task.id], [U.ownerB, task.id]]) {
+  result = await as(who, finish, [id]);
+  check('görev: başkasının görevi güncellenemez', result.rows?.length === 0, result);
+}
+result = await as(U.studentA, "update public.study_tasks set title = 'değişti' where id = $1", [task.id]);
+check('görev: öğrenci başlığı değiştiremez', result.error?.includes('only the status column'), result);
+result = await as(U.coachA, 'update public.study_tasks set student_id = $2 where id = $1', [task.id, other]);
+check('görev: görev başka öğrenciye taşınamaz', result.error?.includes('permission denied'), result);
+for (const who of [U.studentA, U.ownerB]) {
+  await as(who, 'delete from public.study_tasks where id = $1', [task.id]);
+  check('görev: öğrenci ve başka kurum silemez', Boolean(await one(seen, [task.id])));
+}
+result = await as(U.coachA, 'delete from public.study_tasks where id = $1', [task.id]);
+check('görev: koç siler', !result.error && !(await one(seen, [task.id])), result);
+result = await as(U.coachA, 'truncate public.study_tasks');
+check('görev: truncate yetkisi yok', result.error?.includes('permission denied'), result);
+await db.exec('set role anon');
+const anonRead = await db.query('select * from public.study_tasks').then(() => null, (e) => e.message);
+await db.exec('reset role');
+check('görev: giriş yapmayan okuyamaz', anonRead?.includes('permission denied'), anonRead);
+
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);

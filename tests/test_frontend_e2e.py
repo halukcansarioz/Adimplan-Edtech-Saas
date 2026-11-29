@@ -1,4 +1,5 @@
 import functools
+import json
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -982,10 +983,10 @@ def test_invite_token_leaves_address_bar_and_survives_login(frontend_url):
     "role, memberships, label, target",
     [
         ("Dershane Kurumu", "[]", "Dershane Kurumu", "kurum-basvuru.html"),
-        ("Dershane Kurumu", "[{role: 'owner'}]", "Dershane Kurumu", "app.html"),
+        ("Dershane Kurumu", "[{role: 'owner'}]", "Dershane Kurumu", "coach-panel.html"),
         ("Bireysel Koç", "[]", "Bireysel Koç", "app.html"),
-        ("Bireysel Koç", "[{role: 'student'}]", "Öğrenci", "app.html"),
-        ("Öğrenci", "[{role: 'coach'}]", "Koç", "app.html"),
+        ("Bireysel Koç", "[{role: 'student'}]", "Öğrenci", "student.html"),
+        ("Öğrenci", "[{role: 'coach'}]", "Koç", "coach-panel.html"),
     ],
 )
 def test_login_keeps_selected_role_and_routes_unlinked_institution(frontend_url, role, memberships, label, target):
@@ -1259,4 +1260,205 @@ def test_coach_panel_links_to_real_invites_and_login_has_no_fake_invite_banner(f
         guest.goto(f"{frontend_url}/login.html?invite=KOC-UYDURMA", wait_until="load")
         assert guest.locator("#adimplanInviteBanner").count() == 0
         assert errors == []
+        browser.close()
+
+
+# ---------- Koçun verdiği gerçek görevler (tasks-live.js) ----------
+# Sahte Supabase: tablolar bellekte durur, yapılan her istek window.__calls'a yazılır.
+FAKE_DB = """
+window.__calls = [];
+window.__db = __DB__;
+window.__fail = null;
+window.supabase = {createClient: () => {
+  const from = (table) => {
+    const q = {op: 'select', filters: [], payload: null};
+    const run = () => {
+      window.__calls.push({table, op: q.op, payload: q.payload, filters: q.filters});
+      if (window.__fail && window.__fail.table === table && window.__fail.op === q.op) return window.__fail.response;
+      const match = (r) => q.filters.every(([kind, key, value]) =>
+        kind === 'eq' ? r[key] === value : value.includes(r[key]));
+      const rows = window.__db[table] = window.__db[table] || [];
+      if (q.op === 'insert') {
+        rows.unshift(Object.assign({id: 'new-' + rows.length, status: 'pending'}, q.payload));
+        return {data: null, error: null};
+      }
+      const found = rows.filter(match);
+      if (q.op === 'update') found.forEach((r) => Object.assign(r, q.payload));
+      if (q.op === 'delete') window.__db[table] = rows.filter((r) => !match(r));
+      return {data: found.map((r) => Object.assign({}, r)), error: null};
+    };
+    const api = {
+      select: () => api, order: () => api, limit: () => api, range: () => api, gte: () => api,
+      eq: (k, v) => { q.filters.push(['eq', k, v]); return api; },
+      in: (k, v) => { q.filters.push(['in', k, v]); return api; },
+      insert: (p) => { q.op = 'insert'; q.payload = p; return api; },
+      update: (p) => { q.op = 'update'; q.payload = p; return api; },
+      delete: () => { q.op = 'delete'; return api; },
+      then: (resolve, reject) => Promise.resolve(run()).then(resolve, reject),
+    };
+    return api;
+  };
+  return {from, rpc: async () => ({data: null, error: null}),
+    auth: {getSession: async () => ({data: {session: {user: {id: 'me'}, access_token: 't'}}}),
+      onAuthStateChange: () => ({data: {subscription: {unsubscribe() {}}}})}};
+}};
+"""
+
+
+def _tasks_page(browser, frontend_url, page_name, db, role, viewport=None):
+    context = browser.new_context(service_workers="block", viewport=viewport or {"width": 1280, "height": 900})
+    context.route(
+        "**/cdn.jsdelivr.net/**",
+        lambda route: route.fulfill(content_type="application/javascript",
+                                    body=FAKE_DB.replace("__DB__", json.dumps(db))),
+    )
+    context.add_init_script(
+        "if (!sessionStorage.getItem('_s')) { sessionStorage.setItem('_s', '1');"
+        + SIGNED_IN.replace("Bireysel Koç", role) + "}"
+    )
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.goto(f"{frontend_url}/{page_name}", wait_until="load")
+    return page, errors
+
+
+def _task(task_id, student_id, title, status="pending", due=None):
+    return {"id": task_id, "tenant_id": "ten", "student_id": student_id, "title": title,
+            "task_type": "Konu", "meta": "", "due_date": due, "status": status}
+
+
+COACH_DB = {
+    "memberships": [{"tenant_id": "ten", "user_id": "me", "role": "coach"}],
+    "students": [
+        {"id": "s1", "tenant_id": "ten", "user_id": "u1", "full_name": "Ayla"},
+        {"id": "s2", "tenant_id": "ten", "user_id": None, "full_name": "Bora"},
+    ],
+    "study_tasks": [_task("t1", "s1", "<img src=x onerror=window.__xss=1>"), _task("t2", "s2", "Bora görevi")],
+}
+
+
+def test_coach_assigns_and_deletes_real_tasks(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", COACH_DB, "Bireysel Koç")
+        page.click("#liveTasks > summary")
+        section = page.locator("#liveTasks")
+        section.locator("li", has_text="onerror").wait_for()
+        assert page.evaluate("window.__xss") is None
+        assert "Bora görevi" not in section.inner_text()
+        page.fill('#liveTasks [name="title"]', "  Paragraf 20 soru ")
+        page.fill('#liveTasks [name="due"]', "2026-12-04")
+        page.click("#liveTasks .lt-primary")
+        section.locator("li", has_text="Paragraf 20 soru").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.op === 'insert')")
+        # Yalnızca 016'nın izin verdiği sütunlar gönderilir; coach_id sunucuda belirlenir.
+        assert sent == [{"table": "study_tasks", "op": "insert", "filters": [], "payload": {
+            "tenant_id": "ten", "student_id": "s1", "title": "Paragraf 20 soru",
+            "task_type": "Konu", "due_date": "2026-12-04", "meta": ""}}]
+        page.once("dialog", lambda d: d.accept())
+        section.get_by_role("button", name="Sil: Paragraf 20 soru").click()
+        section.locator("li", has_text="Paragraf 20 soru").wait_for(state="detached")
+        page.select_option('#liveTasks [name="student"]', "s2")
+        section.locator("li", has_text="Bora görevi").wait_for()
+        assert "görevi kendi panelinde göremez" in section.inner_text()
+        assert errors == []
+        browser.close()
+
+
+def test_coach_sees_clear_message_when_tasks_are_not_enabled(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", COACH_DB, "Bireysel Koç")
+        page.click("#liveTasks > summary")
+        page.locator("#liveTasks li").first.wait_for()
+        page.evaluate("window.__fail = {table: 'study_tasks', op: 'insert', response: "
+                      "{data: null, error: {code: '42501', message: 'permission denied for table study_tasks'}}}")
+        page.fill('#liveTasks [name="title"]', "Deneme")
+        page.click("#liveTasks .lt-primary")
+        page.locator("#liveTasks [role=status]", has_text="Kaydedilemedi").wait_for()
+        text = page.inner_text("#liveTasks")
+        assert "henüz etkinleştirilmedi" in text and "permission denied" not in text
+        assert page.input_value('#liveTasks [name="title"]') == "Deneme"
+        assert errors == []
+        browser.close()
+
+
+@pytest.mark.parametrize("viewport", [{"width": 1280, "height": 900}, {"width": 390, "height": 844}])
+def test_student_sees_and_completes_only_own_tasks(frontend_url, viewport):
+    db = {
+        "students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}],
+        "study_tasks": [_task("t1", "s1", "Benim görevim", due="2020-01-01"), _task("t9", "s9", "Başkasının görevi")],
+    }
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci", viewport)
+        box = page.locator("#lt-t1")
+        box.wait_for()
+        text = page.inner_text("#liveTasks")
+        assert "Başkasının görevi" not in text and "0/1 görev" in text and "Süresi geçti" in text
+        box.click()
+        page.locator("#liveTasks", has_text="1/1 görev").wait_for()
+        updates = page.evaluate("window.__calls.filter(c => c.op === 'update')")
+        assert updates == [{"table": "study_tasks", "op": "update", "payload": {"status": "completed"},
+                            "filters": [["eq", "id", "t1"]]}]
+        # Sunucu satırı güncellemezse işaret geri alınır.
+        page.evaluate("window.__fail = {table: 'study_tasks', op: 'update', response: {data: [], error: null}}")
+        box.click()
+        page.locator("#liveTasks [role=status]", has_text="Kaydedilemedi").wait_for()
+        assert box.is_checked()
+        _assert_no_overflow(page)
+        assert page.locator("[data-logout]:visible").count() == 1
+        page.locator("[data-logout]:visible").click()
+        page.wait_for_url("**/login.html")
+        assert page.evaluate("localStorage.getItem('ivme_user')") is None
+        assert errors == []
+        browser.close()
+
+
+def test_demo_session_shows_no_real_tasks(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        context = browser.new_context(service_workers="block")
+        context.add_init_script(SIGNED_IN + "localStorage.setItem('ivme_demo', 'true');")
+        page = context.new_page()
+        page.goto(f"{frontend_url}/student.html", wait_until="load")
+        page.locator("#liveTasks", has_text="Demo modunda").wait_for()
+        browser.close()
+
+
+def test_coach_panel_logout_really_signs_out(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", COACH_DB, "Bireysel Koç")
+        page.evaluate("localStorage.setItem('sb-x-auth-token', '{}')")
+        page.click("#logoutBtn")
+        page.wait_for_url("**/login.html")
+        assert page.evaluate("[localStorage.getItem('ivme_user'), localStorage.getItem('sb-x-auth-token')]") == [None, None]
+        browser.close()
+
+
+def test_pending_redirect_wins_over_the_panel_route(frontend_url):
+    rows = [{"role": "coach", "user_id": "me", "tenant_id": "ten"}]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        context = browser.new_context(service_workers="block")
+        context.route(
+            "**/cdn.jsdelivr.net/**",
+            lambda route: route.fulfill(content_type="application/javascript", body=(
+                FAKE_DB.replace("__DB__", json.dumps({"memberships": rows}))
+                .replace("auth: {getSession: async () => ({data: {session: {user: {id: 'me'}, access_token: 't'}}}),",
+                         "auth: {getSession: async () => ({data: {session: null}}),"
+                         " signInWithPassword: async () => ({data: {user: {id: 'me', user_metadata: {}}}, error: null}),")
+            )),
+        )
+        context.add_init_script(
+            "if (!sessionStorage.getItem('_p')) { sessionStorage.setItem('_p', '1'); sessionStorage.setItem('adimplan_next', 'verilerim.html'); }"
+        )
+        page = context.new_page()
+        page.goto(f"{frontend_url}/login.html", wait_until="load")
+        page.fill('#loginForm input[type="email"]', "a@example.com")
+        page.fill('#loginForm input[type="password"]', "sifre-123456")
+        page.click('#loginForm button[type="submit"]')
+        page.wait_for_url("**/verilerim.html")
         browser.close()
