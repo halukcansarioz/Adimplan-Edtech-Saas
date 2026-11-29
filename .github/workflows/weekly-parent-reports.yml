@@ -1,0 +1,23 @@
+name: Weekly Parent Reports
+on:
+  schedule:
+    - cron: '0 12 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dispatch-approved-reports:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch approved weekly parent reports
+        env:
+          ADIMPLAN_API_URL: ${{ secrets.ADIMPLAN_API_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$ADIMPLAN_API_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Missing ADIMPLAN_API_URL or CRON_SECRET; skipping."
+            exit 0
+          fi
+          API_URL="${ADIMPLAN_API_URL%/}"
+          curl -fsS -X POST "$API_URL/api/v1/reports/dispatch-approved" -H "X-Cron-Secret: $CRON_SECRET" -H "Content-Type: application/json"
+          
