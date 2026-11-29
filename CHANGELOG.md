@@ -1,6 +1,14 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [v2.3.1]
+### Düzeltmeler
+- Koç paneli: uydurma bildirim listesi, hiçbir bildirim göndermeyen hatırlatıcı ayarı, sabit isim ve tarihle taslak üreten "Şimdi Oluştur" düğmesi ve mesaj göndermeden "iletildi" diyen toplu mesaj düğmesi kaldırıldı.
+- Haftalık rapor ekranlarındaki "Gönder" düğmesi "Gönderildi olarak işaretle" oldu; ekranlar mesaj göndermez.
+- Öğrenci paneli: net çizgi grafiği tüm denemeleri gösterir ve 100 üstü netleri düzleştirmez.
+- Ana uygulama veli raporu: "Haftalık" ifadesi ve sabit kurum adı kaldırıldı; ruh hali yalnızca seçildiyse yazılır.
+- Giriş sayfasının altında görünen bozuk `</html>` yazısı düzeltildi. PWA `adimplan-pwa-v42`.
+
 ## [v2.3.0]
 ### Yenilikler ve İyileştirmeler
 - **Abonelik Kotası, Webhook, AI Deneme Yorumu ve Davet API (PR #72):** `011_billing_invites_attendance.sql` migrasyonu ve `public.is_tenant_staff` RLS testleri, `backend/v23_routes.py` abonelik kotası, deneme kilidi, HMAC billing webhook, AI deneme yorumu ve davet token API uçları eklendi.

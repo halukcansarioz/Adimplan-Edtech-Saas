@@ -40,13 +40,6 @@
             <div class="text-lg font-extrabold tracking-tight text-indigo-700">Adimplan</div>
             <div class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">YÖNETİM</div>
           </div>
-          <div class="relative">
-            <button id="notifBellBtn" class="p-2 rounded-xl hover:bg-slate-100 relative" title="Bildirimler">
-              <span class="text-lg">🔔</span>
-              <span id="notifBadge" class="absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[10px] font-bold px-1.5 rounded-full">3</span>
-            </button>
-            <div id="notifPopover" class="hidden absolute left-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-xl p-3 z-40 text-xs space-y-2"></div>
-          </div>
         </div>
         <nav id="sidebarNav" class="space-y-4 text-sm"></nav>
       </div>
@@ -61,16 +54,6 @@
 
     <!-- Ana İçerik -->
     <main id="mainContent" class="flex-1 p-5 sm:p-6 overflow-y-auto"></main>
-  </div>
-
-  <!-- Sağ Alt Görüşme Hatırlatıcısı -->
-  <div id="reminderBox" class="no-print fixed bottom-4 right-4 z-30 bg-white border border-indigo-200 shadow-lg rounded-2xl p-3.5 max-w-xs flex items-center gap-3">
-    <div class="text-xl">⏰</div>
-    <div class="flex-1">
-      <div class="text-xs font-semibold text-slate-800">Görüşme hatırlatıcılarını aç (30 dk önce bildirim)</div>
-      <div id="reminderStatus" class="text-[11px] text-slate-500">Kapalı</div>
-    </div>
-    <button id="toggleReminderBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Aç</button>
   </div>
 
   <!-- Genel Modal -->
@@ -108,14 +91,8 @@
       generalReportTab: 'general',
       weeklyReportTab: 'pending',
       paymentFilter: 'all',
-      reminderOn: false,
       widgets: { activity: true, metrics: true, promo: true, calendar: true, quick: true, sessions: true, stars: true, notes: true, recent: true },
-      profile: { name: 'Uzm. Koç Ahmet Yılmaz', title: 'Baş Koç', institution: 'Adimplan Akademi', notifySession: true, notifyReport: true },
-      notifications: [
-        { id: 'n1', text: 'Ayşe Yılmaz 2 deneme sonucu yükledi.', time: '10 dk önce', unread: true },
-        { id: 'n2', text: 'Bugün saat 15:00 görüşmeniz var.', time: '1 saat önce', unread: true },
-        { id: 'n3', text: 'Mehmet Demir haftalık görevini tamamladı.', time: '3 saat önce', unread: true }
-      ],
+      profile: { name: 'Uzm. Koç Ahmet Yılmaz', title: 'Baş Koç', institution: 'Adimplan Akademi' },
       students: [
         { id: 's1', name: 'Ayşe Yılmaz', grade: '12. Sınıf', exam: 'YKS', target: 'İTÜ Bilgisayar Müh.', daysLeft: 198, progress: 78, weeklyTasksDone: 14, weeklyTasksTotal: 16, attendance: 95, risk: 'none', status: 'active', sessionsTotal: 12, sessionsUsed: 7, siteMinutes: 420, pomodoroToday: 90, pomodoroWeek: 540, pomodoroTotal: 4200, schoolNotes: 'Matematik 92, Fizik 88', wrongTopics: ['Türev - Ekstremum (4 Yanlış)', 'Optik - Kırılma (3 Yanlış)'], testLogs: ['3D AYT Mat Test 4: 18D 2Y', 'Bilgi Sarmal Fizik: 15D 1Y'], mockExams: [{ name: 'Özdebir TYT-3', net: 94.5, date: '2026-11-20' }, { name: 'Töder AYT-1', net: 62.25, date: '2026-11-25' }], coachNotes: ['Deneme süre yönetimi harika ilerliyor.'], aiTasks: ['Türev 20 soru pekiştirme', 'Optik konu tekrarı'], flashcards: '32 kart tekrar edildi • Son hareket: 2 saat önce' },
         { id: 's2', name: 'Mehmet Demir', grade: '8. Sınıf', exam: 'LGS', target: 'İstanbul Erkek Lisesi', daysLeft: 190, progress: 54, weeklyTasksDone: 7, weeklyTasksTotal: 14, attendance: 72, risk: 'risky', status: 'active', sessionsTotal: 8, sessionsUsed: 8, siteMinutes: 165, pomodoroToday: 25, pomodoroWeek: 180, pomodoroTotal: 1450, schoolNotes: 'Matematik 74, Fen 80', wrongTopics: ['Üslü İfadeler (6 Yanlış)', 'Basınç (4 Yanlış)'], testLogs: ['Sinan Kuzucu LGS Mat: 12D 6Y'], mockExams: [{ name: 'Nartest LGS-2', net: 68.0, date: '2026-11-18' }], coachNotes: ['Seans paketi yenilenmeli, motivasyon görüşmesi planlandı.'], aiTasks: ['Üslü sayılar temel kampı', 'Günlük 15 paragraf'], flashcards: '14 kart • Son hareket: 2 gün önce' },
@@ -232,7 +209,12 @@
         const raw = localStorage.getItem(STORE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
-        return Object.assign(structuredClone(DEFAULT_STATE), parsed);
+        const merged = Object.assign(structuredClone(DEFAULT_STATE), parsed);
+        // Eski "Şimdi Oluştur" düğmesinin ürettiği sabit isimli taslakları temizle.
+        merged.weeklyReports = (merged.weeklyReports || []).filter(r => r.summary !== 'Otomatik oluşturulan haftalık rapor');
+        delete merged.notifications;
+        delete merged.reminderOn;
+        return merged;
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
       }
@@ -317,34 +299,6 @@
       });
     });
 
-    document.getElementById('notifBellBtn').addEventListener('click', () => {
-      const pop = document.getElementById('notifPopover');
-      pop.classList.toggle('hidden');
-      renderNotifications();
-    });
-    function renderNotifications() {
-      const pop = document.getElementById('notifPopover');
-      const unread = state.notifications.filter(n => n.unread).length;
-      document.getElementById('notifBadge').textContent = String(unread);
-      pop.innerHTML = '<div class="flex justify-between items-center font-bold text-slate-800 pb-1 border-b"><span>Bildirimler</span><button id="markAllReadBtn" class="text-[11px] text-indigo-600">Tümünü okundu say</button></div>' +
-        state.notifications.map(n => `<div class="p-2 rounded-lg ${n.unread ? 'bg-indigo-50' : 'bg-slate-50'}"><div class="text-slate-800">${escapeHtml(n.text)}</div><div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(n.time)}</div></div>`).join('');
-      const btn = document.getElementById('markAllReadBtn');
-      if (btn) btn.addEventListener('click', () => {
-        state.notifications.forEach(n => n.unread = false);
-        saveState();
-        renderNotifications();
-      });
-    }
-
-    function updateReminderUI() {
-      document.getElementById('reminderStatus').textContent = state.reminderOn ? 'Açık (30 dk önce bildirim)' : 'Kapalı';
-      document.getElementById('toggleReminderBtn').textContent = state.reminderOn ? 'Kapat' : 'Aç';
-    }
-    document.getElementById('toggleReminderBtn').addEventListener('click', () => {
-      state.reminderOn = !state.reminderOn;
-      saveState();
-      updateReminderUI();
-    });
     document.getElementById('logoutBtn').addEventListener('click', () => {
       alert('Güvenli çıkış simülasyonu tamamlandı.');
     });
@@ -444,10 +398,9 @@
 
             ${w.quick ? `<div class="bg-white border border-slate-200 rounded-2xl p-4 lg:col-span-2">
               <h3 class="font-bold text-slate-900 text-sm mb-3">Hızlı İşlemler</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button id="quickAddSessionBtn" class="p-3 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 font-semibold text-xs hover:bg-indigo-100">+ Görüşme oluştur</button>
-                <button id="quickBulkMsgBtn" class="p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 font-semibold text-xs hover:bg-emerald-100">+ Toplu mesaj gönder</button>
-                <button id="quickWeeklyReportBtn" class="p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 font-semibold text-xs hover:bg-amber-100">+ Haftalık rapor hazırla</button>
+                <button id="quickWeeklyReportBtn" class="p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 font-semibold text-xs hover:bg-amber-100">Haftalık raporları aç</button>
               </div>
             </div>` : ''}
           </div>
@@ -941,10 +894,10 @@
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h1 class="text-xl font-extrabold">Haftalık Raporlar</h1>
-            <button id="generateWeeklyNowBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Şimdi Oluştur</button>
           </div>
+          <p class="text-xs text-slate-500">Bu ekran veliye veya öğrenciye mesaj göndermez. Raporu kendiniz gönderdikten sonra işaretleyebilirsiniz.</p>
           <div class="flex gap-2">
-            ${[['pending','Bekleyen'],['approved','Onaylı (gönderilmemiş)'],['sent','Gönderilen']].map(([k, lbl]) => `
+            ${[['pending','Bekleyen'],['approved','Onaylı (gönderilmemiş)'],['sent','Gönderildi işaretli']].map(([k, lbl]) => `
               <button data-wr-tab="${k}" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold ${state.weeklyReportTab === k ? 'active' : 'bg-white border text-slate-700'}">${lbl}</button>
             `).join('')}
           </div>
@@ -954,7 +907,7 @@
                 <div><b>${escapeHtml(r.studentName)}</b> (${escapeHtml(r.week)}) — ${escapeHtml(r.summary)}</div>
                 <div class="flex gap-1.5">
                   ${r.status === 'pending' ? `<button data-wr-act="approve" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold">Onayla</button>` : ''}
-                  ${r.status === 'approved' ? `<button data-wr-act="send" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Gönder</button>` : ''}
+                  ${r.status === 'approved' ? `<button data-wr-act="send" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Gönderildi olarak işaretle</button>` : ''}
                 </div>
               </div>
             `).join('') || '<div class="text-xs text-slate-400">Bu sekmede rapor bulunmuyor.</div>'}
@@ -1029,7 +982,6 @@
             <div><label class="font-bold block mb-1">Ad Soyad</label><input id="profName" type="text" value="${escapeHtml(p.name)}" class="w-full px-3 py-2 rounded-xl border" /></div>
             <div><label class="font-bold block mb-1">Unvan</label><input id="profTitle" type="text" value="${escapeHtml(p.title)}" class="w-full px-3 py-2 rounded-xl border" /></div>
             <div><label class="font-bold block mb-1">Kurum</label><input id="profInst" type="text" value="${escapeHtml(p.institution)}" class="w-full px-3 py-2 rounded-xl border" /></div>
-            <label class="flex items-center gap-2"><input id="profNotifSes" type="checkbox" ${p.notifySession ? 'checked' : ''} /> Görüşme bildirimleri aktif</label>
             <p class="text-[11px] text-slate-400">Güvenlik politikası gereği e-posta ve şifre bilgileri tarayıcı deposunda saklanmaz.</p>
             <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Profili Kaydet</button>
           </form>
@@ -1054,11 +1006,6 @@
 
       const qas = document.getElementById('quickAddSessionBtn');
       if (qas) qas.addEventListener('click', () => { state.activePage = 'meetings'; saveState(); renderAll(); });
-
-      const qbm = document.getElementById('quickBulkMsgBtn');
-      if (qbm) qbm.addEventListener('click', () => openModal('Toplu Mesaj Gönder', '<div class="space-y-2 text-xs"><textarea id="bulkMsgText" rows="3" class="w-full border rounded-xl p-2" placeholder="Tüm aktif öğrencilere mesajınız..."></textarea><button id="sendBulkBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Gönder</button></div>'));
-      const sbBtn = document.getElementById('sendBulkBtn');
-      if (sbBtn) sbBtn.addEventListener('click', () => { closeModal(); alert('Toplu mesaj iletildi.'); });
 
       const qwr = document.getElementById('quickWeeklyReportBtn');
       if (qwr) qwr.addEventListener('click', () => { state.activePage = 'weekly-reports'; saveState(); renderAll(); });
@@ -1196,11 +1143,6 @@
 
       document.querySelectorAll('[data-gr-tab]').forEach(b => b.addEventListener('click', () => { state.generalReportTab = b.getAttribute('data-gr-tab'); saveState(); renderAll(); }));
       document.querySelectorAll('[data-wr-tab]').forEach(b => b.addEventListener('click', () => { state.weeklyReportTab = b.getAttribute('data-wr-tab'); saveState(); renderAll(); }));
-      const gwn = document.getElementById('generateWeeklyNowBtn');
-      if (gwn) gwn.addEventListener('click', () => {
-        state.weeklyReports.unshift({ id: 'wr' + Date.now(), studentName: 'Mehmet Demir', week: '27 Kasım - 3 Aralık 2026', summary: 'Otomatik oluşturulan haftalık rapor', status: 'pending' });
-        state.weeklyReportTab = 'pending'; saveState(); renderAll();
-      });
       document.querySelectorAll('[data-wr-act]').forEach(b => b.addEventListener('click', () => {
         const r = state.weeklyReports.find(x => x.id === b.getAttribute('data-id'));
         if (r) { r.status = b.getAttribute('data-wr-act') === 'approve' ? 'approved' : 'sent'; saveState(); renderAll(); }
@@ -1223,7 +1165,6 @@
         state.profile.name = document.getElementById('profName').value;
         state.profile.title = document.getElementById('profTitle').value;
         state.profile.institution = document.getElementById('profInst').value;
-        state.profile.notifySession = document.getElementById('profNotifSes').checked;
         saveState(); renderAll();
         alert('Profil kaydedildi.');
       });
@@ -1231,8 +1172,6 @@
 
     function renderAll() {
       renderSidebar();
-      updateReminderUI();
-      renderNotifications();
       const main = document.getElementById('mainContent');
       const map = {
         'home': renderHome,

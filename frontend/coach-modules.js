@@ -12,7 +12,7 @@
     {tag:'İyileştirme',date:'25 Eyl 2026',title:'Deneme Analitiği artık öğrenci bazlı',desc:'Öğrenci seçip net grafiğini ve ders bazlı kırılımı tek tıkla görebilirsin.'},
     {tag:'Yeni',date:'25 Eyl 2026',title:'Kaynak Kütüphanem & Kitap Kapakları',desc:'16 sınıf/sınav grubunda kaynakları bir kez ekle, öğrencilere tek tıkla aktar.'},
     {tag:'Yeni',date:'23 Eyl 2026',title:'Fotoğraftan Optik Okuma (2 Adımlı Izgara)',desc:'Cevap anahtarı ve optik form fotoğrafını yükle, ızgarada düzeltip öğrenciye yaz.'},
-    {tag:'Yeni',date:'21 Eyl 2026',title:'Haftalık Raporlar Onay Akışı',desc:'Taslakları Bekleyen, Onaylı ve Gönderilen aşamalarında yönet.'},
+    {tag:'Yeni',date:'21 Eyl 2026',title:'Haftalık Raporlar Onay Akışı',desc:'Taslakları Bekleyen, Onaylı ve Gönderildi işaretli aşamalarında yönet.'},
     {tag:'İyileştirme',date:'18 Eyl 2026',title:'Ödeme Takibi 4 Seanslık Kartlar',desc:'Seans Kullan, +4 Seans Ekle, +Telafi ve Manuel Seans işlemleri tek kartta.'},
     {tag:'İyileştirme',date:'15 Eyl 2026',title:'Genel Raporlar Karşılaştırma & Admin Notu',desc:'İki denemeyi yan yana kıyasla ve öğrenciye özel koç/admin notu kaydet.'}
   ];
@@ -29,7 +29,7 @@
       books:[{id:'bk-1',sid:'ms-1',title:'3D Yayınları TYT Matematik',subj:'TYT Matematik',prog:45},{id:'bk-2',sid:'ms-1',title:'Bilgi Sarmal Paragraf',subj:'TYT Türkçe',prog:70}],
       library:[{id:'lb-1',grp:'YKS (TYT/AYT)',title:'3D Yayınları TYT Matematik',subj:'TYT Matematik',pages:320},{id:'lb-2',grp:'YKS (TYT/AYT)',title:'Bilgi Sarmal Paragraf',subj:'TYT Türkçe',pages:248},{id:'lb-3',grp:'8. Sınıf',title:'Okyanus Master LGS Matematik',subj:'LGS Matematik',pages:256},{id:'lb-4',grp:'KPSS Lisans',title:'Pegem Genel Yetenek',subj:'Genel Yetenek',pages:410}],
       exams:[{id:'ex-1',sid:'ms-1',kind:'general',name:'Özdebir TYT-1',date:'2026-10-18',net:74.5},{id:'ex-2',sid:'ms-1',kind:'general',name:'3D Türkiye Geneli',date:'2026-11-15',net:84.75},{id:'ex-3',sid:'ms-1',kind:'general',name:'İvme Kurumsal TYT-4',date:TODAY,net:88.5},{id:'ex-4',sid:'ms-1',kind:'branch',name:'3D Matematik Branş #6',date:TODAY,net:29.25}],
-      weeklyReports:[{id:'wr-1',sid:'ms-1',week:'Bu Hafta',status:'pending',text:'Görev uyumu %75, son deneme 88.5 net (+3.75 artış).'},{id:'wr-2',sid:'ms-2',week:'Geçen Hafta',status:'sent',text:'180 soru tamamlandı, veli e-postası gönderildi.'}],
+      weeklyReports:[{id:'wr-1',sid:'ms-1',week:'Bu Hafta',status:'pending',text:'Görev uyumu %75, son deneme 88.5 net (+3.75 artış).'},{id:'wr-2',sid:'ms-2',week:'Geçen Hafta',status:'sent',text:'180 soru tamamlandı.'}],
       dailyNotes:{}, optKey:false, optPhoto:'',
       optGrid:[{q:1,k:'A',m:'A'},{q:2,k:'C',m:'C'},{q:3,k:'B',m:'D'},{q:4,k:'E',m:'E'},{q:5,k:'D',m:'D'},{q:6,k:'B',m:''},{q:7,k:'A',m:'A'},{q:8,k:'C',m:'B'},{q:9,k:'E',m:'E'},{q:10,k:'D',m:'D'}],
       ui:{mod:null,stu:'ms-1',risk:'Tümü',stuTab:'active',goalTab:'active',libGrp:'YKS (TYT/AYT)',repTab:'general',wrTab:'pending',payF:'all',payQ:'',stuQ:'',cmpA:'ex-1',cmpB:'ex-3',pomoSec:1500,pomoRun:false,pomoMin:50}
@@ -114,9 +114,9 @@
       <div class="im-c"><div class="im-fl" style="margin-bottom:8px"><b>Admin Notu (${esc(cs.name)})</b><button id="im-ans" class="im-b im-bp">Kaydet</button></div><textarea id="im-ant" rows="3" class="im-i">${esc(cs.note||'')}</textarea></div>`;
     } else if(m==='weeklyReports'){
       const l=S.weeklyReports.filter(r=>r.status===S.ui.wrTab);
-      o=`<div class="im-fl" style="margin-bottom:12px"><div><h1 class="im-h">Haftalık Raporlar</h1><div class="im-m">Bekleyen → Onaylı → Gönderilen akışı</div></div><button id="im-wrn" class="im-b im-bp">+ Şimdi Oluştur</button></div>
-      <div style="display:flex;gap:8px;margin-bottom:12px"><button data-wt="pending" class="im-p ${S.ui.wrTab==='pending'?'on':''}">Bekleyen</button><button data-wt="approved" class="im-p ${S.ui.wrTab==='approved'?'on':''}">Onaylı</button><button data-wt="sent" class="im-p ${S.ui.wrTab==='sent'?'on':''}">Gönderilen</button></div>`
-      +(l.map(r=>`<div class="im-c im-fl"><div><b>${esc(stu(r.sid).name)}</b> · ${esc(r.week)}<div class="im-m">${esc(r.text)}</div></div><div>${r.status==='pending'?`<button data-wa="approved:${r.id}" class="im-b im-bp">Onayla</button>`:r.status==='approved'?`<button data-wa="sent:${r.id}" class="im-b im-bg">Gönder</button>`:'<span class="im-bdg" style="background:#059669">Gönderildi ✓</span>'}</div></div>`).join('')||'<div class="im-c im-m">Rapor yok.</div>');
+      o=`<div class="im-fl" style="margin-bottom:12px"><div><h1 class="im-h">Haftalık Raporlar</h1><div class="im-m">Bekleyen → Onaylı → Gönderildi işaretli. Bu ekran mesaj göndermez.</div></div><button id="im-wrn" class="im-b im-bp">+ Şimdi Oluştur</button></div>
+      <div style="display:flex;gap:8px;margin-bottom:12px"><button data-wt="pending" class="im-p ${S.ui.wrTab==='pending'?'on':''}">Bekleyen</button><button data-wt="approved" class="im-p ${S.ui.wrTab==='approved'?'on':''}">Onaylı</button><button data-wt="sent" class="im-p ${S.ui.wrTab==='sent'?'on':''}">Gönderildi işaretli</button></div>`
+      +(l.map(r=>`<div class="im-c im-fl"><div><b>${esc(stu(r.sid).name)}</b> · ${esc(r.week)}<div class="im-m">${esc(r.text)}</div></div><div>${r.status==='pending'?`<button data-wa="approved:${r.id}" class="im-b im-bp">Onayla</button>`:r.status==='approved'?`<button data-wa="sent:${r.id}" class="im-b im-bg">Gönderildi olarak işaretle</button>`:'<span class="im-bdg" style="background:#059669">Gönderildi olarak işaretlendi</span>'}</div></div>`).join('')||'<div class="im-c im-m">Rapor yok.</div>');
     } else if(m==='payments'){
       const l=act.filter(s=>(S.ui.payF==='all'||(S.ui.payF==='has'?s.rem>0:s.rem<=0))&&(!S.ui.payQ||s.name.toLowerCase().includes(S.ui.payQ.toLowerCase())));
       o=`<h1 class="im-h" style="margin-bottom:12px">Ödeme Takibi</h1>
@@ -164,7 +164,7 @@
     if(q('im-ans')) q('im-ans').onclick=()=>{stu(S.ui.stu).note=q('im-ant').value;save();toast('Admin notu kaydedildi.');};
     h.querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{S.ui.wrTab=b.dataset.wt;render();});
     if(q('im-wrn')) q('im-wrn').onclick=()=>{const st=stu(S.ui.stu);S.weeklyReports.unshift({id:'wr-'+Date.now(),sid:st.id,week:'Bu Hafta',status:'pending',text:`Konu ilerlemesi %${tPct(st)}, kalan seans ${st.rem}/${st.tot}.`});S.ui.wrTab='pending';save();render();toast('Taslak oluşturuldu.');};
-    h.querySelectorAll('[data-wa]').forEach(b=>b.onclick=()=>{const[st,id]=b.dataset.wa.split(':');const r=S.weeklyReports.find(x=>x.id===id);if(r){r.status=st;save();render();toast(st==='approved'?'Onaylandı.':'Gönderildi.');}});
+    h.querySelectorAll('[data-wa]').forEach(b=>b.onclick=()=>{const[st,id]=b.dataset.wa.split(':');const r=S.weeklyReports.find(x=>x.id===id);if(r){r.status=st;save();render();toast(st==='approved'?'Onaylandı.':'Gönderildi olarak işaretlendi.');}});
     if(q('im-pq')) q('im-pq').oninput=e=>{S.ui.payQ=e.target.value;render();};
     h.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{S.ui.payF=b.dataset.pf;render();});
     h.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{const[a,id]=b.dataset.ps.split(':'),s=stu(id);if(a==='use'||a==='man'){if(s.rem>0)s.rem--;}else if(a==='add4'){s.rem+=4;s.tot=Math.max(4,s.rem);}else if(a==='telafi')s.rem+=1;save();render();toast('Seans güncellendi.');});

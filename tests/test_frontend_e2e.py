@@ -1182,3 +1182,62 @@ def test_pages_are_styled_without_the_tailwind_cdn(frontend_url, name):
                 document.body.appendChild(e); return getComputedStyle(e).display; }""")
             assert display == "none"
             assert f"./tw-{name}.css" in page.request.get(f"{frontend_url}/sw.js").text()
+
+
+def test_panels_do_not_claim_messages_or_notifications_that_never_happen(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        context = browser.new_context(service_workers="block")
+        context.add_init_script(SIGNED_IN)
+        context.add_init_script(
+            "if (!localStorage.getItem('adimplan_coach_panel_v1')) localStorage.setItem('adimplan_coach_panel_v1', JSON.stringify("
+            "{activePage: 'weekly-reports', weeklyReportTab: 'pending', weeklyReports: ["
+            "{id: 'old', studentName: 'Mehmet Demir', week: 'x', summary: 'Otomatik oluşturulan haftalık rapor', status: 'pending'},"
+            "{id: 'keep', studentName: 'Test', week: 'x', summary: 'Kalan taslak', status: 'approved'}]}));"
+        )
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        page.goto(f"{frontend_url}/coach-panel.html", wait_until="load")
+        for selector in ("#notifBellBtn", "#reminderBox", "#generateWeeklyNowBtn", "#quickBulkMsgBtn"):
+            assert page.locator(selector).count() == 0, selector
+        main = page.locator("#mainContent")
+        assert "Mehmet Demir" not in main.inner_text()
+        page.click('[data-wr-tab="approved"]')
+        assert page.inner_text('[data-wr-act="send"]') == "Gönderildi olarak işaretle"
+        assert errors == []
+        browser.close()
+
+
+def test_student_line_chart_shows_every_exam(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        context = browser.new_context(service_workers="block")
+        context.add_init_script(SIGNED_IN.replace("Bireysel Koç", "Öğrenci"))
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        page.goto(f"{frontend_url}/student.html", wait_until="load")
+        points = page.evaluate(
+            """() => {
+              state.generalExams = [60, 80, 100, 105, 110, 118, 130].map((net, i) => ({id: i, name: 'D' + i, net, date: '2026-11-0' + (i + 1)}));
+              setChartType('line');
+              return document.querySelector('#general-chart-box polyline').getAttribute('points')
+                .split(' ').map(p => p.split(',').map(Number));
+            }"""
+        )
+        assert len(points) == 7
+        assert all(0 <= x <= 320 and 0 <= y <= 130 for x, y in points), points
+        ys = [y for _, y in points]
+        assert ys == sorted(ys, reverse=True) and len(set(ys)) == 7, ys
+        assert errors == []
+        browser.close()
+
+
+def test_login_page_has_no_stray_markup_text(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_context(service_workers="block").new_page()
+        page.goto(f"{frontend_url}/login.html", wait_until="load")
+        assert "/html>" not in page.inner_text("body")
+        browser.close()
