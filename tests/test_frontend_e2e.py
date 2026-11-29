@@ -1,6 +1,7 @@
 import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlparse
 import threading
 
 import pytest
@@ -724,7 +725,7 @@ def test_program_page_shows_typed_html_as_text(frontend_url):
         with p.chromium.launch() as browser:
             context = browser.new_context()
             context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda route: route.abort())
-            context.add_init_script("window.tailwind = {};" + SIGNED_IN)
+            context.add_init_script(SIGNED_IN)
             page = context.new_page()
             page.goto(f"{frontend_url}/program.html")
             page.evaluate("openTaskModal(null, null)")
@@ -746,7 +747,6 @@ PANELS = [("student.html", "adimplan_student_state_v1"),
 def _offline_context(browser):
     context = browser.new_context()
     context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda route: route.abort())
-    context.add_init_script("window.tailwind = {};")
     return context
 
 
@@ -1164,3 +1164,21 @@ def test_data_request_page_lists_records_and_sends_request(frontend_url):
             page.once("dialog", lambda d: d.accept())
             page.click("#send")
             page.wait_for_function("calls.some(c => c[0] === 'create_data_request' && c[1].p_type === 'delete')")
+
+
+@pytest.mark.parametrize("name", ["coach-panel", "optical-reader", "parent-report", "pricing", "program", "student"])
+def test_pages_are_styled_without_the_tailwind_cdn(frontend_url, name):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = browser.new_context(service_workers="block")
+            context.add_init_script(SIGNED_IN)
+            context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
+            page = context.new_page()
+            requested = []
+            page.on("request", lambda r: requested.append(r.url))
+            page.goto(f"{frontend_url}/{name}.html")
+            assert "cdn.tailwindcss.com" not in {urlparse(url).hostname for url in requested}
+            display = page.evaluate("""() => { const e = document.createElement('div'); e.className = 'hidden';
+                document.body.appendChild(e); return getComputedStyle(e).display; }""")
+            assert display == "none"
+            assert f"./tw-{name}.css" in page.request.get(f"{frontend_url}/sw.js").text()

@@ -5,13 +5,9 @@
 <script src="./panel-gate.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Adimplan — Haftalık Program</title>
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<script>
-tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } };
-</script>
 <style>
 body { font-family: 'Inter', sans-serif; }
 @page { size: A4 landscape; margin: 10mm; }
@@ -24,6 +20,7 @@ body { background: #fff !important; -webkit-print-color-adjust: exact; print-col
 body.focus-mode #sidebar, body.focus-mode #trial-banner { display: none !important; }
 .drag-over { outline: 2px dashed #10b981; background-color: #ecfdf5 !important; }
 </style>
+  <link rel="stylesheet" href="./tw-program.css">
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 <div id="trial-banner" class="no-print bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center justify-between text-sm">

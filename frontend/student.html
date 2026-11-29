@@ -8,19 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
-          }
-        }
-      }
-    };
-  </script>
   <style>
     body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #0f172a; }
     .breath-circle { transition: transform 1s ease-in-out, background-color 0.6s ease; }
@@ -31,6 +18,7 @@
     .subtab-btn.active { background: #4f46e5; color: #ffffff; }
     .fullscreen-weekly { position: fixed; inset: 0; z-index: 50; background: #ffffff; padding: 1.5rem; overflow: auto; }
   </style>
+  <link rel="stylesheet" href="./tw-student.css">
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row">
   <header class="lg:hidden bg-white border-b px-4 py-3 flex items-center justify-between sticky top-0 z-30">
