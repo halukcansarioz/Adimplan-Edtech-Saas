@@ -31,7 +31,7 @@
 
     var bar = el(
       'div',
-      'position:fixed;bottom:18px;right:18px;z-index:9990;display:flex;flex-direction:column;gap:8px;max-width:340px;background:#0f172a;color:#f8fafc;padding:12px 14px;border-radius:12px;box-shadow:0 10px 25px rgba(15,23,42,0.28);font-family:system-ui,-apple-system,sans-serif;font-size:13px;'
+      'position:static;margin:16px 0;display:flex;flex-direction:column;gap:8px;max-width:340px;background:#0f172a;color:#f8fafc;padding:12px 14px;border-radius:12px;box-shadow:0 10px 25px rgba(15,23,42,0.28);font-family:system-ui,-apple-system,sans-serif;font-size:13px;'
     );
     bar.id = 'adimplanCoachToolsBar';
 
@@ -55,7 +55,7 @@
     bar.appendChild(btnRow);
     bar.appendChild(linkWrap);
     bar.appendChild(statusText);
-    document.body.appendChild(bar);
+    (document.querySelector('main') || document.body).appendChild(bar);
 
     var reminderTimer = null;
 
