@@ -1,0 +1,137 @@
+// Veritabanındaki gerçek kayıtları gösteren panel bölümlerinin (görev, deneme)
+// ortak parçaları. Yetki sunucuda RLS ve sütun izinleriyle sınanır.
+(function () {
+  'use strict';
+
+  var style = document.createElement('style');
+  style.textContent =
+    '.live-card{border:1px solid #c7d2fe;border-radius:16px;background:#fff;padding:14px 16px;color:#0f172a;font-size:14px}' +
+    '.live-card summary{cursor:pointer;font-weight:800}' +
+    '.live-card h2{margin:0;font-size:16px;font-weight:800}' +
+    '.live-card .lt-muted{color:#475569;font-size:13px;margin:8px 0}' +
+    '.live-card .lt-form{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}' +
+    '.live-card .lt-form label,.live-card .lt-filter{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;flex:1 1 160px;min-width:0}' +
+    '.live-card input:not([type=checkbox]),.live-card select{border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-size:14px;background:#fff;width:100%;box-sizing:border-box;font-weight:400}' +
+    '.live-card button{border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;background:#fff;cursor:pointer}' +
+    '.live-card button.lt-primary{background:#4f46e5;border-color:#4f46e5;color:#fff;align-self:flex-end}' +
+    '.live-card button:disabled{opacity:.5;cursor:default}' +
+    '.live-card ul{list-style:none;margin:8px 0 0;padding:0;max-height:320px;overflow-y:auto}' +
+    '.live-card li{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #e2e8f0;padding:10px 0}' +
+    '.live-card li>div,.live-card li>label{flex:1;min-width:0;overflow-wrap:anywhere}' +
+    '.live-card li.lt-done .lt-title{text-decoration:line-through;color:#64748b}' +
+    '.live-card .lt-title{font-weight:700}' +
+    '.live-card input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none}' +
+    '.live-card .lt-chart{display:block;width:100%;max-width:440px;height:auto;margin:6px 0}' +
+    '.live-card .lt-error{color:#b91c1c}';
+  document.head.appendChild(style);
+
+  function el(tag, text, className) {
+    var node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function note(parent, text, isError) {
+    var p = el('p', text, 'lt-muted' + (isError ? ' lt-error' : ''));
+    parent.appendChild(p);
+    return p;
+  }
+
+  function field(form, text, control) {
+    var label = el('label', text);
+    label.appendChild(control);
+    form.appendChild(label);
+    return control;
+  }
+
+  function own(text) {
+    var error = new Error(text);
+    error.own = true;
+    return error;
+  }
+
+  // Sunucu hata metni gösterilmez; yalnızca anlaşılır Türkçe karşılığı.
+  function message(error, feature) {
+    if (error && error.own) return error.message;
+    if (error && error.code === '42501') {
+      return 'Bu işlem için yetkiniz yok veya ' + feature + ' özelliği henüz etkinleştirilmedi.';
+    }
+    return 'İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.';
+  }
+
+  function unwrap(response) {
+    if (response.error) throw response.error;
+    return response.data;
+  }
+
+  function today() {
+    var now = new Date();
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    return now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  }
+
+  function trDate(day) {
+    return day.split('-').reverse().join('.');
+  }
+
+  async function connect(what) {
+    if (localStorage.getItem('ivme_demo') === 'true') {
+      throw own('Demo modunda ' + what + ' gösterilmez.');
+    }
+    var sb = window.AdimplanSync && window.AdimplanSync.getClient();
+    var session = sb && (await sb.auth.getSession()).data.session;
+    if (!session) throw own('Bu bölüm için hesabınızla yeniden giriş yapın.');
+    return { sb: sb, userId: session.user.id };
+  }
+
+  // Koç veya sahip olunan kurum ve o kurumun öğrencileri.
+  async function coachContext(what) {
+    var ctx = await connect(what);
+    var member = unwrap(await ctx.sb.from('memberships').select('tenant_id')
+      .eq('user_id', ctx.userId).in('role', ['owner', 'coach']).limit(1));
+    if (!member.length) throw own('Hesabınız bir kuruma koç veya sahip olarak bağlı değil.');
+    ctx.tenant = member[0].tenant_id;
+    ctx.students = unwrap(await ctx.sb.from('students').select('id,user_id,full_name')
+      .eq('tenant_id', ctx.tenant).order('full_name').limit(1000));
+    return ctx;
+  }
+
+  // Oturumdaki hesabın kendi öğrenci kayıtları. Açıkça süzülür: aynı hesap başka kurumda koç olabilir.
+  async function ownRecordIds(ctx) {
+    return unwrap(await ctx.sb.from('students').select('id').eq('user_id', ctx.userId))
+      .map(function (r) { return r.id; });
+  }
+
+  function noStudents(body) {
+    note(body, 'Kurumunuzda henüz öğrenci yok.');
+    var invite = el('a', 'Öğrenci davet et');
+    invite.href = './davet.html';
+    invite.style.cssText = 'color:#4f46e5;font-weight:700';
+    body.appendChild(invite);
+  }
+
+  function start(root, body, render, feature) {
+    var loading = false;
+    async function load() {
+      if (loading) return;
+      loading = true;
+      try {
+        await render();
+      } catch (error) {
+        body.textContent = '';
+        note(body, message(error, feature), !error.own);
+      } finally {
+        loading = false;
+      }
+    }
+    root.querySelector('[data-live-refresh]').addEventListener('click', load);
+    load();
+  }
+
+  window.AdimplanLive = {
+    el: el, note: note, field: field, own: own, message: message, unwrap: unwrap, today: today,
+    trDate: trDate, connect: connect, coachContext: coachContext, ownRecordIds: ownRecordIds,
+    noStudents: noStudents, start: start
+  };
+})();

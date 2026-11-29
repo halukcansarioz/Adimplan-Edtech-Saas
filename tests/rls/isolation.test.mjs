@@ -73,9 +73,9 @@ const own = { tenant_id: A, student_id: U.studentA };
 const record = (await insert('students', { ...t, user_id: U.studentA, full_name: 'studentA' })).id;
 const subject = (await insert('exam_subjects', { name: 'Test', code: 'TEST-RLS' })).id;
 const topic = (await insert('exam_topics', { subject_id: subject, name: 'Konu' })).id;
-const attempt = (await insert('exam_attempts', { ...own, exam_name: 'D1' })).id;
+const attempt = (await insert('exam_attempts', { tenant_id: A, student_id: record, exam_name: 'D1' })).id;
 await insert('study_tasks', { tenant_id: A, student_id: record, title: 'Görev' });
-await insert('exam_topic_stats', { ...own, attempt_id: attempt, topic_id: topic });
+await insert('exam_topic_stats', { tenant_id: A, student_id: record, attempt_id: attempt, topic_id: topic });
 await insert('pomodoro_sessions', { ...own, duration_minutes: 25 });
 await insert('mistake_vault', { ...own, question_note: 'not' });
 const rows = {};
@@ -342,6 +342,57 @@ await db.exec('set role anon');
 const anonRead = await db.query('select * from public.study_tasks').then(() => null, (e) => e.message);
 await db.exec('reset role');
 check('görev: giriş yapmayan okuyamaz', anonRead?.includes('permission denied'), anonRead);
+
+// 017: deneme netleri. 016'da olduğu gibi gerçek izinler için migration yeniden uygulanır.
+await db.exec(fs.readFileSync(new URL('017_exam_attempts_students.sql', dir), 'utf8'));
+await db.exec(fs.readFileSync(new URL('017_exam_attempts_students.sql', dir), 'utf8'));
+const addExam = `insert into public.exam_attempts (tenant_id, student_id, exam_name, exam_type, exam_date, total_net)
+  values ($1, $2, $3, $4, '2026-11-28', $5) returning *`;
+result = await as(U.coachA, addExam, [A, mine, 'TYT 1', 'TYT', 81.25]);
+const exam = result.rows?.[0];
+check('deneme: koç kendi öğrencisine net girer', Number(exam?.total_net) === 81.25, result);
+result = await as(U.coachA, addExam, [A, other, 'LGS 1', 'LGS', -3.5]);
+const otherExam = result.rows?.[0]?.id;
+check('deneme: hesabı olmayan öğrenciye eksi net girilebilir', Boolean(otherExam), result);
+for (const [who, tenant, student, label] of [[U.studentA, A, mine, 'öğrenci net ekleyemez'],
+  [U.ownerB, A, mine, 'başka kurum ekleyemez'], [U.coachA, A, stranger, 'başka kurumun öğrencisine girilemez'],
+  [U.coachA, B, stranger, 'koç başka kuruma yazamaz'], [U.coachA, A, U.studentA, 'profil kimliği kabul edilmez']]) {
+  result = await as(who, addExam, [tenant, student, 'x', 'TYT', 1]);
+  check(`deneme: ${label}`, Boolean(result.error), result);
+}
+for (const [name, type, net, label] of [['  ', 'TYT', 1, 'boş ad'], ['x'.repeat(121), 'TYT', 1, 'uzun ad'],
+  ['x', 'SAT', 1, 'bilinmeyen tür'], ['x', 'TYT', 201, 'çok yüksek net'], ['x', 'TYT', -101, 'çok düşük net'],
+  ['x', 'TYT', 'NaN', 'sayı olmayan net']]) {
+  result = await as(U.coachA, addExam, [A, mine, name, type, net]);
+  check(`deneme: ${label} reddedilir`, Boolean(result.error), result);
+}
+const seenExam = 'select id from public.exam_attempts where id = $1';
+result = await as(U.studentA, seenExam, [exam.id]);
+check('deneme: öğrenci kendi netini görür', result.rows?.length === 1, result);
+for (const [who, id, label] of [[U.studentA, otherExam, 'aynı kurumdaki başka öğrencinin neti'],
+  [U.studentB, exam.id, 'başka kurumun öğrencisi'], [U.ownerB, exam.id, 'başka kurum sahibi']]) {
+  result = await as(who, seenExam, [id]);
+  check(`deneme: ${label} görünmez`, result.rows?.length === 0, result);
+}
+for (const who of [U.studentA, U.coachA]) {
+  result = await as(who, 'update public.exam_attempts set total_net = 100 where id = $1', [exam.id]);
+  check('deneme: net güncelleme yetkisi yok', result.error?.includes('permission denied'), result);
+}
+for (const who of [U.studentA, U.ownerB]) {
+  await as(who, 'delete from public.exam_attempts where id = $1', [exam.id]);
+  check('deneme: öğrenci ve başka kurum silemez', Boolean(await one(seenExam, [exam.id])));
+}
+result = await as(U.coachA, 'delete from public.exam_attempts where id = $1', [exam.id]);
+check('deneme: koç siler', !result.error && !(await one(seenExam, [exam.id])), result);
+for (const sql of ['truncate public.exam_attempts', 'select * from public.exam_topic_stats',
+  'select * from public.student_topic_heatmap']) {
+  result = await as(U.coachA, sql);
+  check(`deneme: yetki yok (${sql})`, result.error?.includes('permission denied'), result);
+}
+await db.exec('set role anon');
+const anonExam = await db.query('select * from public.exam_attempts').then(() => null, (e) => e.message);
+await db.exec('reset role');
+check('deneme: giriş yapmayan okuyamaz', anonExam?.includes('permission denied'), anonExam);
 
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);
