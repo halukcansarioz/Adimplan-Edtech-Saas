@@ -7,74 +7,24 @@
   var root = document.getElementById('liveTasks');
   if (!root) return;
   var mode = root.getAttribute('data-mode');
-  var body = root.querySelector('[data-tasks-body]');
+  var body = root.querySelector('[data-live-body]');
   var TYPES = ['Konu', 'Soru Çözümü', 'Deneme', 'Tekrar'];
   var COLUMNS = 'id,student_id,title,task_type,meta,due_date,status,created_at';
 
-  var style = document.createElement('style');
-  style.textContent =
-    '#liveTasks{border:1px solid #c7d2fe;border-radius:16px;background:#fff;padding:14px 16px;color:#0f172a;font-size:14px}' +
-    '#liveTasks summary{cursor:pointer;font-weight:800}' +
-    '#liveTasks h2{margin:0;font-size:16px;font-weight:800}' +
-    '#liveTasks .lt-muted{color:#475569;font-size:13px;margin:8px 0}' +
-    '#liveTasks .lt-form{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}' +
-    '#liveTasks .lt-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;flex:1 1 160px;min-width:0}' +
-    '#liveTasks input:not([type=checkbox]),#liveTasks select{border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-size:14px;background:#fff;width:100%;box-sizing:border-box;font-weight:400}' +
-    '#liveTasks button{border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;background:#fff;cursor:pointer}' +
-    '#liveTasks button.lt-primary{background:#4f46e5;border-color:#4f46e5;color:#fff;align-self:flex-end}' +
-    '#liveTasks button:disabled{opacity:.5;cursor:default}' +
-    '#liveTasks ul{list-style:none;margin:8px 0 0;padding:0;max-height:320px;overflow-y:auto}' +
-    '#liveTasks li{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #e2e8f0;padding:10px 0}' +
-    '#liveTasks li>div,#liveTasks li>label{flex:1;min-width:0;overflow-wrap:anywhere}' +
-    '#liveTasks li.lt-done .lt-title{text-decoration:line-through;color:#64748b}' +
-    '#liveTasks .lt-title{font-weight:700}' +
-    '#liveTasks input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none}' +
-    '#liveTasks .lt-error{color:#b91c1c}';
-  document.head.appendChild(style);
-
-  function el(tag, text, className) {
-    var node = document.createElement(tag);
-    if (text) node.textContent = text;
-    if (className) node.className = className;
-    return node;
-  }
-
-  function note(parent, text, isError) {
-    var p = el('p', text, 'lt-muted' + (isError ? ' lt-error' : ''));
-    parent.appendChild(p);
-    return p;
-  }
-
-  // Sunucu hata metni gösterilmez; yalnızca anlaşılır Türkçe karşılığı.
-  function message(error) {
-    if (error && error.own) return error.message;
-    if (error && error.code === '42501') return 'Bu işlem için yetkiniz yok veya görev özelliği henüz etkinleştirilmedi.';
-    return 'İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.';
-  }
-
-  function own(text) {
-    var error = new Error(text);
-    error.own = true;
-    return error;
-  }
-
-  function unwrap(response) {
-    if (response.error) throw response.error;
-    return response.data;
-  }
+  var live = window.AdimplanLive;
+  var el = live.el, note = live.note, own = live.own, unwrap = live.unwrap,
+    connect = live.connect, coachContext = live.coachContext, field = live.field, message = live.message;
 
   function describe(task) {
     var parts = [task.task_type];
-    if (task.due_date) parts.push('Son gün: ' + task.due_date.split('-').reverse().join('.'));
+    if (task.due_date) parts.push('Son gün: ' + live.trDate(task.due_date));
     if (task.meta) parts.push(task.meta);
     return parts.join(' · ');
   }
 
   function isLate(task) {
     if (!task.due_date || task.status === 'completed') return false;
-    var now = new Date();
-    var pad = function (n) { return String(n).padStart(2, '0'); };
-    return task.due_date < now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+    return task.due_date < live.today();
   }
 
   function taskText(parent, task) {
@@ -88,28 +38,17 @@
     parent.appendChild(info);
   }
 
-  async function connect() {
-    if (localStorage.getItem('ivme_demo') === 'true') {
-      throw own('Demo modunda gerçek görevler gösterilmez.');
-    }
-    var sb = window.AdimplanSync && window.AdimplanSync.getClient();
-    var session = sb && (await sb.auth.getSession()).data.session;
-    if (!session) throw own('Gerçek görevler için hesabınızla yeniden giriş yapın.');
-    return { sb: sb, userId: session.user.id };
-  }
-
   // ---------- Öğrenci ----------
   async function showStudent() {
-    var ctx = await connect();
-    // Kendi öğrenci kayıtları açıkça süzülür: aynı hesap başka kurumda koç olabilir.
-    var records = unwrap(await ctx.sb.from('students').select('id').eq('user_id', ctx.userId));
+    var ctx = await connect('gerçek görevler');
+    var records = await live.ownRecordIds(ctx);
     body.textContent = '';
     if (!records.length) {
       note(body, 'Hesabınız henüz bir koça bağlı değil. Koçunuzdan davet bağlantısı isteyin.');
       return;
     }
     var tasks = unwrap(await ctx.sb.from('study_tasks').select(COLUMNS)
-      .in('student_id', records.map(function (r) { return r.id; }))
+      .in('student_id', records)
       .order('created_at', { ascending: false }).limit(200));
     // Önce bekleyenler (yakın tarihli üstte), sonra tamamlananlar.
     tasks.sort(function (a, b) {
@@ -146,7 +85,7 @@
           count();
         } catch (error) {
           box.checked = task.status === 'completed';
-          status.textContent = 'Kaydedilemedi. ' + message(error);
+          status.textContent = 'Kaydedilemedi. ' + message(error, 'görev');
         } finally {
           box.disabled = false;
         }
@@ -161,28 +100,13 @@
   // ---------- Koç ----------
   var selected = '';
 
-  function field(form, text, control) {
-    var label = el('label', text);
-    label.appendChild(control);
-    form.appendChild(label);
-    return control;
-  }
-
   async function showCoach() {
-    var ctx = await connect();
-    var member = unwrap(await ctx.sb.from('memberships').select('tenant_id')
-      .eq('user_id', ctx.userId).in('role', ['owner', 'coach']).limit(1));
-    if (!member.length) throw own('Hesabınız bir kuruma koç veya sahip olarak bağlı değil.');
-    var tenant = member[0].tenant_id;
-    var students = unwrap(await ctx.sb.from('students').select('id,user_id,full_name')
-      .eq('tenant_id', tenant).order('full_name').limit(1000));
+    var ctx = await coachContext('gerçek görevler');
+    var tenant = ctx.tenant;
+    var students = ctx.students;
     body.textContent = '';
     if (!students.length) {
-      note(body, 'Kurumunuzda henüz öğrenci yok.');
-      var invite = el('a', 'Öğrenci davet et');
-      invite.href = './davet.html';
-      invite.style.cssText = 'color:#4f46e5;font-weight:700';
-      body.appendChild(invite);
+      live.noStudents(body);
       return;
     }
     if (!students.some(function (s) { return s.id === selected; })) selected = students[0].id;
@@ -257,7 +181,7 @@
               await loadTasks();
             } catch (error) {
               remove.disabled = false;
-              say('Silinemedi. ' + message(error), true);
+              say('Silinemedi. ' + message(error, 'görev'), true);
             }
           });
           item.appendChild(text);
@@ -265,7 +189,7 @@
           list.appendChild(item);
         });
       } catch (error) {
-        if (current === request) say(message(error), true);
+        if (current === request) say(message(error, 'görev'), true);
       }
     }
 
@@ -294,7 +218,7 @@
         say('Görev kaydedildi.');
         await loadTasks();
       } catch (error) {
-        say('Kaydedilemedi. ' + message(error), true);
+        say('Kaydedilemedi. ' + message(error, 'görev'), true);
       } finally {
         submit.disabled = false;
       }
@@ -302,20 +226,5 @@
     await loadTasks();
   }
 
-  var loading = false;
-  async function load() {
-    if (loading) return;
-    loading = true;
-    try {
-      await (mode === 'coach' ? showCoach() : showStudent());
-    } catch (error) {
-      body.textContent = '';
-      note(body, message(error), !error.own);
-    } finally {
-      loading = false;
-    }
-  }
-
-  root.querySelector('[data-tasks-refresh]').addEventListener('click', load);
-  load();
+  live.start(root, body, function () { return mode === 'coach' ? showCoach() : showStudent(); }, 'görev');
 })();

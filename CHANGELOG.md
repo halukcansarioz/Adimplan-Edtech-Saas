@@ -1,6 +1,13 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [v2.5.0]
+### Yenilikler
+- **Gerçek deneme netleri:** Koç, "Deneme Netleri" bölümünden TYT, AYT, LGS veya diğer deneme neti girer ve siler; öğrenci "Deneme Netlerim" bölümünde tür bazında liste, değişim ve grafik görür. `017_exam_attempts_students.sql` gerekir.
+- Görev ve deneme bölümlerinin ortak kodu `live-common.js` dosyasında. PWA `adimplan-pwa-v45`.
+### Güvenlik
+- Deneme tablosu hesabı olmayan öğrencileri de kabul eder (`students` kaydına bağlı). Yalnızca gerekli izinler verilir; öğrenci kendi netini yalnızca okur. Metin, tür, net ve tarih sınırları eklendi.
+
 ## [v2.4.0]
 ### Yenilikler
 - **Gerçek görevler:** Koç, koç panelindeki "Öğrenci Görevleri" bölümünden görev atar ve siler; öğrenci "Koçumun Görevleri" bölümünde görür ve tamamlar. `016_study_task_grants.sql` gerekir.

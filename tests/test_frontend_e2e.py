@@ -1462,3 +1462,110 @@ def test_pending_redirect_wins_over_the_panel_route(frontend_url):
         page.click('#loginForm button[type="submit"]')
         page.wait_for_url("**/verilerim.html")
         browser.close()
+
+
+def _exam(exam_id, student_id, name, net, day, exam_type="TYT"):
+    return {"id": exam_id, "tenant_id": "ten", "student_id": student_id, "exam_name": name,
+            "exam_type": exam_type, "exam_date": day, "total_net": net}
+
+
+def test_coach_adds_and_deletes_real_exam_nets(frontend_url):
+    db = dict(COACH_DB, exam_attempts=[
+        _exam("e1", "s1", "<img src=x onerror=window.__xss=1>", "61.50", "2026-10-01"),
+        _exam("e9", "s2", "Bora denemesi", 40, "2026-10-02"),
+    ])
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.click("#liveExams > summary")
+        section = page.locator("#liveExams")
+        section.locator("li", has_text="onerror").wait_for()
+        assert page.evaluate("window.__xss") is None
+        assert "Bora denemesi" not in section.inner_text()
+        # Tek denemede çizgi grafik çizilmez.
+        assert section.locator("svg").count() == 0
+        page.fill('#liveExams [name="name"]', "  Kasım denemesi ")
+        page.fill('#liveExams [name="date"]', "2026-11-15")
+        page.fill('#liveExams [name="net"]', "72.25")
+        page.click("#liveExams .lt-primary")
+        section.locator("li", has_text="Kasım denemesi").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.op === 'insert')")
+        # Yalnızca 017'nin izin verdiği sütunlar gönderilir.
+        assert sent == [{"table": "exam_attempts", "op": "insert", "filters": [], "payload": {
+            "tenant_id": "ten", "student_id": "s1", "exam_name": "Kasım denemesi",
+            "exam_type": "TYT", "exam_date": "2026-11-15", "total_net": 72.25}}]
+        assert "Son net: 72,25 (önceki denemeye göre +10,75)" in section.inner_text()
+        assert section.locator("svg circle").count() == 2
+        assert section.locator("li").first.inner_text().startswith("Kasım denemesi")
+        page.once("dialog", lambda d: d.accept())
+        section.get_by_role("button", name="Sil: Kasım denemesi").click()
+        section.locator("li", has_text="Kasım denemesi").wait_for(state="detached")
+        page.select_option('#liveExams [name="student"]', "s2")
+        section.locator("li", has_text="Bora denemesi").wait_for()
+        assert errors == []
+        browser.close()
+
+
+@pytest.mark.parametrize("net", ["", "250", "-101"])
+def test_coach_cannot_send_invalid_exam_net(frontend_url, net):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", COACH_DB, "Bireysel Koç")
+        page.click("#liveExams > summary")
+        page.fill('#liveExams [name="name"]', "Deneme")
+        page.fill('#liveExams [name="net"]', net)
+        page.click("#liveExams .lt-primary")
+        page.wait_for_timeout(300)
+        assert page.evaluate("window.__calls.filter(c => c.op === 'insert')") == []
+        assert errors == []
+        browser.close()
+
+
+def test_coach_sees_clear_message_when_exams_are_not_enabled(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", COACH_DB, "Bireysel Koç")
+        page.click("#liveExams > summary")
+        page.locator("#liveExams", has_text="henüz deneme neti girilmedi").wait_for()
+        page.evaluate("window.__fail = {table: 'exam_attempts', op: 'insert', response: "
+                      "{data: null, error: {code: '42501', message: 'permission denied for table exam_attempts'}}}")
+        page.fill('#liveExams [name="name"]', "Deneme 1")
+        page.fill('#liveExams [name="net"]', "50")
+        page.click("#liveExams .lt-primary")
+        page.locator("#liveExams [role=status]", has_text="Kaydedilemedi").wait_for()
+        text = page.inner_text("#liveExams")
+        assert "deneme özelliği henüz etkinleştirilmedi" in text and "permission denied" not in text
+        assert page.input_value('#liveExams [name="net"]') == "50"
+        assert errors == []
+        browser.close()
+
+
+@pytest.mark.parametrize("viewport", [{"width": 1280, "height": 900}, {"width": 390, "height": 844}])
+def test_student_sees_only_own_exam_nets_by_type(frontend_url, viewport):
+    db = {
+        "students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}],
+        "exam_attempts": [
+            _exam("e1", "s1", "TYT Ekim", "60.00", "2026-10-01"),
+            _exam("e2", "s1", "TYT Kasım " + "u" * 90, "55.50", "2026-11-01"),
+            _exam("e3", "s1", "AYT ilk", 30, "2026-09-01", "AYT"),
+            _exam("e9", "s9", "Başkasının denemesi", 90, "2026-11-20"),
+        ],
+    }
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci", viewport)
+        section = page.locator("#liveExams")
+        section.locator("li", has_text="TYT Ekim").wait_for()
+        text = section.inner_text()
+        # En yeni denemenin türü seçili gelir; türler birbirine karışmaz.
+        assert "Son net: 55,5 (önceki denemeye göre -4,5)" in text
+        assert "Başkasının denemesi" not in text and "AYT ilk" not in text
+        assert section.locator("svg circle").count() == 2
+        assert section.get_by_role("button", name="Sil").count() == 0
+        _assert_no_overflow(page)
+        page.select_option('#liveExams [name="filter"]', "AYT")
+        section.locator("li", has_text="AYT ilk").wait_for()
+        assert "TYT Ekim" not in section.inner_text() and section.locator("svg").count() == 0
+        assert page.evaluate("window.__calls.filter(c => c.table === 'exam_attempts' && c.op !== 'select')") == []
+        assert errors == []
+        browser.close()
