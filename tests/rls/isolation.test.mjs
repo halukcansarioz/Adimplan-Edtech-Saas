@@ -231,5 +231,55 @@ check('yedek: hesap başına en fazla 5 anahtar', result.error?.includes('too_ma
 result = await push('coachA', key(5));
 check('yedek: sınırda mevcut anahtar güncellenir', !result.error, result);
 
+// KVKK kayıtları (015): herkes yalnızca kendininkini görür; talepleri platform yöneticisi sonuçlandırır.
+async function asAdmin(sql, params = []) {
+  await db.query("select set_config('request.jwt.claims', $1, false)",
+    [JSON.stringify({ sub: U.ownerB, role: 'authenticated', app_metadata: { platform_admin: true } })]);
+  await db.exec('set role authenticated');
+  try { return { rows: (await db.query(sql, params)).rows }; } catch (e) { return { error: e.message }; }
+  finally { await db.exec('reset role'); }
+}
+for (const fn of ['record_consent(text, timestamptz)', 'create_data_request(text, text)', 'list_data_requests()',
+  'resolve_data_request(uuid, text, text)', 'my_consents()', 'my_data_requests()', 'cancel_data_request(uuid)']) {
+  const row = await one("select has_function_privilege('anon', $1, 'execute') as allowed", [`public.${fn}`]);
+  check(`kvkk: giriş yapmayan ${fn} çağıramaz`, row.allowed === false);
+}
+for (let i = 0; i < 2; i++) await as(U.peerA, "select public.record_consent('v1', now() + interval '1 day')");
+result = await as(U.peerA, 'select * from public.my_consents()');
+check('kvkk: aynı sürüm bir kez kaydedilir', result.rows?.length === 1, result);
+check('kvkk: gelecekteki onay zamanı yok sayılır',
+  (await one('select claimed_accepted_at as t from public.consent_records where user_id = $1', [U.peerA])).t === null);
+result = await as(U.ownerA, 'select * from public.my_consents()');
+check('kvkk: başkasının onayı görünmez', result.rows?.length === 0, result);
+for (const table of ['consent_records', 'data_requests']) {
+  await db.exec(`revoke all on public.${table} from authenticated`);
+  result = await as(U.ownerA, `select * from public.${table}`);
+  check(`kvkk: ${table} doğrudan okunamaz`, result.error?.includes('permission denied'), result);
+}
+await as(U.peerA, "select public.create_data_request('delete', 'silin')");
+result = await as(U.peerA, "select public.create_data_request('delete')");
+check('kvkk: aynı türde ikinci bekleyen talep olmaz', result.error?.includes('already_pending'), result);
+const requestId = (await as(U.peerA, 'select id from public.my_data_requests()')).rows[0].id;
+result = await as(U.ownerA, 'select * from public.my_data_requests()');
+check('kvkk: başkasının talebi görünmez', result.rows?.length === 0, result);
+result = await as(U.ownerA, 'select public.cancel_data_request($1)', [requestId]);
+check('kvkk: başkasının talebi iptal edilemez', result.error?.includes('not_allowed'), result);
+for (const sql of ['select * from public.list_data_requests()',
+  `select public.resolve_data_request('${requestId}', 'completed')`]) {
+  result = await as(U.ownerA, sql);
+  check('kvkk: kurum sahibi platform yöneticisi değildir', result.error?.includes('not_allowed'), result);
+}
+result = await asAdmin('select * from public.list_data_requests()');
+check('kvkk: platform yöneticisi bekleyen talebi görür', result.rows?.[0]?.email === 'peerA@t.com', result);
+result = await asAdmin("select public.resolve_data_request($1, 'rejected', ' ')", [requestId]);
+check('kvkk: ret gerekçesiz olmaz', result.error?.includes('note_required'), result);
+await db.query('delete from auth.users where id = $1', [U.peerA]);
+const kept = await one('select user_id, status from public.data_requests where id = $1', [requestId]);
+check('kvkk: hesap silinince talep kaydı kimliksiz kalır', kept?.user_id === null, kept);
+result = await asAdmin("select public.resolve_data_request($1, 'completed')", [requestId]);
+check('kvkk: silinen hesabın talebi sonuçlandırılır', !result.error, result);
+check('kvkk: tamamlanan silme talebinde açıklama temizlenir',
+  (await one('select details from public.data_requests where id = $1', [requestId])).details === null);
+
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);
