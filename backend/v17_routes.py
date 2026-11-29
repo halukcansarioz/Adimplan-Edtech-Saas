@@ -91,7 +91,7 @@ def _fetch_ledger_from_supabase(student_id: str) -> Optional[Dict[str, object]]:
         return None
     total_added = sum(int(row["delta_sessions"]) for row in data if int(row["delta_sessions"]) > 0)
     total_used = sum(-int(row["delta_sessions"]) for row in data if int(row["delta_sessions"]) < 0)
-    coach_id = str(data[-1].get("coach_id", ""))
+    coach_id = str(data[-1].get("coach_id", "system"))
     return {"coach_id": coach_id, "total_added": total_added, "total_used": total_used}
 
 
@@ -230,15 +230,9 @@ def weekly_parent_report(payload: WeeklyParentReportRequest) -> WeeklyParentRepo
     dependencies=[Depends(_require_staff_if_configured)],
 )
 def record_session_ledger(payload: SessionLedgerRequest) -> SessionLedgerResponse:
-    added = sum(e.delta_sessions for e in payload.entries if e.delta_sessions > 0)
-    used = sum(-e.delta_sessions for e in payload.entries if e.delta_sessions < 0)
+    total_added = sum(e.delta_sessions for e in payload.entries if e.delta_sessions > 0)
+    total_used = sum(-e.delta_sessions for e in payload.entries if e.delta_sessions < 0)
 
-    existing = _SESSION_LEDGER_STORE.get(
-        payload.student_id,
-        {"coach_id": payload.coach_id, "total_added": 0, "total_used": 0},
-    )
-    total_added = int(existing["total_added"]) + added
-    total_used = int(existing["total_used"]) + used
     _SESSION_LEDGER_STORE[payload.student_id] = {
         "coach_id": payload.coach_id,
         "total_added": total_added,
@@ -278,7 +272,7 @@ def get_session_ledger(student_id: str) -> SessionLedgerResponse:
 
     if record is None:
         return SessionLedgerResponse(
-            coach_id="",
+            coach_id="system",
             student_id=student_id,
             total_added=0,
             total_used=0,
@@ -320,3 +314,18 @@ def dispatch_approved_reports(request: Request) -> DispatchApprovedResponse:
         dispatched_count=0,
         message="Approved weekly parent reports dispatched.",
     )
+
+
+@router.get("/system/capabilities")
+def get_system_capabilities() -> dict:
+    return {
+        "optical_parser_configured": bool(os.getenv("ANTHROPIC_API_KEY")),
+        "supabase_configured": bool(os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_ANON_KEY")),
+        "version": "2.0.0",
+        "features": [
+            "ai_study_planner",
+            "weekly_parent_reports",
+            "session_ledger",
+            "optical_omr_parsing",
+        ],
+    }
