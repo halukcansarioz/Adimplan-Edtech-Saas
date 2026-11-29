@@ -2,6 +2,15 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [v2.2.0]
+
+### Yenilikler ve İyileştirmeler
+- **Veli E-posta Gönderici (PR #67):** Haftalık onaylanmış veli raporlarının e-posta ile gönderimi eklendi.
+- **Ana Sayfa Görsel Düzeltmeleri (PR #68):** Ana sayfa düzeni ve görsel tutarlılık iyileştirmeleri yapıldı.
+- **Süper Admin Tam Metin CMS (PR #69):** Süper Admin paneline tam metin içerik yönetim sistemi (CMS) desteği eklendi.
+- **Supabase Bulut CMS (PR #70):** 010_site_settings_cms.sql migrasyonu, cms-cloud.js entegrasyonu ve adimplan-pwa-v40 servis çalışanı güncellemesi eklendi.
+- **Yetki/Kalıcılık ve Pazar 15:00 Cron (PR #71):** v17_routes.py yetki/kalıcılık iyileştirmeleri, get_system_capabilities() uyumluluğu ve her Pazar 12:00 UTC (15:00 TR) çalışan weekly-parent-reports.yml iş akışı eklendi.
+- 
 ## [v2.1.1]
 
 ### Güvenlik ve Altyapı
