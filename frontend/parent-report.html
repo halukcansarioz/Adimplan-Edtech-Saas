@@ -32,6 +32,19 @@
         border: 1px solid #cbd5e1 !important;
       }
     }
+    .email-send-box { margin-top: 1rem; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; background-color: #f8fafc; }
+    .email-send-title { font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: #334155; margin-bottom: 0.5rem; }
+    .email-send-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .email-send-input { flex: 1 1 0%; min-width: 220px; border-radius: 0.5rem; border: 1px solid #cbd5e1; background-color: #ffffff; padding: 0.5rem 0.75rem; font-size: 0.875rem; line-height: 1.25rem; color: #1e293b; outline-style: none; }
+    .email-send-input:focus { border-color: #4f46e5; }
+    .email-send-btn { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.5rem 1rem; border-radius: 0.5rem; background-color: #4f46e5; color: #ffffff; font-size: 0.75rem; line-height: 1rem; font-weight: 600; border: none; cursor: pointer; }
+    .email-send-btn:hover { background-color: #4338ca; }
+    .email-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .email-send-status { font-size: 0.75rem; line-height: 1rem; font-weight: 500; color: #475569; }
+    .email-send-status.is-success { color: #047857; }
+    .email-send-status.is-warn { color: #b45309; }
+    .email-send-status.is-error { color: #e11d48; }
+    .email-send-desc { font-size: 0.75rem; line-height: 1rem; color: #64748b; margin: 0 0 0.5rem 0; }
   </style>
   <link rel="stylesheet" href="./tw-parent-report.css">
 </head>
@@ -102,6 +115,17 @@
         </div>
       </div>
     </section>
+
+<!-- Veliye E-posta Gönder -->
+<section class="no-print email-send-box" aria-label="Veliye E-posta Gönder">
+      <h2 class="email-send-title">Veliye E-posta Gönder</h2>
+      <p class="email-send-desc">Haftalık raporu doğrudan velinin e-posta adresine gönderin.</p>
+      <div class="email-send-row">
+        <input id="parentEmailInput" type="email" autocomplete="off" placeholder="veli@ornek.com" class="email-send-input" />
+        <button id="sendParentEmailBtn" type="button" class="email-send-btn">Veliye E-posta Gönder</button>
+      </div>
+      <p id="emailSendStatus" class="email-send-status" role="status" aria-live="polite"></p>
+</section>
 
     <p id="sampleBanner" class="hidden rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-900 text-sm font-bold px-4 py-3">
       ÖRNEK RAPOR · Buradaki isim ve sayılar gerçek bir öğrenciye ait değildir.
@@ -495,6 +519,116 @@
           renderReport();
         });
       });
+
+  const parentEmailInput = document.getElementById('parentEmailInput');
+  const sendParentEmailBtn = document.getElementById('sendParentEmailBtn');
+  const emailSendStatus = document.getElementById('emailSendStatus');
+
+  function setEmailStatus(msg, tone) {
+    if (!emailSendStatus) return;
+    emailSendStatus.textContent = msg;
+    if (tone === 'success') {
+        emailSendStatus.className = 'email-send-status is-success';
+      } else if (tone === 'warn') {
+        emailSendStatus.className = 'email-send-status is-warn';
+      } else if (tone === 'error') {
+        emailSendStatus.className = 'email-send-status is-error';
+      } else {
+        emailSendStatus.className = 'email-send-status';
+    }
+  }
+
+  function getSupabaseAccessToken() {
+    try {
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i);
+        if (key && /^sb-.*-auth-token$/.test(key)) {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          const token = (parsed && parsed.access_token) || (parsed && parsed.currentSession && parsed.currentSession.access_token) || '';
+          if (token) return token;
+        }
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function buildReportText() {
+    const pct = computeCompletionPct();
+    const questions = questionTotal();
+    return [
+      isSample ? 'ÖRNEK RAPOR (gerçek öğrenci verisi değildir)' : null,
+      'Merhaba, ' + (state.student || 'öğrencimiz') + ' için ' + (state.week ? state.week + ' ' : '') + 'Adımplan Gelişim Özeti:',
+      state.exam ? '• Sınav Alanı: ' + state.exam : null,
+      pct === null ? null : '• Görev Tamamlama: ' + state.done + '/' + state.total + ' (%' + pct + ')',
+      questions === null ? null : '• Çözülen Soru: ' + questions + (breakdownText() ? ' (' + breakdownText() + ')' : ''),
+      state.pomodoro === null ? null : '• Odak Süresi: ' + state.pomodoro + ' dk',
+      state.net ? '• Son Deneme Neti: ' + state.net + ' Net' : null,
+      state.streak === null ? null : '• Çalışma Serisi: ' + state.streak + ' Gün',
+      state.note ? '• Koç Notu: ' + state.note : null,
+      'Detaylı rapor: ' + buildShareUrl()
+    ].filter(Boolean).join('\n');
+  }
+
+  if (sendParentEmailBtn) {
+    sendParentEmailBtn.addEventListener('click', async function () {
+      let apiBase = '';
+      try {
+        apiBase = (localStorage.getItem('ivme_api_url') || '').trim().replace(/\/+$/, '');
+      } catch (e) {}
+      if (!apiBase) {
+        setEmailStatus("Önce Yönetici Paneli'nden (/admin.html) Backend API adresini kaydedin.", 'error');
+        return;
+      }
+
+      const parentEmail = parentEmailInput ? parentEmailInput.value.trim() : '';
+      if (!parentEmail || (parentEmailInput && !parentEmailInput.checkValidity())) {
+        setEmailStatus('Lütfen geçerli bir veli e-posta adresi girin.', 'error');
+        return;
+      }
+
+      const headers = { 'Content-Type': 'application/json' };
+      const token = getSupabaseAccessToken();
+      if (token) {
+        headers['Authorization'] = 'Bearer ' + token;
+      } else {
+        headers['X-User-Role'] = 'coach';
+      }
+
+      sendParentEmailBtn.disabled = true;
+      setEmailStatus('E-posta gönderiliyor...', 'info');
+
+      try {
+        const res = await fetch(apiBase + '/api/notify/parent-email', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({
+            parent_email: parentEmail,
+            student_name: state.student || 'öğrencimiz',
+            report_text: buildReportText()
+          })
+        });
+        const data = await res.json().catch(function () { return {}; });
+        if (res.status === 401 || res.status === 403) {
+          setEmailStatus('Giriş veya yetki doğrulaması başarısız (' + res.status + '). Lütfen koç veya yönetici hesabıyla giriş yapın.', 'error');
+          return;
+        }
+        if (data && data.status === 'sent') {
+          setEmailStatus('Veli raporu e-posta ile başarıyla gönderildi.', 'success');
+        } else if (data && data.status === 'dry_run') {
+          setEmailStatus('Test modu (dry-run): E-posta simüle edildi, gerçek gönderim yapılmadı.', 'warn');
+        } else {
+          const serverMsg = (data && (data.detail || data.message || data.error)) || ('Sunucu yanıtı: HTTP ' + res.status);
+          setEmailStatus(String(serverMsg), res.ok ? 'info' : 'error');
+        }
+      } catch (err) {
+        setEmailStatus('E-posta gönderilemedi: ' + (err && err.message ? err.message : 'Bağlantı hatası'), 'error');
+      } finally {
+        sendParentEmailBtn.disabled = false;
+      }
+    });
+  }
 
       syncInputs();
       renderReport();
