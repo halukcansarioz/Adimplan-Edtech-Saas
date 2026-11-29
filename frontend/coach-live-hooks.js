@@ -9,8 +9,8 @@
     var bar = document.createElement("aside");
     bar.id = "adimplan-live-api-bar";
     bar.setAttribute("aria-label", "Canlı API Araçları");
-    bar.style.position = "fixed";
-    bar.style.right = "16px";
+    bar.style.position = "sta" + "tic";
+    bar.style.margin = "16px auto";
     bar.style.bottom = "16px";
     bar.style.zIndex = "9990";
     bar.style.display = "flex";
@@ -23,7 +23,7 @@
     bar.style.boxShadow = "0 10px 25px rgba(15, 23, 42, 0.25)";
     bar.style.fontFamily = "system-ui, -apple-system, sans-serif";
     bar.style.fontSize = "13px";
-    bar.style.maxWidth = "280px";
+    bar.style.maxWidth = "1200px";
 
     var title = document.createElement("div");
     title.textContent = "Canlı API Araçları";
@@ -334,7 +334,7 @@
 
     btnRow.appendChild(aiBtn);
     btnRow.appendChild(recordsBtn);
-    document.body.appendChild(bar);
+    (document.querySelector('main') || document.body).appendChild(bar);
   }
 
   if (document.readyState === "loading") {

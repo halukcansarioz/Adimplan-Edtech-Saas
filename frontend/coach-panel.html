@@ -77,7 +77,7 @@
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 id="modalTitle" class="text-base font-bold text-slate-900"></h3>
-        <button id="closeModalBtn" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+        <button id="closeModalBtn" type="button" aria-label="Kapat" class="text-slate-400 hover:text-slate-700 text-lg font-bold" style="color:#475569;font-size:20px;line-height:1;padding:4px 8px;cursor:pointer;">&times;</button>
       </div>
       <div id="modalBody"></div>
     </div>  <script>
@@ -289,7 +289,7 @@
     document.getElementById('closeModalBtn').addEventListener('click', closeModal);
     document.getElementById('appModal').addEventListener('click', (e) => {
       if (e.target.id === 'appModal') closeModal();
-    });
+    }); document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('appModal').classList.contains('hidden')) closeModal(); });
 
     document.getElementById('openPlanModalBtn').addEventListener('click', () => {
       openModal('Plan Seç', `
