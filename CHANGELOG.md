@@ -1,6 +1,15 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [v2.4.0]
+### Yenilikler
+- **Gerçek görevler:** Koç, koç panelindeki "Öğrenci Görevleri" bölümünden görev atar ve siler; öğrenci "Koçumun Görevleri" bölümünde görür ve tamamlar. `016_study_task_grants.sql` gerekir.
+- Girişten sonra kuruma bağlı öğrenci öğrenci paneline, koç ve kurum sahibi koç paneline gider. İki panelde ana uygulama ve "Verilerim" bağlantıları var.
+### Düzeltmeler
+- Koç panelindeki "Çıkış" artık oturumu kapatır; öğrenci paneline çıkış düğmesi eklendi. PWA `adimplan-pwa-v44`.
+### Güvenlik
+- Görev tablosunda yalnızca gerekli sütun izinleri verilir; görevi veren kişi sunucuda belirlenir, metin uzunlukları sınırlanır.
+
 ## [v2.3.2]
 ### Güvenlik
 - Plan önerisi, veli rapor özeti ve seans kaydı uçları artık giriş anahtarını Supabase ile doğrular ve koç veya kurum sahibi üyeliği arar. Önceden herhangi bir metin kabul ediliyordu.

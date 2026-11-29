@@ -92,7 +92,17 @@
   </aside>
 
   <main class="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6 min-w-0 pb-28 md:pb-28 lg:pb-28">
-<p class="demo-data-note" role="note" style="margin:0 0 16px;padding:10px 14px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#78350f;font-size:13px;line-height:1.5"><strong>Örnek veri:</strong> Bu ekrandaki görevler, netler ve mesajlar örnektir; yaptığınız değişiklikler yalnızca bu tarayıcıda saklanır ve koçunuza gitmez. Yalnızca <strong>Hızlı Araçlar</strong> ile eklediğiniz Pomodoro ve soru kayıtları veritabanına gönderilir.</p>
+<div class="flex flex-wrap items-center justify-end gap-3">
+      <a href="./app.html" class="text-xs font-semibold text-indigo-700 hover:underline">Ana uygulama</a>
+      <a href="./verilerim.html" class="text-xs font-semibold text-indigo-700 hover:underline">Verilerim</a>
+      <button type="button" data-logout class="text-xs font-semibold text-rose-600 hover:underline">Çıkış yap</button>
+    </div>
+<p class="demo-data-note" role="note" style="margin:0 0 16px;padding:10px 14px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#78350f;font-size:13px;line-height:1.5"><strong>Örnek veri:</strong> <strong>Koçumun Görevleri</strong> dışındaki görevler, netler ve mesajlar örnektir; yaptığınız değişiklikler yalnızca bu tarayıcıda saklanır ve koçunuza gitmez. Koç görevleri ile <strong>Hızlı Araçlar</strong> ile eklediğiniz Pomodoro ve soru kayıtları veritabanındadır.</p>
+
+    <div id="liveTasks" data-mode="student">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>Koçumun Görevleri</h2><button type="button" data-tasks-refresh>Yenile</button></div>
+      <div data-tasks-body><p class="lt-muted">Yükleniyor...</p></div>
+    </div>
 
     <!-- 1. ANA SAYFA -->
     <section id="sec-home" class="section-view space-y-6">
@@ -1274,5 +1284,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="./supabase-sync.js" defer></script>
 <script src="./student-live-hooks.js" defer></script>
+<script src="./tasks-live.js" defer></script>
 </body>
 </html>

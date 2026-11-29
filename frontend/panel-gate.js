@@ -38,6 +38,18 @@
     });
   }
 
+  window.adimplanLogout = function () {
+    Object.keys(ls).filter(function (k) { return /^sb-.+-auth-token/.test(k); })
+      .forEach(function (k) { ls.removeItem(k); });
+    ['ivme_user', 'ivme_demo', ACTIVE].forEach(function (k) { ls.removeItem(k); });
+    sessionStorage.removeItem('adimplan_next');
+    left = true;
+    location.href = './login.html';
+  };
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-logout]')) window.adimplanLogout();
+  });
+
   var left = false;
   function check() { if (!left && expired()) { left = true; leave(); } }
   function touch() { check(); if (!left) ls.setItem(ACTIVE, String(Date.now())); }
