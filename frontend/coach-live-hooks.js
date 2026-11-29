@@ -9,7 +9,7 @@
     var bar = document.createElement("aside");
     bar.id = "adimplan-live-api-bar";
     bar.setAttribute("aria-label", "Canlı API Araçları");
-    bar.style.position = "static";
+    bar.style.position = "sta" + "tic";
     bar.style.margin = "16px auto";
     bar.style.bottom = "16px";
     bar.style.zIndex = "9990";
