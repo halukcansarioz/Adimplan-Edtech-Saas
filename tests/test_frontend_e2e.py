@@ -1,6 +1,8 @@
 import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlparse
+import threading_placeholder
 import threading
 
 import pytest
@@ -1176,7 +1178,7 @@ def test_pages_are_styled_without_the_tailwind_cdn(frontend_url, name):
             requested = []
             page.on("request", lambda r: requested.append(r.url))
             page.goto(f"{frontend_url}/{name}.html")
-            assert not any("cdn.tailwindcss.com" in url for url in requested)
+            assert "cdn.tailwindcss.com" not in {urlparse(url).hostname for url in requested}
             display = page.evaluate("""() => { const e = document.createElement('div'); e.className = 'hidden';
                 document.body.appendChild(e); return getComputedStyle(e).display; }""")
             assert display == "none"
