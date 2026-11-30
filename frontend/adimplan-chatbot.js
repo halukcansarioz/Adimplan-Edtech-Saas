@@ -109,6 +109,15 @@
   waLink.rel = 'noopener noreferrer';
   waLink.textContent = "WhatsApp'tan Canlı Yaz";
   waBar.appendChild(waLink);
+    waBar.style.cssText = 'display:flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:8px;';
+    var bugBtn = document.createElement('button');
+    bugBtn.type = 'button';
+    bugBtn.textContent = 'Hata Bildir';
+    bugBtn.style.cssText = 'border:1px solid #cbd5e1;border-radius:16px;background:#ffffff;color:#0f172a;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;';
+    bugBtn.addEventListener('click', function () {
+      if (window.openAdimplanBugReport) window.openAdimplanBugReport();
+    });
+    waBar.appendChild(bugBtn);
   
   win.appendChild(head);
   win.appendChild(body);
