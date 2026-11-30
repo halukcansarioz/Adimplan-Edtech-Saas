@@ -1,6 +1,10 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [v2.7.0]
+### Yenilikler
+- **Site içi bildirim:** Öğrenci panelinde bekleyen yeni görevler ve yeni deneme netleri üstte sayılır, listede "Yeni" etiketiyle gösterilir; "Gördüm" ile kapatılır. Görüldü bilgisi yalnızca o tarayıcıda tutulur. Anlık (push) veya e-posta bildirimi değildir. Veritabanı değişikliği yoktur. PWA `adimplan-pwa-v50`.
+
 ## [v2.6.0]
 ### Yenilikler
 - **Haftalık Veli Özeti:** Koç panelindeki rapor listesi artık gerçek görev tamamlama sayısını (son günü bu 7 günde olanlar) ve bu haftaki deneme netlerini (her türün en yenisi) de içerir. Hesabı olmayan öğrenci için de rapor açılır. Veritabanı değişikliği yoktur. PWA `adimplan-pwa-v49`.

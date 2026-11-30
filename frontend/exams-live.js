@@ -83,7 +83,16 @@
     var filter = el('label', 'Sınav türü', 'lt-filter');
     var select = el('select');
     select.name = 'filter';
-    types.forEach(function (t) { select.appendChild(el('option', t)); });
+    types.forEach(function (t) {
+      var option = el('option', t);
+      option.value = t;
+      // Seçili olmayan türdeki yeni net de fark edilsin.
+      if (exams.some(function (e) { return e.exam_type === t && live.isNew('exams', e.id); })) {
+        option.textContent = t + ' (yeni)';
+        option.setAttribute('data-new', '');
+      }
+      select.appendChild(option);
+    });
     select.value = type;
     filter.appendChild(select);
     filter.style.maxWidth = '220px';
@@ -106,7 +115,9 @@
       shown.forEach(function (exam) {
         var item = el('li');
         var text = el('div');
-        text.appendChild(el('div', exam.exam_name + ': ' + formatNet(exam.total_net) + ' net', 'lt-title'));
+        var heading = el('div', exam.exam_name + ': ' + formatNet(exam.total_net) + ' net', 'lt-title');
+        if (live.isNew('exams', exam.id)) live.newBadge(heading, exam.id);
+        text.appendChild(heading);
         var info = el('div', exam.exam_type + ' · ' + live.trDate(exam.exam_date), 'lt-muted');
         info.style.margin = '2px 0 0';
         text.appendChild(info);
@@ -141,6 +152,7 @@
     }
     var area = el('div');
     body.appendChild(area);
+    live.notify(ctx.userId, 'exams', exams.map(function (e) { return e.id; }));
     showExams(area, exams, 'Koçunuz henüz deneme neti girmedi.');
   }
 
