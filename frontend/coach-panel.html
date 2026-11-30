@@ -236,7 +236,7 @@
         // Eski "Şimdi Oluştur" düğmesinin ürettiği sabit isimli taslakları temizle.
         merged.weeklyReports = (merged.weeklyReports || []).filter(r => r.summary !== 'Otomatik oluşturulan haftalık rapor');
         delete merged.notifications;
-        delete merged.reminderOn; merged.activePage = 'home';
+        delete merged.reminderOn; 
         return merged;
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
