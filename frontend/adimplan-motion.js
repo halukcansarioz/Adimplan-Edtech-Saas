@@ -81,7 +81,7 @@ img.setAttribute('decoding', 'async');
 }
 
 function initAutoScripts() {
-var scripts = ['adimplan-bug-report.js?v=70', 'adimplan-i18n.js?v=75'];
+var scripts = ['adimplan-bug-report.js?v=70', 'adimplan-i18n.js?v=75', 'adimplan-pwa-install.js?v=76'];
 for (var i = 0; i < scripts.length; i++) {
 var src = scripts[i];
 var base = src.split('?')[0];
