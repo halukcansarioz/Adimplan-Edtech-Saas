@@ -5,7 +5,11 @@
   var DICT = {
         "14 Gün Ücretsiz Deneme · Kurulum Gerektirmez": "14-Day Free Trial · No Setup Required",
       "Koçluğunu büyütmenin en zarif yolu.": "The most elegant way to grow your coaching.",
-        "Öğrenci takibi, haftalık ders programı, deneme net analizi ve veli raporlamasını tek çatı altında toplayan yeni nesil eğitim koçluğu platformu.": "A next-generation education coaching platform that brings student tracking, weekly study schedules, practice exam net analysis, and parent reporting under one roof.",
+  "Koçluğunu büyütmenin": "The most elegant way",
+  "en zarif yolu.": "to grow your coaching.",
+  "14 Gün Ücretsiz Deneme": "14-Day Free Trial",
+  "Kurulum Gerektirmez": "No Setup Required",
+    "Öğrenci takibi, haftalık ders programı, deneme net analizi ve veli raporlamasını tek çatı altında toplayan yeni nesil eğitim koçluğu platformu.": "A next-generation education coaching platform that brings student tracking, weekly study schedules, practice exam net analysis, and parent reporting under one roof.",
     'Özellikler': 'Features',
     'Fiyatlandırma': 'Pricing',
     'Fiyatlar': 'Pricing',
@@ -158,10 +162,10 @@
       if (node.nodeValue !== orig) node.nodeValue = orig;
       return;
     }
-    var trimmed = orig.trim();
+    var trimmed = orig.replace(/\s+/g, ' ').trim();
     if (trimmed && Object.prototype.hasOwnProperty.call(DICT, trimmed)) {
       var idx = orig.indexOf(trimmed);
-      var nextVal = orig.slice(0, idx) + DICT[trimmed] + orig.slice(idx + trimmed.length);
+      var nextVal = idx === -1 ? orig.match(/^\s*/)[0] + DICT[trimmed] + orig.match(/\s*$/)[0] : orig.slice(0, idx) + DICT[trimmed] + orig.slice(idx + trimmed.length);
       if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
     }
   }
