@@ -3,6 +3,9 @@
 
   var STORAGE_KEY = 'adimplan_lang';
   var DICT = {
+        "14 Gün Ücretsiz Deneme · Kurulum Gerektirmez": "14-Day Free Trial · No Setup Required",
+      "Koçluğunu büyütmenin en zarif yolu.": "The most elegant way to grow your coaching.",
+        "Öğrenci takibi, haftalık ders programı, deneme net analizi ve veli raporlamasını tek çatı altında toplayan yeni nesil eğitim koçluğu platformu.": "A next-generation education coaching platform that brings student tracking, weekly study schedules, practice exam net analysis, and parent reporting under one roof.",
     'Özellikler': 'Features',
     'Fiyatlandırma': 'Pricing',
     'Fiyatlar': 'Pricing',
