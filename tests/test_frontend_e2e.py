@@ -1,5 +1,6 @@
 import functools
 import json
+import re
 from datetime import date, timedelta
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -1748,3 +1749,40 @@ def test_plan_draft_without_session_stays_local_and_validates(frontend_url):
         assert "2. gün · Optik (2 saat): Optik konu tekrarı (30 dk), Optik 20 soru çözümü" in modal.inner_text()
         assert sent == [] and errors == []
         browser.close()
+
+
+@pytest.mark.parametrize("page_name", sorted(f.name for f in (Path(__file__).parent.parent / "frontend").glob("*.html")))
+def test_pages_have_no_stray_markup(frontend_url, page_name):
+    html = (Path(__file__).parent.parent / "frontend" / page_name).read_text(encoding="utf-8")
+    without_code = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", r"<\1></\1>", html, flags=re.S)
+    assert re.findall(r".{0,30}(?:<<|<>|</<|<>).{0,30}", without_code) == []
+    # Açılışı yutulmuş bir kapanış etiketi (ör. "/body>") sayfada yazı olarak görünür.
+    assert re.findall(r"(?<!<)/(?:body|html)>", without_code) == []
+
+
+def test_super_admin_shows_no_made_up_subscribers(frontend_url):
+    old = [{"id": 1, "name": "Atılım YKS Akademi", "email": "info@atilim.com", "plan": "Profesyonel",
+            "status": "Aktif", "students": 64, "trialEnd": "2026-12-10"},
+           {"id": 1767000000000, "name": "Elle Eklenen Kurum", "email": "gercek@example.com",
+            "plan": "Profesyonel", "status": "Aktif", "students": 3, "trialEnd": "2026-12-10"}]
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            for stored, names, mrr in ((None, [], "₺0"), (old, ["Elle Eklenen Kurum"], "₺999")):
+                context = browser.new_context(service_workers="block")
+                _mock_supabase(context)
+                if stored:
+                    context.add_init_script(
+                        f"localStorage.setItem('ivme_saas_subs_v1', {json.dumps(json.dumps(stored))})")
+                page = context.new_page()
+                errors = []
+                page.on("pageerror", lambda err: errors.append(str(err)))
+                page.goto(f"{frontend_url}/super-admin.html", wait_until="load")
+                _admin_login(page, "super")
+                page.locator("#app").wait_for(state="visible")
+                text = page.inner_text("#app")
+                assert "Atılım" not in text and "Doruk" not in text
+                assert all(n in text for n in names)
+                assert page.inner_text("#k-mrr") == mrr
+                assert page.locator("#subsNote").is_visible()
+                assert errors == []
+                context.close()

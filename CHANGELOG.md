@@ -1,6 +1,12 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [v2.7.2]
+### Düzeltmeler
+- Ana sayfada görünen `meta name="description"` yazısı ve yönetici sayfalarındaki bozuk kapanış etiketleri düzeltildi. `admin.html` içindeki bozuk `admin-enterprise.js` bağlantısı kaldırıldı (dosya bu hata yüzünden zaten yüklenmiyordu ve uydurma kayıtlar içeriyor).
+- Süper admin artık uydurma abone ve gelir göstermez; eski sürümün tarayıcıya yazdığı örnekler silinir.
+- Ana uygulamaya "Örnek veri" uyarısı, ana sayfa görsellerine "temsili" notu eklendi. PWA `adimplan-pwa-v52`.
+
 ## [v2.7.1]
 ### Düzeltmeler
 - Haftalık veli raporu gönderim ucu artık hiçbir şey göndermeden "dispatched" bildirmez; `not_implemented` döner ve zamanlanmış iş uyarı yazar. Otomatik gönderim henüz yoktur.
