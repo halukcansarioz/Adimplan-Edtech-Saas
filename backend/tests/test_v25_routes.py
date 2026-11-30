@@ -1,3 +1,4 @@
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 try:
@@ -7,7 +8,18 @@ except ImportError:
     from backend import main
     from backend import v25_routes as v25
 
-client = TestClient(main.app)
+# Router, kimlik denetimi eklenene kadar yalnızca bu test uygulamasında çalışır.
+router_only = FastAPI()
+router_only.include_router(v25.router)
+client = TestClient(router_only)
+
+
+def test_unauthenticated_v25_routes_are_not_served():
+    live = TestClient(main.app)
+    assert live.get("/api/v1/messages", params={"tenant_id": "t1"}).status_code == 404
+    assert live.post("/api/v1/messages", json={}).status_code == 404
+    assert live.patch("/api/v1/messages/x/read").status_code == 404
+    assert live.post("/api/v1/billing/upgrade-request", json={}).status_code == 404
 
 
 def test_billing_plans():
