@@ -1,6 +1,12 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [v2.7.4]
+### Düzeltmeler
+- Sunucu yeniden yayınlanabiliyor: `v25_routes` eksik `httpx` paketi yüzünden açılışı durduruyordu. Kimlik denetimi olmayan bu uçlar şimdilik uygulamaya bağlanmıyor.
+- Koç-öğrenci mesajlaşma, paket yönetimi ve dışa aktarma paneli sayfalardan kaldırıldı. Panel, kaydedilmeyen mesajı gönderilmiş, seçilen paketi etkin gösteriyordu. PWA `adimplan-pwa-v60`.
+- CI artık sunucunun yalnızca yayın paketleriyle açıldığını da denetliyor.
+
 ## [v2.5.0]
 ### Yenilikler
 - **Koç-Öğrenci Mesajlaşma:** RLS destekli mesajlaşma altyapısı (`012_coach_student_messages.sql`) ve `backend/v25_routes.py` uç noktaları eklendi.

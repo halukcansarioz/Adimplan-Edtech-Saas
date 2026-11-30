@@ -1806,3 +1806,10 @@ def test_homepage_header_buttons_fit_the_screen(frontend_url, width):
                 assert box["height"] < 50, box
             brand = page.locator(".navbar .brand").bounding_box()
             assert brand["x"] + brand["width"] <= buttons.first.bounding_box()["x"]
+
+
+def test_unfinished_messaging_billing_panel_is_not_loaded():
+    # Panel sunucuya ulaşmayan mesajı gönderilmiş, alınmayan paketi etkin gösteriyordu.
+    for page in Path("frontend").glob("*.html"):
+        assert 'src="coach-messaging-billing.js"' not in page.read_text(encoding="utf-8"), page.name
+
