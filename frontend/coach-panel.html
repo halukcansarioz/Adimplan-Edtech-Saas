@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-<script src="./panel-gate.js"></script>
+<script src="./panel-gate.js"></script><script>try{if(localStorage.getItem('ivme_demo')!=='true'){var u=JSON.parse(localStorage.getItem('ivme_user')||'null');if(u&&u.role==='student'){window.location.replace('student.html');}}}catch(e){}</script>
+  
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Adimplan | Koç Yönetim Paneli</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -235,7 +236,7 @@
         // Eski "Şimdi Oluştur" düğmesinin ürettiği sabit isimli taslakları temizle.
         merged.weeklyReports = (merged.weeklyReports || []).filter(r => r.summary !== 'Otomatik oluşturulan haftalık rapor');
         delete merged.notifications;
-        delete merged.reminderOn;
+        delete merged.reminderOn; 
         return merged;
       } catch (e) {
         return structuredClone(DEFAULT_STATE);

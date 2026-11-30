@@ -75,9 +75,16 @@
       var label = el('label');
       label.htmlFor = box.id;
       taskText(label, task);
+     var titleEl = label.firstChild;
+     if (titleEl) titleEl.style.textDecoration = box.checked ? 'line-through' : 'none';
       if (live.isNew('tasks', task.id)) live.newBadge(label.firstChild, task.id);
       box.addEventListener('change', async function () {
+        var prev = task.status;
         var next = box.checked ? 'completed' : 'pending';
+        task.status = next;
+        item.className = box.checked ? 'lt-done' : '';
+        if (titleEl) titleEl.style.textDecoration = box.checked ? 'line-through' : 'none';
+        count();
         box.disabled = true;
         status.textContent = '';
         try {
@@ -88,7 +95,10 @@
           item.className = box.checked ? 'lt-done' : '';
           count();
         } catch (error) {
+          task.status = prev;
           box.checked = task.status === 'completed';
+          item.className = box.checked ? 'lt-done' : '';
+          if (titleEl) titleEl.style.textDecoration = box.checked ? 'line-through' : 'none'; count();
           status.textContent = 'Kaydedilemedi. ' + message(error, 'görev');
         } finally {
           box.disabled = false;
