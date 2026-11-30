@@ -113,7 +113,7 @@
   function loadBugReport() {
     if (document.querySelector('script[src*="adimplan-bug-report.js"]')) return;
     var s = document.createElement('script');
-    s.src = 'adimplan-bug-report.js';
+    s.src = 'adimplan-bug-report.js?v=70';
     s.defer = true;
     (document.head || document.body || document.documentElement).appendChild(s);
   }
