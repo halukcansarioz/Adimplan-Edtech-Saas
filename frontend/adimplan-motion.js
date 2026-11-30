@@ -110,11 +110,19 @@
       }
     }
   }
-
+  function loadBugReport() {
+    if (document.querySelector('script[src*="adimplan-bug-report.js"]')) return;
+    var s = document.createElement('script');
+    s.src = 'adimplan-bug-report.js';
+    s.defer = true;
+    (document.head || document.body || document.documentElement).appendChild(s);
+  }
+  
   function boot() {
     initScrollProgress();
     initRevealObserver();
     initLazyImages();
+    loadBugReport();
   }
 
   if (document.readyState === 'loading') {
