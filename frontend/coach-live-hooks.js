@@ -145,52 +145,105 @@
       document.body.appendChild(overlay);
     }
 
-    var aiBtn = createButton("AI Plan Öner", "#2563eb");
-    aiBtn.addEventListener("click", function () {
+    var PLAN_REASONS = {
+      no_session: "Giriş yapılmadığı (veya demo modu açık olduğu) için",
+      unauthorized: "Sunucu bu hesabın yetkisini doğrulayamadığı için",
+      unreachable: "Sunucuya ulaşılamadığı için"
+    };
+
+    function showPlan(container, result) {
+      container.textContent = "";
+      addLine(container, result.source === "server"
+        ? "Kaynak: sunucudaki hazır şablon."
+        : PLAN_REASONS[result.reason] + " taslak bu tarayıcıda hazırlandı.", "#475569");
+      var list = document.createElement("ul");
+      list.style.margin = "0";
+      list.style.paddingLeft = "18px";
+      result.days.forEach(function (day) {
+        var li = document.createElement("li");
+        li.style.marginBottom = "6px";
+        li.textContent = day.day + ". gün · " + day.focus_topic + " (" +
+          Number(day.allocated_hours).toLocaleString("tr-TR") + " saat): " + day.tasks.join(", ");
+        list.appendChild(li);
+      });
+      container.appendChild(list);
+    }
+
+    function planField(form, labelText, input) {
+      var label = document.createElement("label");
+      label.textContent = labelText;
+      label.style.display = "block";
+      label.style.marginBottom = "10px";
+      label.style.fontWeight = "600";
+      input.style.display = "block";
+      input.style.width = "100%";
+      input.style.boxSizing = "border-box";
+      input.style.border = "1px solid #cbd5e1";
+      input.style.borderRadius = "8px";
+      input.style.padding = "8px 10px";
+      input.style.marginTop = "4px";
+      input.style.fontWeight = "400";
+      label.appendChild(input);
+      form.appendChild(label);
+      return input;
+    }
+
+    var planBtn = createButton("Plan Taslağı", "#2563eb");
+    planBtn.addEventListener("click", function () {
       var api = window.AdimplanAPI;
       if (!api || typeof api.suggestPlan !== "function") {
-        setStatus("AdimplanAPI.suggestPlan kullanılamıyor.", true);
+        setStatus("Plan taslağı şu anda kullanılamıyor.", true);
         return;
       }
-      setStatus("AI plan önerisi alınıyor...", false);
-      Promise.resolve(api.suggestPlan({ subject: "Matematik", daily_minutes: 60 }))
-        .then(function (res) {
-          setStatus("AI plan önerisi hazır.", false);
-          openModal("AI Plan Önerisi", function (container) {
-            var meta = document.createElement("p");
-            meta.style.margin = "0 0 10px 0";
-            meta.style.color = "#475569";
-            meta.textContent = res && res.fallback
-              ? "Kaynak: Yerel yedek öneri"
-              : "Kaynak: Canlı AI API";
-            container.appendChild(meta);
-
-            var list = document.createElement("ul");
-            list.style.margin = "0";
-            list.style.paddingLeft = "18px";
-            var items = (res && Array.isArray(res.plan)) ? res.plan : [];
-            if (items.length === 0) {
-              var empty = document.createElement("li");
-              empty.textContent = "Plan öğesi bulunamadı.";
-              list.appendChild(empty);
-            } else {
-              items.forEach(function (item) {
-                var li = document.createElement("li");
-                li.style.marginBottom = "6px";
-                var day = item.day ? String(item.day) : "Gün";
-                var subj = item.subject ? String(item.subject) : "";
-                var task = item.task ? String(item.task) : "";
-                var mins = item.minutes ? String(item.minutes) + " dk" : "";
-                li.textContent = day + " — " + subj + ": " + task + (mins ? " (" + mins + ")" : "");
-                list.appendChild(li);
-              });
-            }
-            container.appendChild(list);
-          });
-        })
-        .catch(function (err) {
-          setStatus("AI plan hatası: " + (err && err.message ? err.message : "Bilinmeyen hata"), true);
+      setStatus("", false);
+      openModal("Haftalık Plan Taslağı", function (container) {
+        addLine(container, "Yazdığınız konuları 7 güne sırayla dağıtan hazır bir şablondur; yapay zekâ analizi değildir. " +
+          "Hiçbir yere kaydedilmez ve öğrenciye gönderilmez.", "#475569");
+        var form = document.createElement("form");
+        var topics = planField(form, "Çalışılacak konular (virgülle ayırın)", document.createElement("input"));
+        topics.name = "topics";
+        topics.maxLength = 300;
+        topics.placeholder = "Türev, Paragraf, Optik";
+        var hours = planField(form, "Günlük süre (saat)", document.createElement("input"));
+        hours.name = "hours";
+        hours.type = "number";
+        hours.min = "0.5";
+        hours.max = "16";
+        hours.step = "0.5";
+        hours.value = "2";
+        var submit = createButton("Taslak oluştur", "#2563eb");
+        submit.type = "submit";
+        form.appendChild(submit);
+        form.noValidate = true;
+        var output = document.createElement("div");
+        output.setAttribute("role", "status");
+        output.style.marginTop = "12px";
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var list = topics.value.split(",").map(function (t) { return t.trim(); }).filter(Boolean);
+          var value = Number(hours.value);
+          output.textContent = "";
+          if (!list.length) {
+            addLine(output, "En az bir konu yazın.", "#b91c1c");
+            return;
+          }
+          if (!(value >= 0.5 && value <= 16)) {
+            addLine(output, "Günlük süre 0,5 ile 16 saat arasında olmalıdır.", "#b91c1c");
+            return;
+          }
+          submit.disabled = true;
+          addLine(output, "Hazırlanıyor... Sunucu uykudaysa bir dakikaya yakın sürebilir.", "#475569");
+          api.suggestPlan({ weak_topics: list, daily_hours: value })
+            .then(function (result) { showPlan(output, result); })
+            .catch(function () {
+              output.textContent = "";
+              addLine(output, "Taslak hazırlanamadı. Tekrar deneyin.", "#b91c1c");
+            })
+            .finally(function () { submit.disabled = false; });
         });
+        container.appendChild(form);
+        container.appendChild(output);
+      });
     });
 
     // PostgREST tek istekte en fazla 1000 satır döndürür.
@@ -400,7 +453,7 @@
         });
     });
 
-    btnRow.appendChild(aiBtn);
+    btnRow.appendChild(planBtn);
     btnRow.appendChild(recordsBtn);
     (document.querySelector('main') || document.body).appendChild(bar);
   }

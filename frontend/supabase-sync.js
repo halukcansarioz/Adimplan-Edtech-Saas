@@ -171,19 +171,60 @@
     }
   }
 
-  function fallbackSuggestPlan(input) {
-    const data = input && typeof input === 'object' ? input : {};
-    const subject = typeof data.subject === 'string' && data.subject.trim() ? data.subject.trim() : 'Matematik';
-    const dailyMinutes = Number(data.daily_minutes) > 0 ? Number(data.daily_minutes) : 90;
-    return {
-      ok: true,
-      fallback: true,
-      plan: [
-        { day: 'Pazartesi', subject: subject, task: 'Konu tekrar + 20 soru', minutes: dailyMinutes },
-        { day: 'Çarşamba', subject: subject, task: 'Deneme analizi + eksik kapatma', minutes: dailyMinutes },
-        { day: 'Cuma', subject: subject, task: 'Zamanlı karma test', minutes: dailyMinutes }
-      ]
+  // Sunucudaki taslakla aynı düzen: konular 7 güne sırayla dağıtılır. Yapay zekâ kullanılmaz.
+  function localPlan(topics, hours) {
+    const days = [];
+    for (let i = 0; i < 7; i += 1) {
+      const topic = topics[i % topics.length];
+      days.push({ day: i + 1, focus_topic: topic, allocated_hours: hours,
+        tasks: [topic + ' konu tekrarı (30 dk)', topic + ' 20 soru çözümü'] });
+    }
+    return days;
+  }
+
+  async function accessToken() {
+    if (isDemo()) return null;
+    const sb = getSupabaseClient();
+    if (!sb) return null;
+    try {
+      const res = await sb.auth.getSession();
+      return (res.data.session && res.data.session.access_token) || null;
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  // Sunucuya yalnızca konu adları ve saat gider; öğrenci bilgisi gönderilmez.
+  async function suggestPlan(input) {
+    const topics = input.weak_topics;
+    const hours = input.daily_hours;
+    const local = function (reason) {
+      return { source: 'local', reason: reason, days: localPlan(topics, hours) };
     };
+    const base = sanitizeApiBase((global.ADIMPLAN_CONFIG || {}).apiUrl);
+    const token = await accessToken();
+    if (!token) return local('no_session');
+    if (!base || !isOnline()) return local('unreachable');
+    // Uyuyan sunucunun uyanması bir dakikaya yakın sürebilir.
+    const abort = new AbortController();
+    const timer = setTimeout(function () { abort.abort(); }, 60000);
+    try {
+      const response = await fetch(base + '/api/v1/ai/suggest-plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ student_id: 'taslak', weak_topics: topics, daily_hours: hours }),
+        signal: abort.signal
+      });
+      if (response.status === 401 || response.status === 403) return local('unauthorized');
+      if (!response.ok) return local('unreachable');
+      const data = await response.json();
+      if (!Array.isArray(data.days) || !data.days.length) return local('unreachable');
+      return { source: 'server', days: data.days };
+    } catch (_err) {
+      return local('unreachable');
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   function fallbackSessionLedger(input) {
@@ -212,9 +253,7 @@
   }
 
   global.AdimplanAPI = Object.freeze({
-    suggestPlan: function (payload) {
-      return postJson('/api/v1/ai/suggest-plan', payload, fallbackSuggestPlan);
-    },
+    suggestPlan: suggestPlan,
     recordSessionLedger: function (payload) {
       return postJson('/api/v1/sessions/ledger', payload, fallbackSessionLedger);
     }

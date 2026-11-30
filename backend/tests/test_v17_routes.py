@@ -268,6 +268,8 @@ def test_dispatch_approved_reports_cron_secret(monkeypatch):
         headers={"X-Cron-Secret": "super-secret-cron"},
     )
     assert res_ok.status_code == 200
-    assert res_ok.json()["dry_run"] is False
-    assert res_ok.json()["status"] == "dispatched"
+    # Gönderim henüz yazılmadı: hiçbir şey gönderilmişken gönderildi denmez.
+    assert res_ok.json()["dry_run"] is True
+    assert res_ok.json()["dispatched_count"] == 0
+    assert res_ok.json()["status"] == "not_implemented"
     

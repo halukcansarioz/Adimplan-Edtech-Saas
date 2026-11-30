@@ -1686,3 +1686,65 @@ def test_seen_notices_survive_reload(frontend_url):
         assert page.locator("#liveNotices").inner_text().strip() == "" and page.locator(".lt-new").count() == 0
         assert errors == []
         browser.close()
+
+
+PLAN_DB = {"memberships": [{"tenant_id": "ten", "user_id": "me", "role": "coach"}], "students": []}
+
+
+def _open_plan(page, topics, hours="2"):
+    page.get_by_role("button", name="Plan Taslağı", exact=True).click()
+    modal = page.locator("#adimplan-live-api-modal")
+    modal.locator('[name="topics"]').fill(topics)
+    modal.locator('[name="hours"]').fill(hours)
+    modal.get_by_role("button", name="Taslak oluştur").click()
+    return modal
+
+
+@pytest.mark.parametrize("status,expected", [
+    (200, "Kaynak: sunucudaki hazır şablon."),
+    (403, "yetkisini doğrulayamadığı için"),
+    (500, "Sunucuya ulaşılamadığı için"),
+])
+def test_plan_draft_calls_server_with_session_and_labels_source(frontend_url, status, expected):
+    sent = []
+    cors = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
+
+    def api(route):
+        if route.request.method == "OPTIONS":
+            return route.fulfill(status=204, headers=cors)
+        sent.append((route.request.url, route.request.headers.get("authorization"), route.request.post_data_json))
+        body = {"days": [{"day": 1, "focus_topic": "<img src=x>", "allocated_hours": 2.5, "tasks": ["sunucu görevi"]}]}
+        route.fulfill(status=status, headers=cors, content_type="application/json", body=json.dumps(body))
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", PLAN_DB, "Bireysel Koç")
+        page.route("https://adimplan-api.onrender.com/**", api)
+        page.evaluate("""() => { const sb = window.AdimplanSync.getClient();
+            sb.auth.getSession = async () => ({data: {session: {user: {id: 'me'}, access_token: 'koc-token'}}}); }""")
+        modal = _open_plan(page, " Türev , ,Optik ", "2.5")
+        modal.get_by_text(expected).wait_for()
+        assert sent == [("https://adimplan-api.onrender.com/api/v1/ai/suggest-plan", "Bearer koc-token",
+                         {"student_id": "taslak", "weak_topics": ["Türev", "Optik"], "daily_hours": 2.5})]
+        assert modal.locator("img").count() == 0
+        assert modal.locator("li").count() == (1 if status == 200 else 7)
+        assert errors == []
+        browser.close()
+
+
+def test_plan_draft_without_session_stays_local_and_validates(frontend_url):
+    sent = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", PLAN_DB, "Bireysel Koç")
+        page.on("request", lambda r: sent.append(r.url) if urlparse(r.url).hostname == "adimplan-api.onrender.com" else None)
+        page.evaluate("""() => { const sb = window.AdimplanSync.getClient();
+            sb.auth.getSession = async () => ({data: {session: null}}); }""")
+        modal = _open_plan(page, " , ")
+        modal.get_by_text("En az bir konu yazın.").wait_for()
+        modal.locator('[name="topics"]').fill("Türev, Optik")
+        modal.get_by_role("button", name="Taslak oluştur").click()
+        modal.get_by_text("taslak bu tarayıcıda hazırlandı").wait_for()
+        assert "2. gün · Optik (2 saat): Optik konu tekrarı (30 dk), Optik 20 soru çözümü" in modal.inner_text()
+        assert sent == [] and errors == []
+        browser.close()
