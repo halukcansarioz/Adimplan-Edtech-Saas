@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adimplan-pwa-v60';
+const CACHE_NAME = 'adimplan-pwa-v61';
 const PRECACHE_URLS = [
   './', './index.html',
   './login.html',
@@ -11,6 +11,7 @@ const PRECACHE_URLS = [
   './live-common.js',
   './tasks-live.js',
   './exams-live.js',
+  './messages-live.js',
   './verilerim.html',
   './404.html',
   './coach-modules.js?v=6',

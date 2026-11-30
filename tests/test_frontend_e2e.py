@@ -1813,3 +1813,102 @@ def test_unfinished_messaging_billing_panel_is_not_loaded():
     for page in Path("frontend").glob("*.html"):
         assert 'src="coach-messaging-billing.js"' not in page.read_text(encoding="utf-8"), page.name
 
+
+
+def _message(message_id, sender, recipient, body, read_at=None):
+    return {"id": message_id, "tenant_id": "ten", "sender_id": sender, "recipient_id": recipient,
+            "body": body, "read_at": read_at, "created_at": "2026-11-29T10:00:00Z"}
+
+
+MESSAGE_COACH_DB = {
+    "memberships": COACH_DB["memberships"],
+    "students": COACH_DB["students"] + [
+        {"id": "s3", "tenant_id": "ten", "user_id": "u3", "full_name": "Cem"}],
+    "messages": [
+        _message("m2", "u1", "me", "<img src=x onerror=window.__xss=1>"),
+        _message("m1", "me", "u1", "Merhaba Ayla", "2026-11-29T11:00:00Z"),
+        _message("m3", "u3", "me", "Cem mesajı"),
+    ],
+}
+
+
+def test_coach_reads_and_sends_real_messages(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", MESSAGE_COACH_DB, "Bireysel Koç")
+        section = page.locator("#liveMessages")
+        section.locator("summary", has_text="(2 yeni)").wait_for()
+        page.click("#liveMessages > summary")
+        options = page.locator('#liveMessages [name="contact"] option').all_inner_texts()
+        # Hesabı olmayan öğrenci (Bora) listede yoktur.
+        assert options == ["Seçin", "Ayla (1 yeni)", "Cem (1 yeni)"]
+        assert page.locator('#liveMessages [name="text"]').is_disabled()
+        # Kişi seçilmeden hiçbir mesaj okundu sayılmaz.
+        assert page.evaluate("window.__calls.filter(c => c.op === 'update')") == []
+        page.select_option('#liveMessages [name="contact"]', "ten|u1")
+        section.locator("li", has_text="onerror").wait_for()
+        section.locator("summary", has_text="(1 yeni)").wait_for()
+        assert page.evaluate("window.__xss") is None
+        assert "Cem mesajı" not in section.inner_text()
+        assert page.evaluate("window.__db.messages.filter(m => m.read_at).map(m => m.id).sort()") == ["m1", "m2"]
+        page.fill('#liveMessages [name="text"]', "  Yarın görüşelim ")
+        page.click("#liveMessages .lt-primary")
+        section.locator("li", has_text="Yarın görüşelim").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.op === 'insert')")
+        # Yalnızca 018'in izin verdiği sütunlar gönderilir.
+        assert [c["payload"] for c in sent] == [{
+            "tenant_id": "ten", "sender_id": "me", "recipient_id": "u1", "body": "Yarın görüşelim"}]
+        assert page.input_value('#liveMessages [name="text"]') == ""
+        assert errors == []
+        browser.close()
+
+
+@pytest.mark.parametrize("code,expected", [("42501", "yetkiniz yok"), ("", "Bağlantınızı kontrol edip")])
+def test_failed_message_is_not_shown_as_sent(frontend_url, code, expected):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", MESSAGE_COACH_DB, "Bireysel Koç")
+        page.click("#liveMessages > summary")
+        page.select_option('#liveMessages [name="contact"]', "ten|u1")
+        page.locator("#liveMessages li", has_text="Merhaba Ayla").wait_for()
+        page.evaluate("code => window.__fail = {table: 'messages', op: 'insert', response: "
+                      "{data: null, error: {code, message: 'internal detail'}}}", code)
+        page.fill('#liveMessages [name="text"]', "Gitmeyecek mesaj")
+        page.click("#liveMessages .lt-primary")
+        section = page.locator("#liveMessages")
+        section.locator("[role=status]", has_text="Mesaj gönderilemedi").wait_for()
+        text = section.inner_text()
+        assert expected in text and "internal detail" not in text
+        assert section.locator("li", has_text="Gitmeyecek mesaj").count() == 0
+        assert page.input_value('#liveMessages [name="text"]') == "Gitmeyecek mesaj"
+        assert errors == []
+        browser.close()
+
+
+@pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
+def test_student_messages_only_own_staff(frontend_url, vp_name, viewport):
+    db = {
+        "students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}],
+        "memberships": [
+            {"tenant_id": "ten", "user_id": "me", "role": "student"},
+            {"tenant_id": "ten", "user_id": "c1", "role": "coach"},
+            {"tenant_id": "ten", "user_id": "u9", "role": "student"},
+            {"tenant_id": "baska", "user_id": "c9", "role": "coach"},
+        ],
+        "profiles": [{"id": "c1", "full_name": "Deniz Koç"}, {"id": "u9", "full_name": "Arkadaş"},
+                     {"id": "c9", "full_name": "Yabancı"}],
+        "messages": [_message("m1", "c1", "me", "U" * 300)],
+    }
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci", viewport=viewport)
+        notice = page.locator("#liveNotices")
+        notice.locator("a", has_text="1 mesaj").wait_for()
+        options = page.locator('#liveMessages [name="contact"] option').all_inner_texts()
+        assert options == ["Seçin", "Deniz Koç (Koç) (1 yeni)"]
+        page.select_option('#liveMessages [name="contact"]', "ten|c1")
+        page.locator("#liveMessages li", has_text="UUUU").wait_for()
+        notice.locator("a", has_text="mesaj").wait_for(state="detached")
+        _assert_no_overflow(page)
+        assert errors == []
+        browser.close()

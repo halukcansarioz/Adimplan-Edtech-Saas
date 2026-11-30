@@ -1,6 +1,10 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [v2.8.0]
+### Yenilikler
+- **Koç–öğrenci mesajları:** Koç hesabı bağlı öğrencisiyle, öğrenci kendi kurumunun sahip ve koçlarıyla yazışır. Uygulamada yazışmayı yalnızca iki taraf görür; mesajlar değiştirilemez ve silinemez. Gönderilemeyen mesaj gönderilmiş gibi görünmez. Yeni mesajlar sayfa açılınca veya **Yenile** ile gelir (anlık bildirim yoktur). Canlıda `018_private_messages.sql` uygulanmalıdır. PWA `adimplan-pwa-v61`.
+
 ## [v2.7.4]
 ### Düzeltmeler
 - Sunucu yeniden yayınlanabiliyor: `v25_routes` eksik `httpx` paketi yüzünden açılışı durduruyordu. Kimlik denetimi olmayan bu uçlar şimdilik uygulamaya bağlanmıyor.
