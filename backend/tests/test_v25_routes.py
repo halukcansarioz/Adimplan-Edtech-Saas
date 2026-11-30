@@ -1,0 +1,91 @@
+from fastapi.testclient import TestClient
+
+try:
+    import main
+    import v25_routes as v25
+except ImportError:
+    from backend import main
+    from backend import v25_routes as v25
+
+client = TestClient(main.app)
+
+
+def test_billing_plans():
+    resp = client.get("/api/v1/billing/plans")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["ok"] is True
+    plan_ids = [p["id"] for p in data["plans"]]
+    for expected in ("trial", "mini", "baslangic", "orta", "profesyonel", "kurumsal"):
+        assert expected in plan_ids
+
+
+def test_billing_upgrade_request_valid_and_invalid():
+    bad = client.post(
+        "/api/v1/billing/upgrade-request",
+        json={"tenant_id": "t1", "requested_plan": "gecersiz", "contact_note": "test"},
+    )
+    assert bad.status_code == 400
+
+    ok = client.post(
+        "/api/v1/billing/upgrade-request",
+        json={"tenant_id": "t1", "requested_plan": "orta", "contact_note": "yukseltme"},
+    )
+    assert ok.status_code == 200
+    assert ok.json() == {"ok": True, "status": "received", "requested_plan": "orta"}
+
+
+def test_messages_crud_and_validation(monkeypatch):
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
+    v25._MEMORY_MESSAGES.clear()
+
+    bad_role = client.post(
+        "/api/v1/messages",
+        json={
+            "tenant_id": "t1",
+            "student_id": "s1",
+            "sender_role": "guest",
+            "sender_name": "Ali",
+            "body": "Selam",
+        },
+    )
+    assert bad_role.status_code == 400
+
+    empty_body = client.post(
+        "/api/v1/messages",
+        json={
+            "tenant_id": "t1",
+            "student_id": "s1",
+            "sender_role": "coach",
+            "sender_name": "Koc",
+            "body": "   ",
+        },
+    )
+    assert empty_body.status_code == 400
+
+    created = client.post(
+        "/api/v1/messages",
+        json={
+            "tenant_id": "t1",
+            "student_id": "s1",
+            "sender_role": "coach",
+            "sender_name": "Koc",
+            "body": "Odevini tamamladin mi?",
+        },
+    )
+    assert created.status_code == 200
+    msg = created.json()["message"]
+    assert msg["is_read"] is False
+    msg_id = msg["id"]
+
+    listed = client.get("/api/v1/messages", params={"tenant_id": "t1", "student_id": "s1"})
+    assert listed.status_code == 200
+    assert len(listed.json()["messages"]) == 1
+
+    patched = client.patch(f"/api/v1/messages/{msg_id}/read")
+    assert patched.status_code == 200
+    assert patched.json() == {"ok": True, "id": msg_id, "is_read": True}
+
+    listed_after = client.get("/api/v1/messages", params={"tenant_id": "t1", "student_id": "s1"})
+    assert listed_after.json()["messages"][0]["is_read"] is True
