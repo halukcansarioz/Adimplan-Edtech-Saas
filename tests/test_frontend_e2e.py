@@ -1737,7 +1737,7 @@ def test_plan_draft_without_session_stays_local_and_validates(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", PLAN_DB, "Bireysel Koç")
-        page.on("request", lambda r: sent.append(r.url) if "onrender.com" in r.url else None)
+        page.on("request", lambda r: sent.append(r.url) if urlparse(r.url).hostname == "adimplan-api.onrender.com" else None)
         page.evaluate("""() => { const sb = window.AdimplanSync.getClient();
             sb.auth.getSession = async () => ({data: {session: null}}); }""")
         modal = _open_plan(page, " , ")
