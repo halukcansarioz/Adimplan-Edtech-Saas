@@ -1,7 +1,10 @@
 (function () {
   if (window.__adimplanChatbotMounted) return;
   window.__adimplanChatbotMounted = true;
-
+  const WHATSAPP_NUMBER = '905394933614';
+  const WHATSAPP_DEFAULT_MSG = 'Merhaba, AdımPlan hakkında bilgi almak istiyorum.';
+  function getWhatsAppUrl(msg){ return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg || WHATSAPP_DEFAULT_MSG); }
+  
   var style = document.createElement('style');
   style.textContent =
     '.ap-fab-wrap{position:fixed;right:20px;bottom:20px;z-index:950;display:flex;flex-direction:column;align-items:center;gap:10px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}' +
@@ -26,6 +29,8 @@
     '.ap-quick{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px 8px;background:#ECE5DD}' +
     '.ap-qbtn{background:#fff;border:1px solid #cbd5e1;color:#075E54;border-radius:16px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer}' +
     '.ap-qbtn:hover{background:#f0fdf4;border-color:#25D366}' +
+      '.ap-wa-link{display:block;width:100%;text-align:center;background:#25D366;color:#fff;text-decoration:none;border-radius:16px;padding:7px 12px;font-size:12px;font-weight:700}' +
+    '.ap-wa-bar{padding:6px 10px;background:#ECE5DD;border-top:1px solid #ddd;display:flex;justify-content:center}' +
     '.ap-chat-foot{display:flex;gap:8px;padding:10px;background:#f0f0f0;border-top:1px solid #ddd}' +
     '.ap-chat-in{flex:1;border:1px solid #ccc;border-radius:20px;padding:8px 14px;font-size:13px;outline:none;background:#fff}' +
     '.ap-chat-send{border:none;border-radius:20px;background:#075E54;color:#fff;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer}';
@@ -95,10 +100,20 @@
   sendBtn.textContent = 'G\u00F6nder';
   foot.appendChild(input);
   foot.appendChild(sendBtn);
-
+  var waBar = document.createElement('div');
+  waBar.className = 'ap-wa-bar';
+  var waLink = document.createElement('a');
+  waLink.className = 'ap-wa-link';
+  waLink.href = getWhatsAppUrl();
+  waLink.target = '_blank';
+  waLink.rel = 'noopener noreferrer';
+  waLink.textContent = "WhatsApp'tan Canlı Yaz";
+  waBar.appendChild(waLink);
+  
   win.appendChild(head);
   win.appendChild(body);
   win.appendChild(quick);
+  win.appendChild(waBar);
   win.appendChild(foot);
   document.body.appendChild(win);
 
@@ -116,6 +131,7 @@
         a.className = 'ap-msg-link';
         a.href = item.href;
         a.textContent = item.label;
+        if (item.href && item.href.indexOf('http') === 0) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
         lwrap.appendChild(a);
       });
       msg.appendChild(lwrap);
@@ -153,7 +169,7 @@
     if (q.indexOf('ileti\u015Fim') !== -1 || q.indexOf('destek') !== -1 || q.indexOf('mail') !== -1 || q.indexOf('eposta') !== -1) {
       return {
         text: 'Destek ekibimize destek@adimplan.com adresinden ula\u015Fabilir veya kurum ba\u015Fvuru formunu doldurabilirsiniz.',
-        links: [{ label: 'destek@adimplan.com', href: 'mailto:destek@adimplan.com' }, { label: 'Kurum Ba\u015Fvurusu', href: 'kurum-basvuru.html' }]
+        links: [{ label: "WhatsApp'tan Canlı Yaz", href: getWhatsAppUrl() },  { label: 'destek@adimplan.com', href: 'mailto:destek@adimplan.com' }, { label: 'Kurum Ba\u015Fvurusu', href: 'kurum-basvuru.html' }]
       };
     }
     return {
