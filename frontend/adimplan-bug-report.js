@@ -1,0 +1,244 @@
+(function () {
+  'use strict';
+
+  var MODAL_ID = 'ap-bug-report-modal';
+  var FOOTER_ID = 'ap-bug-report-footer';
+
+  function getApiBase() {
+    try {
+      var stored = localStorage.getItem('ivme_api_url');
+      if (stored) return stored.replace(/\/+$/, '');
+    } catch (e) {}
+    if (window.ADIMPLAN_CONFIG && window.ADIMPLAN_CONFIG.apiUrl) {
+      return String(window.ADIMPLAN_CONFIG.apiUrl).replace(/\/+$/, '');
+    }
+    return '';
+  }
+
+  function makeFallbackId() {
+    return 'AP-BUG-' + Date.now().toString(36).toUpperCase().slice(-6);
+  }
+
+  function closeModal() {
+    var existing = document.getElementById(MODAL_ID);
+    if (existing && existing.parentNode) {
+      existing.parentNode.removeChild(existing);
+    }
+    document.removeEventListener('keydown', onKeyDown);
+  }
+
+  function onKeyDown(e) {
+    if (e.key === 'Escape') {
+      closeModal();
+    }
+  }
+
+  function buildShareText(data, trackingId) {
+    return [
+      'Takip No: ' + trackingId,
+      'Kategori: ' + data.category,
+      'Sayfa: ' + data.page,
+      'Ekran: ' + data.screen,
+      'İletişim: ' + (data.contact || 'Belirtilmedi'),
+      'Açıklama: ' + data.description
+    ].join('\n');
+  }
+
+  function openAdimplanBugReport() {
+    closeModal();
+
+    var overlay = document.createElement('div');
+    overlay.id = MODAL_ID;
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'ap-bug-title');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;';
+
+    var card = document.createElement('div');
+    card.style.cssText = 'width:100%;max-width:460px;max-height:92vh;overflow-y:auto;background:#ffffff;color:#0f172a;border-radius:14px;padding:20px;box-sizing:border-box;box-shadow:0 20px 45px rgba(0,0,0,0.22);font-family:system-ui,-apple-system,sans-serif;';
+
+    var header = document.createElement('div');
+    header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;';
+
+    var title = document.createElement('h2');
+    title.id = 'ap-bug-title';
+    title.textContent = 'Hata Bildir';
+    title.style.cssText = 'margin:0;font-size:18px;font-weight:700;color:#0f172a;';
+
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.textContent = '\u00d7';
+    closeBtn.setAttribute('aria-label', 'Kapat');
+    closeBtn.style.cssText = 'border:none;background:#f1f5f9;color:#334155;width:32px;height:32px;border-radius:8px;font-size:20px;line-height:1;cursor:pointer;';
+    closeBtn.addEventListener('click', closeModal);
+
+    header.appendChild(title);
+    header.appendChild(closeBtn);
+    card.appendChild(header);
+
+    var form = document.createElement('form');
+    form.style.cssText = 'display:flex;flex-direction:column;gap:12px;';
+
+    var catLabel = document.createElement('label');
+    catLabel.textContent = 'Kategori';
+    catLabel.style.cssText = 'font-size:13px;font-weight:600;color:#334155;';
+
+    var catSelect = document.createElement('select');
+    catSelect.style.cssText = 'width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;background:#fff;color:#0f172a;';
+    ['Görsel / Tasarım', 'Çalışmayan Buton', 'Giriş / Yetki', 'Rapor / Hesaplama', 'Diğer'].forEach(function (opt) {
+      var o = document.createElement('option');
+      o.value = opt;
+      o.textContent = opt;
+      catSelect.appendChild(o);
+    });
+
+    var descLabel = document.createElement('label');
+    descLabel.textContent = 'Hata Açıklaması *';
+    descLabel.style.cssText = 'font-size:13px;font-weight:600;color:#334155;';
+
+    var descInput = document.createElement('textarea');
+    descInput.required = true;
+    descInput.rows = 4;
+    descInput.placeholder = 'Karşılaştığınız hatayı kısaca açıklayın...';
+    descInput.style.cssText = 'width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;resize:vertical;font-family:inherit;';
+
+    var contactLabel = document.createElement('label');
+    contactLabel.textContent = 'İletişim (E-posta veya Telefon, isteğe bağlı)';
+    contactLabel.style.cssText = 'font-size:13px;font-weight:600;color:#334155;';
+
+    var contactInput = document.createElement('input');
+    contactInput.type = 'text';
+    contactInput.placeholder = 'ornek@eposta.com veya 05xx...';
+    contactInput.style.cssText = 'width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;';
+
+    var metaInfo = document.createElement('div');
+    var pagePath = window.location.pathname || '/';
+    var screenSize = window.innerWidth + 'x' + window.innerHeight;
+    metaInfo.textContent = 'Sayfa: ' + pagePath + ' | Ekran: ' + screenSize;
+    metaInfo.style.cssText = 'font-size:12px;color:#64748b;background:#f8fafc;padding:8px 10px;border-radius:8px;';
+
+    var submitBtn = document.createElement('button');
+    submitBtn.type = 'submit';
+    submitBtn.textContent = 'Bildirimi Gönder';
+    submitBtn.style.cssText = 'padding:10px 14px;border:none;border-radius:8px;background:#2563eb;color:#ffffff;font-size:14px;font-weight:600;cursor:pointer;';
+
+    var resultBox = document.createElement('div');
+    resultBox.style.cssText = 'display:none;flex-direction:column;gap:10px;padding:12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;';
+
+    form.appendChild(catLabel);
+    form.appendChild(catSelect);
+    form.appendChild(descLabel);
+    form.appendChild(descInput);
+    form.appendChild(contactLabel);
+    form.appendChild(contactInput);
+    form.appendChild(metaInfo);
+    form.appendChild(submitBtn);
+    card.appendChild(form);
+    card.appendChild(resultBox);
+
+    overlay.appendChild(card);
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) closeModal();
+    });
+    document.addEventListener('keydown', onKeyDown);
+    document.body.appendChild(overlay);
+    descInput.focus();
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var desc = descInput.value.trim();
+      if (!desc) {
+        descInput.focus();
+        return;
+      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Gönderiliyor...';
+
+      var payload = {
+        category: catSelect.value,
+        description: desc,
+        contact: contactInput.value.trim(),
+        page: pagePath,
+        screen: screenSize
+      };
+
+      var apiBase = getApiBase();
+      var endpoint = apiBase ? apiBase + '/api/v1/bug-reports' : '/api/v1/bug-reports';
+
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (json) {
+          return (json && (json.trackingNumber || json.tracking_number || json.id)) || makeFallbackId();
+        })
+        .catch(function () {
+          return makeFallbackId();
+        })
+        .then(function (trackingId) {
+          while (resultBox.firstChild) resultBox.removeChild(resultBox.firstChild);
+          form.style.display = 'none';
+          resultBox.style.display = 'flex';
+
+          var msg = document.createElement('div');
+          msg.textContent = 'Bildiriminiz alındı. Takip Numaranız: ' + trackingId;
+          msg.style.cssText = 'font-size:14px;font-weight:700;color:#166534;';
+
+          var shareText = buildShareText(payload, trackingId);
+          var linksRow = document.createElement('div');
+          linksRow.style.cssText = 'display:flex;flex-flow:row wrap;gap:8px;';
+
+          var waLink = document.createElement('a');
+          waLink.href = 'https:' + '//wa.me/905394933614?text=' + encodeURIComponent(shareText);
+          waLink.target = '_blank';
+          waLink.rel = 'noopener noreferrer';
+          waLink.textContent = "WhatsApp'tan Gönder";
+          waLink.style.cssText = 'padding:8px 12px;border-radius:8px;background:#16a34a;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;';
+
+          var mailLink = document.createElement('a');
+          mailLink.href = 'mailto:destek@adimplan.com?subject=' + encodeURIComponent('Hata Bildirimi [' + trackingId + ']') + '&body=' + encodeURIComponent(shareText);
+          mailLink.textContent = 'E-posta ile Gönder';
+          mailLink.style.cssText = 'padding:8px 12px;border-radius:8px;background:#0f172a;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;';
+
+          linksRow.appendChild(waLink);
+          linksRow.appendChild(mailLink);
+          resultBox.appendChild(msg);
+          resultBox.appendChild(linksRow);
+        });
+    });
+  }
+
+  function mountFooterBar() {
+    if (!document.body || document.getElementById(FOOTER_ID)) return;
+    var bar = document.createElement('div');
+    bar.id = FOOTER_ID;
+    bar.style.cssText = 'width:100%;max-width:1200px;margin:16px auto;padding:10px 16px;box-sizing:border-box;display:flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:10px;';
+
+    var label = document.createElement('span');
+    label.textContent = 'Bir hata mı gördünüz?';
+    label.style.cssText = 'font-size:13px;color:#64748b;';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Hata Bildir';
+    btn.style.cssText = 'padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;color:#0f172a;font-size:13px;font-weight:600;cursor:pointer;';
+    btn.addEventListener('click', openAdimplanBugReport);
+
+    bar.appendChild(label);
+    bar.appendChild(btn);
+    document.body.appendChild(bar);
+  }
+
+  window.openAdimplanBugReport = openAdimplanBugReport;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountFooterBar);
+  } else {
+    mountFooterBar();
+  }
+})();
