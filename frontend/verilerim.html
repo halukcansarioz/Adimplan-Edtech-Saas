@@ -23,7 +23,7 @@ li{display:flex;justify-content:space-between;gap:10px;align-items:center;paddin
 ul{list-style:none;margin-top:16px}
 li button{border:0;background:none;color:#B91C1C;font-weight:600;cursor:pointer}
 textarea{width:100%;padding:11px 12px;border:1px solid #CBD5E1;border-radius:10px;font:inherit;margin-bottom:14px;min-height:90px}
-h2{font-size:1rem;margin:22px 0 4px}
+h2{font-size:1rem;margin:22px 0 4px} .actions{display:flex;gap:10px;margin-top:12px} .secondary{background:#eef4f3;color:#0b5d56;border:1px solid #bcd1ce} .danger{background:#b42318;color:#fff} .kvkk-box{margin-top:14px;padding:14px;border:1px solid #d7dee6;border-radius:10px;background:#f8fafc} .nav-links{display:flex;gap:16px;margin-top:18px} .nav-links .back{margin-top:0}
 </style>
 </head>
 <body>
@@ -33,7 +33,7 @@ h2{font-size:1rem;margin:22px 0 4px}
 <a id="loginLink" class="btn hidden" href="./login.html">Giriş yap</a>
 <div id="content" class="hidden">
 <h2>Onay kayıtlarım</h2>
-<ul id="consents"></ul>
+<ul id="consents"></ul><div class="actions"><button id="downloadJsonBtn" type="button" class="secondary">Verilerimi İndir (JSON)</button><button id="openDeleteFlowBtn" type="button" class="danger">Veri Silme Talebi Oluştur</button></div><div id="deleteFlowBox" class="kvkk-box hidden"><label for="deleteReason">Silme talebi sebebi (isteğe bağlı)</label><textarea id="deleteReason" rows="2" maxlength="1000" placeholder="Örn: Hesabımın ve tüm kişisel verilerimin silinmesini istiyorum."></textarea><div class="actions"><button id="confirmDeleteBtn" type="button" class="danger">Silme Talebini Onayla ve Kaydet</button><button id="cancelDeleteFlowBtn" type="button" class="secondary">Vazgeç</button></div><p id="deleteStatus" role="status"></p><p id="deleteMailWrap" class="hidden"><a id="deleteMailLink" href="mailto:destek@adimplan.com">destek@adimplan.com adresine e-posta ile bildir</a></p></div>
 <h2>Yeni talep</h2>
 <form id="requestForm">
 <label for="type">Talep türü</label>
@@ -50,7 +50,7 @@ h2{font-size:1rem;margin:22px 0 4px}
 <h2>Taleplerim</h2>
 <ul id="requests"></ul>
 </div>
-<a class="back" href="./index.html">Ana sayfaya dön</a>
+<a class="back" href="./index.html">Ana sayfaya dön</a> <a class="back" href="./coach-panel.html" style="margin-left:16px">Panele dön</a>
 </main>
 <script src="./config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -80,10 +80,10 @@ h2{font-size:1rem;margin:22px 0 4px}
   var cfg = window.ADIMPLAN_CONFIG;
   if (!window.supabase || !cfg) { $('status').textContent = 'Sayfa yüklenemedi. Bağlantınızı kontrol edip yenileyin.'; return; }
   var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-
+  var loadedState = { email: '', consents: [], requests: [] };
   async function load() {
     var consents = check(await sb.rpc('my_consents')) || [];
-    var requests = check(await sb.rpc('my_data_requests')) || [];
+    var requests = check(await sb.rpc('my_data_requests')) || []; loadedState.consents = consents; loadedState.requests = requests;
     $('consents').textContent = ''; $('requests').textContent = '';
     if (!consents.length) line('consents', 'Sunucuda kayıtlı onayınız yok.');
     consents.forEach(function (c) { line('consents', 'Metin sürümü ' + c.version + ' · kayıt tarihi ' + day(c.recorded_at)); });
@@ -114,7 +114,7 @@ h2{font-size:1rem;margin:22px 0 4px}
       await load();
     } catch (e) { fail(e); } finally { $('send').disabled = false; }
   });
-
+  $('downloadJsonBtn').addEventListener('click', function () { var payload = { exported_at: new Date().toISOString(), email: loadedState.email, status: $('status').textContent, consents: loadedState.consents, requests: loadedState.requests }; var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }); var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href = url; a.download = 'adimplan_verilerim.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); $('message').textContent = 'Verileriniz adimplan_verilerim.json olarak indirildi.'; }); $('openDeleteFlowBtn').addEventListener('click', function () { show('deleteFlowBox', true); $('deleteStatus').textContent = ''; show('deleteMailWrap', false); }); $('cancelDeleteFlowBtn').addEventListener('click', function () { show('deleteFlowBox', false); }); $('confirmDeleteBtn').addEventListener('click', async function () { var reason = $('deleteReason').value.trim(); var subject = 'KVKK Veri Silme Talebi'; var body = 'Hesap: ' + (loadedState.email || '') + '\nSebep: ' + (reason || 'Belirtilmedi'); $('deleteMailLink').href = 'mailto:destek@adimplan.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body); $('confirmDeleteBtn').disabled = true; try { check(await sb.rpc('create_data_request', { p_type: 'delete', p_details: reason || 'KVKK veri silme talebi' })); $('deleteReason').value = ''; $('deleteStatus').textContent = 'Veri silme talebiniz kaydedildi. Dilerseniz destek@adimplan.com adresine e-posta ile de iletebilirsiniz.'; show('deleteMailWrap', true); await load(); } catch (e) { $('deleteStatus').textContent = (ERRORS[e && e.message] || 'Talep sunucuya iletilemedi; destek@adimplan.com üzerinden iletebilirsiniz.'); show('deleteMailWrap', true); } finally { $('confirmDeleteBtn').disabled = false; } });
   (async function () {
     var session = (await sb.auth.getSession()).data.session;
     if (!session) {
@@ -123,7 +123,7 @@ h2{font-size:1rem;margin:22px 0 4px}
       show('loginLink', true);
       return;
     }
-    $('status').textContent = session.user.email + ' hesabının kayıtları.';
+    $('status').textContent = session.user.email + ' hesabının kayıtları.'; loadedState.email = session.user.email || '';
     await load();
     show('content', true);
   })().catch(function () { $('status').textContent = 'Kayıtlar yüklenemedi. Daha sonra tekrar deneyin.'; });
