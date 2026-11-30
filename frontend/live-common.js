@@ -22,7 +22,12 @@
     '.live-card .lt-title{font-weight:700}' +
     '.live-card input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none}' +
     '.live-card .lt-chart{display:block;width:100%;max-width:440px;height:auto;margin:6px 0}' +
-    '.live-card .lt-error{color:#b91c1c}';
+    '.live-card .lt-error{color:#b91c1c}' +
+    '.live-card .lt-new{display:inline-block;margin-left:6px;border-radius:999px;background:#4f46e5;color:#fff;font-size:11px;font-weight:700;padding:1px 8px;vertical-align:middle;text-decoration:none}' +
+    '#liveNotices:empty{display:none}' +
+    '.live-notice{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border:1px solid #4f46e5;border-radius:16px;background:#eef2ff;color:#1e1b4b;padding:12px 16px;font-size:14px}' +
+    '.live-notice a{color:#4338ca;font-weight:700;text-decoration:underline}' +
+    '.live-notice button{margin-left:auto;border:1px solid #4f46e5;border-radius:10px;background:#fff;color:#4338ca;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}';
   document.head.appendChild(style);
 
   function el(tag, text, className) {
@@ -129,7 +134,87 @@
     load();
   }
 
+  // ---------- Site içi bildirim ----------
+  // Hangi kayıtların görüldüğü yalnızca bu tarayıcıda, hesap başına, kayıt kimliği olarak tutulur.
+  var NOTICES = {
+    tasks: { label: 'görev', target: '#liveTasks' },
+    exams: { label: 'deneme neti', target: '#liveExams' }
+  };
+  var unseen = {};
+  var remembered = {};
+
+  function readSeen(key) {
+    if (remembered[key]) return remembered[key];
+    try {
+      var stored = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(stored) ? stored : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function markSeen(feature, ids) {
+    var state = unseen[feature];
+    if (!state) return;
+    var done = ids.filter(function (id) { return state.ids.indexOf(id) > -1; });
+    if (!done.length) return;
+    var seen = readSeen(state.key).concat(done).slice(-1000);
+    remembered[state.key] = seen;
+    try { localStorage.setItem(state.key, JSON.stringify(seen)); } catch (error) { /* yalnızca bu sayfada hatırlanır */ }
+    state.ids = state.ids.filter(function (id) { return done.indexOf(id) === -1; });
+    done.forEach(function (id) {
+      document.querySelectorAll('.lt-new[data-id="' + id + '"]').forEach(function (badge) { badge.remove(); });
+    });
+    document.querySelectorAll(NOTICES[feature].target + ' option[data-new]').forEach(function (option) {
+      if (!state.ids.length) {
+        option.textContent = option.value;
+        option.removeAttribute('data-new');
+      }
+    });
+    drawNotice();
+  }
+
+  function drawNotice() {
+    var box = document.getElementById('liveNotices');
+    if (!box) return;
+    var features = Object.keys(NOTICES).filter(function (f) { return unseen[f] && unseen[f].ids.length; });
+    box.textContent = '';
+    box.className = features.length ? 'live-notice' : '';
+    if (!features.length) return;
+    box.appendChild(el('strong', '🔔 Yeni:'));
+    features.forEach(function (feature) {
+      var link = el('a', unseen[feature].ids.length + ' ' + NOTICES[feature].label);
+      link.href = NOTICES[feature].target;
+      box.appendChild(link);
+    });
+    var button = el('button', 'Gördüm');
+    button.type = 'button';
+    button.addEventListener('click', function () {
+      features.forEach(function (feature) { markSeen(feature, unseen[feature].ids); });
+    });
+    box.appendChild(button);
+  }
+
+  // ids: bu hesaba gösterilen ve bildirime konu olan kayıtların kimlikleri.
+  function notify(userId, feature, ids) {
+    var key = 'adimplan_seen_' + userId + '_' + feature;
+    var seen = readSeen(key);
+    unseen[feature] = { key: key, ids: ids.filter(function (id) { return seen.indexOf(id) === -1; }) };
+    drawNotice();
+  }
+
+  function isNew(feature, id) {
+    return !!unseen[feature] && unseen[feature].ids.indexOf(id) > -1;
+  }
+
+  function newBadge(parent, id) {
+    var badge = el('span', 'Yeni', 'lt-new');
+    badge.setAttribute('data-id', id);
+    parent.appendChild(badge);
+  }
+
   window.AdimplanLive = {
+    notify: notify, markSeen: markSeen, isNew: isNew, newBadge: newBadge,
     el: el, note: note, field: field, own: own, message: message, unwrap: unwrap, today: today,
     trDate: trDate, connect: connect, coachContext: coachContext, ownRecordIds: ownRecordIds,
     noStudents: noStudents, start: start

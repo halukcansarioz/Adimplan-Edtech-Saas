@@ -64,6 +64,8 @@
     var status = note(body, '', true);
     status.setAttribute('role', 'status');
     var list = el('ul');
+    live.notify(ctx.userId, 'tasks', tasks.filter(function (t) { return t.status !== 'completed'; })
+      .map(function (t) { return t.id; }));
     tasks.forEach(function (task) {
       var item = el('li', '', task.status === 'completed' ? 'lt-done' : '');
       var box = el('input');
@@ -73,6 +75,7 @@
       var label = el('label');
       label.htmlFor = box.id;
       taskText(label, task);
+      if (live.isNew('tasks', task.id)) live.newBadge(label.firstChild, task.id);
       box.addEventListener('change', async function () {
         var next = box.checked ? 'completed' : 'pending';
         box.disabled = true;
@@ -81,6 +84,7 @@
           var rows = unwrap(await ctx.sb.from('study_tasks').update({ status: next }).eq('id', task.id).select('id'));
           if (!rows.length) throw own('Görev bulunamadı. Listeyi yenileyin.');
           task.status = next;
+          live.markSeen('tasks', [task.id]);
           item.className = box.checked ? 'lt-done' : '';
           count();
         } catch (error) {

@@ -1631,3 +1631,58 @@ def test_weekly_parent_summary_uses_this_weeks_tasks_and_nets(frontend_url):
         assert page.evaluate("!!document.getElementById('kpiQuestions').closest('.hidden')")
         assert errors == []
         browser.close()
+
+
+def test_student_is_notified_about_new_tasks_and_nets_until_seen(frontend_url):
+    db = {
+        "students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}],
+        "study_tasks": [_task("t1", "s1", "Yeni ödev", "pending", None),
+                        _task("t2", "s1", "Bitmiş ödev", "completed", None)],
+        "exam_attempts": [_exam("e1", "s1", "TYT son", 60, "2026-11-20"),
+                          _exam("e2", "s1", "AYT eski", 30, "2026-10-01", "AYT")],
+    }
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci",
+                                   {"width": 390, "height": 844})
+        notice = page.locator("#liveNotices")
+        notice.get_by_text("2 deneme neti").wait_for()
+        # Tamamlanmış görev bildirim sayılmaz.
+        assert "1 görev" in notice.inner_text()
+        assert page.locator("#liveTasks .lt-new").count() == 1
+        assert page.locator('#liveExams option[value="AYT"]').inner_text() == "AYT (yeni)"
+        _assert_no_overflow(page)
+        notice.get_by_role("button", name="Gördüm").click()
+        assert notice.inner_text().strip() == ""
+        assert page.locator(".lt-new").count() == 0
+        assert page.locator('#liveExams option[value="AYT"]').inner_text() == "AYT"
+        page.locator("#liveTasks [data-live-refresh]").click()
+        page.locator("#liveExams [data-live-refresh]").click()
+        page.wait_for_timeout(300)
+        assert notice.inner_text().strip() == "" and page.locator(".lt-new").count() == 0
+        # Sonradan eklenen kayıt yeniden bildirilir; yalnızca o sayılır.
+        page.evaluate("""window.__db.study_tasks.push({id: 't3', tenant_id: 'ten', student_id: 's1',
+            title: 'Sonradan', task_type: 'Konu', meta: '', due_date: null, status: 'pending'})""")
+        page.locator("#liveTasks [data-live-refresh]").click()
+        notice.get_by_text("1 görev").wait_for()
+        assert "deneme" not in notice.inner_text()
+        # Görevi tamamlamak onu görülmüş sayar.
+        page.locator("#liveTasks li", has_text="Sonradan").locator("input").check()
+        page.wait_for_function("document.getElementById('liveNotices').textContent === ''")
+        assert errors == []
+        browser.close()
+
+
+def test_seen_notices_survive_reload(frontend_url):
+    db = {"students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}],
+          "study_tasks": [_task("t1", "s1", "Ödev", "pending", None)], "exam_attempts": []}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci")
+        page.locator("#liveNotices").get_by_role("button", name="Gördüm").click()
+        page.reload()
+        page.locator("#liveTasks li", has_text="Ödev").wait_for()
+        page.wait_for_timeout(200)
+        assert page.locator("#liveNotices").inner_text().strip() == "" and page.locator(".lt-new").count() == 0
+        assert errors == []
+        browser.close()
