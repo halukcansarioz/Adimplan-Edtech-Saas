@@ -231,7 +231,7 @@
     btn.style.pointerEvents = 'auto';
     bar.appendChild(label);
     bar.appendChild(btn);
-    document.body.appendChild(bar);
+    const host = document.querySelector('main .overflow-y-auto') || document.querySelector('footer') || document.querySelector('main') || document.body; host.appendChild(bar);
   }
 
   window.openAdimplanBugReport = openAdimplanBugReport;
