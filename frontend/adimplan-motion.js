@@ -121,7 +121,7 @@
   function loadI18n() {
     if (document.querySelector('script[src*="adimplan-i18n.js"]')) return;
     var s = document.createElement('script');
-    s.src = 'adimplan-i18n.js?v=71';
+    s.src = 'adimplan-i18n.js?v=72;
     s.defer = true;
     (document.head || document.body || document.documentElement).appendChild(s);
   }
