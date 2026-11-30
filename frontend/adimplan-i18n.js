@@ -1,0 +1,288 @@
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'adimplan_lang';
+  var DICT = {
+    'Özellikler': 'Features',
+    'Fiyatlandırma': 'Pricing',
+    'Fiyatlar': 'Pricing',
+    'Kurumsal': 'Enterprise',
+    'Yol Haritası': 'Roadmap',
+    'Çözümler': 'Solutions',
+    'SSS': 'FAQ',
+    'İletişim': 'Contact',
+    'Giriş': 'Sign In',
+    'Giriş Yap': 'Sign In',
+    'Ücretsiz Başla': 'Start Free',
+    '14 Gün Ücretsiz Başla': 'Start 14-Day Free Trial',
+    '14 Gün Ücretsiz Dene': 'Try 14 Days Free',
+    'Özellikleri İncele': 'Explore Features',
+    'Koç Paneli': 'Coach Panel',
+    'Program Oluşturucu': 'Schedule Builder',
+    'Öğrenci Paneli': 'Student Panel',
+    'Optik Okuyucu': 'Optical Scanner',
+    'Veli Raporu': 'Parent Report',
+    'Yönetici Paneli': 'Admin Panel',
+    'Süper Admin': 'Super Admin',
+    'Başlangıç': 'Starter',
+    'Orta': 'Growth',
+    'Profesyonel': 'Professional',
+    'En Popüler': 'Most Popular',
+    'Size Özel Teklif': 'Custom Quote',
+    'Planı Seç': 'Select Plan',
+    'Hemen Başla': 'Get Started',
+    'Sınırsız Öğrenci': 'Unlimited Students',
+    '0–5 Öğrenci': '0–5 Students',
+    '0–15 Öğrenci': '0–15 Students',
+    '0–25 Öğrenci': '0–25 Students',
+    '0–60 Öğrenci': '0–60 Students',
+    'Ana Sayfa': 'Home',
+    'Haftalık Program': 'Weekly Schedule',
+    'Günlük Program': 'Daily Schedule',
+    'Görüşmeler': 'Meetings',
+    'Öğrenciler': 'Students',
+    'Konu Takibi': 'Topic Tracking',
+    'Hedefler': 'Goals',
+    'Hedeflerim': 'My Goals',
+    'Kaynaklar': 'Resources',
+    'Kaynak Kütüphanem': 'My Resource Library',
+    'Deneme Analitiği': 'Exam Analytics',
+    'Deneme Netlerim': 'My Exam Scores',
+    'Yanlış Analizi': 'Mistake Analysis',
+    'Fotoğraftan Optik': 'Optical Scan from Photo',
+    'Genel Raporlar': 'General Reports',
+    'Haftalık Raporlar': 'Weekly Reports',
+    'Ödeme Takibi': 'Payment Tracking',
+    'Mesajlar': 'Messages',
+    'Profil': 'Profile',
+    'Çıkış': 'Sign Out',
+    'Çıkış Yap': 'Sign Out',
+    'Çıkış yap': 'Sign out',
+    'E-posta': 'Email',
+    'Şifre': 'Password',
+    'Gönder': 'Send',
+    'Kaydet': 'Save',
+    'İptal': 'Cancel',
+    'Sil': 'Delete',
+    'Düzenle': 'Edit',
+    'Aktif': 'Active',
+    'Geçmiş': 'History',
+    'Tamamla': 'Complete',
+    '+ İlerlet': '+ Advance',
+    '- Azalt': '- Decrease',
+    '+ Yeni Hedef': '+ New Goal',
+    '+ Görev Ekle': '+ Add Task',
+    'Kayıt Olmadan Canlı Demoyu Dene': 'Try Live Demo Without Sign Up',
+    '← Ana Sayfaya Dön': '← Back to Home',
+    'Panele dön': 'Back to panel',
+    'Hata Bildir': 'Report a Bug',
+    'Bir hata mı gördünüz?': 'Spotted a bug?',
+    'AdımPlan Asistan': 'AdımPlan Assistant',
+    "WhatsApp'tan Canlı Yaz": 'Chat Live on WhatsApp',
+    'Fiyatlar & 14 Gün Deneme': 'Pricing & 14-Day Trial',
+    'Nasıl Başlarım?': 'How Do I Start?',
+    'Bildirimi Gönder': 'Send Report',
+    "WhatsApp'tan Gönder": 'Send via WhatsApp',
+    'E-posta ile Gönder': 'Send via Email',
+    'Verilerimi İndir (JSON)': 'Download My Data (JSON)',
+    'Veri Silme Talebi Oluştur': 'Request Data Deletion',
+    'Kapat': 'Close',
+    'Tamam': 'OK',
+    'Ara': 'Search',
+    'Yükleniyor...': 'Loading...',
+    'Aylık': 'Monthly',
+    'Yıllık': 'Yearly',
+    'Ücretsiz': 'Free'
+  };
+
+  var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1 };
+  var ATTRS = ['placeholder', 'title', 'aria-label'];
+  var origTextMap = new WeakMap();
+  var origAttrMap = new WeakMap();
+  var observer = null;
+  var debounceTimer = null;
+  var isApplying = false;
+
+  function getLang() {
+    try {
+      return localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'tr';
+    } catch (e) {
+      return 'tr';
+    }
+  }
+
+  function isSkippedNode(node) {
+    var el = node.nodeType === 1 ? node : node.parentElement;
+    while (el) {
+      if (SKIP_TAGS[el.tagName] || el.id === 'ap-lang-switch') {
+        return true;
+      }
+      el = el.parentElement;
+    }
+    return false;
+  }
+
+  function translateTextNode(node, lang) {
+    if (isSkippedNode(node)) return;
+    if (!origTextMap.has(node)) {
+      origTextMap.set(node, node.nodeValue);
+    }
+    var orig = origTextMap.get(node);
+    if (lang === 'tr') {
+      if (node.nodeValue !== orig) node.nodeValue = orig;
+      return;
+    }
+    var trimmed = orig.trim();
+    if (trimmed && Object.prototype.hasOwnProperty.call(DICT, trimmed)) {
+      var idx = orig.indexOf(trimmed);
+      var nextVal = orig.slice(0, idx) + DICT[trimmed] + orig.slice(idx + trimmed.length);
+      if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
+    }
+  }
+
+  function translateAttributes(el, lang) {
+    if (!el || el.nodeType !== 1 || isSkippedNode(el)) return;
+    var record = origAttrMap.get(el);
+    if (!record) {
+      record = {};
+      origAttrMap.set(el, record);
+    }
+    for (var i = 0; i < ATTRS.length; i++) {
+      var attr = ATTRS[i];
+      if (!el.hasAttribute(attr)) continue;
+      if (!Object.prototype.hasOwnProperty.call(record, attr)) {
+        record[attr] = el.getAttribute(attr);
+      }
+      var orig = record[attr];
+      if (lang === 'tr') {
+        if (el.getAttribute(attr) !== orig) el.setAttribute(attr, orig);
+      } else {
+        var trimmed = orig ? orig.trim() : '';
+        if (trimmed && Object.prototype.hasOwnProperty.call(DICT, trimmed)) {
+          var nextAttr = DICT[trimmed];
+          if (el.getAttribute(attr) !== nextAttr) el.setAttribute(attr, nextAttr);
+        }
+      }
+    }
+  }
+
+  function walkAndTranslate(root, lang) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null);
+    var current = walker.currentNode;
+    while (current) {
+      if (current.nodeType === 3) {
+        translateTextNode(current, lang);
+      } else if (current.nodeType === 1) {
+        translateAttributes(current, lang);
+      }
+      current = walker.nextNode();
+    }
+  }
+
+  function syncObserver(lang) {
+    if (lang === 'en') {
+      if (!observer && typeof MutationObserver !== 'undefined' && document.body) {
+        observer = new MutationObserver(function () {
+          if (isApplying) return;
+          if (debounceTimer) clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(function () {
+            if (getLang() === 'en') apply('en');
+          }, 80);
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+      }
+    } else if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+  }
+
+  function updateButton(lang) {
+    var btn = document.getElementById('ap-lang-switch');
+    if (btn) {
+      btn.textContent = lang === 'en' ? 'TR' : 'EN';
+    }
+  }
+
+  function ensureStyle() {
+    if (document.getElementById('ap-i18n-style')) return;
+    var style = document.createElement('style');
+    style.id = 'ap-i18n-style';
+    style.textContent =
+      '#ap-lang-switch{display:inline-flex;align-items:center;justify-content:center;padding:5px 11px;border-radius:9999px;font-size:12px;font-weight:700;letter-spacing:0.04em;cursor:pointer;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.78);color:#f8fafc;line-height:1.2;white-space:nowrap;flex-shrink:0;transition:transform 0.15s ease,background-color 0.15s ease;}' +
+      '#ap-lang-switch:hover{background:rgba(30,41,59,0.95);transform:translateY(-1px);}';
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function mountSwitcher() {
+    if (!document.body) return;
+    ensureStyle();
+    var btn = document.getElementById('ap-lang-switch');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'ap-lang-switch';
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Dil / Language');
+      btn.addEventListener('click', function () {
+        setLang(getLang() === 'en' ? 'tr' : 'en');
+      });
+      var host =
+        document.querySelector('.navbar .nav-actions') ||
+        document.querySelector('.navbar') ||
+        document.querySelector('header');
+      if (host) {
+        host.appendChild(btn);
+      } else if (window.location.pathname.indexOf('login.html') === -1) {
+        btn.style.position = 'fixed';
+        btn.style.top = '12px';
+        btn.style.right = '12px';
+        btn.style.zIndex = '960';
+        document.body.appendChild(btn);
+      } else {
+        return;
+      }
+    }
+    updateButton(getLang());
+  }
+
+  function apply(targetLang) {
+    var lang = targetLang === 'en' ? 'en' : targetLang === 'tr' ? 'tr' : getLang();
+    isApplying = true;
+    try {
+      document.documentElement.lang = lang;
+      if (document.body) {
+        walkAndTranslate(document.body, lang);
+      }
+      updateButton(lang);
+      syncObserver(lang);
+    } finally {
+      isApplying = false;
+    }
+  }
+
+  function setLang(nextLang) {
+    var lang = nextLang === 'en' ? 'en' : 'tr';
+    try {
+      localStorage.setItem(STORAGE_KEY, lang);
+    } catch (e) {}
+    apply(lang);
+  }
+
+  function init() {
+    mountSwitcher();
+    apply(getLang());
+  }
+
+  window.AdimplanI18n = {
+    getLang: getLang,
+    setLang: setLang,
+    apply: apply
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
