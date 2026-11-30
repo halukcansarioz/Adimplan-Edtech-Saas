@@ -92,7 +92,30 @@
     'Yükleniyor...': 'Loading...',
     'Aylık': 'Monthly',
     'Yıllık': 'Yearly',
-    'Ücretsiz': 'Free'
+    'Ücretsiz': 'Free',
+    "Hesap Açılışı": "Account Setup",
+    "Öğrenci Daveti": "Student Invite",
+"Deneme & Analiz": "Exams & Analytics",
+"5 Adımda Profesyonel Koçluk Operasyonu": "Professional Coaching Operations in 5 Steps",
+"Ücretsiz tam erişim denemesi": "Free full-access trial",
+"aylık": "/ mo",
+"/ ay": "/ mo",
+"KDV dahil": "VAT included",
+"Kategori": "Category",
+"Hata Açıklaması": "Bug Description",
+"Görsel / Tasarım": "Visual / Design",
+"Çalışmayan Buton": "Broken Button",
+"Giriş / Yetki": "Login / Access",
+"Rapor / Hesaplama": "Report / Calculation",
+"Diğer": "Other",
+"Hızlı İşlemler": "Quick Actions",
+"Özet": "Overview",
+"Bildirimler": "Notifications",
+"Ayarlar": "Settings",
+"Görevler": "Tasks",
+"İstatistikler": "Statistics",
+"Yaklaşan Görüşmeler": "Upcoming Meetings",
+"Son Aktiviteler": "Recent Activities"
   };
 
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1 };
