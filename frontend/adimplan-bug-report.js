@@ -235,11 +235,78 @@
     const host = document.querySelector('main .overflow-y-auto') || document.querySelector('footer') || document.querySelector('main'); if (!host) return; host.appendChild(bar);
   }
 
+  var FAB_ID = 'ap-bug-report-fab';
+  var FAB_STYLE_ID = 'ap-bug-report-fab-style';
+
+  function mountFloatingBugButton() {
+    if (/login\.html/i.test(location.pathname)) return;
+    if (!document.body || document.getElementById(FAB_ID)) return;
+    if (!document.getElementById(FAB_STYLE_ID)) {
+      var style = document.createElement('style');
+      style.id = FAB_STYLE_ID;
+      style.textContent =
+        '#' + FAB_ID + '{position:fixed;left:18px;bottom:18px;z-index:950;max-width:calc(100vw - 36px);box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 14px;border:none;border-radius:9999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#ffffff;font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:600;line-height:1;box-shadow:0 4px 14px rgba(220,38,38,0.35);cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease;}' +
+        '#' + FAB_ID + ':hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(220,38,38,0.45);}' +
+        '#' + FAB_ID + ':active{transform:translateY(0);}' +
+        '@media (max-width:480px){#' + FAB_ID + '{width:44px;height:44px;padding:0;left:18px;bottom:18px;}#' + FAB_ID + ' .ap-bug-fab-label{display:none;}}';
+      (document.head || document.body).appendChild(style);
+    }
+    var fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = FAB_ID;
+    fab.title = 'Hata Bildir';
+    fab.setAttribute('aria-label', 'Hata Bildir');
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    var paths = [
+      'm8 2 1.88 1.88',
+      'M14.12 3.88 16 2',
+      'M9 7.13v-1a3.003 3.003 0 1 1 6 0v1',
+      'M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6',
+      'M12 20v-9',
+      'M6.53 9C4.6 8.8 3 7.1 3 5',
+      'M6 13H2',
+      'M3 21c0-2.1 1.7-3.9 3.8-4',
+      'M20.97 5c0 2.1-1.6 3.8-3.5 4',
+      'M22 13h-4',
+      'M17.2 17c2.1.1 3.8 1.9 3.8 4'
+    ];
+    for (var i = 0; i < paths.length; i++) {
+      var p = document.createElementNS(svgNS, 'path');
+      p.setAttribute('d', paths[i]);
+      svg.appendChild(p);
+    }
+    var labelSpan = document.createElement('span');
+    labelSpan.className = 'ap-bug-fab-label';
+    labelSpan.textContent = 'Hata Bildir';
+    fab.appendChild(svg);
+    fab.appendChild(labelSpan);
+    fab.addEventListener('click', function () {
+      if (typeof window.openAdimplanBugReport === 'function') {
+        window.openAdimplanBugReport();
+      } else {
+        openAdimplanBugReport();
+      }
+    });
+    document.body.appendChild(fab);
+  }
+
   window.openAdimplanBugReport = openAdimplanBugReport;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', mountFooterBar);
+    document.addEventListener('DOMContentLoaded', mountFloatingBugButton);
   } else {
     mountFooterBar();
+    mountFloatingBugButton();
   }
 })();
