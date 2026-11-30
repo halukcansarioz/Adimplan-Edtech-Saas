@@ -218,7 +218,7 @@
     var bar = document.createElement('div');
     bar.id = FOOTER_ID;
     bar.style.cssText = 'width:100%;max-width:1200px;margin:16px auto;padding:10px 16px;box-sizing:border-box;display:flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:10px;';
-
+    bar.style.pointerEvents = 'none';
     var label = document.createElement('span');
     label.textContent = 'Bir hata mı gördünüz?';
     label.style.cssText = 'font-size:13px;color:#64748b;';
@@ -228,7 +228,7 @@
     btn.textContent = 'Hata Bildir';
     btn.style.cssText = 'padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;color:#0f172a;font-size:13px;font-weight:600;cursor:pointer;';
     btn.addEventListener('click', openAdimplanBugReport);
-
+    btn.style.pointerEvents = 'auto';
     bar.appendChild(label);
     bar.appendChild(btn);
     document.body.appendChild(bar);
