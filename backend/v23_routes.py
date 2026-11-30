@@ -52,7 +52,7 @@ def check_billing_quota(payload: QuotaCheckRequest) -> dict[str, Any]:
     student_limit = PLAN_LIMITS.get(plan_key, PLAN_LIMITS["trial"])
 
     read_only = False
-    if payload.trial_ends_at:
+    if plan_key == "trial" and payload.trial_ends_at:
         raw_date = payload.trial_ends_at.strip()
         if raw_date.endswith("Z"):
             raw_date = raw_date[:-1] + "+00:00"
@@ -155,7 +155,7 @@ def generate_exam_commentary(payload: ExamCommentaryRequest) -> dict[str, Any]:
         "Hafta ortasında 1 adet süre tutularak branş denemesi uygula.",
     ]
 
-    mode = "deterministic" if not has_ai_key else "deterministic"
+    mode = "ai" if has_ai_key else "deterministic"
     return {
         "mode": mode,
         "student_name": payload.student_name,

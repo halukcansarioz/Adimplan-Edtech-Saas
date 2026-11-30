@@ -3,7 +3,7 @@ import os
 from typing import Any, Optional
 import uuid
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 import httpx
 from pydantic import BaseModel
 
@@ -23,35 +23,35 @@ PLAN_CATALOG: list[dict[str, Any]] = [
         "id": "mini",
         "name": "Mini",
         "student_limit": 5,
-        "monthly_try": 299,
+        "monthly_try": 700,
         "features": ["5 ogrenci", "Haftalik planlama"],
     },
     {
         "id": "baslangic",
         "name": "Baslangic",
         "student_limit": 15,
-        "monthly_try": 599,
+        "monthly_try": 1200,
         "features": ["15 ogrenci", "Deneme analizi"],
     },
     {
         "id": "orta",
         "name": "Orta",
         "student_limit": 25,
-        "monthly_try": 999,
+        "monthly_try": 1800,
         "features": ["25 ogrenci", "Koc-ogrenci mesajlasma"],
     },
     {
         "id": "profesyonel",
         "name": "Profesyonel",
         "student_limit": 60,
-        "monthly_try": 1799,
+        "monthly_try": 3000,
         "features": ["60 ogrenci", "Optik okuma ve raporlama"],
     },
     {
         "id": "kurumsal",
         "name": "Kurumsal",
         "student_limit": 10000,
-        "monthly_try": 3999,
+        "monthly_try": 0,
         "features": ["Sinirsiz ogrenci", "Oncelikli destek"],
     },
 ]
@@ -81,14 +81,23 @@ def _supabase_config() -> tuple[str, str] | None:
         return url, key
     return None
 
-
+async def _require_staff_if_prod(request: Request, tenant_id: Optional[str]) -> None:
+    if not _supabase_config():
+        return
+    if not (tenant_id or "").strip():
+        raise HTTPException(status_code=400, detail="tenant_id zorunludur")
+    checker = getattr(request.app.state, "require_tenant_staff", None)
+    if callable(checker):
+        await checker(request, tenant_id)
+        
 @router.get("/billing/plans")
 def get_billing_plans() -> dict[str, Any]:
     return {"ok": True, "plans": PLAN_CATALOG}
 
 
 @router.post("/billing/upgrade-request")
-def create_upgrade_request(payload: UpgradeRequest) -> dict[str, Any]:
+async def create_upgrade_request(payload: UpgradeRequest, request: Request) -> dict[str, Any]:
+    await _require_staff_if_prod(request, payload.tenant_id)
     if payload.requested_plan not in _VALID_PLAN_IDS:
         raise HTTPException(status_code=400, detail="Gecersiz plan secimi")
     return {
@@ -99,10 +108,12 @@ def create_upgrade_request(payload: UpgradeRequest) -> dict[str, Any]:
 
 
 @router.get("/messages")
-def list_messages(
+async def list_messages(
+    request: Request,
     tenant_id: str = Query(..., min_length=1),
     student_id: Optional[str] = Query(default=None),
 ) -> dict[str, Any]:
+    await _require_staff_if_prod(request, tenant_id)
     cfg = _supabase_config()
     if not cfg:
         items = [
@@ -138,7 +149,8 @@ def list_messages(
 
 
 @router.post("/messages")
-def create_message(payload: MessageCreate) -> dict[str, Any]:
+async def create_message(payload: MessageCreate, request: Request) -> dict[str, Any]:
+    await _require_staff_if_prod(request, payload.tenant_id)
     if payload.sender_role not in ALLOWED_ROLES:
         raise HTTPException(status_code=400, detail="Gecersiz gonderen rolu")
     if not payload.body.strip() or not payload.tenant_id.strip() or not payload.student_id.strip() or not payload.sender_name.strip():
@@ -187,7 +199,8 @@ def create_message(payload: MessageCreate) -> dict[str, Any]:
 
 
 @router.patch("/messages/{message_id}/read")
-def mark_message_read(message_id: str) -> dict[str, Any]:
+async def mark_message_read(message_id: str, request: Request, tenant_id: Optional[str] = Query(default=None)) -> dict[str, Any]:
+    await _require_staff_if_prod(request, tenant_id)
     cfg = _supabase_config()
     if not cfg:
         for msg in _MEMORY_MESSAGES:
