@@ -214,3 +214,38 @@ def mark_message_read(message_id: str) -> dict[str, Any]:
         return {"ok": True, "id": message_id, "is_read": True}
     except Exception:
         raise HTTPException(status_code=502, detail="Mesaj guncellenemedi")
+
+_MEMORY_BUG_REPORTS: list[dict[str, Any]] = []
+
+
+class BugReportCreate(BaseModel):
+    category: Optional[str] = "general"
+    description: Optional[str] = ""
+    page_path: Optional[str] = ""
+    viewport: Optional[str] = ""
+    contact: Optional[str] = None
+
+
+@router.post("/bug-reports")
+def create_bug_report(payload: BugReportCreate) -> dict[str, Any]:
+    try:
+        desc = (payload.description or "").strip()
+        if not desc:
+            raise HTTPException(status_code=400, detail="Aciklama bos olamaz")
+
+        ticket_id = f"AP-BUG-{uuid.uuid4().hex[:8].upper()}"
+        record = {
+            "ticket_id": ticket_id,
+            "category": (payload.category or "general").strip() or "general",
+            "description": desc,
+            "page_path": (payload.page_path or "").strip(),
+            "viewport": (payload.viewport or "").strip(),
+            "contact": (payload.contact or "").strip() if payload.contact else None,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        _MEMORY_BUG_REPORTS.append(record)
+        return {"ok": True, "ticket_id": ticket_id}
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=500, detail="Hata bildirimi kaydedilemedi")

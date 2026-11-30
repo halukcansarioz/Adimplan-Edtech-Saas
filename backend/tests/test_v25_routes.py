@@ -101,3 +101,34 @@ def test_messages_crud_and_validation(monkeypatch):
 
     listed_after = client.get("/api/v1/messages", params={"tenant_id": "t1", "student_id": "s1"})
     assert listed_after.json()["messages"][0]["is_read"] is True
+
+def test_bug_reports_create_and_validation():
+    v25._MEMORY_BUG_REPORTS.clear()
+
+    empty_resp = client.post(
+        "/api/v1/bug-reports",
+        json={
+            "category": "ui",
+            "description": "   ",
+            "page_path": "/app",
+            "viewport": "1440x900",
+            "contact": "test@example.com",
+        },
+    )
+    assert empty_resp.status_code == 400
+
+    valid_resp = client.post(
+        "/api/v1/bug-reports",
+        json={
+            "category": "ui",
+            "description": "Buton calismiyor",
+            "page_path": "/app",
+            "viewport": "1440x900",
+            "contact": "test@example.com",
+        },
+    )
+    assert valid_resp.status_code == 200
+    data = valid_resp.json()
+    assert data["ok"] is True
+    assert data["ticket_id"].startswith("AP-BUG-")
+    assert len(v25._MEMORY_BUG_REPORTS) == 1
