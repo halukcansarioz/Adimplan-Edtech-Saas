@@ -29,7 +29,7 @@
     <button id="openPlanModalBtn" class="bg-white text-indigo-700 hover:bg-indigo-50 font-semibold px-3 py-1 rounded-lg text-xs transition">Plan Seç</button>
   </div>
 
-  <p class="demo-data-note" role="note" style="margin:8px 16px;padding:10px 14px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#78350f;font-size:13px;line-height:1.5"><strong>Örnek veri:</strong> Bu paneldeki öğrenciler, görüşmeler ve sayılar gerçek değildir; yaptığınız değişiklikler yalnızca bu tarayıcıda saklanır. Gerçek görev ve netler aşağıdaki <strong>Öğrenci Görevleri</strong> ve <strong>Deneme Netleri</strong> bölümlerindedir; gerçek çalışma kayıtları için sayfanın altındaki <strong>Haftalık Veli Özeti</strong> düğmesini kullanın.</p>
+  <p class="demo-data-note" role="note" style="margin:8px 16px;padding:10px 14px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#78350f;font-size:13px;line-height:1.5"><strong>Örnek veri:</strong> Bu paneldeki öğrenciler, görüşmeler ve sayılar gerçek değildir; yaptığınız değişiklikler yalnızca bu tarayıcıda saklanır. Gerçek görev ve netler aşağıdaki <strong>Öğrenci Görevleri</strong>, <strong>Deneme Netleri</strong> ve <strong>Mesajlar</strong> bölümlerindedir; gerçek çalışma kayıtları için sayfanın altındaki <strong>Haftalık Veli Özeti</strong> düğmesini kullanın.</p>
 
   <details id="liveTasks" data-mode="coach" class="no-print live-card" style="margin:0 16px 8px">
     <summary>Öğrenci Görevleri (gerçek kayıtlar)</summary>
@@ -40,6 +40,12 @@
   <details id="liveExams" data-mode="coach" class="no-print live-card" style="margin:0 16px 8px">
     <summary>Deneme Netleri (gerçek kayıtlar)</summary>
     <p class="lt-muted">Burada girdiğiniz netler veritabanına kaydedilir; hesabı bağlı öğrenci kendi panelinde görür. <button type="button" data-live-refresh>Yenile</button></p>
+    <div data-live-body><p class="lt-muted">Yükleniyor...</p></div>
+  </details>
+
+  <details id="liveMessages" data-mode="coach" class="no-print live-card" style="margin:0 16px 8px">
+    <summary>Mesajlar (gerçek kayıtlar)<span data-live-count></span></summary>
+    <p class="lt-muted">Yalnızca hesabı bağlı öğrencilerinizle yazışırsınız. Kurumdaki diğer koçlar ve kurum sahibi, kendi panellerinde bu yazışmayı göremez. <button type="button" data-live-refresh>Yenile</button></p>
     <div data-live-body><p class="lt-muted">Yükleniyor...</p></div>
   </details>
 
@@ -1223,6 +1229,7 @@
 <script src="./live-common.js" defer></script>
 <script src="./tasks-live.js" defer></script>
 <script src="./exams-live.js" defer></script>
+<script src="./messages-live.js" defer></script>
 
 </body>
 </html>

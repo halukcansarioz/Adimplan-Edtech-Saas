@@ -138,7 +138,8 @@
   // Hangi kayıtların görüldüğü yalnızca bu tarayıcıda, hesap başına, kayıt kimliği olarak tutulur.
   var NOTICES = {
     tasks: { label: 'görev', target: '#liveTasks' },
-    exams: { label: 'deneme neti', target: '#liveExams' }
+    exams: { label: 'deneme neti', target: '#liveExams' },
+    messages: { label: 'mesaj', target: '#liveMessages' }
   };
   var unseen = {};
   var remembered = {};

@@ -115,7 +115,7 @@ await seed('payment_record_notes', { ...t, payment_id: payment });
 await seed('class_groups', t);
 await seed('task_templates', t);
 await seed('announcements', { ...t, target_role: 'coach' });
-await seed('messages', { ...t, sender_id: U.studentA, recipient_id: U.coachA });
+await seed('messages', { ...t, sender_id: U.studentA, recipient_id: U.ownerA });
 await seed('organization_requests', { user_id: U.ownerA, tenant_id: A });
 await seed('invitations', { ...t, email: 'x@t.com', invited_by: U.ownerA, token_hash: new Uint8Array([1]) });
 await seed('subscriptions', t);
@@ -395,6 +395,78 @@ await db.exec('set role anon');
 const anonExam = await db.query('select * from public.exam_attempts').then(() => null, (e) => e.message);
 await db.exec('reset role');
 check('deneme: giriş yapmayan okuyamaz', anonExam?.includes('permission denied'), anonExam);
+
+// 018: koç–öğrenci mesajları.
+await db.exec(fs.readFileSync(new URL('018_private_messages.sql', dir), 'utf8'));
+await db.exec(fs.readFileSync(new URL('018_private_messages.sql', dir), 'utf8'));
+const send = 'insert into public.messages (tenant_id, sender_id, recipient_id, body) values ($1, $2, $3, $4)';
+const find = 'select id from public.messages where body = $1';
+result = await as(U.coachA, send, [A, U.coachA, U.studentA, 'koçtan']);
+check('mesaj: koç öğrencisine yazar', !result.error, result);
+result = await as(U.studentA, send, [A, U.studentA, U.coachA, 'öğrenciden']);
+check('mesaj: öğrenci koçuna yazar', !result.error, result);
+const note = (await one(find, ['koçtan'])).id;
+for (const who of [U.coachA, U.studentA]) {
+  result = await as(who, find, ['koçtan']);
+  check('mesaj: taraflar görür', result.rows?.length === 1, result);
+}
+for (const [who, label] of [[U.ownerA, 'kurum sahibi'], [U.ownerB, 'başka kurum sahibi'],
+  [U.studentB, 'başka kurum öğrencisi']]) {
+  result = await as(who, find, ['koçtan']);
+  check(`mesaj: ${label} başkasının yazışmasını göremez`, result.rows?.length === 0, result);
+}
+const mate = user('a4');
+await db.query('insert into auth.users(id, email) values ($1, $2)', [mate, 'mate@t.com']);
+await insert('profiles', { id: mate, full_name: 'mate' });
+await insert('memberships', { tenant_id: A, user_id: mate, role: 'student' });
+await insert('students', { tenant_id: A, user_id: mate, full_name: 'mate' });
+result = await as(mate, find, ['koçtan']);
+check('mesaj: aynı kurumdaki başka öğrenci göremez', result.rows?.length === 0, result);
+for (const [who, values, label] of [
+  [U.ownerA, [A, U.coachA, U.studentA, 'x'], 'sahip başkasının adına yazamaz'],
+  [U.studentA, [A, U.coachA, U.studentA, 'x'], 'öğrenci koç adına yazamaz'],
+  [U.studentA, [A, U.studentA, mate, 'x'], 'öğrenci öğrenciye yazamaz'],
+  [U.coachA, [A, U.coachA, U.ownerA, 'x'], 'personel arası yazışma kapalı'],
+  [U.coachA, [A, U.coachA, U.studentB, 'x'], 'başka kurumun öğrencisine yazılamaz'],
+  [U.ownerB, [A, U.ownerB, U.studentA, 'x'], 'başka kurum bu kuruma yazamaz'],
+  [U.studentB, [B, U.studentB, U.coachA, 'x'], 'başka kurumun koçuna yazılamaz'],
+  [U.coachA, [A, U.coachA, U.coachA, 'x'], 'kendine yazılamaz'],
+  [U.coachA, [A, U.coachA, null, 'x'], 'alıcısız (toplu) mesaj yok'],
+  [U.coachA, [A, U.coachA, U.studentA, '   '], 'boş mesaj reddedilir'],
+  [U.coachA, [A, U.coachA, U.studentA, 'x'.repeat(2001)], 'çok uzun mesaj reddedilir']]) {
+  result = await as(who, send, values);
+  check(`mesaj: ${label}`, Boolean(result.error), result);
+}
+for (const column of ['created_at', 'read_at', 'is_broadcast']) {
+  const value = column === 'is_broadcast' ? 'true' : "'2020-01-01'";
+  result = await as(U.coachA, `insert into public.messages (tenant_id, sender_id, recipient_id, body, ${column})
+    values ($1, $2, $3, 'x', ${value})`, [A, U.coachA, U.studentA]);
+  check(`mesaj: ${column} istemciden yazılamaz`, result.error?.includes('permission denied'), result);
+}
+const markRead = 'update public.messages set read_at = now() where id = $1 returning id';
+for (const who of [U.coachA, U.ownerA, mate, U.ownerB]) {
+  result = await as(who, markRead, [note]);
+  check('mesaj: yalnızca alıcı okundu işaretler', result.rows?.length === 0, result);
+}
+result = await as(U.studentA, markRead, [note]);
+check('mesaj: alıcı okundu işaretler', result.rows?.length === 1, result);
+for (const who of [U.coachA, U.studentA, U.ownerA]) {
+  for (const sql of ["update public.messages set body = 'değişti'", 'delete from public.messages', 'truncate public.messages']) {
+    result = await as(who, sql);
+    check(`mesaj: yetki yok (${sql})`, result.error?.includes('permission denied'), result);
+  }
+}
+await db.query('delete from public.memberships where tenant_id = $1 and user_id = $2', [A, U.coachA]);
+result = await as(U.coachA, find, ['koçtan']);
+check('mesaj: kurumdan çıkarılan koç eski yazışmayı göremez', result.rows?.length === 0, result);
+result = await as(U.studentA, send, [A, U.studentA, U.coachA, 'x']);
+check('mesaj: kurumdan çıkarılan koça yazılamaz', Boolean(result.error), result);
+await db.exec('set role anon');
+const anonMessages = await db.query('select * from public.messages').then(() => null, (e) => e.message);
+const anonProbe = await db.query('select public.is_student_account($1, $2)', [A, U.studentA]).then(() => null, (e) => e.message);
+await db.exec('reset role');
+check('mesaj: giriş yapmayan okuyamaz', anonMessages?.includes('permission denied'), anonMessages);
+check('mesaj: giriş yapmayan öğrenci sorgulayamaz', anonProbe?.includes('permission denied'), anonProbe);
 
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);
