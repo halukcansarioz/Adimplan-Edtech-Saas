@@ -1786,3 +1786,23 @@ def test_super_admin_shows_no_made_up_subscribers(frontend_url):
                 assert page.locator("#subsNote").is_visible()
                 assert errors == []
                 context.close()
+
+
+@pytest.mark.parametrize("width", [320, 360, 390, 414, 768, 1280])
+def test_homepage_header_buttons_fit_the_screen(frontend_url, width):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = browser.new_context(viewport={"width": width, "height": 740}, service_workers="block")
+            page = context.new_page()
+            page.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
+            page.goto(f"{frontend_url}/index.html", wait_until="load")
+            client = page.evaluate("document.documentElement.clientWidth")
+            buttons = page.locator(".navbar .nav-actions .btn")
+            assert buttons.count() == 2
+            for i in range(2):
+                box = buttons.nth(i).bounding_box()
+                assert box["x"] >= 0 and box["x"] + box["width"] <= client, box
+                # İki satıra bölünmez.
+                assert box["height"] < 50, box
+            brand = page.locator(".navbar .brand").bounding_box()
+            assert brand["x"] + brand["width"] <= buttons.first.bounding_box()["x"]

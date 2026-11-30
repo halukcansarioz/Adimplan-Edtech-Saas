@@ -1,6 +1,10 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [v2.7.3]
+### Düzeltmeler
+- Dar telefon ekranlarında ana sayfanın üstündeki "Ücretsiz Başla" düğmesi artık sağdan kesilmiyor; tek satırda kalıyor. 480 pikselden dar ekranda "AKADEMİ" alt yazısı gizlenir. PWA `adimplan-pwa-v53`.
+
 ## [v2.7.2]
 ### Düzeltmeler
 - Ana sayfada görünen `meta name="description"` yazısı ve yönetici sayfalarındaki bozuk kapanış etiketleri düzeltildi. `admin.html` içindeki bozuk `admin-enterprise.js` bağlantısı kaldırıldı (dosya bu hata yüzünden zaten yüklenmiyordu ve uydurma kayıtlar içeriyor).
