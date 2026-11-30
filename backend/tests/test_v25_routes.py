@@ -132,3 +132,60 @@ def test_bug_reports_create_and_validation():
     assert data["ok"] is True
     assert data["ticket_id"].startswith("AP-BUG-")
     assert len(v25._MEMORY_BUG_REPORTS) == 1
+
+def test_bug_reports_list_and_patch_status(monkeypatch):
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
+    v25._MEMORY_BUG_REPORTS.clear()
+
+    r1 = client.post(
+        "/api/v1/bug-reports",
+        json={"category": "ui", "description": "Ilk hata", "page_path": "/a"},
+    )
+    r2 = client.post(
+        "/api/v1/bug-reports",
+        json={"category": "api", "description": "Ikinci hata", "page_path": "/b"},
+    )
+    assert r1.status_code == 200
+    assert r2.status_code == 200
+    t1 = r1.json()["ticket_id"]
+    t2 = r2.json()["ticket_id"]
+
+    listed = client.get("/api/v1/bug-reports")
+    assert listed.status_code == 200
+    body = listed.json()
+    assert body["ok"] is True
+    assert len(body["reports"]) == 2
+    assert body["reports"][0]["ticket_id"] == t2
+    assert body["reports"][1]["ticket_id"] == t1
+
+    p1 = client.patch(f"/api/v1/bug-reports/{t1}", json={"status": "in_progress"})
+    assert p1.status_code == 200
+    assert p1.json()["status"] == "in_progress"
+
+    p2 = client.patch(f"/api/v1/bug-reports/{t1}", json={"status": "resolved"})
+    assert p2.status_code == 200
+    assert p2.json()["status"] == "resolved"
+
+    p_bad = client.patch(f"/api/v1/bug-reports/{t1}", json={"status": "unknown"})
+    assert p_bad.status_code == 400
+
+    p_missing = client.patch("/api/v1/bug-reports/AP-BUG-NOTFOUND", json={"status": "open"})
+    assert p_missing.status_code == 404
+
+
+def test_bug_reports_list_requires_auth_when_supabase_configured(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "test-service-key")
+    v25._MEMORY_BUG_REPORTS.clear()
+
+    unauth = client.get("/api/v1/bug-reports")
+    assert unauth.status_code == 401
+
+    authed = client.get(
+        "/api/v1/bug-reports",
+        headers={"Authorization": "Bearer test-token"},
+    )
+    assert authed.status_code == 200
+    assert authed.json()["ok"] is True
+
