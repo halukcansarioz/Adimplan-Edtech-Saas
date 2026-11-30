@@ -262,3 +262,40 @@ def create_bug_report(payload: BugReportCreate) -> dict[str, Any]:
         raise
     except Exception:
         raise HTTPException(status_code=500, detail="Hata bildirimi kaydedilemedi")
+
+class BugReportStatusUpdate(BaseModel):
+    status: str
+
+
+_VALID_BUG_STATUSES = {"open", "in_progress", "resolved"}
+
+
+@router.get("/bug-reports")
+async def list_bug_reports(request: Request) -> dict[str, Any]:
+    cfg = _supabase_config()
+    if cfg:
+        auth = (request.headers.get("Authorization") or "").strip()
+        if not auth:
+            raise HTTPException(status_code=401, detail="Yetkilendirme gerekli")
+    return {"ok": True, "reports": list(reversed(_MEMORY_BUG_REPORTS))}
+
+
+@router.patch("/bug-reports/{ticket_id}")
+async def update_bug_report_status(
+    ticket_id: str,
+    payload: BugReportStatusUpdate,
+    request: Request,
+) -> dict[str, Any]:
+    cfg = _supabase_config()
+    if cfg:
+        auth = (request.headers.get("Authorization") or "").strip()
+        if not auth:
+            raise HTTPException(status_code=401, detail="Yetkilendirme gerekli")
+    new_status = (payload.status or "").strip()
+    if new_status not in _VALID_BUG_STATUSES:
+        raise HTTPException(status_code=400, detail="Gecersiz durum")
+    for item in _MEMORY_BUG_REPORTS:
+        if item.get("ticket_id") == ticket_id:
+            item["status"] = new_status
+            return {"ok": True, "ticket_id": ticket_id, "status": new_status, "report": item}
+    raise HTTPException(status_code=404, detail="Hata bildirimi bulunamadi")
