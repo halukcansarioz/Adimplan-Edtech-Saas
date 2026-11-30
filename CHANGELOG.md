@@ -1,7 +1,12 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
-## [v2.7.3]
+## [v2.5.0]
+### Yenilikler
+- **Koç-Öğrenci Mesajlaşma:** RLS destekli mesajlaşma altyapısı (`012_coach_student_messages.sql`) ve `backend/v25_routes.py` uç noktaları eklendi.
+- **Abonelik & Paket Yönetim Ekranı:** Paket ve abonelik yönetimi arayüzü eklendi.
+ - **Otomatik Excel/CSV & PDF Dışa Aktarma:** Rapor ve verilerin otomatik Excel/CSV ve PDF olarak dışa aktarılması eklendi.
+  ## [v2.7.3]
 ### Düzeltmeler
 - Dar telefon ekranlarında ana sayfanın üstündeki "Ücretsiz Başla" düğmesi artık sağdan kesilmiyor; tek satırda kalıyor. 480 pikselden dar ekranda "AKADEMİ" alt yazısı gizlenir. PWA `adimplan-pwa-v53`.
 
