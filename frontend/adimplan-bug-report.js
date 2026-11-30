@@ -214,6 +214,7 @@
   }
 
   function mountFooterBar() {
+    if (/login\.html/i.test(location.pathname)) return;
     if (!document.body || document.getElementById(FOOTER_ID)) return;
     var bar = document.createElement('div');
     bar.id = FOOTER_ID;
@@ -231,7 +232,7 @@
     btn.style.pointerEvents = 'auto';
     bar.appendChild(label);
     bar.appendChild(btn);
-    const host = document.querySelector('main .overflow-y-auto') || document.querySelector('footer') || document.querySelector('main') || document.body; host.appendChild(bar);
+    const host = document.querySelector('main .overflow-y-auto') || document.querySelector('footer') || document.querySelector('main'); if (!host) return; host.appendChild(bar);
   }
 
   window.openAdimplanBugReport = openAdimplanBugReport;
