@@ -3,7 +3,7 @@
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 ## [v2.6.0]
 ### Yenilikler
-- **Haftalık Veli Özeti:** Koç panelindeki rapor listesi artık gerçek görev tamamlama sayısını (son günü bu 7 günde olanlar) ve bu haftaki deneme netlerini (her türün en yenisi) de içerir. Hesabı olmayan öğrenci için de rapor açılır. Veritabanı değişikliği yoktur. PWA `adimplan-pwa-v47`.
+- **Haftalık Veli Özeti:** Koç panelindeki rapor listesi artık gerçek görev tamamlama sayısını (son günü bu 7 günde olanlar) ve bu haftaki deneme netlerini (her türün en yenisi) de içerir. Hesabı olmayan öğrenci için de rapor açılır. Veritabanı değişikliği yoktur. PWA `adimplan-pwa-v49`.
 ### Düzeltmeler
 - Soru veya odak kaydı olmayan öğrencinin raporunda "0 soru" yazılmaz; alan gösterilmez.
 

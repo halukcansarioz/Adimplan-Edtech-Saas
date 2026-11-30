@@ -83,7 +83,7 @@ body.focus-mode #sidebar, body.focus-mode #trial-banner { display: none !importa
 <div class="no-print bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
 <div class="flex flex-wrap items-center gap-2">
 <button id="btn-focus" onclick="toggleFocusMode()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5" title="Tam Ekran Odak Modu (Esc ile çıkış)">
-<span>⛶</span><span>Tam Ekran</span>
+<svg style="width:14px;height:14px;flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg><span>Tam Ekran</span>
 </button>
 <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden text-xs font-semibold">
 <button onclick="shiftWeek(-1)" class="px-2.5 py-1.5 hover:bg-slate-100 text-slate-700">&lt; Önceki</button>
@@ -410,7 +410,7 @@ function toggleFocusMode() {
 document.body.classList.toggle('focus-mode');
 const btn = document.getElementById('btn-focus');
 const active = document.body.classList.contains('focus-mode');
-btn.innerHTML = active ? '<span>✕</span><span>Odaktan Çık (Esc)</span>' : '<span>⛶</span><span>Tam Ekran</span>';
+btn.innerHTML = active ? '<svg style="width:14px;height:14px;flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg><span>Odaktan Çık (Esc)</span>' : '<svg style="width:14px;height:14px;flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg><span>Tam Ekran</span>';
 }
 
 document.addEventListener('keydown', e => {
