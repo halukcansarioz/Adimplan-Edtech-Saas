@@ -1,0 +1,216 @@
+from datetime import datetime, timezone
+import os
+from typing import Any, Optional
+import uuid
+
+from fastapi import APIRouter, HTTPException, Query
+import httpx
+from pydantic import BaseModel
+
+router = APIRouter(prefix="/api/v1", tags=["v25-messaging-billing"])
+
+ALLOWED_ROLES = {"coach", "student", "admin"}
+
+PLAN_CATALOG: list[dict[str, Any]] = [
+    {
+        "id": "trial",
+        "name": "Deneme",
+        "student_limit": 5,
+        "monthly_try": 0,
+        "features": ["5 ogrenci", "Temel takip"],
+    },
+    {
+        "id": "mini",
+        "name": "Mini",
+        "student_limit": 5,
+        "monthly_try": 299,
+        "features": ["5 ogrenci", "Haftalik planlama"],
+    },
+    {
+        "id": "baslangic",
+        "name": "Baslangic",
+        "student_limit": 15,
+        "monthly_try": 599,
+        "features": ["15 ogrenci", "Deneme analizi"],
+    },
+    {
+        "id": "orta",
+        "name": "Orta",
+        "student_limit": 25,
+        "monthly_try": 999,
+        "features": ["25 ogrenci", "Koc-ogrenci mesajlasma"],
+    },
+    {
+        "id": "profesyonel",
+        "name": "Profesyonel",
+        "student_limit": 60,
+        "monthly_try": 1799,
+        "features": ["60 ogrenci", "Optik okuma ve raporlama"],
+    },
+    {
+        "id": "kurumsal",
+        "name": "Kurumsal",
+        "student_limit": 10000,
+        "monthly_try": 3999,
+        "features": ["Sinirsiz ogrenci", "Oncelikli destek"],
+    },
+]
+
+_VALID_PLAN_IDS = {plan["id"] for plan in PLAN_CATALOG}
+_MEMORY_MESSAGES: list[dict[str, Any]] = []
+
+
+class UpgradeRequest(BaseModel):
+    tenant_id: str
+    requested_plan: str
+    contact_note: str = ""
+
+
+class MessageCreate(BaseModel):
+    tenant_id: str
+    student_id: str
+    sender_role: str
+    sender_name: str
+    body: str
+
+
+def _supabase_config() -> tuple[str, str] | None:
+    url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    if url and key:
+        return url, key
+    return None
+
+
+@router.get("/billing/plans")
+def get_billing_plans() -> dict[str, Any]:
+    return {"ok": True, "plans": PLAN_CATALOG}
+
+
+@router.post("/billing/upgrade-request")
+def create_upgrade_request(payload: UpgradeRequest) -> dict[str, Any]:
+    if payload.requested_plan not in _VALID_PLAN_IDS:
+        raise HTTPException(status_code=400, detail="Gecersiz plan secimi")
+    return {
+        "ok": True,
+        "status": "received",
+        "requested_plan": payload.requested_plan,
+    }
+
+
+@router.get("/messages")
+def list_messages(
+    tenant_id: str = Query(..., min_length=1),
+    student_id: Optional[str] = Query(default=None),
+) -> dict[str, Any]:
+    cfg = _supabase_config()
+    if not cfg:
+        items = [
+            m
+            for m in _MEMORY_MESSAGES
+            if m["tenant_id"] == tenant_id
+            and (student_id is None or m["student_id"] == student_id)
+        ]
+        return {"ok": True, "messages": items}
+
+    url, key = cfg
+    params: dict[str, str] = {
+        "tenant_id": f"eq.{tenant_id}",
+        "order": "created_at.desc",
+    }
+    if student_id:
+        params["student_id"] = f"eq.{student_id}"
+    headers = {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+    }
+    try:
+        resp = httpx.get(
+            f"{url}/rest/v1/coach_student_messages",
+            params=params,
+            headers=headers,
+            timeout=10.0,
+        )
+        resp.raise_for_status()
+        return {"ok": True, "messages": resp.json()}
+    except Exception:
+        raise HTTPException(status_code=502, detail="Mesajlar alinamadi")
+
+
+@router.post("/messages")
+def create_message(payload: MessageCreate) -> dict[str, Any]:
+    if payload.sender_role not in ALLOWED_ROLES:
+        raise HTTPException(status_code=400, detail="Gecersiz gonderen rolu")
+    if not payload.body.strip() or not payload.tenant_id.strip() or not payload.student_id.strip() or not payload.sender_name.strip():
+        raise HTTPException(status_code=400, detail="Mesaj alanlari bos olamaz")
+
+    cfg = _supabase_config()
+    record = {
+        "id": str(uuid.uuid4()),
+        "tenant_id": payload.tenant_id,
+        "student_id": payload.student_id,
+        "sender_role": payload.sender_role,
+        "sender_name": payload.sender_name.strip(),
+        "body": payload.body.strip(),
+        "is_read": False,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    if not cfg:
+        _MEMORY_MESSAGES.append(record)
+        return {"ok": True, "message": record}
+
+    url, key = cfg
+    headers = {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json",
+        "Prefer": "return=representation",
+    }
+    try:
+        resp = httpx.post(
+            f"{url}/rest/v1/coach_student_messages",
+            json={
+                "tenant_id": payload.tenant_id,
+                "student_id": payload.student_id,
+                "sender_role": payload.sender_role,
+                "sender_name": payload.sender_name.strip(),
+                "body": payload.body.strip(),
+            },
+            headers=headers,
+            timeout=10.0,
+        )
+        resp.raise_for_status()
+        rows = resp.json()
+        return {"ok": True, "message": rows[0] if rows else record}
+    except Exception:
+        raise HTTPException(status_code=502, detail="Mesaj kaydedilemedi")
+
+
+@router.patch("/messages/{message_id}/read")
+def mark_message_read(message_id: str) -> dict[str, Any]:
+    cfg = _supabase_config()
+    if not cfg:
+        for msg in _MEMORY_MESSAGES:
+            if msg["id"] == message_id:
+                msg["is_read"] = True
+                return {"ok": True, "id": message_id, "is_read": True}
+        raise HTTPException(status_code=404, detail="Mesaj bulunamadi")
+
+    url, key = cfg
+    headers = {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json",
+    }
+    try:
+        resp = httpx.patch(
+            f"{url}/rest/v1/coach_student_messages",
+            params={"id": f"eq.{message_id}"},
+            json={"is_read": True},
+            headers=headers,
+            timeout=10.0,
+        )
+        resp.raise_for_status()
+        return {"ok": True, "id": message_id, "is_read": True}
+    except Exception:
+        raise HTTPException(status_code=502, detail="Mesaj guncellenemedi")
