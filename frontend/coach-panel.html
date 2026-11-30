@@ -300,16 +300,24 @@
     document.getElementById('openPlanModalBtn').addEventListener('click', () => {
       openModal('Plan Seç', `
         <div class="space-y-3 text-sm">
-          <div class="p-3 border rounded-xl hover:border-indigo-500 cursor-pointer" data-plan="Başlangıç">
-            <div class="font-bold">Başlangıç Paketi — ₺990/ay</div>
-            <div class="text-xs text-slate-500">15 öğrenciye kadar tam takip, haftalık raporlar.</div>
+          <div class="p-3 border rounded-xl hover:border-indigo-500 cursor-pointer" data-plan="Mini">
+          <div class="font-bold">Mini – 700₺/ay</div>
+          <div class="text-xs text-slate-500">0–5 öğrenci, haftalık program, deneme net takibi.</div>
+        </div>
+        <div class="p-3 border rounded-xl hover:border-indigo-500 cursor-pointer" data-plan="Başlangıç">
+            <div class="font-bold">Başlangıç – 1.200₺/ay</div>
+            <div class="text-xs text-slate-500">0–15 öğrenci, tam takip, haftalık raporlar.</div>
           </div>
-          <div class="p-3 border-2 border-indigo-600 bg-indigo-50/40 rounded-xl cursor-pointer" data-plan="Pro">
-            <div class="font-bold text-indigo-700">Pro Koçluk — ₺1.890/ay (Önerilen)</div>
-            <div class="text-xs text-slate-600">50 öğrenci, Fotoğraftan Optik, AI Eksik Kapatma.</div>
+          <div class="p-3 border-2 border-indigo-600 bg-indigo-50/40 rounded-xl cursor-pointer" data-plan="Orta">
+            <div class="font-bold text-indigo-700">Orta – 1.800₺/ay (Önerilen)</div>
+            <div class="text-xs text-slate-600">0–25 öğrenci, Fotoğraftan Optik, AI Eksik Kapatma.</div>
           </div>
-          <div class="p-3 border rounded-xl hover:border-indigo-500 cursor-pointer" data-plan="Kurumsal">
-            <div class="font-bold">Kurumsal Akademi — ₺3.490/ay</div>
+          <div class="p-3 border rounded-xl hover:border-indigo-500 cursor-pointer" data-plan="Profesyonel">
+          <div class="font-bold">Profesyonel – 3.000₺/ay</div>
+          <div class="text-xs text-slate-500">0–60 öğrenci, öncelikli destek, gelişmiş analiz.</div>
+        </div>
+        <div class="p-3 border rounded-xl hover:border-indigo-500 cursor-pointer" data-plan="Kurumsal">
+            <div class="font-bold">Kurumsal – Size Özel Teklif</div>
             <div class="text-xs text-slate-500">Sınırsız öğrenci, çoklu koç yönetimi.</div>
           </div>
           <button id="confirmPlanBtn" class="w-full py-2 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700">Seçili Planı Onayla</button>

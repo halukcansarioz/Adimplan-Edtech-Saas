@@ -144,7 +144,7 @@
     var q = (raw || '').toLowerCase();
     if (q.indexOf('fiyat') !== -1 || q.indexOf('deneme') !== -1 || q.indexOf('\u00FCcret') !== -1 || q.indexOf('paket') !== -1 || q.indexOf('demo') !== -1) {
       return {
-        text: 'Ad\u0131mPlan Akademi paketlerini 14 g\u00FCn \u00FCcretsiz deneyebilirsiniz. Bireysel ko\u00E7luk ve kurumlara \u00F6zel esnek planlar\u0131m\u0131z mevcuttur.',
+        text: 'Ad\u0131mPlan Akademi paketlerini 14 g\u00FCn \u00FCcretsiz deneyebilirsiniz. Bireysel ko\u00E7luk ve kurumlara \u00F6zel esnek planlar\u0131m\u0131z mevcuttur. 14 g\u00FCn \u00FCcretsiz deneme; Mini 700\u20BA (0\u20135 \u00F6\u011Frenci), Ba\u015Flang\u0131\u00E7 1.200\u20BA (0\u201315), Orta 1.800\u20BA (0\u201325), Profesyonel 3.000\u20BA (0\u201360) ve Kurumsal (S\u0131n\u0131rs\u0131z).',
         links: [{ label: 'Fiyatlar\u0131 G\u00F6r', href: '#fiyatlar' }, { label: 'Kurum Ba\u015Fvurusu', href: 'kurum-basvuru.html' }]
       };
     }
