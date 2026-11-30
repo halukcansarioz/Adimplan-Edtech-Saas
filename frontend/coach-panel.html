@@ -1092,7 +1092,7 @@
         if (!st) return;
         if (act === 'detail') { state.selectedStudentId = id; saveState(); renderAll(); }
         else if (act === 'archive') { st.status = st.status === 'active' ? 'archived' : 'active'; saveState(); renderAll(); }
-        else if (act === 'msg') { alert(st.name + ' öğrencisine mesaj penceresi açıldı.'); }
+        else if (act === 'msg') { const msgTarget = document.getElementById('adimplan-v25-msg-input') || document.getElementById('coach-msg-panel'); if (msgTarget) { msgTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (typeof msgTarget.focus === 'function') msgTarget.focus(); } else { const liveMsg = document.getElementById('liveMessages'); if (liveMsg) { liveMsg.open = true; liveMsg.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } }
         else if (act === 'task') { st.weeklyTasksTotal += 1; saveState(); renderAll(); }
         else if (act === 'report') { state.activePage = 'weekly-reports'; saveState(); renderAll(); }
       }));

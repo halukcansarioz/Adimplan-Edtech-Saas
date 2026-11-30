@@ -578,8 +578,7 @@
         apiBase = (localStorage.getItem('ivme_api_url') || '').trim().replace(/\/+$/, '');
       } catch (e) {}
       if (!apiBase) {
-        setEmailStatus("Önce Yönetici Paneli'nden (/admin.html) Backend API adresini kaydedin.", 'error');
-        return;
+        apiBase = ((window.ADIMPLAN_CONFIG && window.ADIMPLAN_CONFIG.apiUrl) || 'https://adimplan-api.onrender.com').trim().replace(/\/+$/, '');
       }
 
       const parentEmail = parentEmailInput ? parentEmailInput.value.trim() : '';
