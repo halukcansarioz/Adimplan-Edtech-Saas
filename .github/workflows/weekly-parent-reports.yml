@@ -1,4 +1,6 @@
 name: Weekly Parent Reports
+# Not: otomatik gönderim henüz yazılmadı. Bu iş şu anda e-posta göndermez;
+# sunucu yanıtı "not_implemented" döner.
 on:
   schedule:
     - cron: '0 12 * * 0'
@@ -19,5 +21,9 @@ jobs:
             exit 0
           fi
           API_URL="${ADIMPLAN_API_URL%/}"
-          curl -fsS -X POST "$API_URL/api/v1/reports/dispatch-approved" -H "X-Cron-Secret: $CRON_SECRET" -H "Content-Type: application/json"
+          RESPONSE=$(curl -fsS -X POST "$API_URL/api/v1/reports/dispatch-approved" -H "X-Cron-Secret: $CRON_SECRET" -H "Content-Type: application/json")
+          echo "$RESPONSE"
+          case "$RESPONSE" in
+            *not_implemented*) echo "::warning::Hicbir veli raporu gonderilmedi: otomatik gonderim henuz yazilmadi." ;;
+          esac
           

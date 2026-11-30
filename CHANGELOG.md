@@ -1,6 +1,11 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [v2.7.1]
+### Düzeltmeler
+- Haftalık veli raporu gönderim ucu artık hiçbir şey göndermeden "dispatched" bildirmez; `not_implemented` döner ve zamanlanmış iş uyarı yazar. Otomatik gönderim henüz yoktur.
+- "AI Plan Öner" düğmesi sunucuya hiç ulaşmıyordu (adres, oturum bilgisi ve alanlar eksik). Yeni adı **Plan Taslağı**: koç konuları ve süreyi girer; hazır şablon olduğu ve sunucuda mı tarayıcıda mı hazırlandığı yazılır. API adresi `config.js` içindedir. PWA `adimplan-pwa-v51`.
+
 ## [v2.7.0]
 ### Yenilikler
 - **Site içi bildirim:** Öğrenci panelinde bekleyen yeni görevler ve yeni deneme netleri üstte sayılır, listede "Yeni" etiketiyle gösterilir; "Gördüm" ile kapatılır. Görüldü bilgisi yalnızca o tarayıcıda tutulur. Anlık (push) veya e-posta bildirimi değildir. Veritabanı değişikliği yoktur. PWA `adimplan-pwa-v50`.

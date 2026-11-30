@@ -173,8 +173,8 @@ def suggest_plan(payload: SuggestPlanRequest) -> SuggestPlanResponse:
                 focus_topic=topic,
                 allocated_hours=round(payload.daily_hours, 2),
                 tasks=[
-                    f"{topic} konu tekrari (30 dk)",
-                    f"{topic} 20 soru cozumu",
+                    f"{topic} konu tekrarı (30 dk)",
+                    f"{topic} 20 soru çözümü",
                 ],
             )
         )
@@ -311,10 +311,10 @@ def dispatch_approved_reports(request: Request) -> DispatchApprovedResponse:
         raise HTTPException(status_code=403, detail="Invalid cron secret")
 
     return DispatchApprovedResponse(
-        status="dispatched",
-        dry_run=False,
+        status="not_implemented",
+        dry_run=True,
         dispatched_count=0,
-        message="Approved weekly parent reports dispatched.",
+        message="No reports were sent: automatic weekly dispatch is not implemented yet.",
     )
 
 
