@@ -1,8 +1,12 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /super-admin.html
 
 User-agent: Google-Extended
 Allow: /
 
 User-agent: Googlebot
 Allow: /
+
+Sitemap: https://adimplan.vercel.app/sitemap.xml
