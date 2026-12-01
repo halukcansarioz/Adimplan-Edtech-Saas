@@ -302,7 +302,7 @@
     if (path.indexOf('student') === -1) return;
     if (document.getElementById('ap-v3-gamification-card')) return;
 
-    var container = document.querySelector('main .overflow-y-auto') || document.querySelector('main');
+    var container = document.querySelector('main .overflow-y-auto') || document.querySelector('main') || document.querySelector('#sec-home') || document.querySelector('#home') || document.body;
     if (!container) return;
 
     var card = el('section', cardStyle());
@@ -352,7 +352,8 @@
         updateGamification();
       }
     });
-
+    document.addEventListener('click', function (e) { if (e.target && (e.target.type === 'checkbox' || (e.target.closest && e.target.closest('input[type="checkbox"], label')))) { setTimeout(updateGamification, 0); } });
+    
     container.appendChild(card);
     updateGamification();
   }
