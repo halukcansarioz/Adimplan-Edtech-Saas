@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adimplan-pwa-v91';
+const CACHE_NAME = 'adimplan-pwa-v92';
 const PRECACHE_URLS = [
   './', './index.html',
   './login.html',
