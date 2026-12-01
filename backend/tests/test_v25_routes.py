@@ -178,11 +178,15 @@ def test_bug_reports_list_requires_auth_when_supabase_configured(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
     monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "test-service-key")
     v25._MEMORY_BUG_REPORTS.clear()
-
-    unauth = client.get("/api/v1/bug-reports")
+    app = FastAPI()
+    app.state.require_staff = lambda request: "staff-user"
+    app.include_router(v25.router)
+    local_client = TestClient(app)
+    
+    unauth = local_client.get("/api/v1/bug-reports")
     assert unauth.status_code == 401
 
-    authed = client.get(
+    authed = local_client.get(
         "/api/v1/bug-reports",
         headers={"Authorization": "Bearer test-token"},
     )
