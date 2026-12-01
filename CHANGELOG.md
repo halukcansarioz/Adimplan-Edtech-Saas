@@ -1,6 +1,10 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [Örnek veriler ve çerez bildirimi]
+- Koç ve öğrenci panellerinde örnek veriler artık yalnızca demo modunda görünüyor. Gerçek hesapta gerçek bölümler (görevler, deneme netleri, mesajlar ve araç çubuğu) kalıyor. Öğrenci panelinde örnek bölümlerin içindeki yerel araçlar da (ör. OBP hesaplama, hızlı okuma) gerçek hesapta gizli. Tarayıcıdaki yerel kayıtlar silinmiyor.
+- Ana sayfada **Hata Bildir** düğmesi artık çerez bildirimindeki **Anladım** düğmesini kapatmıyor. PWA `adimplan-pwa-v78`.
+
 ## [Düzeltme: Hata Bildir]
 - **Hata Bildir** artık sunucuya ulaşmayan bildirimi alınmış gibi göstermiyor ve takip numarası uydurmuyor. Mesajı hazırlayıp WhatsApp veya e-posta ile kullanıcının göndermesini istiyor.
 - Verilerim sayfasındaki indirme düğmesi, dosyada yalnızca onay ve talep kayıtlarının bulunduğunu söylüyor. PWA `adimplan-pwa-v77`.
