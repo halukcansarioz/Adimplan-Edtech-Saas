@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.testclient import TestClient
 
-from backend import v25_routes
+import v25_routes
 
 
 def _build_app(require_staff=None, require_tenant_staff=None) -> FastAPI:
