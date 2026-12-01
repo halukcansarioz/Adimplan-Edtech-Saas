@@ -220,13 +220,20 @@ drop policy if exists parent_read_linked_sessions on public.coaching_sessions;
 create policy parent_read_linked_sessions on public.coaching_sessions
     for select using (public.is_parent_of_user(tenant_id, student_id));
 
-drop policy if exists parent_read_linked_weekly_tasks on public.weekly_tasks;
-create policy parent_read_linked_weekly_tasks on public.weekly_tasks
-    for select using (public.is_parent_of_user(tenant_id, student_id));
-
-drop policy if exists parent_read_linked_reports on public.weekly_parent_reports;
-create policy parent_read_linked_reports on public.weekly_parent_reports
-    for select using (public.is_parent_of_user(tenant_id, student_id));
+do $$
+begin
+    if to_regclass('public.weekly_tasks') is not null then
+        execute 'drop policy if exists parent_read_linked_weekly_tasks on public.weekly_tasks';
+        execute 'create policy parent_read_linked_weekly_tasks on public.weekly_tasks
+            for select using (public.is_parent_of_user(tenant_id, student_id))';
+    end if;
+    if to_regclass('public.weekly_parent_reports') is not null then
+        execute 'drop policy if exists parent_read_linked_reports on public.weekly_parent_reports';
+        execute 'create policy parent_read_linked_reports on public.weekly_parent_reports
+            for select using (public.is_parent_of_user(tenant_id, student_id))';
+    end if;
+end;
+$$;
 
 create table if not exists public.notifications (
     id uuid primary key default gen_random_uuid(),

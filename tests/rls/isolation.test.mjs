@@ -10,6 +10,8 @@ const dir = new URL('../../supabase/migrations/', import.meta.url);
 const db = new PGlite({ extensions: { pgcrypto } });
 await db.exec(`
 create role anon nologin; create role authenticated nologin;
+-- Supabase defines this role before migrations grant permissions to it.
+create role service_role nologin bypassrls;
 create schema auth;
 create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz,
   raw_user_meta_data jsonb default '{}', raw_app_meta_data jsonb default '{}');
@@ -126,6 +128,17 @@ await insert('student_invites', { tenant_id: B, token: 'test-invite-b', coach_id
 await insert('attendance_logs', { tenant_id: B, student_id: U.ownerB, coach_id: U.ownerB });
 await seed('coach_student_messages', { ...own, sender_role: 'coach', sender_name: 'Koc A', body: 'Merhaba A' });
 await insert('coach_student_messages', { tenant_id: B, student_id: U.ownerB, sender_role: 'coach', sender_name: 'Koc B', body: 'Merhaba B' });
+await seed('billing_events', {
+  ...t, provider: 'test', provider_event_id: 'seed-event', event_type: 'test', payload_sha256: 'a'.repeat(64),
+});
+await seed('parent_student_links', { ...t, student_id: record, parent_email: 'parent@t.com' });
+await seed('notifications', {
+  ...t, recipient_user_id: U.studentA, student_id: record,
+  notification_type: 'task_assigned', title: 'Görev atandı', dedupe_key: 'seed-task-assigned',
+});
+await seed('audit_logs', {
+  ...t, actor_id: U.coachA, actor_role: 'coach', action: 'INSERT', entity_table: 'study_tasks',
+});
 const unprotected = (await db.query(`select relname from pg_class
   where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`)).rows;
 check('her tabloda RLS açık', unprotected.length === 0, unprotected);
@@ -136,7 +149,7 @@ const tables = (await db.query(`select c.relname as name from pg_class c
   where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' order by 1`)).rows.map((r) => r.name);
 
 // Yalnızca RPC üzerinden erişilen tablolar; personel de doğrudan göremez.
-const rpcOnly = ['invitations', 'organization_requests'];
+const rpcOnly = ['invitations', 'organization_requests', 'billing_events'];
 
 for (const table of tables) {
   const count = `select count(*)::int as n from public.${table} where tenant_id = $1`;
