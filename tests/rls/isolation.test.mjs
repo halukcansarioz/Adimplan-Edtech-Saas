@@ -468,5 +468,36 @@ await db.exec('reset role');
 check('mesaj: giriş yapmayan okuyamaz', anonMessages?.includes('permission denied'), anonMessages);
 check('mesaj: giriş yapmayan öğrenci sorgulayamaz', anonProbe?.includes('permission denied'), anonProbe);
 
+// Destek e-postası (019): herkes yalnızca adresi okur; yalnızca platform yöneticisi değiştirir.
+await db.exec('set role anon');
+const anonSupport = await db.query('select email from public.support_settings').then((r) => r.rows, (e) => e.message);
+const anonSupportAll = await db.query('select * from public.support_settings').then(() => null, (e) => e.message);
+const anonSupportWrite = await db.query("update public.support_settings set email = 'x@y.com'").then(() => null, (e) => e.message);
+await db.exec('reset role');
+check('destek: giriş yapmayan adresi okur', anonSupport?.[0]?.email === 'halukcansarioz19@gmail.com', anonSupport);
+check('destek: diğer sütunlar kapalı', anonSupportAll?.includes('permission denied'), anonSupportAll);
+check('destek: giriş yapmayan yazamaz', anonSupportWrite?.includes('permission denied'), anonSupportWrite);
+const anonSet = await one("select has_function_privilege('anon', 'public.set_support_email(text)', 'execute') as allowed");
+check('destek: giriş yapmayan değiştirme işlevini çağıramaz', anonSet.allowed === false);
+const setSupport = 'select public.set_support_email($1) as email';
+for (const who of [U.ownerA, U.coachA, U.studentA]) {
+  result = await as(who, setSupport, ['kotu@example.com']);
+  check('destek: yönetici olmayan değiştiremez', result.error?.includes('not_allowed'), result);
+  // Test tüm tablo izinlerini açtığı için burada yazmayı yalnızca RLS engeller.
+  result = await as(who, "update public.support_settings set email = 'kotu@example.com' returning email");
+  check('destek: tabloya doğrudan yazılamaz', Boolean(result.error) || result.rows?.length === 0, result);
+  result = await as(who, 'delete from public.support_settings returning email');
+  check('destek: kayıt silinemez', Boolean(result.error) || result.rows?.length === 0, result);
+}
+for (const bad of ['', 'yok', 'a@b', 'a@b.com?cc=c@d.com', 'a@b.com, c@d.com', `${'a'.repeat(250)}@b.com`, null]) {
+  result = await asAdmin(setSupport, [bad]);
+  check('destek: geçersiz adres reddedilir', result.error?.includes('invalid_email'), [bad, result]);
+}
+result = await asAdmin(setSupport, ['  yeni@example.com ']);
+check('destek: yönetici değiştirir', result.rows?.[0]?.email === 'yeni@example.com', result);
+const saved = await db.query('select email, updated_by from public.support_settings');
+check('destek: tek satır kalır, değiştiren kaydedilir',
+  saved.rows.length === 1 && saved.rows[0].email === 'yeni@example.com' && saved.rows[0].updated_by === U.ownerB, saved.rows);
+
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);

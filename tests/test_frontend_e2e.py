@@ -1996,3 +1996,99 @@ def test_bug_report_button_does_not_cover_cookie_accept(frontend_url, width):
             page.locator("#cookie-accept").click(timeout=3000)
             assert not page.locator("#cookie-bar").is_visible()
 
+
+SUPPORT_DEFAULT = "halukcansarioz19@gmail.com"
+
+
+def _support_context(browser, stored):
+    """stored: veritabanından dönen adres; None ise okuma başarısız olur."""
+    context = browser.new_context(service_workers="block", viewport={"width": 390, "height": 844})
+    context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
+    if stored is not None:
+        context.route("**/rest/v1/support_settings*", lambda r: r.fulfill(
+            json=[{"email": stored}], headers={"access-control-allow-origin": "*"}))
+    return context
+
+
+@pytest.mark.parametrize("stored,shown", [
+    (None, SUPPORT_DEFAULT),
+    ("yeni@example.com", "yeni@example.com"),
+    ("a@b.com?cc=kotu@example.com", SUPPORT_DEFAULT),
+])
+def test_support_address_follows_the_stored_setting(frontend_url, stored, shown):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = _support_context(browser, stored).new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(f"{frontend_url}/index.html", wait_until="load")
+            page.wait_for_function("Boolean(window.AdimplanSupport && window.openAdimplanBugReport)")
+            page.evaluate("AdimplanSupport.ready")
+            footer = page.locator("footer a[data-support-email]")
+            assert footer.inner_text() == shown
+            assert footer.get_attribute("href") == f"mailto:{shown}"
+            _assert_no_overflow(page)
+
+            page.locator(".ap-chat-btn").click(force=True)
+            page.locator(".ap-chat-in").fill("destek")
+            page.locator(".ap-chat-send").click()
+            page.locator(f'a[href="mailto:{shown}"]', has_text=shown).nth(1).wait_for()
+
+            page.evaluate("openAdimplanBugReport()")
+            modal = page.locator("#ap-bug-report-modal")
+            modal.locator("textarea").fill("Deneme")
+            modal.locator("button[type=submit]").click()
+            assert modal.locator(f'a[href^="mailto:{shown}?subject="]').count() == 1
+
+            page.goto(f"{frontend_url}/verilerim.html", wait_until="load")
+            page.evaluate("AdimplanSupport.ready")
+            link = page.locator("#deleteMailLink")
+            assert link.get_attribute("href") == f"mailto:{shown}"
+            assert shown in link.text_content()
+            assert "destek@adimplan.com" not in page.content()
+            assert errors == []
+
+
+@pytest.mark.parametrize("rpc_status,expected", [
+    (200, "Kaydedildi."),
+    (400, "Bu işlem için yetkiniz yok."),
+    (404, "Kaydedilemedi."),
+])
+def test_super_admin_changes_the_support_address(frontend_url, rpc_status, expected):
+    saved = []
+    cors = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
+
+    def rpc(route):
+        if route.request.method == "OPTIONS":
+            return route.fulfill(status=204, headers=cors)
+        saved.append((route.request.headers.get("authorization"), route.request.post_data_json))
+        body = {200: "yeni@example.com", 400: {"message": "not_allowed"},
+                404: {"message": "Could not find the function"}}[rpc_status]
+        route.fulfill(status=rpc_status, json=body, headers=cors)
+
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = browser.new_context(service_workers="block")
+            context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
+            _mock_supabase(context)
+            context.route("**/rest/v1/support_settings*", lambda r: r.fulfill(
+                json=[{"email": SUPPORT_DEFAULT}], headers={"access-control-allow-origin": "*"}))
+            context.route("**/rest/v1/rpc/set_support_email", rpc)
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(f"{frontend_url}/super-admin.html", wait_until="load")
+            _admin_login(page, "platform")
+            page.click('[data-tab="support"]')
+            field = page.locator("#supportEmail")
+            page.wait_for_function(f"document.getElementById('supportEmail').value === '{SUPPORT_DEFAULT}'")
+            field.fill("gecersiz")
+            page.click("#supportSave")
+            page.locator("#supportMsg", has_text="Geçerli bir e-posta").wait_for()
+            assert saved == []
+            field.fill("yeni@example.com")
+            page.click("#supportSave")
+            page.locator("#supportMsg", has_text=expected).wait_for()
+            assert saved == [("Bearer good-token", {"p_email": "yeni@example.com"})]
+            assert errors == []
+
