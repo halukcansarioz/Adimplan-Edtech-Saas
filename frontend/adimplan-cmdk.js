@@ -61,6 +61,7 @@
       keywords: 'optik okuyucu sinav tarama',
       run: function () { go('/optical-reader.html'); }
     },
+    { id: 'score-calc', title: 'Puan Hesaplay\u0131c\u0131 (YKS / LGS)', group: 'Ara\u00e7lar', keywords: 'puan hesaplayici yks lgs tyt ayt obp net', run: function () { go('/puan-hesapla.html'); } },
     {
       id: 'parent',
       title: 'Veli Raporu',
