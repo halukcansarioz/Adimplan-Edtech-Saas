@@ -1,6 +1,10 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [Düzeltme: program sayfası]
+- Telefonda yan menü artık üst şeride dönüşüyor; program tam genişlikte görünüyor.
+- Gerçek hesapta uydurma görüşme hatırlatması, sabit deneme süresi bandı ve bildirim noktası gizlendi. Sol bilgide sabit bir isim yerine oturum açan kullanıcının adı yazıyor. PWA `adimplan-pwa-v93`.
+
 ## [Düzeltme: program taslağı ve rozetler]
 - “Yapay Zekâ Haftalık Program Üretici” adı “Haftalık Program Taslağı” oldu. Kutu, programın sabit kurallarla oluşturulduğunu ve yapay zekâ kullanılmadığını söylüyor.
 - XP/rozet kartı yanlışlıkla Pomodoro geçmiş kutusuna ekleniyordu. Artık yalnızca demo modunda, öğrenci panelinin ana bölümünde görünüyor ve örnek olduğunu belirtiyor. PWA `adimplan-pwa-v87`.

@@ -2427,10 +2427,8 @@ def test_program_draft_does_not_claim_ai(frontend_url, vp_name, viewport):
             assert "yapay zekâ kullanılmaz" in text
             assert "Yapay Zekâ" not in text
             assert "Pazartesi" in text
-            # Bilinen sorun: program.html'in yerleşimi dar ekranda bozuk (bu testin konusu değil),
-            # bu yüzden kutunun sığması yalnızca masaüstünde ölçülür.
-            if vp_name == "desktop":
-                assert card.evaluate("e => e.scrollWidth <= e.clientWidth + 2")
+            assert card.evaluate("e => e.scrollWidth <= e.clientWidth + 2")
+            _assert_no_overflow(page)
             assert errors == []
 
 
@@ -2453,4 +2451,29 @@ def test_badge_card_is_demo_only(frontend_url, state, expected):
                 assert "Örnek gösterim" in card.inner_text()
                 assert page.locator("#sec-home #ap-v3-gamification-card").count() == 1
                 _assert_no_overflow(page)
+            assert errors == []
+
+
+@pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
+@pytest.mark.parametrize("state,demo", [(SIGNED_IN, False), (DEMO, True)], ids=["real", "demo"])
+def test_program_page_layout_and_sample_extras(frontend_url, state, demo, vp_name, viewport):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = _site_context(browser, {"content": None}, viewport)
+            context.add_init_script(state)
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(f"{frontend_url}/program.html", wait_until="load")
+            page.locator("#ap-v3-ai-schedule-card").wait_for()
+            # Uydurma hatırlatma ve deneme süresi yalnızca demo modunda görünür.
+            for selector in ("#meeting-reminder", "#trial-banner"):
+                assert page.locator(selector).is_visible() is demo, selector
+            assert page.locator("#sidebar-user-name").inner_text() == "Test Koc"
+            assert page.locator("#sidebar-user-initials").inner_text() == "TK"
+            assert "Haluk" not in page.locator("#sidebar").inner_text()
+            # İçerik alanı dar ekranda yan menünün yanında sıkışmaz.
+            width = page.evaluate("document.querySelector('main').offsetWidth")
+            assert width >= (viewport["width"] if vp_name == "mobile" else 900), width
+            _assert_no_overflow(page)
             assert errors == []
