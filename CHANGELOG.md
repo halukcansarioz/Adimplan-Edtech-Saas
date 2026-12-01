@@ -1,6 +1,9 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [Destek e-postası ayarı]
+- Destek adresi artık süper admin panelindeki **Destek E-postası** sekmesinden değiştiriliyor. Adres ana sayfada, destek sohbetinde, Hata Bildir penceresinde ve Verilerim sayfasında kullanılıyor. Varsayılan adres `halukcansarioz19@gmail.com`. Canlıda `019_support_contact.sql` uygulanmalıdır. PWA `adimplan-pwa-v79`.
+
 ## [Örnek veriler ve çerez bildirimi]
 - Koç ve öğrenci panellerinde örnek veriler artık yalnızca demo modunda görünüyor. Gerçek hesapta gerçek bölümler (görevler, deneme netleri, mesajlar ve araç çubuğu) kalıyor. Öğrenci panelinde örnek bölümlerin içindeki yerel araçlar da (ör. OBP hesaplama, hızlı okuma) gerçek hesapta gizli. Tarayıcıdaki yerel kayıtlar silinmiyor.
 - Ana sayfada **Hata Bildir** düğmesi artık çerez bildirimindeki **Anladım** düğmesini kapatmıyor. PWA `adimplan-pwa-v78`.

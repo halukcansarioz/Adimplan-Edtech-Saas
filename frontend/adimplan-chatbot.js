@@ -149,6 +149,11 @@
     body.scrollTop = body.scrollHeight;
   }
 
+  // Adres süper admin panelinden değişebildiği için yanıt anında okunur.
+  function supportEmail() {
+    return ((window.AdimplanSupport && window.AdimplanSupport.email) || 'halukcansarioz19@gmail.com');
+  }
+
   function getReply(raw) {
     var q = (raw || '').toLowerCase();
     if (q.indexOf('fiyat') !== -1 || q.indexOf('deneme') !== -1 || q.indexOf('\u00FCcret') !== -1 || q.indexOf('paket') !== -1 || q.indexOf('demo') !== -1) {
@@ -177,13 +182,13 @@
     }
     if (q.indexOf('ileti\u015Fim') !== -1 || q.indexOf('destek') !== -1 || q.indexOf('mail') !== -1 || q.indexOf('eposta') !== -1) {
       return {
-        text: 'Destek ekibimize destek@adimplan.com adresinden ula\u015Fabilir veya kurum ba\u015Fvuru formunu doldurabilirsiniz.',
-        links: [{ label: "WhatsApp'tan Canlı Yaz", href: getWhatsAppUrl() },  { label: 'destek@adimplan.com', href: 'mailto:destek@adimplan.com' }, { label: 'Kurum Ba\u015Fvurusu', href: 'kurum-basvuru.html' }]
+        text: 'Destek ekibimize ' + supportEmail() + ' adresinden ula\u015Fabilir veya kurum ba\u015Fvuru formunu doldurabilirsiniz.',
+        links: [{ label: "WhatsApp'tan Canlı Yaz", href: getWhatsAppUrl() },  { label: supportEmail(), href: 'mailto:' + supportEmail() }, { label: 'Kurum Ba\u015Fvurusu', href: 'kurum-basvuru.html' }]
       };
     }
     return {
-      text: 'Sorunuz i\u00E7in te\u015Fekk\u00FCrler! Fiyatlar, 14 g\u00FCn deneme, YKS/LGS/KPSS \u00F6zellikleri, optik okuyucu ve veli raporu hakk\u0131nda bilgi alabilir veya destek@adimplan.com adresine yazabilirsiniz.',
-      links: [{ label: 'Giri\u015F Yap', href: 'login.html' }, { label: 'destek@adimplan.com', href: 'mailto:destek@adimplan.com' }]
+      text: 'Sorunuz i\u00E7in te\u015Fekk\u00FCrler! Fiyatlar, 14 g\u00FCn deneme, YKS/LGS/KPSS \u00F6zellikleri, optik okuyucu ve veli raporu hakk\u0131nda bilgi alabilir veya ' + supportEmail() + ' adresine yazabilirsiniz.',
+      links: [{ label: 'Giri\u015F Yap', href: 'login.html' }, { label: supportEmail(), href: 'mailto:' + supportEmail() }]
     };
   }
 

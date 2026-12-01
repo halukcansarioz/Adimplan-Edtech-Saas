@@ -163,7 +163,7 @@
       waLink.textContent = "WhatsApp'ta Aç";
       waLink.style.cssText = 'padding:8px 12px;border-radius:8px;background:#16a34a;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;';
       var mailLink = document.createElement('a');
-      mailLink.href = 'mailto:destek@adimplan.com?subject=' + encodeURIComponent('Hata Bildirimi') + '&body=' + encodeURIComponent(shareText);
+      mailLink.href = 'mailto:' + ((window.AdimplanSupport && window.AdimplanSupport.email) || 'halukcansarioz19@gmail.com') + '?subject=' + encodeURIComponent('Hata Bildirimi') + '&body=' + encodeURIComponent(shareText);
       mailLink.textContent = 'E-postada Aç';
       mailLink.style.cssText = 'padding:8px 12px;border-radius:8px;background:#0f172a;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;';
       linksRow.appendChild(waLink);
