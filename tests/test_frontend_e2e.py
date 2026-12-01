@@ -1101,7 +1101,7 @@ def test_coach_records_come_from_database(frontend_url):
             modal = page.locator("#adimplan-live-api-modal")
             modal.get_by_text("25 soru (D 20 · Y 4 · B 1) · 50 dk odak").wait_for()
             assert modal.locator("img").count() == 0
-            assert page.locator(".demo-data-note").is_visible()
+            assert not page.locator(".demo-data-note").is_visible()
             assert modal.get_by_role("link", name="Veli raporunu aç").count() == 1
             href = modal.get_by_role("link", name="Veli raporunu aç").get_attribute("href")
             assert href.startswith("./parent-report.html#") and "questions=25" in href and "pomodoro=50" in href
@@ -1192,9 +1192,9 @@ def test_panels_do_not_claim_messages_or_notifications_that_never_happen(fronten
     with sync_playwright() as p:
         browser = p.chromium.launch()
         context = browser.new_context(service_workers="block")
-        context.add_init_script(SIGNED_IN)
+        context.add_init_script(SIGNED_IN + "localStorage.setItem('ivme_demo', 'true');")
         context.add_init_script(
-            "if (!localStorage.getItem('adimplan_coach_panel_v1')) localStorage.setItem('adimplan_coach_panel_v1', JSON.stringify("
+            "if (!localStorage.getItem('demo:adimplan_coach_panel_v1')) localStorage.setItem('demo:adimplan_coach_panel_v1', JSON.stringify("
             "{activePage: 'weekly-reports', weeklyReportTab: 'pending', weeklyReports: ["
             "{id: 'old', studentName: 'Mehmet Demir', week: 'x', summary: 'Otomatik oluşturulan haftalık rapor', status: 'pending'},"
             "{id: 'keep', studentName: 'Test', week: 'x', summary: 'Kalan taslak', status: 'approved'}]}));"
@@ -1438,7 +1438,7 @@ def test_coach_panel_logout_really_signs_out(frontend_url):
         browser = p.chromium.launch()
         page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", COACH_DB, "Bireysel Koç")
         page.evaluate("localStorage.setItem('sb-x-auth-token', '{}')")
-        page.click("#logoutBtn")
+        page.get_by_role("button", name="Çıkış yap").click()
         page.wait_for_url("**/login.html")
         assert page.evaluate("[localStorage.getItem('ivme_user'), localStorage.getItem('sb-x-auth-token')]") == [None, None]
         browser.close()
@@ -1938,4 +1938,61 @@ def test_bug_report_never_claims_it_was_sent(frontend_url, vp_name, viewport):
             assert all("D%C3%BC%C4%9Fme" in h for h in hrefs)
             assert [r for r in requests if r[0] == "POST"] == []
             assert errors == []
+
+
+DEMO = SIGNED_IN + "localStorage.setItem('ivme_demo', 'true');"
+
+
+@pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
+@pytest.mark.parametrize("name", ["coach-panel.html", "student.html"])
+def test_sample_data_is_shown_only_in_demo_mode(frontend_url, name, vp_name, viewport):
+    tool = "Haftalık Veli Özeti" if name == "coach-panel.html" else "Soru Kaydı (D/Y/B)"
+    live = ["#liveTasks", "#liveExams", "#liveMessages"]
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            for script, demo in ((SIGNED_IN, False), (DEMO, True)):
+                context = browser.new_context(service_workers="block", viewport=viewport)
+                context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
+                context.add_init_script(script)
+                page = context.new_page()
+                errors = []
+                page.on("pageerror", lambda err: errors.append(str(err)))
+                page.goto(f"{frontend_url}/{name}", wait_until="load")
+                samples = page.locator("[data-sample]")
+                assert samples.count() >= 3
+                if demo:
+                    assert page.locator(".demo-data-note").is_visible()
+                    main = "#mainContent" if name == "coach-panel.html" else "#sec-home"
+                    assert page.locator(main).is_visible()
+                    assert page.locator("[data-real-only]:visible").count() == 0
+                else:
+                    assert page.locator("[data-sample]:visible").count() == 0
+                    assert page.get_by_role("link", name="Verilerim", exact=True).is_visible()
+                    assert page.get_by_role("button", name="Çıkış yap").is_visible()
+                    if name == "coach-panel.html":
+                        assert page.get_by_role("link", name="Koç veya öğrenci davet et").is_visible()
+                    for selector in live:
+                        assert page.locator(selector).is_visible(), selector
+                    _assert_no_overflow(page)
+                assert page.get_by_role("button", name=tool).is_visible()
+                assert errors == []
+                context.close()
+
+
+@pytest.mark.parametrize("width", [320, 390, 768, 900, 1024, 1280])
+def test_bug_report_button_does_not_cover_cookie_accept(frontend_url, width):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = browser.new_context(service_workers="block", viewport={"width": width, "height": 800})
+            context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
+            page = context.new_page()
+            page.goto(f"{frontend_url}/index.html", wait_until="load")
+            page.locator("#ap-bug-report-fab").wait_for()
+            bar = page.locator("#cookie-bar").bounding_box()
+            fab = page.locator("#ap-bug-report-fab").bounding_box()
+            apart = (bar["y"] + bar["height"] <= fab["y"] or fab["x"] + fab["width"] <= bar["x"]
+                     or bar["x"] + bar["width"] <= fab["x"])
+            assert apart, (bar, fab)
+            page.locator("#cookie-accept").click(timeout=3000)
+            assert not page.locator("#cookie-bar").is_visible()
 

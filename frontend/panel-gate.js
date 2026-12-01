@@ -22,6 +22,9 @@
   window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
   if (expired()) { leave(); return; }
 
+  // Gerçek hesapta örnek veriler ([data-sample]) gizlenir; yalnızca demo modunda görünür.
+  document.documentElement.classList.add(ls.getItem('ivme_demo') === 'true' ? 'demo-account' : 'real-account');
+
   // Demo oturumu gerçek verileri görmez ve değiştirmez (app.html ile aynı 'demo:' alanı).
   if (ls.getItem('ivme_demo') === 'true') {
     var shared = ['ivme_user', 'ivme_demo', ACTIVE, 'ivme_invite_only', 'adimplan_theme'];

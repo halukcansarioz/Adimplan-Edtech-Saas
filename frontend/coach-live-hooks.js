@@ -455,7 +455,9 @@
 
     btnRow.appendChild(planBtn);
     btnRow.appendChild(recordsBtn);
-    (document.querySelector('main') || document.body).appendChild(bar);
+    // Gerçek hesapta örnek içeriğin bulunduğu <main> gizlidir; araçlar ayrı yuvaya eklenir.
+    var slot = document.documentElement.classList.contains("real-account") && document.getElementById("liveToolsSlot");
+    (slot || document.querySelector("main") || document.body).appendChild(bar);
   }
 
   if (document.readyState === "loading") {
