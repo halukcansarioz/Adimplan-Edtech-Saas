@@ -2296,3 +2296,52 @@ def test_plan_request_never_claims_a_payment_session(frontend_url, vp_name, view
             _assert_no_overflow(page)
             assert errors == []
 
+
+
+@pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
+def test_program_draft_does_not_claim_ai(frontend_url, vp_name, viewport):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = _site_context(browser, {"content": None}, viewport)
+            context.add_init_script(DEMO)
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(f"{frontend_url}/program.html", wait_until="load")
+            card = page.locator("#ap-v3-ai-schedule-card")
+            card.wait_for()
+            # Sayfadaki sabit hatırlatma kutusu küçük ekranda düğmenin üstüne gelebiliyor.
+            page.locator("#meeting-reminder button", has_text="Tamam").click()
+            card.get_by_role("button", name="Taslak Oluştur").click()
+            text = card.inner_text()
+            assert "Haftalık Program Taslağı" in text
+            assert "yapay zekâ kullanılmaz" in text
+            assert "Yapay Zekâ" not in text
+            assert "Pazartesi" in text
+            # Bilinen sorun: program.html'in yerleşimi dar ekranda bozuk (bu testin konusu değil),
+            # bu yüzden kutunun sığması yalnızca masaüstünde ölçülür.
+            if vp_name == "desktop":
+                assert card.evaluate("e => e.scrollWidth <= e.clientWidth + 2")
+            assert errors == []
+
+
+@pytest.mark.parametrize("state,expected", [(SIGNED_IN, 0), (DEMO, 1)], ids=["real", "demo"])
+def test_badge_card_is_demo_only(frontend_url, state, expected):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = _site_context(browser, {"content": None}, VIEWPORTS[0][1])
+            context.add_init_script(state)
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(f"{frontend_url}/student.html", wait_until="load")
+            page.wait_for_function("Boolean(window.AdimplanSite)")
+            page.wait_for_timeout(1000)
+            card = page.locator("#ap-v3-gamification-card")
+            assert card.count() == expected
+            if expected:
+                assert card.is_visible()
+                assert "Örnek gösterim" in card.inner_text()
+                assert page.locator("#sec-home #ap-v3-gamification-card").count() == 1
+                _assert_no_overflow(page)
+            assert errors == []

@@ -142,7 +142,7 @@
     host.appendChild(card);
   }
 
-  /* Module 2: AI Weekly Schedule Generator (program.html) */
+  /* Module 2: Rule-based weekly schedule draft (program.html) */
   function initProgramModule() {
     var path = (window.location && window.location.pathname || '').toLowerCase();
     if (path.indexOf('program') === -1) return;
@@ -153,7 +153,8 @@
 
     var card = el('section', cardStyle());
     card.id = 'ap-v3-ai-schedule-card';
-    card.appendChild(el('h3', 'margin:0 0 12px 0;font-size:18px;font-weight:700;', 'Yapay Zek\u00e2 Haftal\u0131k Program \u00dcretici'));
+    card.appendChild(el('h3', 'margin:0 0 12px 0;font-size:18px;font-weight:700;', 'Haftal\u0131k Program Tasla\u011f\u0131'));
+    card.appendChild(el('p', 'margin:0 0 12px 0;font-size:13px;color:#475569;', 'Se\u00e7imlerinize g\u00f6re sabit kurallarla olu\u015fturulur; yapay zek\u00e2 kullan\u0131lmaz.'));
 
     var grid = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;max-width:100%;box-sizing:border-box;');
 
@@ -178,7 +179,7 @@
     card.appendChild(grid);
 
     var btnRow = el('div', 'margin-top:14px;display:flex;flex-flow:row wrap;gap:10px;max-width:100%;box-sizing:border-box;');
-    var genBtn = el('button', btnStyle(true), 'Otomatik Program Olu\u015ftur');
+    var genBtn = el('button', btnStyle(true), 'Taslak Olu\u015ftur');
     genBtn.type = 'button';
     var csvBtn = el('button', btnStyle(false), 'CSV \u0130ndir (UTF-8)');
     csvBtn.type = 'button';
@@ -258,12 +259,15 @@
     if (path.indexOf('student') === -1) return;
     if (document.getElementById('ap-v3-gamification-card')) return;
 
-    var container = document.querySelector('main .overflow-y-auto') || document.querySelector('main') || document.querySelector('#sec-home') || document.querySelector('#home') || document.body;
+    // The counts come from checkboxes on the page, not from saved task records: demo only.
+    if (!document.documentElement.classList.contains('demo-account')) return;
+    var container = document.getElementById('sec-home');
     if (!container) return;
 
     var card = el('section', cardStyle());
     card.id = 'ap-v3-gamification-card';
     card.appendChild(el('h3', 'margin:0 0 10px 0;font-size:18px;font-weight:700;', 'XP, Seri & Rozetlerim'));
+    card.appendChild(el('p', 'margin:0 0 10px 0;font-size:13px;color:#475569;', '\u00d6rnek g\u00f6sterim: sayfadaki i\u015faretli kutular\u0131 sayar. Ger\u00e7ek g\u00f6rev kay\u0131tlar\u0131na ba\u011fl\u0131 de\u011fildir ve kaydedilmez.'));
 
     var statsLine = el('div', 'font-size:14px;font-weight:600;color:#1e293b;margin-bottom:8px;', '');
     card.appendChild(statsLine);
