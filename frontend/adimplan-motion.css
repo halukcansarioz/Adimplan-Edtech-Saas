@@ -19,6 +19,243 @@
   -webkit-backdrop-filter: blur(12px) saturate(140%);
 }
 
+.navbar.ap-scrolled,
+header.ap-scrolled {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, .08);
+  transition: box-shadow .25s ease, background-color .25s ease;
+}
+
+@keyframes apFadeUp {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ap-reveal {
+  opacity: 1;
+  transition: opacity .45s cubic-bezier(.22, 1, .36, 1), transform .45s cubic-bezier(.22, 1, .36, 1);
+  will-change: opacity, transform;
+}
+
+.ap-reveal.ap-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: apFadeUp .45s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes apSlideUp {
+  from {
+    opacity: 0.01;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ap-stagger {
+  opacity: 1;
+  transition: opacity .45s cubic-bezier(.22, 1, .36, 1), transform .45s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: var(--ap-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.ap-anim-ready .ap-stagger:not(.ap-in) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.ap-stagger.ap-in {
+  opacity: 1;
+  transform: translateY(0);
+  animation: apSlideUp .48s cubic-bezier(.22, 1, .36, 1) var(--ap-delay, 0ms) both;
+}
+
+.im-c,
+.card,
+.plan-card,
+.feature-card,
+.step-card,
+.pricing-card {
+  border-radius: 16px;
+  transition: transform .24s cubic-bezier(.22, 1, .36, 1), box-shadow .24s ease, border-color .24s ease;
+}
+
+@media (hover: hover) {
+  .im-c:hover,
+  .card:hover,
+  .plan-card:hover,
+  .feature-card:hover,
+  .step-card:hover,
+  .pricing-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(79, 70, 229, .12);
+    border-color: rgba(99, 102, 241, .35);
+  }
+}
+
+.im-b,
+button {
+  transition: transform .16s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease, opacity .14s ease;
+}
+
+.im-b:active,
+button:active {
+  transform: scale(.98);
+}
+
+.btn-primary,
+.im-bp {
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease, opacity .14s ease;
+}
+
+@media (hover: hover) {
+  .btn-primary:hover,
+  .im-bp:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(79, 70, 229, .28);
+  }
+}
+
+.btn-primary:active,
+.im-bp:active {
+  transform: scale(.97);
+}
+
+@keyframes apPulseGlow {
+  0%, 100% {
+    box-shadow: 0 4px 16px rgba(79, 70, 229, .2);
+  }
+  50% {
+    box-shadow: 0 8px 26px rgba(79, 70, 229, .36);
+  }
+}
+
+.ap-pulse-glow {
+  animation: apPulseGlow 2.8s ease-in-out infinite;
+}
+
+@keyframes apFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.ap-float {
+  animation: apFloat 4.2s ease-in-out infinite;
+}
+
+:focus-visible {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #4f46e5;
+}
+
+@keyframes apTabIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ap-tab-in {
+  animation: apTabIn .28s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, .04);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, .32);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 70, 229, .55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-scroll-progress,
+  .navbar.ap-scrolled,
+  header.ap-scrolled {
+    transition: none;
+  }
+  .ap-reveal,
+  .ap-reveal.ap-in,
+  .ap-stagger,
+  .ap-stagger.ap-in,
+  .ap-anim-ready .ap-stagger:not(.ap-in),
+  .ap-tab-in,
+  .ap-pulse-glow,
+  .ap-float {
+    animation: none;
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+  .im-c,
+  .card,
+  .plan-card,
+  .feature-card,
+  .step-card,
+  .pricing-card,
+  .im-b,
+  button,
+  .btn-primary,
+  .im-bp {
+    transition: none;
+  }
+  .im-c:hover,
+  .card:hover,
+  .plan-card:hover,
+  .feature-card:hover,
+  .step-card:hover,
+  .pricing-card:hover,
+  .im-b:active,
+  button:active,
+  .btn-primary:hover,
+  .im-bp:hover,
+  .btn-primary:active,
+  .im-bp:active {
+    transform: none;
+    box-shadow: none;
+  }
+}
+  height: 3px;
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #4f46e5, #06b6d4, #10b981);
+  z-index: 1200;
+  pointer-events: none;
+  transition: transform .08s linear;
+  will-change: transform;
+}
+
+.ap-glass {
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
 @keyframes apFadeUp {
   from {
     opacity: 0.01;
