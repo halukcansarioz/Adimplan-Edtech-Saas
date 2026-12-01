@@ -2,6 +2,7 @@
 -- Run after 020_site_content.sql. Safe to run more than once.
 
 alter table public.subscriptions
+    add column if not exists provider_ref text,
     add column if not exists billing_provider text,
     add column if not exists current_period_start timestamptz,
     add column if not exists current_period_end timestamptz,
@@ -264,18 +265,21 @@ drop policy if exists notification_recipient_read on public.notifications;
 create policy notification_recipient_read on public.notifications
     for select using (
         recipient_user_id = auth.uid()
-        or public.is_verified_parent_email(recipient_email)
+        or (public.is_verified_parent_email(recipient_email)
+            and public.is_parent_of_student(tenant_id, student_id))
         or public.is_tenant_staff(tenant_id)
     );
 drop policy if exists notification_recipient_read_update on public.notifications;
 create policy notification_recipient_read_update on public.notifications
     for update using (
         recipient_user_id = auth.uid()
-        or public.is_verified_parent_email(recipient_email)
+        or (public.is_verified_parent_email(recipient_email)
+            and public.is_parent_of_student(tenant_id, student_id))
     )
     with check (
         recipient_user_id = auth.uid()
-        or public.is_verified_parent_email(recipient_email)
+        or (public.is_verified_parent_email(recipient_email)
+            and public.is_parent_of_student(tenant_id, student_id))
     );
 
 create or replace function public.notify_task_assigned()
@@ -498,7 +502,8 @@ begin
         where n.value is distinct from o.value
     ) changed;
 
-    if tenant is not null then
+    -- Kurum silinirken alt kayıtlar da silinir; artık var olmayan kuruma kayıt eklenmez.
+    if tenant is not null and exists (select 1 from public.tenants t where t.id = tenant) then
         insert into public.audit_logs (
             tenant_id, actor_id, actor_role, action, entity_table, entity_id, changed_fields
         ) values (
