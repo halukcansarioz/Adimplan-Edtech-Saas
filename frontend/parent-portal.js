@@ -179,7 +179,7 @@
       .select("student_id,relationship").eq("parent_email", email).order("created_at"));
     var studentIds = links.map(function (link) { return link.student_id; });
     var students = studentIds.length
-      ? unwrap(await sb.from("students").select("id,user_id,full_name,goal").in("id", studentIds))
+      ? unwrap(await sb.from("parent_students_view").select("id,user_id,full_name,goal").in("id", studentIds))
       : [];
     var profiles = students.map(function (student) { return student.user_id; }).filter(Boolean);
 
@@ -189,12 +189,12 @@
         .in("student_id", studentIds))
       : [];
     var tasks = studentIds.length
-      ? unwrap(await sb.from("study_tasks")
+      ? unwrap(await sb.from("parent_study_tasks_view")
         .select("student_id,title,status,due_date,task_type")
         .in("student_id", studentIds).order("due_date", { ascending: true }).limit(100))
       : [];
     var sessions = profiles.length
-      ? unwrap(await sb.from("coaching_sessions")
+      ? unwrap(await sb.from("parent_coaching_sessions_view")
         .select("student_id,title,scheduled_at,duration_minutes,status")
         .in("student_id", profiles)
         .gte("scheduled_at", new Date(Date.now() - 7 * 86400000).toISOString())
