@@ -104,6 +104,10 @@ async def _require_staff_if_prod(request: Request, tenant_id: Optional[str]) -> 
 async def _require_staff_any_tenant_if_prod(request: Request) -> None:
     if not _supabase_auth_configured():
         return
+    auth = (request.headers.get("Authorization") or "").strip()
+    if not auth:
+        raise HTTPException(status_code=401, detail="Yetkilendirme gerekli")
+
     checker = getattr(request.app.state, "require_staff", None)
     if not callable(checker):
         raise HTTPException(status_code=503, detail="Yetkilendirme denetimi yapilandirilmamis")
