@@ -1,6 +1,10 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [Düzeltme: Hata Bildir]
+- **Hata Bildir** artık sunucuya ulaşmayan bildirimi alınmış gibi göstermiyor ve takip numarası uydurmuyor. Mesajı hazırlayıp WhatsApp veya e-posta ile kullanıcının göndermesini istiyor.
+- Verilerim sayfasındaki indirme düğmesi, dosyada yalnızca onay ve talep kayıtlarının bulunduğunu söylüyor. PWA `adimplan-pwa-v77`.
+
 ## [v2.8.0]
 ### Yenilikler
 - **Koç–öğrenci mesajları:** Koç hesabı bağlı öğrencisiyle, öğrenci kendi kurumunun sahip ve koçlarıyla yazışır. Uygulamada yazışmayı yalnızca iki taraf görür; mesajlar değiştirilemez ve silinemez. Gönderilemeyen mesaj gönderilmiş gibi görünmez. Yeni mesajlar sayfa açılınca veya **Yenile** ile gelir (anlık bildirim yoktur). Canlıda `018_private_messages.sql` uygulanmalıdır. PWA `adimplan-pwa-v61`.

@@ -1912,3 +1912,30 @@ def test_student_messages_only_own_staff(frontend_url, vp_name, viewport):
         _assert_no_overflow(page)
         assert errors == []
         browser.close()
+
+
+@pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
+def test_bug_report_never_claims_it_was_sent(frontend_url, vp_name, viewport):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = _offline_context(browser)
+            page = context.new_page()
+            page.set_viewport_size(viewport)
+            requests, errors = [], []
+            page.on("request", lambda r: requests.append((r.method, r.url)))
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(f"{frontend_url}/index.html")
+            page.wait_for_function("typeof window.openAdimplanBugReport === 'function'")
+            page.evaluate("openAdimplanBugReport()")
+            modal = page.locator("#ap-bug-report-modal")
+            modal.locator("textarea").fill("Düğme çalışmıyor")
+            modal.locator("button[type=submit]").click()
+            modal.locator("[role=status]", has_text="henüz gönderilmedi").wait_for()
+            text = modal.inner_text()
+            assert "alındı" not in text and "Takip" not in text
+            hrefs = [a.get_attribute("href") for a in modal.locator("a").all()]
+            assert [h.split(":")[0] for h in hrefs] == ["https", "mailto"]
+            assert all("D%C3%BC%C4%9Fme" in h for h in hrefs)
+            assert [r for r in requests if r[0] == "POST"] == []
+            assert errors == []
+

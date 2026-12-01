@@ -4,21 +4,6 @@
   var MODAL_ID = 'ap-bug-report-modal';
   var FOOTER_ID = 'ap-bug-report-footer';
 
-  function getApiBase() {
-    try {
-      var stored = localStorage.getItem('ivme_api_url');
-      if (stored) return stored.replace(/\/+$/, '');
-    } catch (e) {}
-    if (window.ADIMPLAN_CONFIG && window.ADIMPLAN_CONFIG.apiUrl) {
-      return String(window.ADIMPLAN_CONFIG.apiUrl).replace(/\/+$/, '');
-    }
-    return '';
-  }
-
-  function makeFallbackId() {
-    return 'AP-BUG-' + Date.now().toString(36).toUpperCase().slice(-6);
-  }
-
   function closeModal() {
     var existing = document.getElementById(MODAL_ID);
     if (existing && existing.parentNode) {
@@ -33,9 +18,8 @@
     }
   }
 
-  function buildShareText(data, trackingId) {
+  function buildShareText(data) {
     return [
-      'Takip No: ' + trackingId,
       'Kategori: ' + data.category,
       'Sayfa: ' + data.page,
       'Ekran: ' + data.screen,
@@ -119,11 +103,11 @@
 
     var submitBtn = document.createElement('button');
     submitBtn.type = 'submit';
-    submitBtn.textContent = 'Bildirimi Gönder';
+    submitBtn.textContent = 'Mesajı Hazırla';
     submitBtn.style.cssText = 'padding:10px 14px;border:none;border-radius:8px;background:#2563eb;color:#ffffff;font-size:14px;font-weight:600;cursor:pointer;';
 
     var resultBox = document.createElement('div');
-    resultBox.style.cssText = 'display:none;flex-direction:column;gap:10px;padding:12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;';
+    resultBox.style.cssText = 'display:none;flex-direction:column;gap:10px;padding:12px;border-radius:10px;background:#fffbeb;border:1px solid #f59e0b;';
 
     form.appendChild(catLabel);
     form.appendChild(catSelect);
@@ -151,9 +135,6 @@
         descInput.focus();
         return;
       }
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Gönderiliyor...';
-
       var payload = {
         category: catSelect.value,
         description: desc,
@@ -162,54 +143,33 @@
         screen: screenSize
       };
 
-      var apiBase = getApiBase();
-      var endpoint = apiBase ? apiBase + '/api/v1/bug-reports' : '/api/v1/bug-reports';
+      // Bildirimleri saklayan bir sunucu yok: mesaj yalnızca hazırlanır, kullanıcı kendisi gönderir.
+      while (resultBox.firstChild) resultBox.removeChild(resultBox.firstChild);
+      form.style.display = 'none';
+      resultBox.style.display = 'flex';
 
-      fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-        .then(function (res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.json();
-        })
-        .then(function (json) {
-          return (json && (json.trackingNumber || json.tracking_number || json.id)) || makeFallbackId();
-        })
-        .catch(function () {
-          return makeFallbackId();
-        })
-        .then(function (trackingId) {
-          while (resultBox.firstChild) resultBox.removeChild(resultBox.firstChild);
-          form.style.display = 'none';
-          resultBox.style.display = 'flex';
+      var msg = document.createElement('div');
+      msg.setAttribute('role', 'status');
+      msg.textContent = 'Mesajınız hazır, henüz gönderilmedi. Aşağıdaki yollardan birini seçin ve açılan uygulamada gönderin.';
+      msg.style.cssText = 'font-size:14px;font-weight:700;color:#78350f;';
 
-          var msg = document.createElement('div');
-          msg.textContent = 'Bildiriminiz alındı. Takip Numaranız: ' + trackingId;
-          msg.style.cssText = 'font-size:14px;font-weight:700;color:#166534;';
-
-          var shareText = buildShareText(payload, trackingId);
-          var linksRow = document.createElement('div');
-          linksRow.style.cssText = 'display:flex;flex-flow:row wrap;gap:8px;';
-
-          var waLink = document.createElement('a');
-          waLink.href = 'https:' + '//wa.me/905394933614?text=' + encodeURIComponent(shareText);
-          waLink.target = '_blank';
-          waLink.rel = 'noopener noreferrer';
-          waLink.textContent = "WhatsApp'tan Gönder";
-          waLink.style.cssText = 'padding:8px 12px;border-radius:8px;background:#16a34a;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;';
-
-          var mailLink = document.createElement('a');
-          mailLink.href = 'mailto:destek@adimplan.com?subject=' + encodeURIComponent('Hata Bildirimi [' + trackingId + ']') + '&body=' + encodeURIComponent(shareText);
-          mailLink.textContent = 'E-posta ile Gönder';
-          mailLink.style.cssText = 'padding:8px 12px;border-radius:8px;background:#0f172a;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;';
-
-          linksRow.appendChild(waLink);
-          linksRow.appendChild(mailLink);
-          resultBox.appendChild(msg);
-          resultBox.appendChild(linksRow);
-        });
+      var shareText = buildShareText(payload);
+      var linksRow = document.createElement('div');
+      linksRow.style.cssText = 'display:flex;flex-flow:row wrap;gap:8px;';
+      var waLink = document.createElement('a');
+      waLink.href = 'https:' + '//wa.me/905394933614?text=' + encodeURIComponent(shareText);
+      waLink.target = '_blank';
+      waLink.rel = 'noopener noreferrer';
+      waLink.textContent = "WhatsApp'ta Aç";
+      waLink.style.cssText = 'padding:8px 12px;border-radius:8px;background:#16a34a;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;';
+      var mailLink = document.createElement('a');
+      mailLink.href = 'mailto:destek@adimplan.com?subject=' + encodeURIComponent('Hata Bildirimi') + '&body=' + encodeURIComponent(shareText);
+      mailLink.textContent = 'E-postada Aç';
+      mailLink.style.cssText = 'padding:8px 12px;border-radius:8px;background:#0f172a;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;';
+      linksRow.appendChild(waLink);
+      linksRow.appendChild(mailLink);
+      resultBox.appendChild(msg);
+      resultBox.appendChild(linksRow);
     });
   }
 
