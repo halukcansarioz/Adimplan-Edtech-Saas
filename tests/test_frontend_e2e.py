@@ -2261,3 +2261,38 @@ def test_super_admin_cannot_overwrite_content_it_could_not_read(frontend_url):
             assert page.locator("#contentReset").is_disabled()
             assert saved == []
 
+
+@pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
+def test_plan_request_never_claims_a_payment_session(frontend_url, vp_name, viewport):
+    from urllib.parse import parse_qs, urlparse
+
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = _site_context(browser, {"content": {"whatsapp": "905001112233"}}, viewport)
+            page = context.new_page()
+            errors, requests = [], []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("request", lambda r: requests.append(r.url))
+            page.goto(f"{frontend_url}/pricing.html", wait_until="load")
+            card = page.locator("#ap-v3-checkout-card")
+            card.wait_for()
+            link = card.locator("#ap-v3-request-link")
+            page.wait_for_function(
+                "document.getElementById('ap-v3-request-link').href.includes('wa.me/905001112233?')")
+            assert card.locator("#ap-v3-billing-toggle").count() == 1
+            card.locator("select").select_option("orta")
+            card.get_by_role("button", name="Yıllık (%20 İndirim)").click()
+            target = urlparse(link.get_attribute("href"))
+            assert (target.hostname, target.path) == ("wa.me", "/905001112233")
+            message = parse_qs(target.query)["text"][0]
+            for part in ("Orta paketi", "yıllık", "17.280 TL"):
+                assert part in message, message
+            text = card.inner_text()
+            assert "Bu ekranda ödeme alınmaz" in text
+            assert "mesajı gönderdiğinizde" in text
+            for claim in ("Referans", "AP-PAY", "Ödeme Oturumu", "Checkout"):
+                assert claim not in text and claim not in message, claim
+            assert not any("checkout-session" in url for url in requests)
+            _assert_no_overflow(page)
+            assert errors == []
+
