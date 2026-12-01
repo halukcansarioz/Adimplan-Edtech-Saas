@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 import os
-from typing import Any, Optional
+from typing import Any, Optional, Literal
 import uuid
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -106,6 +106,41 @@ async def create_upgrade_request(payload: UpgradeRequest, request: Request) -> d
         "requested_plan": payload.requested_plan,
     }
 
+
+class CheckoutSessionRequest(BaseModel):
+    tenant_id: str
+    plan_code: str
+    billing_cycle: Literal["monthly", "yearly"] = "monthly"
+    email: Optional[str] = None
+
+
+@router.post("/billing/checkout-session")
+async def create_checkout_session(payload: CheckoutSessionRequest, request: Request) -> dict[str, Any]:
+    await _require_staff_if_prod(request, payload.tenant_id)
+    plan_code = (payload.plan_code or "").strip().lower()
+    if plan_code in ("trial", "kurumsal"):
+        raise HTTPException(status_code=400, detail="Gecersiz veya online odeme disi plan")
+    plan = next((item for item in PLAN_CATALOG if item.get("id") == plan_code), None)
+    if plan is None:
+        raise HTTPException(status_code=400, detail="Gecersiz plan secimi")
+    monthly = int(plan["monthly_try"])
+    amount_try = round(monthly * 12 * 0.8) if payload.billing_cycle == "yearly" else monthly
+    if os.getenv("STRIPE_SECRET_KEY", "").strip():
+        provider = "stripe"
+    elif os.getenv("IYZICO_API_KEY", "").strip():
+        provider = "iyzico"
+    else:
+        provider = "manual_whatsapp"
+    reference = f"AP-PAY-{os.urandom(6).hex().upper()}"
+    return {
+        "ok": True,
+        "reference": reference,
+        "plan_code": plan_code,
+        "billing_cycle": payload.billing_cycle,
+        "amount_try": amount_try,
+        "currency": "TRY",
+        "provider": provider,
+    }
 
 @router.get("/messages")
 async def list_messages(
