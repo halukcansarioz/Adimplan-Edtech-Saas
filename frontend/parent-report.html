@@ -229,6 +229,25 @@
       const params = new URLSearchParams(window.location.hash.length > 1
         ? window.location.hash.slice(1)
         : window.location.search);
+const expParam = params.get('exp');
+if (expParam !== null && expParam !== '' && Date.now() > Number(expParam)) {
+  const mainEl = document.querySelector('main');
+  if (mainEl) mainEl.style.display = 'none';
+  const expiredBox = document.createElement('div');
+  expiredBox.setAttribute('role', 'alert');
+  expiredBox.style.maxWidth = '640px';
+  expiredBox.style.margin = '48px auto';
+  expiredBox.style.padding = '24px';
+  expiredBox.style.backgroundColor = '#ffffff';
+  expiredBox.style.border = '1px solid #fecaca';
+  expiredBox.style.borderRadius = '16px';
+  expiredBox.style.color = '#991b1b';
+  expiredBox.style.textAlign = 'center';
+  expiredBox.style.fontWeight = '600';
+  expiredBox.textContent = 'Bu paylaşılabilir veli raporu bağlantısının 7 günlük süresi dolmuştur. Güncel rapor için koçunuzdan yeni bağlantı isteyin.';
+  document.body.appendChild(expiredBox);
+  return;
+}
       const TEXT_KEYS = ['student', 'exam', 'week', 'net', 'note'];
       const NUMBER_KEYS = ['done', 'total', 'questions', 'correct', 'wrong', 'blank', 'pomodoro', 'streak'];
       // Veri verilmediyse açıkça işaretli örnek gösterilir. Verildiyse eksik alan asla doldurulmaz.
@@ -449,6 +468,11 @@
             if (state[key] !== null && state[key] !== '') share.set(key, String(state[key]));
           });
         }
+const exp = Date.now() + 7 * 24 * 60 * 60 * 1000;
+share.set('exp', String(exp));
+if (state.student !== null && state.student !== '') {
+  share.set('student', String(state.student));
+}
         url.search = '';
         url.hash = share.toString();
         return url.toString();
