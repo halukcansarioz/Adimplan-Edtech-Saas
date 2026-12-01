@@ -1,6 +1,10 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [Güvenlik ve Yedekleme Kotası]
+- Veli rolünün hassas sütunlara doğrudan erişimi `security_barrier` görünümlerle (`parent_students_view`, `parent_study_tasks_view`, `parent_coaching_sessions_view`) kısıtlandı ve `frontend/parent-portal.js` sorguları bu görünümlere taşındı.
+- Yedekleme sürüm geçmişi anahtar başına 5 sürüm ve kullanıcı başına toplam 25 MB ile sınırlandırıldı. PWA `adimplan-pwa-v94`.
+
 ## [Düzeltme: program sayfası]
 - Telefonda yan menü artık üst şeride dönüşüyor; program tam genişlikte görünüyor.
 - Gerçek hesapta uydurma görüşme hatırlatması, sabit deneme süresi bandı ve bildirim noktası gizlendi. Sol bilgide sabit bir isim yerine oturum açan kullanıcının adı yazıyor. PWA `adimplan-pwa-v93`.
