@@ -97,7 +97,7 @@ def parse_optical_csv(csv_content: str) -> Dict[str, Any]:
 
     records: List[Dict[str, Any]] = []
     errors: List[Dict[str, Any]] = []
-      try:
+    try:
   
         for raw_row in reader:
             line_num = skipped + reader.line_num
