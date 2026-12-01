@@ -143,8 +143,9 @@
         resultBox.appendChild(el('div', 'font-size:12px;color:#475569;margin-bottom:8px;', offlineNote));
       }
       var waMsg = encodeURIComponent('Merhaba, ' + planName + ' paketi i\u00e7in \u00f6deme oturumu ba\u015flatt\u0131m. Referans: ' + refCode + ', Tutar: ' + formatTL(total));
-      var waLink = el('a', 'display:inline-block;padding:8px 12px;border-radius:8px;background:#16a34a;color:#ffffff;text-decoration:none;font-weight:600;font-size:13px;max-width:100%;box-sizing:border-box;', 'WhatsApp ile Aktivasyon (905394933614)');
-      waLink.href = 'https://' + 'wa.me/905394933614?text=' + waMsg;
+      var waNumber = ((window.AdimplanSite && window.AdimplanSite.whatsapp) || '905394933614');
+      var waLink = el('a', 'display:inline-block;padding:8px 12px;border-radius:8px;background:#16a34a;color:#ffffff;text-decoration:none;font-weight:600;font-size:13px;max-width:100%;box-sizing:border-box;', 'WhatsApp ile Aktivasyon (' + waNumber + ')');
+      waLink.href = 'https://' + 'wa.me/' + waNumber + '?text=' + waMsg;
       waLink.target = '_blank';
       waLink.rel = 'noopener noreferrer';
       resultBox.appendChild(waLink);
