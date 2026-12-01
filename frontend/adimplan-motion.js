@@ -125,7 +125,7 @@
   }
 
   function initAutoScripts() {
-    var scripts = ['adimplan-cmdk.js?v=77', 'support-contact.js?v=79', 'adimplan-bug-report.js?v=79', 'adimplan-i18n.js?v=78', 'adimplan-pwa-install.js?v=76'];
+    var scripts = ['adimplan-cmdk.js?v=77', 'support-contact.js?v=79', 'adimplan-bug-report.js?v=79', 'adimplan-i18n.js?v=78', 'adimplan-pwa-install.js?v=76', 'adimplan-v3-features.js?v=82'];
     for (var i = 0; i < scripts.length; i++) {
       var src = scripts[i];
       var base = src.split('?')[0];
