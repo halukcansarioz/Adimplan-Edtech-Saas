@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import inspect
 import os
 from typing import Any, Optional, Literal
 import uuid
@@ -81,15 +82,36 @@ def _supabase_config() -> tuple[str, str] | None:
         return url, key
     return None
 
+def _supabase_auth_configured() -> bool:
+    url = os.getenv("SUPABASE_URL", "").strip()
+    key = (os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY") or "").strip()
+    return bool(url and key)
+
+
 async def _require_staff_if_prod(request: Request, tenant_id: Optional[str]) -> None:
-    if not _supabase_config():
+    if not _supabase_auth_configured():
         return
     if not (tenant_id or "").strip():
         raise HTTPException(status_code=400, detail="tenant_id zorunludur")
     checker = getattr(request.app.state, "require_tenant_staff", None)
-    if callable(checker):
-        await checker(request, tenant_id)
+    if not callable(checker):
+        raise HTTPException(status_code=503, detail="Yetkilendirme denetimi yapilandirilmamis")
+    result = checker(request, tenant_id.strip())
+    if inspect.isawaitable(result):
+        await result
+
+
+async def _require_staff_any_tenant_if_prod(request: Request) -> None:
+    if not _supabase_auth_configured():
+        return
+    checker = getattr(request.app.state, "require_staff", None)
+    if not callable(checker):
+        raise HTTPException(status_code=503, detail="Yetkilendirme denetimi yapilandirilmamis")
+    result = checker(request)
+    if inspect.isawaitable(result):
+        await result
         
+
 @router.get("/billing/plans")
 def get_billing_plans() -> dict[str, Any]:
     return {"ok": True, "plans": PLAN_CATALOG}
@@ -253,7 +275,7 @@ async def mark_message_read(message_id: str, request: Request, tenant_id: Option
     try:
         resp = httpx.patch(
             f"{url}/rest/v1/coach_student_messages",
-            params={"id": f"eq.{message_id}"},
+            params={"id": f"eq.{message_id}", "tenant_id": f"eq.{(tenant_id or '').strip()}"},
             json={"is_read": True},
             headers=headers,
             timeout=10.0,
@@ -307,11 +329,7 @@ _VALID_BUG_STATUSES = {"open", "in_progress", "resolved"}
 
 @router.get("/bug-reports")
 async def list_bug_reports(request: Request) -> dict[str, Any]:
-    cfg = _supabase_config()
-    if cfg:
-        auth = (request.headers.get("Authorization") or "").strip()
-        if not auth:
-            raise HTTPException(status_code=401, detail="Yetkilendirme gerekli")
+    await _require_staff_any_tenant_if_prod(request)
     return {"ok": True, "reports": list(reversed(_MEMORY_BUG_REPORTS))}
 
 
@@ -321,11 +339,7 @@ async def update_bug_report_status(
     payload: BugReportStatusUpdate,
     request: Request,
 ) -> dict[str, Any]:
-    cfg = _supabase_config()
-    if cfg:
-        auth = (request.headers.get("Authorization") or "").strip()
-        if not auth:
-            raise HTTPException(status_code=401, detail="Yetkilendirme gerekli")
+    await _require_staff_any_tenant_if_prod(request)
     new_status = (payload.status or "").strip()
     if new_status not in _VALID_BUG_STATUSES:
         raise HTTPException(status_code=400, detail="Gecersiz durum")
