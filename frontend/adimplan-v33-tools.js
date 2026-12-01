@@ -56,7 +56,8 @@
     var isBreak = false;
     var remaining = focusMin * 60;
     var timerId = null;
-
+  var endAt = null;
+    
     var card = el('section', null, 'max-width:100%;box-sizing:border-box;overflow-x:hidden;margin:20px auto;padding:18px;border-radius:16px;border:1px solid #e2e8f0;background:#ffffff;box-shadow:0 2px 10px rgba(15,23,42,0.04);font-family:system-ui,-apple-system,sans-serif;');
     card.id = 'ap-v33-pomodoro';
 
@@ -107,7 +108,7 @@
       if (timerId !== null) {
         clearInterval(timerId);
         timerId = null;
-      }
+      } endAt = null;
     }
 
     function setMode(f, b) {
@@ -138,10 +139,10 @@
     btn50.addEventListener('click', function () { setMode(50, 10); });
 
     btnStart.addEventListener('click', function () {
-      if (timerId !== null) return;
-      timerId = setInterval(function () {
+      if (timerId !== null) return; endAt = Date.now() + remaining * 1000;
+      timerId = setInterval(function () { remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
         if (remaining > 0) {
-          remaining -= 1;
+          
           renderClock();
           return;
         }
@@ -158,7 +159,7 @@
           remaining = focusMin * 60;
         }
         renderClock();
-      }, 1000);
+      }, 500);
     });
 
     btnPause.addEventListener('click', stopTimer);
@@ -232,7 +233,7 @@
           var targetCol = findDayColumn(this) || this;
           var listHost = targetCol.querySelector('[data-task-list], .task-list') || targetCol;
           if (listHost && draggedCard !== listHost && !draggedCard.contains(listHost)) {
-            listHost.appendChild(draggedCard);
+            listHost.appendChild(draggedCard); try { targetCol.dispatchEvent(new CustomEvent('adimplan:task-moved', { bubbles: true, detail: { taskId: draggedCard.getAttribute('data-task-id') || null, targetDay: targetCol.getAttribute('data-day') || targetCol.getAttribute('data-day-col') || null } })); } catch (e) {}
           }
         });
       }
