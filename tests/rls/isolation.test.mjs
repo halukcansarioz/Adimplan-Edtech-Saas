@@ -499,5 +499,53 @@ const saved = await db.query('select email, updated_by from public.support_setti
 check('destek: tek satır kalır, değiştiren kaydedilir',
   saved.rows.length === 1 && saved.rows[0].email === 'yeni@example.com' && saved.rows[0].updated_by === U.ownerB, saved.rows);
 
+// Site içeriği (020): herkes okur; yalnızca platform yöneticisi, denetlenmiş biçimde değiştirir.
+await db.exec('set role anon');
+const anonContent = await db.query('select content from public.site_content').then((r) => r.rows, (e) => e.message);
+const anonContentMeta = await db.query('select updated_by from public.site_content').then(() => null, (e) => e.message);
+const anonContentWrite = await db.query("update public.site_content set content = '{}'").then(() => null, (e) => e.message);
+await db.exec('reset role');
+check('içerik: giriş yapmayan okur', anonContent?.length === 1 && JSON.stringify(anonContent[0].content) === '{}', anonContent);
+check('içerik: diğer sütunlar kapalı', anonContentMeta?.includes('permission denied'), anonContentMeta);
+check('içerik: giriş yapmayan yazamaz', anonContentWrite?.includes('permission denied'), anonContentWrite);
+const anonContentSet = await one("select has_function_privilege('anon', 'public.set_site_content(jsonb)', 'execute') as allowed");
+check('içerik: giriş yapmayan değiştirme işlevini çağıramaz', anonContentSet.allowed === false);
+const setContent = 'select public.set_site_content($1::jsonb) as content';
+for (const who of [U.ownerA, U.coachA, U.studentA]) {
+  result = await as(who, setContent, ['{"whatsapp":"905000000000"}']);
+  check('içerik: yönetici olmayan değiştiremez', result.error?.includes('not_allowed'), result);
+  result = await as(who, "update public.site_content set content = '{}' returning content");
+  check('içerik: tabloya doğrudan yazılamaz', Boolean(result.error) || result.rows?.length === 0, result);
+  result = await as(who, 'delete from public.site_content returning content');
+  check('içerik: kayıt silinemez', Boolean(result.error) || result.rows?.length === 0, result);
+}
+const faq = { q: 'Soru?', a: 'Cevap.' };
+const badContents = [
+  null, [], 'x', { extra: 1 }, { texts: [] }, { texts: { 'a b': 'x' } }, { texts: { heroTitle: 5 } },
+  { texts: { heroTitle: 'x'.repeat(601) } }, { hidden: {} }, { hidden: ['yok'] }, { hidden: [['faq']] }, { hidden: [1] },
+  { faqs: [] }, { faqs: {} }, { faqs: Array(31).fill(faq) }, { faqs: ['x'] }, { faqs: [{ q: 'Soru?' }] },
+  { faqs: [{ q: '   ', a: 'x' }] }, { faqs: [{ q: 'x', a: 'y'.repeat(1501) }] }, { faqs: [{ q: 'x', a: null }] },
+];
+for (const bad of badContents) {
+  result = await asAdmin(setContent, [bad === null ? null : JSON.stringify(bad)]);
+  check('içerik: bozuk içerik reddedilir', result.error?.includes('invalid_content'), [JSON.stringify(bad)?.slice(0, 80), result]);
+}
+for (const phone of ['', '05001112233', '90500111223x', '905001112233?text=a', 905001112233, null]) {
+  result = await asAdmin(setContent, [JSON.stringify({ whatsapp: phone })]);
+  check('içerik: geçersiz numara reddedilir', result.error?.includes('invalid_phone'), [phone, result]);
+}
+const goodContent = {
+  texts: { heroTitle: 'Yeni başlık <b>' }, hidden: ['faq', 'quote'],
+  faqs: Array(30).fill({ q: 'ş'.repeat(200), a: 'ğ'.repeat(1500) }), whatsapp: '905001112233',
+};
+result = await asAdmin(setContent, [JSON.stringify(goodContent)]);
+check('içerik: yönetici en uzun geçerli içeriği kaydeder', result.rows?.[0]?.content?.whatsapp === '905001112233', result.error);
+const storedContent = await db.query('select content, updated_by from public.site_content');
+check('içerik: tek satır kalır, değiştiren kaydedilir',
+  storedContent.rows.length === 1 && storedContent.rows[0].updated_by === U.ownerB
+    && storedContent.rows[0].content.texts.heroTitle === 'Yeni başlık <b>', storedContent.rows.length);
+result = await asAdmin(setContent, ['{}']);
+check('içerik: boş içerik varsayılana döndürür', JSON.stringify(result.rows?.[0]?.content) === '{}', result);
+
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);

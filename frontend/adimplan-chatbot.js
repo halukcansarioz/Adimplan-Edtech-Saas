@@ -1,9 +1,10 @@
 (function () {
   if (window.__adimplanChatbotMounted) return;
   window.__adimplanChatbotMounted = true;
-  const WHATSAPP_NUMBER = '905394933614';
+  // Numara süper admin panelinden değişebildiği için her kullanımda yeniden okunur.
+  function whatsappNumber() { return (window.AdimplanSite && window.AdimplanSite.whatsapp) || '905394933614'; }
   const WHATSAPP_DEFAULT_MSG = 'Merhaba, AdımPlan hakkında bilgi almak istiyorum.';
-  function getWhatsAppUrl(msg){ return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg || WHATSAPP_DEFAULT_MSG); }
+  function getWhatsAppUrl(msg){ return 'https://wa.me/' + whatsappNumber() + '?text=' + encodeURIComponent(msg || WHATSAPP_DEFAULT_MSG); }
   
   var style = document.createElement('style');
   style.textContent =
@@ -105,6 +106,7 @@
   var waLink = document.createElement('a');
   waLink.className = 'ap-wa-link';
   waLink.href = getWhatsAppUrl();
+  waLink.setAttribute('data-whatsapp-link', '');
   waLink.target = '_blank';
   waLink.rel = 'noopener noreferrer';
   waLink.textContent = "WhatsApp'tan Canlı Yaz";

@@ -1,6 +1,10 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [Site içeriği yönetimi]
+- Süper admindeki **Site İçeriği** sekmesi artık veritabanına kaydediyor ve değişiklikler tüm ziyaretçilere görünüyor: ana sayfa yazıları, bölümleri gösterme/gizleme, sık sorulan sorular ve WhatsApp numarası. Yalnızca platform yöneticisi değiştirebilir. Canlıda `020_site_content.sql` uygulanmalıdır.
+- Yalnızca yöneticinin tarayıcısına kaydeden eski düzenleyici ve `cms-cloud.js` kaldırıldı. Eski tarayıcı kaydı silinmez ama artık uygulanmaz. PWA `adimplan-pwa-v85`.
+
 ## [Destek e-postası ayarı]
 - Destek adresi artık süper admin panelindeki **Destek E-postası** sekmesinden değiştiriliyor. Adres ana sayfada, destek sohbetinde, Hata Bildir penceresinde ve Verilerim sayfasında kullanılıyor. Varsayılan adres `halukcansarioz19@gmail.com`. Canlıda `019_support_contact.sql` uygulanmalıdır. PWA `adimplan-pwa-v79`.
 

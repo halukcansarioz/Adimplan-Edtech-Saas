@@ -157,7 +157,7 @@
       var linksRow = document.createElement('div');
       linksRow.style.cssText = 'display:flex;flex-flow:row wrap;gap:8px;';
       var waLink = document.createElement('a');
-      waLink.href = 'https:' + '//wa.me/905394933614?text=' + encodeURIComponent(shareText);
+      waLink.href = 'https:' + '//wa.me/' + ((window.AdimplanSite && window.AdimplanSite.whatsapp) || '905394933614') + '?text=' + encodeURIComponent(shareText);
       waLink.target = '_blank';
       waLink.rel = 'noopener noreferrer';
       waLink.textContent = "WhatsApp'ta Aç";

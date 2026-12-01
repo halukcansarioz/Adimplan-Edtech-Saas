@@ -337,7 +337,7 @@ def test_super_admin_desktop_and_mobile(frontend_url):
                 page.locator("#app").wait_for(state="visible")
                 assert page.locator("#tab-subs").is_visible()
                 _assert_no_overflow(page)
-                page.locator(".nav-btn", has_text="CMS").click()
+                page.locator(".nav-btn", has_text="Site İçeriği").click()
                 page.locator("#tab-cms").wait_for(state="visible")
                 assert page.locator("#tab-cms").is_visible()
                 _assert_no_overflow(page)
@@ -346,28 +346,6 @@ def test_super_admin_desktop_and_mobile(frontend_url):
                 assert page.locator("#tab-subs").is_visible()
                 assert errors == [], f"JS errors after tab switch ({vp_name}): {errors}"
                 context.close()
-
-def test_super_admin_cms_updates_landing(frontend_url):
-    with sync_playwright() as p:
-        with p.chromium.launch() as browser:
-            context = browser.new_context(viewport={"width": 1440, "height": 900})
-            _mock_supabase(context)
-            page = context.new_page()
-            errors = []
-            page.on("pageerror", lambda err: errors.append(str(err)))
-            page.goto(f"{frontend_url}/super-admin.html", wait_until="load")
-            _admin_login(page, "super")
-            page.locator("#app").wait_for(state="visible")
-            page.locator(".nav-btn", has_text="CMS").click()
-            page.locator("#tab-cms").wait_for(state="visible")
-            custom_title = "E2E Ozel Hero Basligi 2026"
-            page.fill("#c-heroTitle", custom_title)
-            page.locator("#cmsForm button[type='submit']").click()
-            page.goto(f"{frontend_url}/index.html", wait_until="load")
-            assert custom_title in page.locator("h1").inner_text()
-            assert errors == [], f"JS errors on CMS landing update: {errors}"
-            context.close()
-
 
 def _open(browser, url, init_script=""):
     """New page with onboarding skipped, external requests blocked and errors collected."""
@@ -2091,4 +2069,195 @@ def test_super_admin_changes_the_support_address(frontend_url, rpc_status, expec
             page.locator("#supportMsg", has_text=expected).wait_for()
             assert saved == [("Bearer good-token", {"p_email": "yeni@example.com"})]
             assert errors == []
+
+
+CORS = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
+
+
+def _site_context(browser, state, viewport=None):
+    """state["content"]: veritabanındaki içerik; None ise okuma başarısız olur."""
+    context = browser.new_context(service_workers="block", viewport=viewport or {"width": 1280, "height": 900})
+    context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
+    _route_content(context, state)
+    return context
+
+
+def _route_content(context, state):
+    def read(route):
+        if state["content"] is None:
+            return route.fulfill(status=404, json={"message": "missing"}, headers=CORS)
+        route.fulfill(json=[{"content": state["content"]}], headers=CORS)
+
+    context.route("**/rest/v1/site_content*", read)
+
+
+def _open_landing(page, frontend_url):
+    page.goto(f"{frontend_url}/index.html", wait_until="load")
+    page.wait_for_function("Boolean(window.AdimplanSite && window.openAdimplanBugReport)")
+    page.evaluate("AdimplanSite.ready")
+
+
+@pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
+def test_landing_shows_the_stored_content_to_every_visitor(frontend_url, vp_name, viewport):
+    state = {"content": {
+        "texts": {"heroTitle": "Veritabanından başlık <img src=x onerror=alert(1)>", "stat1Value": "99 Deneme",
+                  "footerCity": "Ankara"},
+        "hidden": ["corporate", "quote"],
+        "faqs": [{"q": "Tek soru?", "a": "Tek cevap."}],
+        "whatsapp": "905001112233",
+    }}
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = _site_context(browser, state, viewport).new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            _open_landing(page, frontend_url)
+            assert page.locator("h1").inner_text() == state["content"]["texts"]["heroTitle"]
+            assert page.locator("h1 img").count() == 0
+            assert page.locator("[data-cms-key=footerCity]").inner_text() == "Ankara"
+            page.locator("#rakamlarla").scroll_into_view_if_needed()
+            page.wait_for_timeout(1400)
+            assert page.locator("[data-cms-key=stat1Value]").inner_text() == "99 Deneme"
+            for hidden in ("#kurumsal", "#alinti", '.nav-links a[href="#kurumsal"]'):
+                assert not page.locator(hidden).is_visible(), hidden
+            assert page.locator("#ozellikler").is_visible()
+            assert page.locator("#faq-list .faq-item").count() == 1
+            page.locator("#faq-list .faq-q").click()
+            assert page.locator("#faq-list .faq-a").inner_text() == "Tek cevap."
+            assert page.locator("a.ap-wa-link").get_attribute("href").startswith("https://wa.me/905001112233?text=")
+            page.evaluate("openAdimplanBugReport()")
+            modal = page.locator("#ap-bug-report-modal")
+            modal.locator("textarea").fill("Deneme")
+            modal.locator("button[type=submit]").click()
+            assert modal.locator('a[href^="https://wa.me/905001112233?text="]').count() == 1
+            _assert_no_overflow(page)
+
+            # İçerik varsayılana döndürülünce, önbellekteki eski hâl de geri alınır.
+            state["content"] = {}
+            _open_landing(page, frontend_url)
+            assert page.locator("h1").inner_text() == "Koçluğunu büyütmenin en zarif yolu."
+            assert page.locator("#kurumsal").is_visible()
+            assert page.locator("#faq-list .faq-item").count() == 12
+            assert page.locator("a.ap-wa-link").get_attribute("href").startswith("https://wa.me/905394933614?")
+            assert errors == []
+
+
+def test_landing_keeps_defaults_and_ignores_old_local_edits(frontend_url):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = _site_context(browser, {"content": None})
+            context.add_init_script(
+                "localStorage.setItem('ivme_landing_cms_v1', JSON.stringify({heroTitle: 'Yalnızca bu tarayıcıda'}));")
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            _open_landing(page, frontend_url)
+            assert page.locator("h1").inner_text() == "Koçluğunu büyütmenin en zarif yolu."
+            assert page.locator("#faq-list .faq-item").count() == 12
+            assert errors == []
+
+
+def _open_content_editor(browser, frontend_url, state, rpc, viewport=None):
+    context = _site_context(browser, state, viewport)
+    _mock_supabase(context)
+    # Sonradan eklenen yönlendirme önceliklidir; genel sahte sunucudan sonra yeniden kurulur.
+    _route_content(context, state)
+    context.route("**/rest/v1/rpc/set_site_content", rpc)
+    page = context.new_page()
+    page.goto(f"{frontend_url}/super-admin.html", wait_until="load")
+    _admin_login(page, "platform")
+    page.locator(".nav-btn", has_text="Site İçeriği").click()
+    return page
+
+
+@pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
+def test_super_admin_saves_site_content_for_everyone(frontend_url, vp_name, viewport):
+    state = {"content": {}}
+    saved = []
+
+    def rpc(route):
+        if route.request.method == "OPTIONS":
+            return route.fulfill(status=204, headers=CORS)
+        saved.append((route.request.headers.get("authorization"), route.request.post_data_json["p_content"]))
+        state["content"] = saved[-1][1]
+        route.fulfill(json=state["content"], headers=CORS)
+
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = _open_content_editor(browser, frontend_url, state, rpc, viewport)
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.wait_for_function("!document.getElementById('contentSave').disabled")
+            assert page.input_value("#c-heroTitle") == "Koçluğunu büyütmenin en zarif yolu."
+            assert page.locator("#contentFaqs .faq-row").count() == 12
+            _assert_no_overflow(page)
+
+            # Hiçbir şey değişmeden kaydetmek varsayılanları veritabanına kopyalamaz.
+            page.click("#contentSave")
+            page.locator("#contentMsg", has_text="Kaydedildi.").wait_for()
+            assert saved[-1] == ("Bearer good-token", {})
+
+            page.fill("#contentWhatsapp", "123")
+            page.click("#contentSave")
+            page.locator("#contentMsg", has_text="ülke koduyla").wait_for()
+            assert len(saved) == 1
+
+            page.fill("#contentWhatsapp", "0500 111 22 33")
+            page.fill("#c-heroTitle", "Yeni ana başlık")
+            page.uncheck("#s-quote")
+            page.click("#contentAddFaq")
+            page.locator("#contentFaqs .faq-row-q").last.fill("Yeni soru?")
+            page.click("#contentSave")
+            page.locator("#contentMsg", has_text="hem sorusunu hem cevabını").wait_for()
+            page.locator("#contentFaqs .faq-row-a").last.fill("Yeni cevap.")
+
+            # Sekme değiştirip dönmek kaydedilmemiş yazıyı silmez.
+            page.click('[data-tab="subs"]')
+            page.locator(".nav-btn", has_text="Site İçeriği").click()
+            assert page.input_value("#c-heroTitle") == "Yeni ana başlık"
+
+            page.click("#contentSave")
+            page.locator("#contentMsg", has_text="Kaydedildi.").wait_for()
+            content = saved[-1][1]
+            assert content["texts"] == {"heroTitle": "Yeni ana başlık"}
+            assert content["hidden"] == ["quote"]
+            assert content["whatsapp"] == "905001112233"
+            assert len(content["faqs"]) == 13
+            assert content["faqs"][-1] == {"q": "Yeni soru?", "a": "Yeni cevap."}
+
+            _open_landing(page, frontend_url)
+            assert page.locator("h1").inner_text() == "Yeni ana başlık"
+            assert not page.locator("#alinti").is_visible()
+            assert errors == []
+
+
+@pytest.mark.parametrize("status,body,expected", [
+    (400, {"message": "not_allowed"}, "Bu işlem için yetkiniz yok."),
+    (404, {"message": "Could not find the function"}, "Kaydedilemedi."),
+])
+def test_super_admin_reports_a_failed_content_save(frontend_url, status, body, expected):
+    def rpc(route):
+        if route.request.method == "OPTIONS":
+            return route.fulfill(status=204, headers=CORS)
+        route.fulfill(status=status, json=body, headers=CORS)
+
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = _open_content_editor(browser, frontend_url, {"content": {}}, rpc)
+            page.wait_for_function("!document.getElementById('contentSave').disabled")
+            page.fill("#c-heroTitle", "Kaydedilemeyecek")
+            page.click("#contentSave")
+            page.locator("#contentMsg", has_text=expected).wait_for()
+            assert page.input_value("#c-heroTitle") == "Kaydedilemeyecek"
+
+
+def test_super_admin_cannot_overwrite_content_it_could_not_read(frontend_url):
+    saved = []
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = _open_content_editor(browser, frontend_url, {"content": None}, lambda r: saved.append(1))
+            page.locator("#contentMsg", has_text="Kayıtlı içerik okunamadı").wait_for()
+            assert page.locator("#contentSave").is_disabled()
+            assert page.locator("#contentReset").is_disabled()
+            assert saved == []
 
