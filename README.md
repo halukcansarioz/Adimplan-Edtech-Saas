@@ -1,4 +1,4 @@
-# 🚀 Adimplan — EdTech Coaching SaaS (v2.1.0)
+# 🚀 Adimplan — EdTech Coaching SaaS
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
@@ -9,16 +9,17 @@
 
 ---
 
-Multi-tenant EdTech coaching and student tracking SaaS (**v1.0**) featuring **27 coaching & institutional modules**, **9 Supabase PostgreSQL Row-Level Security (RLS) migrations (`001`–`008`)**, a **rate-limited & SHA-256 cached FastAPI** analytics backend, an **Optical CSV Parser**, **PWA offline support (`sw.js`)**, and **Playwright desktop + 390px mobile E2E CI tests**.
+Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coaching workspace, **25 Supabase SQL migrations**, a rate-limited FastAPI analytics backend, an optical exam parser, PWA offline support (`sw.js`), and desktop + 390px mobile Playwright E2E tests.
 
 > 🚀 **Live Demo:** **[https://adimplan.vercel.app/](https://adimplan.vercel.app/)**
 
 ---
 
-# 📝 Table of Contents
+## 📝 Table of Contents
+
 - [Live Pages](#-live-pages)
 - [About the Project](#-about-the-project)
-- [v1.0 Feature Summary](#-v10-feature-summary)
+- [Feature Summary](#-feature-summary)
 - [Tech Stack](#-tech-stack)
 - [Installation & Usage](#-installation--usage)
 - [Project Structure](#-project-structure)
@@ -26,7 +27,7 @@ Multi-tenant EdTech coaching and student tracking SaaS (**v1.0**) featuring **27
 
 ---
 
-# 🌐 Live Pages
+## 🌐 Live Pages
 
 | Page | Path | Description |
 | :--- | :--- | :--- |
@@ -34,23 +35,25 @@ Multi-tenant EdTech coaching and student tracking SaaS (**v1.0**) featuring **27
 | **Login & Onboarding** | `/login.html` | Role-based authentication & demo access |
 | **Coaching Workspace** | `/app.html` | Main 27-module student, coach, and parent coaching workspace |
 | **Admin Console** | `/admin.html` | Multi-tenant institutional management, coach handover, and analytics |
-| **Super Admin / CMS Console** | `/super-admin.html` | Super admin / CMS console (Süper yönetici / CMS konsolu) | 
+| **Super Admin / CMS Console** | `/super-admin.html` | Super admin / CMS console (Süper yönetici / CMS konsolu) |
 | **Weekly Program** | `/program.html` | Weekly study program & schedule (Haftalık Program) |
 | **Coach Panel** | `/coach-panel.html` | Coach management & student tracking panel (Koç Paneli) |
 | **Student Panel** | `/student.html` | Student dashboard & progress tracking (Öğrenci Paneli) |
 | **Pricing** | `/pricing.html` | Subscription plans & pricing (Fiyatlandırma) |
 | **Parent Report** | `/parent-report.html` | Shareable weekly parent report (Paylaşılabilir Haftalık Veli Raporu) |
+| **Parent Portal** | `/parent-portal.html` | Authenticated parent dashboard with linked-student progress, tasks, sessions, and notifications |
 | **Optical Reader** | `/optical-reader.html` | Interactive optical reader & scoring (Etkileşimli Optik Okuyucu & Puanlama) |
 | **Reset Password** | `/reset-password.html` | Password reset & recovery flow (Şifre Sıfırlama) |
----
-
-# 📌 About the Project
-
-**İvme Akademi EdTech SaaS (v1.0)** is a full-stack educational coaching platform designed for multi-tenant institutions, coaches, students, and parents. It combines strict database-level tenant isolation via 9 Supabase PostgreSQL RLS migrations (`001`–`008`), high-performance rate-limited and SHA-256 cached REST endpoints in FastAPI (`backend/main.py`), automated optical exam CSV ingestion (`backend/optical_parser.py`), and a 27-module responsive PWA frontend (`frontend/`).
 
 ---
 
-# ✨ v1.0 Feature Summary
+## 📌 About the Project
+
+**AdımPlan EdTech SaaS** is a full-stack educational coaching platform designed for multi-tenant institutions, coaches, students, and parents. It combines database-level tenant isolation, rate-limited FastAPI endpoints (`backend/main.py`), optical exam CSV ingestion (`backend/optical_parser.py`), and a responsive PWA frontend (`frontend/`).
+
+---
+
+## ✨ Feature Summary
 
 - **27 Koçluk / Kurumsal Modül:** Öğrenci, koç, veli ve kurum yöneticisi iş akışlarını kapsayan 27 uçtan uca koçluk ve kurumsal yönetim modülü.
 - **6 Chart.js Etkileşimli Grafik + 2 SVG İlerleme Halkası:** Deneme neti trendleri, ders dağılımları, hedef takibi ve anlık ilerleme göstergeleri.
@@ -60,64 +63,93 @@ Multi-tenant EdTech coaching and student tracking SaaS (**v1.0**) featuring **27
 - **8 Sınav Türü Konu Ağacı:** 8 farklı sınav türü için yapılandırılmış müfredat ve konu ilerleme ağacı.
 - **Hata Kök Nedeni Analizi:** Yanlış ve boş soruların konu/beceri bazlı kök neden analizi.
 - **Koç Devir Aracı:** Öğrencilerin ve koçluk geçmişinin kurum içi başka bir koça güvenli devri.
-- **9 Supabase RLS Migrasyonu (`001`–`008`):**
-  - `supabase/migrations/001_initial_schema_rls.sql`
-  - `supabase/migrations/002_full_27_modules_rls.sql`
-  - `supabase/migrations/003_workspace_snapshots.sql`
-  - `supabase/migrations/004_security_hardening.sql`
-  - `supabase/migrations/005_role_based_access.sql`
+- **Veli portalı, oturum takvimi ve kalıcı bildirimler:** E-posta ile öğrenci bağlantısı; yalnızca bağlantılı öğrenci verisine RLS kontrollü erişim.
+- **Öğrenme analitiği ve risk göstergeleri:** Görev tamamlanması, son deneme, soru aktivitesi ve konu hakimiyetini birleştiren kurum içi görünüm.
+- **Kalıcı faturalandırma, denetim ve yedek geçmişi:** İmzalı webhook için idempotent Supabase kaydı; son 10 yedeği listeleme ve geri yükleme.
+- **25 Supabase SQL migration dosyası:** `001`–`021` aralığındadır; `010`–`013` öneklerinin her biri iki kez geçtiğinden dosya adları yeniden numaralandırılmamıştır. Tam envanter ve sıralama uyarısı aşağıdadır.
 - **FastAPI Rate-Limited & SHA-256 Önbellekli Backend:** Hız sınırlamalı (rate-limited), SHA-256 önbellekli API uç noktaları ve Optik CSV ayrıştırıcı (`backend/optical_parser.py`).
 - **Playwright Masaüstü + 390px Mobil E2E & Backend CI Testleri:** GitHub Actions üzerinde hem `test` (pytest) hem `frontend-e2e` (masaüstü ve 390px mobil viewport Playwright) test doğrulaması.
 
 ---
 
-# 🛠 Tech Stack
+## 🛠 Tech Stack
 
-* **Frontend:** Vanilla HTML5, CSS3, JavaScript (27 Modules, Chart.js, SVG Progress Rings, PWA `sw.js`, Dark/Light Theme Sync)
-* **Backend:** Python 3.11, FastAPI, Uvicorn (Rate Limiting & SHA-256 Response Caching)
-* **Database & Auth:** Supabase (PostgreSQL with Row-Level Security — Migrations `001`–`008`)
-* **Testing & CI:** `pytest`, Playwright E2E (Desktop + 390px Mobile), GitHub Actions (`test` & `frontend-e2e`)
-* **Deployment:** Vercel (Frontend) & Render (Backend)
+- **Frontend:** Vanilla HTML5, CSS3, JavaScript (27 Modules, Chart.js, SVG Progress Rings, PWA `sw.js`, Dark/Light Theme Sync)
+- **Backend:** Python 3.11, FastAPI, Uvicorn (Rate Limiting & SHA-256 Response Caching)
+- **Database & Auth:** Supabase (PostgreSQL with Row-Level Security — 25 SQL migration files)
+- **Testing & CI:** `pytest`, Playwright E2E (Desktop + 390px Mobile), GitHub Actions (`test` & `frontend-e2e`)
+- **Deployment:** Vercel (Frontend) & Render (Backend)
 
 ---
 
-# 🚀 Installation & Usage
+## 🚀 Installation & Usage
 
 ### 1. Clone the repository
+
 ```bash
 git clone https://github.com/halukcansarioz/Adimplan-Edtech-Saas
 cd Adimplan-Edtech-Saas
 ```
 
 ### 2. Configure Environment Variables
+
 ```bash
 cp .env.example .env
-# Fill in your SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY
+# Fill in your SUPABASE_URL and SUPABASE_ANON_KEY for authenticated API use.
+# Never put a service-role key in the frontend or commit it to the repository.
 ```
 
-### 3. Apply Database Migrations
-Run all 5 SQL migrations in order (`001` → `005`) in your Supabase SQL Editor (`004` is required for cloud backup/restore, `005` limits what students can access):
+### 3. Database Migration Inventory
+
+The repository currently contains these 25 SQL migration files:
+
 1. `supabase/migrations/001_initial_schema_rls.sql`
 2. `supabase/migrations/002_full_27_modules_rls.sql`
 3. `supabase/migrations/003_workspace_snapshots.sql`
 4. `supabase/migrations/004_security_hardening.sql`
 5. `supabase/migrations/005_role_based_access.sql`
-6. `supabase/migrations/006_full_panels_rls.sql`
+6. `supabase/migrations/006_private_staff_notes.sql`
+7. `supabase/migrations/007_restrict_staff_lookup.sql`
+8. `supabase/migrations/008_students_without_accounts.sql`
+9. `supabase/migrations/009_full_panels_rls.sql`
+10. `supabase/migrations/010_organization_requests.sql`
+11. `supabase/migrations/010_site_settings_cms.sql`
+12. `supabase/migrations/011_billing_invites_attendance.sql`
+13. `supabase/migrations/011_invitations.sql`
+14. `supabase/migrations/012_coach_student_messages.sql`
+15. `supabase/migrations/012_member_privacy.sql`
+16. `supabase/migrations/013_revoke_anon_function_exec.sql`
+17. `supabase/migrations/013_student_log_grants.sql`
+18. `supabase/migrations/014_workspace_snapshot_owners.sql`
+19. `supabase/migrations/015_kvkk_records.sql`
+20. `supabase/migrations/016_study_task_grants.sql`
+21. `supabase/migrations/017_exam_attempts_students.sql`
+22. `supabase/migrations/018_private_messages.sql`
+23. `supabase/migrations/019_support_contact.sql`
+24. `supabase/migrations/020_site_content.sql`
+25. `supabase/migrations/021_product_foundation.sql`
 
-**API authentication:** set `SUPABASE_URL` and `SUPABASE_ANON_KEY` on the API server. The parent e-mail and optical CSV import endpoints then require a signed-in Supabase user with an `owner` or `coach` row in `public.memberships`. Create the first tenant and its owner membership in the SQL Editor. Without these variables the API runs in demo mode and refuses to send real e-mail.
+**Important:** this is a filename inventory, not a guaranteed execution order. Prefixes `010`, `011`, `012`, and `013` are duplicated, so do not infer a unique migration sequence from the numeric prefixes alone. Before applying SQL to an existing project, compare its migration history and current schema; never blindly rerun production migrations. The migration filenames are intentionally left unchanged to avoid breaking databases that may already have applied them.
+
+**API authentication:** set `APP_ENV=production`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY` on the API server. Production startup fails if either Supabase setting is missing, and protected routes never fall back to demo authorization. Local development defaults to demo mode when Supabase is not configured. The parent e-mail and optical CSV import endpoints require a signed-in Supabase user with an `owner` or `coach` row in `public.memberships`. Create the first tenant and its owner membership in the SQL Editor.
+
+**Product capability setup:** review and apply `021_product_foundation.sql` only after checking the target project's migration history and schema. The signed billing webhook additionally requires `SUPABASE_SERVICE_ROLE_KEY` and `BILLING_WEBHOOK_SECRET` on the backend; the service-role key must never be exposed to the browser. The webhook persists subscription updates and deduplicates provider event IDs, but does not create checkout sessions or charge customers. A coach can link a parent email and schedule sessions from the coach panel's **Veli, Takvim ve Risk** tools. Parents register/sign in with that same verified email at `/parent-portal.html`; RLS limits them to linked students.
 
 ### 4. Run the Backend Locally
+
 ```bash
 pip install -r backend/requirements.txt
 uvicorn backend.main:app --reload
 ```
 
 Or run locally with Docker Compose:
+
 ```bash
 docker compose up --build
 ```
 
 ### 5. Run Tests
+
 ```bash
 # Backend unit & API tests
 pytest backend/tests
@@ -128,11 +160,12 @@ pytest tests/test_frontend_e2e.py
 ```
 
 ### 6. API Endpoints (`/api/v1`)
+
 Versioned v1.7+ and v1.8+ backend routes are served under `/api/v1` (via `v17_routes.py`), providing read and capabilities endpoints for the coach and student panels.
 
 ---
 
-# 📂 Project Structure
+## 📂 Project Structure
 
 ```text
 Adimplan-Edtech-Saas/
@@ -163,6 +196,6 @@ Adimplan-Edtech-Saas/
 
 ---
 
-# 📄 License
+## 📄 License
 
 Distributed under the **MIT License**. See `LICENSE` for more information.

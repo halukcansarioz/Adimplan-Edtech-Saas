@@ -257,8 +257,7 @@
       }
     }
 
-    // Son 7 günün (bugün dahil) veritabanındaki kayıtlarını öğrenci başına toplar.
-    async function loadRecords() {
+    async function loadCoachContext() {
       if (localStorage.getItem("ivme_demo") === "true") {
         throw new Error("Demo modunda gerçek öğrenci kaydı gösterilmez.");
       }
@@ -270,6 +269,17 @@
       if (member.error) throw member.error;
       if (!member.data.length) throw new Error("Hesabınız bir kuruma koç veya sahip olarak bağlı değil.");
       var tenant = member.data[0].tenant_id;
+      var students = await fetchAll(function () {
+        return sb.from("students").select("id,user_id,full_name").eq("tenant_id", tenant);
+      });
+      return { sb: sb, userId: session.user.id, tenant: tenant, students: students };
+    }
+
+    // Son 7 günün (bugün dahil) veritabanındaki kayıtlarını öğrenci başına toplar.
+    async function loadRecords() {
+      var context = await loadCoachContext();
+      var sb = context.sb;
+      var tenant = context.tenant;
 
       var start = new Date();
       start.setHours(0, 0, 0, 0);
@@ -279,9 +289,7 @@
       var startDay = isoDay(start);
       var today = isoDay(new Date());
 
-      var students = await fetchAll(function () {
-        return sb.from("students").select("id,user_id,full_name").eq("tenant_id", tenant);
-      });
+      var students = context.students;
       var questions = await fetchAll(function () {
         return sb.from("daily_question_logs").select("student_id,correct_count,wrong_count,blank_count")
           .eq("tenant_id", tenant).gte("log_date", startDay);
@@ -453,8 +461,206 @@
         });
     });
 
+    var capabilitiesBtn = createButton("Veli, Takvim ve Risk", "#0f766e");
+    capabilitiesBtn.addEventListener("click", async function () {
+      capabilitiesBtn.disabled = true;
+      setStatus("Öğrenci kayıtları yükleniyor...", false);
+      try {
+        var context = await loadCoachContext();
+        var accountStudents = context.students.filter(function (student) { return !!student.user_id; });
+        var analyticsResult = await context.sb.from("student_learning_analytics")
+          .select("student_id,full_name,task_total,task_completed,task_completion_percent,latest_net,net_change,questions_last_7_days,average_mastery,risk_score,risk_level")
+          .eq("tenant_id", context.tenant).order("risk_score", { ascending: false });
+        if (analyticsResult.error) throw analyticsResult.error;
+        var sessionsResult = await context.sb.from("coaching_sessions")
+          .select("id,student_id,title,scheduled_at,duration_minutes,status")
+          .eq("tenant_id", context.tenant)
+          .gte("scheduled_at", new Date(Date.now() - 7 * 86400000).toISOString())
+          .order("scheduled_at").limit(100);
+        if (sessionsResult.error) throw sessionsResult.error;
+        setStatus("", false);
+        openModal("Veli erişimi · Takvim · Öğrenme riski", function (container) {
+          addLine(container, "Veli erişimi yalnızca bu kurumun koçunun bağladığı e-posta ve öğrenci kayıtlarıyla açılır. Takvim görüşmeleri öğrencinin hesabına bağlı olmalıdır.", "#475569");
+
+          var studentSelect = document.createElement("select");
+          studentSelect.style.cssText = "display:block;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin:6px 0 12px";
+          context.students.forEach(function (student) {
+            var option = document.createElement("option");
+            option.value = student.id;
+            option.textContent = student.full_name;
+            studentSelect.appendChild(option);
+          });
+          var linkForm = document.createElement("form");
+          addLine(linkForm, "Veli e-postasını öğrenciye bağla").style.fontWeight = "700";
+          linkForm.appendChild(studentSelect);
+          var emailInput = document.createElement("input");
+          emailInput.type = "email";
+          emailInput.required = true;
+          emailInput.maxLength = 254;
+          emailInput.placeholder = "veli@ornek.com";
+          emailInput.autocomplete = "email";
+          emailInput.style.cssText = "display:block;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:8px";
+          linkForm.appendChild(emailInput);
+          var linkButton = createButton("Veli erişimini kaydet", "#0f766e");
+          linkButton.type = "submit";
+          linkForm.appendChild(linkButton);
+          linkForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            var selected = context.students.find(function (student) { return student.id === studentSelect.value; });
+            if (!selected) return;
+            linkButton.disabled = true;
+            try {
+              var saved = await context.sb.from("parent_student_links").upsert({
+                tenant_id: context.tenant,
+                student_id: selected.id,
+                parent_email: emailInput.value.trim().toLowerCase(),
+                relationship: "Veli"
+              }, { onConflict: "tenant_id,student_id,parent_email", ignoreDuplicates: true });
+              if (saved.error) throw saved.error;
+              addLine(linkForm, "Veli bağlantısı kaydedildi. Veli, aynı e-posta ile hesap açıp giriş yapabilir.", "#047857");
+              emailInput.value = "";
+            } catch (_error) {
+              addLine(linkForm, "Bağlantı kaydedilemedi. Kurum yetkisini ve e-posta adresini kontrol edin.", "#b91c1c");
+            } finally {
+              linkButton.disabled = false;
+            }
+          });
+          if (!accountStudents.length) {
+            addLine(linkForm, "Veli erişimi hesapsız öğrenci kaydına da bağlanabilir; görüşme planlamak için öğrencinin hesabı gerekir.", "#b45309");
+          }
+          container.appendChild(linkForm);
+
+          var scheduleForm = document.createElement("form");
+          scheduleForm.style.cssText = "margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0";
+          addLine(scheduleForm, "Koçluk görüşmesi planla").style.fontWeight = "700";
+          var scheduleStudentSelect = document.createElement("select");
+          scheduleStudentSelect.style.cssText = studentSelect.style.cssText;
+          accountStudents.forEach(function (student) {
+            var option = document.createElement("option");
+            option.value = student.id;
+            option.textContent = student.full_name;
+            scheduleStudentSelect.appendChild(option);
+          });
+          scheduleForm.appendChild(scheduleStudentSelect);
+          var scheduleSelect = scheduleStudentSelect;
+          var titleInput = document.createElement("input");
+          titleInput.type = "text";
+          titleInput.maxLength = 120;
+          titleInput.required = true;
+          titleInput.value = "Koçluk görüşmesi";
+          titleInput.setAttribute("aria-label", "Görüşme başlığı");
+          titleInput.style.cssText = "display:block;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:8px";
+          scheduleForm.appendChild(titleInput);
+          var timeInput = document.createElement("input");
+          timeInput.type = "datetime-local";
+          timeInput.required = true;
+          timeInput.min = new Date(Date.now() - 60000).toISOString().slice(0, 16);
+          timeInput.style.cssText = "display:block;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:8px";
+          scheduleForm.appendChild(timeInput);
+          var durationInput = document.createElement("input");
+          durationInput.type = "number";
+          durationInput.min = "15";
+          durationInput.max = "180";
+          durationInput.step = "15";
+          durationInput.value = "45";
+          durationInput.required = true;
+          durationInput.setAttribute("aria-label", "Süre (dakika)");
+          durationInput.style.cssText = "display:block;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:8px";
+          scheduleForm.appendChild(durationInput);
+          var scheduleButton = createButton("Takvime ekle", "#2563eb");
+          scheduleButton.type = "submit";
+          scheduleForm.appendChild(scheduleButton);
+          scheduleForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            var selected = accountStudents.find(function (student) { return student.id === scheduleSelect.value; });
+            var scheduledAt = new Date(timeInput.value);
+            if (!selected || Number(durationInput.value) < 15 || Number(durationInput.value) > 180 || isNaN(scheduledAt.getTime())) {
+              addLine(scheduleForm, "Görüşme için bağlı öğrenci hesabı, geçerli tarih ve 15–180 dakika arası süre seçin.", "#b91c1c");
+              return;
+            }
+            scheduleButton.disabled = true;
+            try {
+              var created = await context.sb.from("coaching_sessions").insert({
+                tenant_id: context.tenant,
+                coach_id: context.userId,
+                student_id: selected.user_id,
+                title: titleInput.value.trim(),
+                scheduled_at: scheduledAt.toISOString(),
+                duration_minutes: Number(durationInput.value),
+                status: "scheduled"
+              });
+              if (created.error) throw created.error;
+              addLine(scheduleForm, "Görüşme takvime eklendi; öğrenciye ve bağlı velilere bildirim gönderildi.", "#047857");
+            } catch (_error) {
+              addLine(scheduleForm, "Görüşme kaydedilemedi. Yetkiyi, tarihi ve öğrenci hesabını kontrol edin.", "#b91c1c");
+            } finally {
+              scheduleButton.disabled = false;
+            }
+          });
+          if (!accountStudents.length) {
+            scheduleButton.disabled = true;
+            addLine(scheduleForm, "Önce öğrenci hesabı bağlanmalı.", "#b45309");
+          }
+          container.appendChild(scheduleForm);
+
+          var sessionsBox = document.createElement("section");
+          sessionsBox.style.cssText = "margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0";
+          addLine(sessionsBox, "Yaklaşan ve son görüşmeler").style.fontWeight = "700";
+          var sessionStudents = {};
+          context.students.forEach(function (student) { sessionStudents[student.user_id] = student.full_name; });
+          sessionsResult.data.forEach(function (session) {
+            var row = document.createElement("div");
+            row.style.cssText = "display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px solid #e2e8f0;padding:8px 0";
+            var description = document.createElement("span");
+            description.textContent = (sessionStudents[session.student_id] || "Öğrenci") + " · " +
+              new Date(session.scheduled_at).toLocaleString("tr-TR") + " · " + session.status;
+            row.appendChild(description);
+            if (session.status === "scheduled") {
+              var cancel = createButton("İptal", "#b91c1c");
+              cancel.addEventListener("click", async function () {
+                cancel.disabled = true;
+                var result = await context.sb.from("coaching_sessions")
+                  .update({ status: "cancelled" }).eq("tenant_id", context.tenant).eq("id", session.id);
+                if (result.error) {
+                  cancel.disabled = false;
+                  addLine(sessionsBox, "Görüşme iptal edilemedi.", "#b91c1c");
+                  return;
+                }
+                description.textContent = description.textContent.replace("scheduled", "cancelled");
+                cancel.remove();
+              });
+              row.appendChild(cancel);
+            }
+            sessionsBox.appendChild(row);
+          });
+          if (!sessionsResult.data.length) addLine(sessionsBox, "Henüz görüşme planlanmadı.", "#64748b");
+          container.appendChild(sessionsBox);
+
+          var analyticsBox = document.createElement("section");
+          analyticsBox.style.cssText = "margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0";
+          addLine(analyticsBox, "Öğrenme analitiği ve risk göstergesi").style.fontWeight = "700";
+          analyticsResult.data.forEach(function (student) {
+            var p = document.createElement("p");
+            p.style.cssText = "margin:6px 0;padding:8px;border-radius:8px;background:#f8fafc";
+            var net = student.latest_net === null ? "deneme verisi yok" : Number(student.latest_net).toLocaleString("tr-TR") + " net";
+            var completion = student.task_completion_percent === null ? "görev verisi yok" : "%" + student.task_completion_percent + " görev";
+            p.textContent = student.full_name + " · risk " + student.risk_level + " (" + student.risk_score +
+              ") · " + completion + " · " + net + " · son 7 gün " + student.questions_last_7_days + " soru";
+            analyticsBox.appendChild(p);
+          });
+          if (!analyticsResult.data.length) addLine(analyticsBox, "Henüz analiz edilecek öğrenci kaydı yok.", "#64748b");
+          container.appendChild(analyticsBox);
+        });
+      } catch (_error) {
+        setStatus("Bu bölüm yüklenemedi. Giriş, kurum yetkisi ve 021 migration durumunu kontrol edin.", true);
+      } finally {
+        capabilitiesBtn.disabled = false;
+      }
+    });
+
     btnRow.appendChild(planBtn);
     btnRow.appendChild(recordsBtn);
+    btnRow.appendChild(capabilitiesBtn);
     // Gerçek hesapta örnek içeriğin bulunduğu <main> gizlidir; araçlar ayrı yuvaya eklenir.
     var slot = document.documentElement.classList.contains("real-account") && document.getElementById("liveToolsSlot");
     (slot || document.querySelector("main") || document.body).appendChild(bar);

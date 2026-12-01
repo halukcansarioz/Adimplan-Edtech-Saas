@@ -8,6 +8,7 @@ import urllib.parse
 import urllib.request
 import uuid
 from collections import OrderedDict
+from contextlib import asynccontextmanager
 from typing import Dict, List, Literal, Optional, Set
 
 from fastapi import FastAPI, HTTPException, Request
@@ -21,7 +22,15 @@ except ImportError:
     from backend.optical_parser import parse_optical_csv
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Adimplan EdTech Analytics API", version="1.4.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if _is_production() and _supabase_settings() is None:
+        raise RuntimeError("Production requires both SUPABASE_URL and SUPABASE_ANON_KEY.")
+    yield
+
+
+app = FastAPI(title="Adimplan EdTech Analytics API", version="1.4.0", lifespan=lifespan)
 try:
     from v17_routes import router as v17_router
 except ImportError:
@@ -178,6 +187,10 @@ def _supabase_settings():
     return (url, key) if url and key else None
 
 
+def _is_production() -> bool:
+    return os.getenv("APP_ENV", "development").strip().lower() in {"production", "prod"}
+
+
 def _supabase_get(path: str, token: str):
     url, key = _supabase_settings()
     req = urllib.request.Request(
@@ -198,6 +211,11 @@ def _supabase_get(path: str, token: str):
 def require_staff(request: Request) -> Optional[str]:
     """Allow only coaches and owners. Returns the user id, or None in demo mode."""
     if _supabase_settings() is None:
+        if _is_production():
+            raise HTTPException(
+                status_code=503,
+                detail="Kimlik doğrulama yapılandırması eksik; korumalı işlem kullanılamıyor.",
+            )
         require_role(request, COACH_OR_ADMIN_ROLES)
         return None
     scheme, _, token = (request.headers.get("Authorization") or "").partition(" ")

@@ -2,6 +2,7 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -280,6 +281,67 @@ def test_auth_allows_coach(monkeypatch):
     res = client.post("/api/notify/parent-email", headers={"Authorization": "Bearer good"}, json=EMAIL_BODY)
     assert res.status_code == 200
     assert res.json()["status"] == "dry_run"
+
+
+@pytest.mark.parametrize("configured_key", ["none", "url_only", "key_only"])
+def test_production_auth_fails_closed_without_complete_supabase_settings(monkeypatch, configured_key):
+    import main
+
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_ANON_KEY", raising=False)
+    if configured_key in {"url_only", "key_only"}:
+        key = "SUPABASE_URL" if configured_key == "url_only" else "SUPABASE_ANON_KEY"
+        value = "https://example.supabase.co" if key == "SUPABASE_URL" else "anon"
+        monkeypatch.setenv(key, value)
+    main._rate_limit_store.clear()
+
+    response = client.post(
+        "/api/notify/parent-email",
+        headers={"X-User-Role": "coach"},
+        json=EMAIL_BODY,
+    )
+    assert response.status_code == 503
+
+
+def test_production_startup_rejects_missing_supabase(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_ANON_KEY", raising=False)
+
+    with pytest.raises(RuntimeError, match="SUPABASE_URL and SUPABASE_ANON_KEY"):
+        with TestClient(app):
+            pass
+
+
+def test_production_auth_accepts_configured_supabase(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    _use_supabase(monkeypatch, [{"role": "coach"}])
+
+    response = client.post(
+        "/api/notify/parent-email",
+        headers={"Authorization": "Bearer good"},
+        json=EMAIL_BODY,
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "dry_run"
+
+
+def test_development_demo_auth_remains_available(monkeypatch):
+    import main
+
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_ANON_KEY", raising=False)
+    main._rate_limit_store.clear()
+
+    response = client.post(
+        "/api/notify/parent-email",
+        headers={"X-User-Role": "coach"},
+        json=EMAIL_BODY,
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "dry_run"
 
 
 def test_real_email_request_sends_user_agent(monkeypatch):

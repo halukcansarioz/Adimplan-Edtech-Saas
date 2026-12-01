@@ -6,6 +6,35 @@ var search=initial.search||'';
 var hash=initial.hash||'';
 var q=new URLSearchParams(search);
 var h=new URLSearchParams(hash.replace(/^#/,''));
+if(/\/login(\.html)?$/i.test(window.location.pathname||'')){
+var requestedPage=q.get('next');
+if(requestedPage==='parent-portal.html'){
+sessionStorage.setItem('adimplan_next',requestedPage);
+}
+window.nextPage=function(){
+var next=sessionStorage.getItem('adimplan_next');
+sessionStorage.removeItem('adimplan_next');
+return ['student.html','coach-panel.html','program.html','kurum-basvuru.html','davet.html','verilerim.html','parent-portal.html'].indexOf(next)>-1?'./'+next:'./app.html';
+};
+var roleSelects=['regRole','completeRole'].map(function(id){return document.getElementById(id);}).filter(Boolean);
+roleSelects.forEach(function(select){
+if(!select.querySelector('option[value="Veli"]')){
+var option=document.createElement('option');
+option.value='Veli';
+option.textContent='Veli';
+select.appendChild(option);
+}
+});
+var card=document.querySelector('.auth-card');
+if(card&&!document.getElementById('parentPortalLoginLink')){
+var link=document.createElement('a');
+link.id='parentPortalLoginLink';
+link.href='./parent-portal.html';
+link.textContent='Veli hesabınız var mı? Veli paneline giriş yapın';
+link.style.cssText='display:block;margin-top:14px;text-align:center;color:#4338ca;font-size:.85rem;font-weight:600;text-decoration:underline';
+card.appendChild(link);
+}
+}
 var hasAuthParams=q.has('code')||q.has('token_hash')||h.has('access_token')||h.has('error')||q.has('error');
 var isLogin=/\/login(\.html)?$/i.test(path);
 if(!isLogin&&hasAuthParams&&(path==='/'||/\/index\.html$/i.test(path))){

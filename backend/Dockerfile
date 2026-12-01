@@ -1,6 +1,7 @@
 FROM python:3.11-slim
 
 WORKDIR /app
+ENV APP_ENV=production
 
 RUN useradd --create-home --shell /bin/bash appuser
 

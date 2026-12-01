@@ -7,6 +7,8 @@ services:
     dockerfilePath: ./backend/Dockerfile
     healthCheckPath: /health
     envVars:
+      - key: APP_ENV
+        value: production
       - key: SUPABASE_URL
         value: https://mkimvsmlxassitajminz.supabase.co
       # Publishable anahtar herkese açıktır. service_role / secret anahtar KOYMAYIN.

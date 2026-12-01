@@ -3,6 +3,9 @@ import hmac
 import json
 import os
 import secrets
+import urllib.error
+import urllib.request
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
@@ -21,7 +24,63 @@ PLAN_LIMITS: dict[str, int] = {
 }
 
 _INVITE_STORE: dict[str, dict[str, Any]] = {}
-_SUBSCRIPTION_STORE: dict[str, dict[str, Any]] = {}
+
+
+def _parse_webhook_datetime(value: Any, field_name: str) -> Optional[str]:
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise HTTPException(status_code=400, detail=f"Invalid {field_name} ISO date")
+    raw_date = value.strip()
+    if raw_date.endswith("Z"):
+        raw_date = raw_date[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(raw_date)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid {field_name} ISO date") from exc
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc).isoformat()
+
+
+def _persist_billing_event(event: dict[str, Any]) -> str:
+    supabase_url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+    service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    if not supabase_url or not service_key:
+        raise HTTPException(
+            status_code=503,
+            detail="Durable billing storage requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
+        )
+
+    body = json.dumps(event).encode("utf-8")
+    request = urllib.request.Request(
+        f"{supabase_url}/rest/v1/rpc/apply_billing_event",
+        data=body,
+        headers={
+            "apikey": service_key,
+            "Authorization": f"Bearer {service_key}",
+            "Content-Type": "application/json",
+            "Prefer": "return=representation",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise HTTPException(status_code=503, detail="Billing storage rejected the event.") from exc
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise HTTPException(status_code=503, detail="Billing storage is unavailable.") from exc
+
+    if isinstance(result, str):
+        state = result
+    elif isinstance(result, dict):
+        state = result.get("apply_billing_event")
+    else:
+        state = None
+    if state not in {"applied", "duplicate"}:
+        raise HTTPException(status_code=503, detail="Billing storage returned an unexpected response.")
+    return state
 
 
 class QuotaCheckRequest(BaseModel):
@@ -82,6 +141,7 @@ def check_billing_quota(payload: QuotaCheckRequest) -> dict[str, Any]:
 async def billing_webhook(request: Request) -> dict[str, Any]:
     raw_body = await request.body()
     secret = os.getenv("BILLING_WEBHOOK_SECRET", "").strip()
+    production = os.getenv("APP_ENV", "development").strip().lower() in {"production", "prod"}
 
     if secret:
         signature = request.headers.get("X-Webhook-Signature", "").strip()
@@ -92,13 +152,17 @@ async def billing_webhook(request: Request) -> dict[str, Any]:
             raise HTTPException(status_code=401, detail="Invalid webhook signature")
         mode = "verified"
     else:
+        if production:
+            raise HTTPException(status_code=503, detail="BILLING_WEBHOOK_SECRET is required in production.")
         # Unsigned requests cannot be trusted: preview only, nothing is stored.
         mode = "dry_run"
 
     try:
         data = json.loads(raw_body.decode("utf-8") or "{}")
-    except json.JSONDecodeError as exc:
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise HTTPException(status_code=400, detail="Invalid JSON payload") from exc
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=400, detail="Webhook payload must be a JSON object")
 
     tenant_id = str(data.get("tenant_id", "default"))
     plan_code = str(data.get("plan_code", "trial")).lower()
@@ -115,7 +179,39 @@ async def billing_webhook(request: Request) -> dict[str, Any]:
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
     if mode == "verified":
-        _SUBSCRIPTION_STORE[tenant_id] = subscription
+        try:
+            tenant_id = str(uuid.UUID(tenant_id))
+        except (ValueError, AttributeError) as exc:
+            raise HTTPException(status_code=400, detail="tenant_id must be a valid UUID") from exc
+        if plan_code not in PLAN_LIMITS:
+            raise HTTPException(status_code=400, detail="Unknown billing plan")
+        allowed_statuses = {"active", "trialing", "past_due", "canceled", "cancelled", "expired", "incomplete"}
+        if status not in allowed_statuses:
+            raise HTTPException(status_code=400, detail="Invalid subscription status")
+        provider = str(data.get("provider") or request.headers.get("X-Webhook-Provider") or "generic").strip().lower()
+        event_id = str(data.get("event_id") or request.headers.get("X-Webhook-Event-Id") or "").strip()
+        if not event_id or len(event_id) > 200:
+            raise HTTPException(status_code=400, detail="A valid event_id is required")
+        if not provider or len(provider) > 32:
+            raise HTTPException(status_code=400, detail="Invalid billing provider")
+
+        rpc_event = {
+            "p_provider": provider,
+            "p_provider_event_id": event_id,
+            "p_tenant_id": tenant_id,
+            "p_event_type": str(data.get("event_type") or "subscription.updated")[:100],
+            "p_plan_code": plan_code,
+            "p_status": status,
+            "p_student_limit": student_limit,
+            "p_provider_ref": str(provider_ref) if provider_ref is not None else None,
+            "p_payload_sha256": hashlib.sha256(raw_body).hexdigest(),
+            "p_period_start": _parse_webhook_datetime(data.get("period_start"), "period_start"),
+            "p_period_end": _parse_webhook_datetime(data.get("period_end"), "period_end"),
+        }
+        persistence_state = _persist_billing_event(rpc_event)
+        subscription["tenant_id"] = tenant_id
+        subscription["billing_provider"] = provider
+        subscription["persistence_state"] = persistence_state
 
     return {
         "ok": True,

@@ -19,7 +19,6 @@ if(h.indexOf('#davet=')===0&&(ls.getItem('ivme_invite_only')==='1'||!ls.getItem(
 document.documentElement.style.display='none';location.replace('./login.html');})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AdımPlan Akademi | Akıllı YKS Koçluk & Öğrenci Takip</title><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#4f46e5"><script src="./config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');</script>
   <style>
 :root{--bg:#f4f7fb;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--border:#e2e8f0;--primary:#4f46e5;--primary-soft:#eff6ff;--success:#16a34a;--success-soft:#dcfce7;--warn:#d97706;--warn-soft:#fef3c7;--danger:#dc2626;--danger-soft:#fee2e2;--radius:14px;--shadow:0 4px 18px rgba(15,23,42,.06)}
@@ -726,6 +725,7 @@ checkSessionReminder();
 renderSessionCredits();
 renderParentView();
 </script>
+  <script src="./app-lazy-vendors.js" defer></script>
   <script src="coach-modules.js?v=6"></script>
 
 </html>

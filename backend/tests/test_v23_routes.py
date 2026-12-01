@@ -52,12 +52,25 @@ def test_billing_check_quota_and_trial_lock():
 
 def test_billing_webhook_dry_run_and_hmac(monkeypatch):
     monkeypatch.delenv("BILLING_WEBHOOK_SECRET", raising=False)
-    payload = {"tenant_id": "t-123", "plan_code": "orta", "status": "active"}
+    tenant_id = "a18d6eb9-2fd7-4ca6-8876-b376d81ae8b0"
+    payload = {
+        "tenant_id": tenant_id,
+        "event_id": "evt_test_123",
+        "plan_code": "orta",
+        "status": "active",
+    }
 
     dry_res = client.post("/api/v1/billing/webhook", json=payload)
     assert dry_res.status_code == 200
     assert dry_res.json()["mode"] == "dry_run"
 
+    persisted = []
+
+    def persist(event):
+        persisted.append(event)
+        return "applied" if len(persisted) == 1 else "duplicate"
+
+    monkeypatch.setattr(v23, "_persist_billing_event", persist)
     secret = "test-webhook-secret"
     monkeypatch.setenv("BILLING_WEBHOOK_SECRET", secret)
     raw = json.dumps(payload).encode("utf-8")
@@ -70,6 +83,17 @@ def test_billing_webhook_dry_run_and_hmac(monkeypatch):
     )
     assert valid_res.status_code == 200
     assert valid_res.json()["mode"] == "verified"
+    assert valid_res.json()["subscription"]["persistence_state"] == "applied"
+    assert persisted[0]["p_tenant_id"] == tenant_id
+    assert persisted[0]["p_provider_event_id"] == "evt_test_123"
+    assert len(persisted[0]["p_payload_sha256"]) == 64
+    duplicate_res = client.post(
+        "/api/v1/billing/webhook",
+        content=raw,
+        headers={"Content-Type": "application/json", "X-Webhook-Signature": valid_sig},
+    )
+    assert duplicate_res.status_code == 200
+    assert duplicate_res.json()["subscription"]["persistence_state"] == "duplicate"
 
     invalid_res = client.post(
         "/api/v1/billing/webhook",
@@ -77,6 +101,37 @@ def test_billing_webhook_dry_run_and_hmac(monkeypatch):
         headers={"Content-Type": "application/json", "X-Webhook-Signature": "bad-sig"},
     )
     assert invalid_res.status_code == 401
+
+
+def test_verified_billing_requires_durable_storage(monkeypatch):
+    secret = "test-webhook-secret"
+    monkeypatch.setenv("BILLING_WEBHOOK_SECRET", secret)
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
+    payload = {
+        "tenant_id": "a18d6eb9-2fd7-4ca6-8876-b376d81ae8b0",
+        "event_id": "evt_storage_missing",
+        "plan_code": "orta",
+        "status": "active",
+    }
+    raw = json.dumps(payload).encode("utf-8")
+    signature = hmac.new(secret.encode("utf-8"), raw, hashlib.sha256).hexdigest()
+
+    res = client.post(
+        "/api/v1/billing/webhook",
+        content=raw,
+        headers={"Content-Type": "application/json", "X-Webhook-Signature": signature},
+    )
+    assert res.status_code == 503
+    assert "SUPABASE_SERVICE_ROLE_KEY" in res.json()["detail"]
+
+
+def test_production_billing_requires_signature_secret(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.delenv("BILLING_WEBHOOK_SECRET", raising=False)
+
+    res = client.post("/api/v1/billing/webhook", json={"plan_code": "orta"})
+    assert res.status_code == 503
 
 
 def test_ai_exam_commentary_deterministic(monkeypatch):
@@ -164,6 +219,44 @@ def test_invite_create_requires_staff_of_that_tenant(monkeypatch):
 
 def test_unsigned_billing_webhook_is_not_stored(monkeypatch):
     monkeypatch.delenv("BILLING_WEBHOOK_SECRET", raising=False)
+    persisted = []
+    monkeypatch.setattr(v23, "_persist_billing_event", lambda event: persisted.append(event) or "applied")
     res = client.post("/api/v1/billing/webhook", json={"tenant_id": "t-unsigned", "plan_code": "kurumsal"})
     assert res.json()["mode"] == "dry_run"
-    assert "t-unsigned" not in v23._SUBSCRIPTION_STORE
+    assert persisted == []
+
+
+def test_persist_billing_event_uses_service_role_rpc(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co/")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "server-only-test-key")
+    captured = {}
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def read(self):
+            return b'"applied"'
+
+    def fake_urlopen(request, timeout):
+        captured["request"] = request
+        captured["timeout"] = timeout
+        return Response()
+
+    monkeypatch.setattr(v23.urllib.request, "urlopen", fake_urlopen)
+    state = v23._persist_billing_event({
+        "p_provider": "generic",
+        "p_provider_event_id": "evt_test",
+    })
+
+    request = captured["request"]
+    assert state == "applied"
+    assert request.full_url == "https://example.supabase.co/rest/v1/rpc/apply_billing_event"
+    assert request.get_header("Authorization") == "Bearer server-only-test-key"
+    assert json.loads(request.data) == {
+        "p_provider": "generic",
+        "p_provider_event_id": "evt_test",
+    }

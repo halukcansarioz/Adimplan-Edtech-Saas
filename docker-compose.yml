@@ -23,6 +23,7 @@ services:
         required: false
     environment:
       - PORT=8000
+      - APP_ENV=${APP_ENV:-development}
       - REDIS_URL=redis://redis:6379/0
       - SUPABASE_URL=${SUPABASE_URL:-}
       - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-}

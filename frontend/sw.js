@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adimplan-pwa-v89';
+const CACHE_NAME = 'adimplan-pwa-v91';
 const PRECACHE_URLS = [
   './', './index.html',
   './login.html',
@@ -16,6 +16,7 @@ const PRECACHE_URLS = [
   './support-contact.js',
   './404.html',
   './coach-modules.js?v=6',
+  './app-lazy-vendors.js',
   './admin-auth.js?v=1',
   './favicon.svg',
   './program.html',
@@ -25,8 +26,11 @@ const PRECACHE_URLS = [
   './supabase-sync.js',
   './coach-live-hooks.js',
   './student-live-hooks.js',
+  './student-notifications.js',
 './auth-callback.js',
   './parent-report.html',
+  './parent-portal.html',
+  './parent-portal.js',
   './tw-coach-panel.css',
   './tw-optical-reader.css',
   './tw-parent-report.css',

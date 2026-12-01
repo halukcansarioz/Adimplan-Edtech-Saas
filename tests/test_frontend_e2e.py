@@ -1,6 +1,8 @@
 import functools
+import io
 import json
 import re
+import zipfile
 from datetime import date, timedelta
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -11,7 +13,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
-PAGES = ["index.html", "login.html", "app.html", "admin.html"]
+PAGES = ["index.html", "login.html", "app.html", "admin.html", "pricing.html", "parent-portal.html"]
 VIEWPORTS = [
     ("desktop", {"width": 1440, "height": 900}),
     ("mobile", {"width": 390, "height": 844}),
@@ -60,6 +62,111 @@ def test_pages_load_without_js_errors_or_overflow(frontend_url, vp_name, viewpor
         page.goto(f"{frontend_url}/{page_name}", wait_until="load")
         assert errors == [], f"JS errors on {page_name} ({vp_name}): {errors}"
         _assert_no_overflow(page)
+        browser.close()
+
+
+@pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
+def test_landing_hero_layout_and_ctas(frontend_url, vp_name, viewport):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport=viewport)
+        page.goto(f"{frontend_url}/index.html", wait_until="load")
+
+        assert page.locator(".hero h1").is_visible()
+        assert page.locator(".hero-showcase svg").is_visible()
+        assert page.locator(".hero-ctas a").nth(0).get_attribute("href") == "./login.html#kayit"
+        assert page.locator(".hero-ctas a").nth(1).get_attribute("href") == "#ozellikler"
+        _assert_no_overflow(page)
+        browser.close()
+
+
+@pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
+def test_pricing_ticker_stays_on_one_line(frontend_url, vp_name, viewport):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport=viewport)
+        page.goto(f"{frontend_url}/pricing.html", wait_until="load")
+
+        ticker = page.locator(".ticker-track")
+        assert ticker.evaluate("(element) => getComputedStyle(element).flexWrap") == "nowrap"
+        assert ticker.evaluate("(element) => getComputedStyle(element).whiteSpace") == "nowrap"
+        _assert_no_overflow(page)
+        browser.close()
+
+
+def _minimal_xlsx():
+    parts = {
+        "[Content_Types].xml": (
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Default Extension="xml" ContentType="application/xml"/>'
+            '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            "</Types>"
+        ),
+        "_rels/.rels": (
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+            "</Relationships>"
+        ),
+        "xl/workbook.xml": (
+            '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>'
+        ),
+        "xl/_rels/workbook.xml.rels": (
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+            "</Relationships>"
+        ),
+        "xl/worksheets/sheet1.xml": (
+            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+            '<row r="1"><c r="A1" t="inlineStr"><is><t>name</t></is></c><c r="B1" t="inlineStr"><is><t>value</t></is></c></row>'
+            '<row r="2"><c r="A2" t="inlineStr"><is><t>Elif</t></is></c><c r="B2"><v>42</v></c></row>'
+            "</sheetData></worksheet>"
+        ),
+    }
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as workbook:
+        for name, content in parts.items():
+            workbook.writestr(name, content)
+    return buffer.getvalue()
+
+
+def test_app_loads_excel_vendor_only_for_excel_upload(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = _signed_in_page(browser)
+        xlsx_requests = []
+        page.on(
+            "request",
+            lambda request: xlsx_requests.append(request.url)
+            if "xlsx.full.min.js" in request.url
+            else None,
+        )
+        page.goto(f"{frontend_url}/app.html", wait_until="domcontentloaded")
+        page.wait_for_function("() => typeof window.handleCsvFile === 'function'")
+        assert xlsx_requests == []
+
+        page.locator("#csvFileInput").set_input_files(
+            {"name": "sample.csv", "mimeType": "text/csv", "buffer": b"name,value\nElif,42"}
+        )
+        page.wait_for_function("() => document.querySelector('#csvTextInput').value.includes('Elif,42')")
+        assert xlsx_requests == []
+
+        page.locator("#csvFileInput").set_input_files(
+            {
+                "name": "sample.xlsx",
+                "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "buffer": _minimal_xlsx(),
+            }
+        )
+        page.wait_for_function(
+            "() => document.querySelector('#csvTextInput').value.includes('name,value') "
+            "&& document.querySelector('#csvTextInput').value.includes('Elif,42')",
+            timeout=20_000,
+        )
+        assert len(xlsx_requests) == 1
         browser.close()
 
 
@@ -143,6 +250,8 @@ def test_admin_owner_login(frontend_url, vp_name, viewport):
         _admin_login(page, "admin")
         page.locator("#appShell").wait_for(state="visible")
         assert page.locator("#gate").is_hidden()
+        assert page.locator('.top-actions a[href="./index.html"]').inner_text().strip() == "Ana Sayfa"
+        assert page.locator('.top-actions a[href="./super-admin.html"]').inner_text().strip() == "⚡ Süper Admin"
         _assert_no_overflow(page)
         page.reload(wait_until="load")
         page.locator("#appShell").wait_for(state="visible")

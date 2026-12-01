@@ -6,16 +6,44 @@ Bu rehber, AdımPlan EdTech SaaS platformunun canlı ortama alınması için izl
 
 ## 1. Supabase SQL Editor Göçleri ve RLS Doğrulama
 
-Supabase projenizde **SQL Editor** ekranını açın ve aşağıdaki göç dosyalarını sırayla çalıştırın:
+Depodaki `supabase/migrations/` dizininde **25 SQL dosyası** vardır. Önekler `001`–`021` aralığındadır; `010`, `011`, `012` ve `013` öneklerinin her biri iki dosyada kullanılmıştır. Bu nedenle aşağıdaki liste yalnızca envanterdir; sayısal öneke bakarak çalıştırma sırası varsaymayın.
 
-1. `010_site_settings_cms.sql` — Site ayarları ve CMS içerik tablolarını oluşturur.
-2. `011_billing_invites_attendance.sql` — Faturalandırma, davet kodları ve yoklama/katılım tablolarını ekler.
-3. `012_coach_student_messages.sql` — Koç-öğrenci mesajlaşma altyapısını kurar.
+Önce Supabase projenizin uygulanmış migration geçmişini ve mevcut şemasını kontrol edin. Üretim veritabanında migration'ları körlemesine yeniden çalıştırmayın. Dosya adları, daha önce uygulanmış olabilecek veritabanı kayıtlarını bozmamak için değiştirilmemiştir.
+
+1. `001_initial_schema_rls.sql`
+2. `002_full_27_modules_rls.sql`
+3. `003_workspace_snapshots.sql`
+4. `004_security_hardening.sql`
+5. `005_role_based_access.sql`
+6. `006_private_staff_notes.sql`
+7. `007_restrict_staff_lookup.sql`
+8. `008_students_without_accounts.sql`
+9. `009_full_panels_rls.sql`
+10. `010_organization_requests.sql`
+11. `010_site_settings_cms.sql`
+12. `011_billing_invites_attendance.sql`
+13. `011_invitations.sql`
+14. `012_coach_student_messages.sql`
+15. `012_member_privacy.sql`
+16. `013_revoke_anon_function_exec.sql`
+17. `013_student_log_grants.sql`
+18. `014_workspace_snapshot_owners.sql`
+19. `015_kvkk_records.sql`
+20. `016_study_task_grants.sql`
+21. `017_exam_attempts_students.sql`
+22. `018_private_messages.sql`
+23. `019_support_contact.sql`
+24. `020_site_content.sql`
+25. `021_product_foundation.sql`
+
+**Not:** `005_role_based_access.sql` sonrasında `006_private_staff_notes.sql` gelir; her migration dosyasındaki bağımlılık açıklamalarını da kontrol edin. Supabase CLI kullanıyorsanız yinelenen migration önekleri CLI sürümleme gereksinimleriyle çakışabilir; veritabanı geçmişi incelenmeden migration dosyalarını yeniden adlandırmayın.
 
 ### RLS (Row Level Security) Doğrulama Adımları
 - [ ] **Authentication > Policies** veya **Table Editor** üzerinden yeni eklenen tüm tablolarda RLS'in (`Enable RLS`) aktif olduğunu doğrulayın.
 - [ ] `service_role` anahtarının yalnızca backend sunucusunda kullanıldığından, istemci tarafına sızdırılmadığından emin olun.
 - [ ] Koç, öğrenci ve yönetici rolleri için `SELECT / INSERT / UPDATE` politikalarını test kullanıcılarıyla doğrulayın.
+- [ ] `021_product_foundation.sql` sonrasında veli hesabının yalnızca kendisine bağlanan öğrencileri okuyabildiğini; başka veli/kurum kayıtlarına erişemediğini test edin.
+- [ ] `notifications`, `audit_logs` ve `workspace_snapshot_versions` tablolarında RLS ve rol/grant sınırlarını doğrulayın; yedek RPC'lerinin yalnızca oturum sahibi koç/sahip tarafından çağrıldığını test edin.
 
 ---
 
@@ -25,13 +53,14 @@ Render Web Service panelindeki **Environment > Environment Variables** bölümü
 
 | Değişken Adı | Açıklama | Zorunluluk |
 | :--- | :--- | :--- |
+| `APP_ENV` | Üretim ortamı; Supabase ayarı eksikse API başlangıcını engeller | `production` olarak zorunlu |
 | `SUPABASE_URL` | Supabase proje URL adresi | Zorunlu |
 | `SUPABASE_ANON_KEY` | Supabase genel (anon) API anahtarı | Zorunlu |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase yönetici (service role) anahtarı (gizli tutulmalıdır) | Zorunlu |
-| `RESEND_API_KEY` | E-posta gönderimleri için Resend API anahtarı | Zorunlu |
-| `BILLING_WEBHOOK_SECRET` | Ödeme webhook imzalarını doğrulamak için gizli anahtar | Zorunlu |
-| `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` | Yapay zekâ koçluk ve analiz özellikleri için LLM API anahtarı | En az biri zorunlu |
-| `STRIPE_SECRET_KEY` / `IYZICO_API_KEY` | Ödeme altyapısı (Stripe veya İyzico) gizli API anahtarı | Ödeme sağlayıcısına göre zorunlu |
+| `SUPABASE_SERVICE_ROLE_KEY` | İmzalı faturalandırma webhook'unun yalnızca backend'den Supabase RPC çağırması için; frontend'e koymayın | Webhook için zorunlu |
+| `RESEND_API_KEY` | Gerçek e-posta gönderimi için Resend anahtarı | Yalnızca gerçek e-posta için |
+| `BILLING_WEBHOOK_SECRET` | Webhook HMAC-SHA256 imzasını doğrular; üretimde yoksa webhook 503 döndürür | Webhook için zorunlu |
+| `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` | İsteğe bağlı yorumlayıcı; anahtar yoksa deterministik yorum kullanılır | Gerekli değil |
+| `STRIPE_SECRET_KEY` / `IYZICO_API_KEY` | Ödeme sağlayıcısı anahtarları; mevcut bağlı API'de canlı ödeme akışı etkin değil | Gerekli değil |
 
 - [ ] Tüm değişkenler girildikten sonra **Manual Deploy > Deploy latest commit** ile servisi yeniden başlatın.
 - [ ] `/health` veya `/docs` uç noktasının `200 OK` döndürdüğünü doğrulayın.
@@ -42,7 +71,7 @@ Render Web Service panelindeki **Environment > Environment Variables** bölümü
 
 - [ ] **Vercel Dashboard** üzerinden `main` dalının hatasız derlenip yayınlandığını kontrol edin.
 - [ ] **Environment / Rewrites** ayarlarının Render backend URL'sine doğru yönlendirildiğini doğrulayın.
-- [ ] Tarayıcıda **Application > Service Workers** sekmesinden güncel `CACHE_NAME` sürümünün (`adimplan-pwa-v84`) aktifleştiğini kontrol edin.
+- [ ] Tarayıcıda **Application > Service Workers** sekmesinden güncel `CACHE_NAME` sürümünün (`adimplan-pwa-v90`) aktifleştiğini kontrol edin.
 - [ ] Eski önbelleğin temizlendiğini görmek için gizli pencerede sert yenileme (`Ctrl+Shift+R` / `Cmd+Shift+R`) yapın.
 - [ ] PWA `manifest.json` ve ikonların hatasız yüklendiğini doğrulayın.
 
@@ -54,5 +83,9 @@ Render Web Service panelindeki **Environment > Environment Variables** bölümü
 - [ ] **Koç Paneli (`coach-panel.html`):** Sayfa sonunda v31 analitik sekmesinin yüklendiğini, Deneme Karşılaştırma SVG grafiğinin çizildiğini, Veli WhatsApp mesajının oluşturulduğunu ve Toplu PDF Karne yazdırma önizlemesinin açıldığını test edin.
 - [ ] **Öğrenci Paneli (`app.html`):** Haftalık görevlerin görüntülendiğini ve mobil (`390px`) görünümde yatay taşma olmadığını doğrulayın.
 - [ ] **Mesajlaşma & Yoklama:** Koç-öğrenci mesaj gönderimi ve yoklama kaydının Supabase'e yazıldığını kontrol edin.
-- [ ] **Ödeme & Webhook:** Test ödemesi veya abonelik durum güncellemesinin `BILLING_WEBHOOK_SECRET` doğrulamasından geçtiğini kontrol edin.
+- [ ] **Ödeme & Webhook:** Canlı ödeme sağlayıcısı entegrasyonu henüz etkin değildir. Webhook imzası `BILLING_WEBHOOK_SECRET` ile doğrulanmadıkça abonelik durumu kaydedilmez; bunu ödeme alınmış gibi kullanıcıya göstermeyin.
+- [ ] **Veli Portalı:** Koç panelinden test öğrencisine veli e-postası bağlayın; e-postası doğrulanmış veli hesabıyla oturum açıp yalnızca bağlı öğrencinin görev, analiz, görüşme ve bildirimlerini doğrulayın.
+- [ ] **Takvim & Bildirim:** Koç olarak ileri tarihli görüşme planlayın, öğrenci ve veli bildirimini doğrulayın, görüşmeyi iptal edin ve güncel durumun panelde kaldığını kontrol edin.
+- [ ] **Yedek Geçmişi:** Birden fazla yedek oluşturun; son 10 sürümün listelendiğini ve seçili sürümün açık onaydan sonra geri yüklendiğini doğrulayın.
+- [ ] **Audit Log:** Abonelik, veli bağlantısı, görev, görüşme ve deneme değişikliklerinin kurum yöneticisi denetim günlüğünde göründüğünü doğrulayın.
 - [ ] **E-posta Bildirimi:** Resend üzerinden davet veya sistem e-postasının ulaştığını doğrulayın.
