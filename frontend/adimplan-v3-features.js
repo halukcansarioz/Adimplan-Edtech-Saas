@@ -27,7 +27,8 @@
     return String(num).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' TL';
   }
 
-  /* Module 1: Pricing Annual/Monthly Toggle & Live Checkout */
+  /* Module 1: Paket talebi. Bu sitede ödeme alınmaz ve talep kaydı tutulmaz;
+     bu kutu yalnızca WhatsApp mesajı hazırlar. */
   function initPricingModule() {
     var path = (window.location && window.location.pathname || '').toLowerCase();
     var target = document.getElementById('fiyatlandirma') || document.getElementById('pricing-grid');
@@ -55,17 +56,12 @@
     toggleBar.appendChild(btnMonthly);
     toggleBar.appendChild(btnAnnual);
 
-    var grid = document.getElementById('pricing-grid');
-    if (grid && grid.parentNode === host) {
-      host.insertBefore(toggleBar, grid);
-    } else {
-      host.insertBefore(toggleBar, host.firstChild);
-    }
-
     var card = el('section', cardStyle());
     card.id = 'ap-v3-checkout-card';
-    var title = el('h3', 'margin:0 0 12px 0;font-size:18px;font-weight:700;', 'H\u0131zl\u0131 \u00d6deme / Checkout Olu\u015ftur');
+    var title = el('h3', 'margin:0 0 12px 0;font-size:18px;font-weight:700;', 'Paket Talebi');
     card.appendChild(title);
+    card.appendChild(el('p', 'margin:0;font-size:13px;color:#475569;', 'Bu ekranda ödeme alınmaz. Paketinizi seçip talebinizi WhatsApp üzerinden gönderin.'));
+    card.appendChild(toggleBar);
 
     var formGrid = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;max-width:100%;box-sizing:border-box;');
 
@@ -90,13 +86,15 @@
     card.appendChild(formGrid);
 
     var actionRow = el('div', 'margin-top:14px;display:flex;flex-flow:row wrap;gap:10px;align-items:center;max-width:100%;box-sizing:border-box;');
-    var startBtn = el('button', btnStyle(true), '\u00d6deme Oturumu Ba\u015flat');
-    startBtn.type = 'button';
-    actionRow.appendChild(startBtn);
+    var waLink = el('a', 'display:inline-block;padding:10px 14px;border-radius:8px;background:#15803d;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;max-width:100%;box-sizing:border-box;', "WhatsApp'ta Talep Mesajını Aç");
+    waLink.id = 'ap-v3-request-link';
+    // Numara süper admin panelinden değişirse site-content.js bu bağlantıyı günceller.
+    waLink.setAttribute('data-whatsapp-link', '');
+    waLink.target = '_blank';
+    waLink.rel = 'noopener noreferrer';
+    actionRow.appendChild(waLink);
     card.appendChild(actionRow);
-
-    var resultBox = el('div', 'display:none;margin-top:14px;padding:12px;border-radius:10px;border:1px solid #bfdbfe;background:#eff6ff;max-width:100%;box-sizing:border-box;');
-    card.appendChild(resultBox);
+    card.appendChild(el('p', 'margin:10px 0 0 0;font-size:12px;color:#92400e;', "Talebiniz, açılan WhatsApp ekranında mesajı gönderdiğinizde bize ulaşır."));
 
     function getSelectedPlan() {
       for (var i = 0; i < plans.length; i++) {
@@ -117,6 +115,12 @@
       var total = computeAmount(p);
       var suffix = state.cycle === 'annual' ? ' / Y\u0131l (%20 \u0130ndirimli)' : ' / Ay';
       amountText.textContent = formatTL(total) + suffix;
+      var message = 'Merhaba, AdımPlan ' + p.name + ' paketi için talepte bulunmak istiyorum. Ödeme dönemi: ' +
+        (state.cycle === 'annual' ? 'yıllık' : 'aylık') + '. Sitede görünen tutar: ' + formatTL(total) + '.';
+      var waNumber = (window.AdimplanSite && window.AdimplanSite.whatsapp) || '905394933614';
+      waLink.href = 'https://' + 'wa.me/' + waNumber + '?text=' + encodeURIComponent(message);
+      btnMonthly.setAttribute('aria-pressed', String(state.cycle === 'monthly'));
+      btnAnnual.setAttribute('aria-pressed', String(state.cycle === 'annual'));
       btnMonthly.setAttribute('style', btnStyle(state.cycle === 'monthly'));
       btnAnnual.setAttribute('style', btnStyle(state.cycle === 'annual'));
     }
@@ -134,60 +138,11 @@
       refreshSummary();
     });
 
-    function showCheckoutResult(refCode, planName, total, offlineNote) {
-      while (resultBox.firstChild) resultBox.removeChild(resultBox.firstChild);
-      resultBox.style.display = 'block';
-      resultBox.appendChild(el('div', 'font-weight:700;font-size:14px;color:#1e3a8a;margin-bottom:6px;', 'Referans Kodu: ' + refCode));
-      resultBox.appendChild(el('div', 'font-size:14px;margin-bottom:8px;', 'Paket: ' + planName + ' | Toplam Tutar: ' + formatTL(total)));
-      if (offlineNote) {
-        resultBox.appendChild(el('div', 'font-size:12px;color:#475569;margin-bottom:8px;', offlineNote));
-      }
-      var waMsg = encodeURIComponent('Merhaba, ' + planName + ' paketi i\u00e7in \u00f6deme oturumu ba\u015flatt\u0131m. Referans: ' + refCode + ', Tutar: ' + formatTL(total));
-      var waNumber = ((window.AdimplanSite && window.AdimplanSite.whatsapp) || '905394933614');
-      var waLink = el('a', 'display:inline-block;padding:8px 12px;border-radius:8px;background:#16a34a;color:#ffffff;text-decoration:none;font-weight:600;font-size:13px;max-width:100%;box-sizing:border-box;', 'WhatsApp ile Aktivasyon (' + waNumber + ')');
-      waLink.href = 'https://' + 'wa.me/' + waNumber + '?text=' + waMsg;
-      waLink.target = '_blank';
-      waLink.rel = 'noopener noreferrer';
-      resultBox.appendChild(waLink);
-    }
-
-    startBtn.addEventListener('click', function () {
-      var p = getSelectedPlan();
-      var total = computeAmount(p);
-      var apiBase = (window.ADIMPLAN_CONFIG && window.ADIMPLAN_CONFIG.apiUrl) ? String(window.ADIMPLAN_CONFIG.apiUrl).replace(/\/+$/, '') : '';
-      var endpoint = apiBase + '/api/v1/billing/checkout-session';
-      var fallbackRef = 'AP-PAY-' + Date.now().toString(36).toUpperCase();
-
-      startBtn.disabled = true;
-      startBtn.textContent = 'Haz\u0131rlan\u0131yor...';
-
-      fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan: p.id, billing_cycle: state.cycle, amount_tl: total })
-      })
-        .then(function (res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.json();
-        })
-        .then(function (data) {
-          var ref = (data && (data.reference || data.reference_code || data.session_id)) || fallbackRef;
-          showCheckoutResult(ref, p.name, total, '');
-        })
-        .catch(function () {
-          showCheckoutResult(fallbackRef, p.name, total, '\u00c7evrimd\u0131\u015f\u0131 referans olu\u015fturuldu.');
-        })
-        .finally(function () {
-          startBtn.disabled = false;
-          startBtn.textContent = '\u00d6deme Oturumu Ba\u015flat';
-        });
-    });
-
     refreshSummary();
     host.appendChild(card);
   }
 
-  /* Module 2: AI Weekly Schedule Generator (program.html) */
+  /* Module 2: Rule-based weekly schedule draft (program.html) */
   function initProgramModule() {
     var path = (window.location && window.location.pathname || '').toLowerCase();
     if (path.indexOf('program') === -1) return;
@@ -198,7 +153,8 @@
 
     var card = el('section', cardStyle());
     card.id = 'ap-v3-ai-schedule-card';
-    card.appendChild(el('h3', 'margin:0 0 12px 0;font-size:18px;font-weight:700;', 'Yapay Zek\u00e2 Haftal\u0131k Program \u00dcretici'));
+    card.appendChild(el('h3', 'margin:0 0 12px 0;font-size:18px;font-weight:700;', 'Haftal\u0131k Program Tasla\u011f\u0131'));
+    card.appendChild(el('p', 'margin:0 0 12px 0;font-size:13px;color:#475569;', 'Se\u00e7imlerinize g\u00f6re sabit kurallarla olu\u015fturulur; yapay zek\u00e2 kullan\u0131lmaz.'));
 
     var grid = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;max-width:100%;box-sizing:border-box;');
 
@@ -223,7 +179,7 @@
     card.appendChild(grid);
 
     var btnRow = el('div', 'margin-top:14px;display:flex;flex-flow:row wrap;gap:10px;max-width:100%;box-sizing:border-box;');
-    var genBtn = el('button', btnStyle(true), 'Otomatik Program Olu\u015ftur');
+    var genBtn = el('button', btnStyle(true), 'Taslak Olu\u015ftur');
     genBtn.type = 'button';
     var csvBtn = el('button', btnStyle(false), 'CSV \u0130ndir (UTF-8)');
     csvBtn.type = 'button';
@@ -303,12 +259,15 @@
     if (path.indexOf('student') === -1) return;
     if (document.getElementById('ap-v3-gamification-card')) return;
 
-    var container = document.querySelector('main .overflow-y-auto') || document.querySelector('main') || document.querySelector('#sec-home') || document.querySelector('#home') || document.body;
+    // The counts come from checkboxes on the page, not from saved task records: demo only.
+    if (!document.documentElement.classList.contains('demo-account')) return;
+    var container = document.getElementById('sec-home');
     if (!container) return;
 
     var card = el('section', cardStyle());
     card.id = 'ap-v3-gamification-card';
     card.appendChild(el('h3', 'margin:0 0 10px 0;font-size:18px;font-weight:700;', 'XP, Seri & Rozetlerim'));
+    card.appendChild(el('p', 'margin:0 0 10px 0;font-size:13px;color:#475569;', '\u00d6rnek g\u00f6sterim: sayfadaki i\u015faretli kutular\u0131 sayar. Ger\u00e7ek g\u00f6rev kay\u0131tlar\u0131na ba\u011fl\u0131 de\u011fildir ve kaydedilmez.'));
 
     var statsLine = el('div', 'font-size:14px;font-weight:600;color:#1e293b;margin-bottom:8px;', '');
     card.appendChild(statsLine);

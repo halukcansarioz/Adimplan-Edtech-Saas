@@ -1,6 +1,13 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [Düzeltme: program taslağı ve rozetler]
+- “Yapay Zekâ Haftalık Program Üretici” adı “Haftalık Program Taslağı” oldu. Kutu, programın sabit kurallarla oluşturulduğunu ve yapay zekâ kullanılmadığını söylüyor.
+- XP/rozet kartı yanlışlıkla Pomodoro geçmiş kutusuna ekleniyordu. Artık yalnızca demo modunda, öğrenci panelinin ana bölümünde görünüyor ve örnek olduğunu belirtiyor. PWA `adimplan-pwa-v87`.
+
+## [Düzeltme: paket talebi]
+- Fiyat sayfasındaki ödeme kutusu artık referans kodu üretmiyor ve ödeme oturumu açılmış gibi göstermiyor. Kutu yalnızca WhatsApp talep mesajı hazırlıyor, ödeme alınmadığını söylüyor. Aylık/Yıllık düğmeleri, etkiledikleri kutunun içine taşındı. PWA `adimplan-pwa-v86`.
+
 ## [Site içeriği yönetimi]
 - Süper admindeki **Site İçeriği** sekmesi artık veritabanına kaydediyor ve değişiklikler tüm ziyaretçilere görünüyor: ana sayfa yazıları, bölümleri gösterme/gizleme, sık sorulan sorular ve WhatsApp numarası. Yalnızca platform yöneticisi değiştirebilir. Canlıda `020_site_content.sql` uygulanmalıdır.
 - Yalnızca yöneticinin tarayıcısına kaydeden eski düzenleyici ve `cms-cloud.js` kaldırıldı. Eski tarayıcı kaydı silinmez ama artık uygulanmaz. PWA `adimplan-pwa-v85`.
