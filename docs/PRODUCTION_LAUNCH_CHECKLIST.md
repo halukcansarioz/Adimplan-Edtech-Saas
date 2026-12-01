@@ -35,6 +35,7 @@ Depodaki `supabase/migrations/` dizininde **25 SQL dosyası** vardır. Önekler 
 23. `019_support_contact.sql`
 24. `020_site_content.sql`
 25. `021_product_foundation.sql`
+26. `022_restore_function_grants.sql`
 
 **Not:** `005_role_based_access.sql` sonrasında `006_private_staff_notes.sql` gelir; her migration dosyasındaki bağımlılık açıklamalarını da kontrol edin. Supabase CLI kullanıyorsanız yinelenen migration önekleri CLI sürümleme gereksinimleriyle çakışabilir; veritabanı geçmişi incelenmeden migration dosyalarını yeniden adlandırmayın.
 
