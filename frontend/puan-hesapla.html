@@ -41,7 +41,10 @@
   .ap-score-sub { font-size: 11px; color: #047857; margin-top: 2px; }
   .ap-note { font-size: 12px; color: #64748b; margin-top: 12px; text-align: center; }
   .ap-hidden { display: none; }
-  @media (max-width: 520px) {
+ .ap-actions { display: flex; justify-content: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+     .ap-btn { cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-weight: 700; font-size: 13px; padding: 8px 14px; border-radius: 10px; }
+     .ap-btn-primary { background: #059669; color: #ffffff; border-color: #059669; }
+ @media (max-width: 520px) {
     .ap-row { grid-template-columns: 1fr 1fr; }
     .ap-row-head { display: none; }
     .ap-net { text-align: left; grid-column: span 2; }
@@ -105,7 +108,11 @@
     { id: 'ayt_bio', name: 'Biyoloji', max: 13 },
     { id: 'ayt_edb', name: 'Edebiyat', max: 24 },
     { id: 'ayt_tar', name: 'Tarih-1', max: 10 },
-    { id: 'ayt_cog', name: 'Co\u011frafya-1', max: 6 }
+    { id: 'ayt_cog', name: 'Co\u011frafya-1', max: 6 },
+   { id: 'ayt_tar2', name: 'Tarih-2', max: 11 },
+   { id: 'ayt_cog2', name: 'Co\u011frafya-2', max: 11 },
+   { id: 'ayt_fel', name: 'Felsefe Grubu', max: 12 },
+   { id: 'ayt_din', name: 'Din K\u00fclt\u00fcr\u00fc', max: 6 }
   ];
   var lgsSubjects = [
     { id: 'lgs_tr', name: 'T\u00fcrk\u00e7e', max: 20 },
@@ -171,10 +178,12 @@
   var yksResTyt = el('div', 'ap-score-val', '151.00');
   var yksResSay = el('div', 'ap-score-val', '151.00');
   var yksResEa = el('div', 'ap-score-val', '151.00');
-  var yksSubTyt = el('div', 'ap-score-sub', 'Ham: 100.00 | Net: 0.00');
+  var yksResSoz = el('div', 'ap-score-val', '151.00');
+ var yksSubTyt = el('div', 'ap-score-sub', 'Ham: 100.00 | Net: 0.00');
   var yksSubSay = el('div', 'ap-score-sub', 'Ham: 100.00 | Net: 0.00');
   var yksSubEa = el('div', 'ap-score-sub', 'Ham: 100.00 | Net: 0.00');
-  function calcYks() {
+ var yksSubSoz = el('div', 'ap-score-sub', 'Ham: 100.00 | Net: 0.00');
+ function calcYks() {
     var tr = state.tyt_tr.net, sos = state.tyt_sos.net, mat = state.tyt_mat.net, fen = state.tyt_fen.net;
     var tytNet = tr + sos + mat + fen;
     var obpAdd = obpVal * 0.6;
@@ -182,20 +191,26 @@
     var yerTyt = Math.min(560, hamTyt + obpAdd);
     var aMat = state.ayt_mat.net, aFiz = state.ayt_fiz.net, aKim = state.ayt_kim.net, aBio = state.ayt_bio.net;
     var aEdb = state.ayt_edb.net, aTar = state.ayt_tar.net, aCog = state.ayt_cog.net;
-    var tytPart = tr * 1.32 + sos * 1.36 + mat * 1.32 + fen * 1.36;
+  var aTar2 = state.ayt_tar2.net, aCog2 = state.ayt_cog2.net, aFel = state.ayt_fel.net, aDin = state.ayt_din.net;
+  var tytPart = tr * 1.32 + sos * 1.36 + mat * 1.32 + fen * 1.36;
     var hamSay = Math.max(100, Math.min(500, 100 + tytPart + aMat * 3.0 + aFiz * 2.85 + aKim * 3.07 + aBio * 3.07));
     var yerSay = Math.min(560, hamSay + obpAdd);
     var hamEa = Math.max(100, Math.min(500, 100 + tytPart + aMat * 3.0 + aEdb * 3.0 + aTar * 2.8 + aCog * 3.33));
     var yerEa = Math.min(560, hamEa + obpAdd);
-    var sayNet = tytNet + aMat + aFiz + aKim + aBio;
+  var hamSoz = Math.max(100, Math.min(500, 100 + tytPart + aEdb * 3.0 + aTar * 2.8 + aCog * 3.33 + aTar2 * 2.91 + aCog2 * 2.91 + aFel * 3.0 + aDin * 3.33));
+  var yerSoz = Math.min(560, hamSoz + obpAdd);
+  var sayNet = tytNet + aMat + aFiz + aKim + aBio;
     var eaNet = tytNet + aMat + aEdb + aTar + aCog;
-    yksResTyt.textContent = yerTyt.toFixed(2);
+  var sozNet = tytNet + aEdb + aTar + aCog + aTar2 + aCog2 + aFel + aDin;
+  yksResTyt.textContent = yerTyt.toFixed(2);
     yksSubTyt.textContent = 'Ham: ' + hamTyt.toFixed(2) + ' | Net: ' + tytNet.toFixed(2);
     yksResSay.textContent = yerSay.toFixed(2);
     yksSubSay.textContent = 'Ham: ' + hamSay.toFixed(2) + ' | Net: ' + sayNet.toFixed(2);
     yksResEa.textContent = yerEa.toFixed(2);
     yksSubEa.textContent = 'Ham: ' + hamEa.toFixed(2) + ' | Net: ' + eaNet.toFixed(2);
-  }
+   yksResSoz.textContent = yerSoz.toFixed(2);
+   yksSubSoz.textContent = 'Ham: ' + hamSoz.toFixed(2) + ' | Net: ' + sozNet.toFixed(2);
+ }
   panelYks.appendChild(buildSection('TYT Testleri', '4 yanl\u0131\u015f 1 do\u011fruyu g\u00f6t\u00fcr\u00fcr', tytSubjects, 4, calcYks));
   panelYks.appendChild(buildSection('AYT Testleri', '4 yanl\u0131\u015f 1 do\u011fruyu g\u00f6t\u00fcr\u00fcr', aytSubjects, 4, calcYks));
   var obpCard = el('section', 'ap-card ap-obp-box');
@@ -210,7 +225,7 @@
   obpIn.addEventListener('input', function () {
     obpVal = clampFloat(obpIn.value, 50, 100);
     calcYks();
-  });
+  }); obpIn.addEventListener('change', function () { obpVal = clampFloat(obpIn.value, 50, 100); obpIn.value = String(obpVal); calcYks(); });
   obpCard.appendChild(obpLbl);
   obpCard.appendChild(obpIn);
   panelYks.appendChild(obpCard);
@@ -229,7 +244,10 @@
   yksGrid.appendChild(makeScoreBox('AYT EA Puan\u0131', yksResEa, yksSubEa));
   yksOutCard.appendChild(yksGrid);
   yksOutCard.appendChild(el('p', 'ap-note', 'Tahmini hesaplama \u2014 \u00d6SYM katsay\u0131lar\u0131 y\u0131la g\u00f6re de\u011fi\u015febilir.'));
-  panelYks.appendChild(yksOutCard);
+ yksGrid.appendChild(makeScoreBox('AYT S\u00d6Z Puan\u0131', yksResSoz, yksSubSoz));
+ function addCardActions(card, getTxt, onReset) { var w = el('div', 'ap-actions'), cBtn = el('button', 'ap-btn ap-btn-primary', 'Sonucu Kopyala'), rBtn = el('button', 'ap-btn', 'S\u0131f\u0131rla'); cBtn.type = 'button'; rBtn.type = 'button'; cBtn.addEventListener('click', function () { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(getTxt()); } cBtn.textContent = 'Kopyaland\u0131'; setTimeout(function () { cBtn.textContent = 'Sonucu Kopyala'; }, 1800); }); rBtn.addEventListener('click', onReset); w.appendChild(cBtn); w.appendChild(rBtn); card.appendChild(w); }
+ addCardActions(yksOutCard, function () { return 'YKS Puan \u00d6zeti | TYT: ' + yksResTyt.textContent + ' (' + yksSubTyt.textContent + ') | SAY: ' + yksResSay.textContent + ' (' + yksSubSay.textContent + ') | EA: ' + yksResEa.textContent + ' (' + yksSubEa.textContent + ') | S\u00d6Z: ' + yksResSoz.textContent + ' (' + yksSubSoz.textContent + ')'; }, function () { panelYks.querySelectorAll('input[type="number"]').forEach(function (i) { i.value = ''; }); panelYks.querySelectorAll('.ap-net').forEach(function (n) { n.textContent = '0.00 Net'; }); tytSubjects.concat(aytSubjects).forEach(function (s) { state[s.id] = { d: 0, y: 0, net: 0 }; }); obpIn.value = '85'; obpVal = 85; calcYks(); });
+ panelYks.appendChild(yksOutCard);
   calcYks();
 
   var panelLgs = document.getElementById('panel-lgs');
@@ -250,7 +268,8 @@
   var lgsGrid = el('div', 'ap-results');
   lgsGrid.appendChild(makeScoreBox('Tahmini LGS Puan\u0131', lgsScoreVal, lgsNetSub));
   lgsOutCard.appendChild(lgsGrid);
-  lgsOutCard.appendChild(el('p', 'ap-note', 'Tahmini hesaplama \u2014 MEB katsay\u0131lar\u0131 ve standart sapma y\u0131la g\u00f6re de\u011fi\u015febilir.'));
+  lgsOutCard.appendChild(el('p', 'ap-note', 'Tahmini hesaplama \u2014 MEB katsay\u0131lar\u0131 ve standart sapma y\u0131la g\u00f6re de\u011fi\u015febilir.')); 
+ addCardActions(lgsOutCard, function () { return 'LGS Puan \u00d6zeti | Puan: ' + lgsScoreVal.textContent + ' (' + lgsNetSub.textContent + ')'; }, function () { panelLgs.querySelectorAll('input[type="number"]').forEach(function (i) { i.value = ''; }); panelLgs.querySelectorAll('.ap-net').forEach(function (n) { n.textContent = '0.00 Net'; }); lgsSubjects.forEach(function (s) { state[s.id] = { d: 0, y: 0, net: 0 }; }); calcLgs(); });
   panelLgs.appendChild(lgsOutCard);
   calcLgs();
 

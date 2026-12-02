@@ -7,7 +7,7 @@ import urllib.request
 from typing import Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 router = APIRouter(prefix="/api/v1", tags=["v1.7"])
 
@@ -117,7 +117,13 @@ class WeeklyParentReportRequest(BaseModel):
     pomodoro_minutes: int = Field(default=0, ge=0)
     completed_tasks: int = Field(default=0, ge=0)
     total_tasks: int = Field(default=0, ge=0)
-
+    @model_validator(mode="after")
+    def validate_counts(self) -> "WeeklyParentReportRequest":
+        if self.correct_count > self.total_questions:
+            raise ValueError("correct_count cannot exceed total_questions")
+        if self.completed_tasks > self.total_tasks:
+            raise ValueError("completed_tasks cannot exceed total_tasks")
+        return self
 
 class WeeklyParentReportResponse(BaseModel):
     student_id: str
