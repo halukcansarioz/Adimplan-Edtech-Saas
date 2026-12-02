@@ -364,6 +364,14 @@
       }
     ];
 
+    // Gösterilen fiyatlar süper yöneticiden değiştirilebilir (yalnızca görüntü; ödeme alınmaz).
+    const PRICE_KEYS = { 'Mini': 'priceMini', 'Başlangıç': 'priceBaslangic', 'Orta': 'priceOrta', 'Profesyonel': 'pricePro' };
+    function displayPrice(plan) {
+      const texts = (window.AdimplanSite && window.AdimplanSite.texts) || {};
+      const custom = PRICE_KEYS[plan.name] && texts[PRICE_KEYS[plan.name]];
+      return typeof custom === 'string' && custom.trim() ? custom.trim() : plan.price;
+    }
+
     function renderPricing() {
       const grid = document.getElementById('pricing-grid');
       grid.innerHTML = PLANS.map(function (plan) {
@@ -385,7 +393,7 @@
                 '<p class="text-xs font-semibold text-indigo-600 mt-0.5">' + escapeHtml(plan.capacity) + '</p>' +
               '</div>' +
               '<div>' +
-                '<div class="text-2xl sm:text-3xl font-extrabold text-slate-900">' + escapeHtml(plan.price) + '</div>' +
+                '<div class="text-2xl sm:text-3xl font-extrabold text-slate-900">' + escapeHtml(displayPrice(plan)) + '</div>' +
                 '<div class="text-xs text-slate-500">' + escapeHtml(plan.period) + '</div>' +
               '</div>' +
               '<ul class="space-y-2 pt-2 border-t border-slate-100">' + featuresHtml + '</ul>' +
@@ -506,6 +514,7 @@
       modal.classList.remove('flex');
     }
 
+    window.addEventListener('adimplan-site-content', renderPricing);
     document.addEventListener('DOMContentLoaded', function () {
       renderPricing();
       renderExams();

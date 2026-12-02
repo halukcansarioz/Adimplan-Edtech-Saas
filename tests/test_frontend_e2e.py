@@ -2613,3 +2613,36 @@ def test_app_sample_student_only_for_demo(frontend_url, demo, expect_sample):
             assert errors == []
             _assert_no_overflow(page)
             context.close()
+
+
+def test_prices_follow_site_content_on_landing_and_pricing_page(frontend_url):
+    custom = {"texts": {"priceMini": "799₺", "priceOrta": "<b>1.999₺</b>"}}
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = _site_context(browser, {"content": custom})
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            _open_landing(page, frontend_url)
+            prices = page.locator("#fiyatlar .price-val").all_inner_texts()
+            assert prices[0].startswith("799₺") and prices[1].startswith("1.200₺")
+            assert prices[2].startswith("<b>1.999₺</b>")  # düz yazı; HTML çalışmaz
+            assert page.locator("#fiyatlar .price-val b").count() == 0
+            page.goto(f"{frontend_url}/pricing.html", wait_until="load")
+            page.wait_for_function("Boolean(window.AdimplanSite)")
+            page.evaluate("AdimplanSite.ready")
+            grid = page.locator("#pricing-grid")
+            grid.get_by_text("799₺", exact=True).wait_for()
+            assert grid.get_by_text("1.200 ₺", exact=True).count() == 1
+            assert grid.get_by_text("3.000 ₺", exact=True).count() == 1
+            assert errors == []
+            context.close()
+
+    # Kayıt yoksa varsayılan fiyatlar görünür.
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = _site_context(browser, {"content": None})
+            page = context.new_page()
+            page.goto(f"{frontend_url}/pricing.html", wait_until="load")
+            page.locator("#pricing-grid").get_by_text("700 ₺", exact=True).wait_for()
+            context.close()
