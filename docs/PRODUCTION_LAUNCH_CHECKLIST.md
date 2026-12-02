@@ -73,7 +73,7 @@ Render Web Service panelindeki **Environment > Environment Variables** bölümü
 
 - [ ] **Vercel Dashboard** üzerinden `main` dalının hatasız derlenip yayınlandığını kontrol edin.
 - [ ] **Environment / Rewrites** ayarlarının Render backend URL'sine doğru yönlendirildiğini doğrulayın.
-- [ ] Tarayıcıda **Application > Service Workers** sekmesinden güncel `CACHE_NAME` sürümünün (`adimplan-pwa-v90`) aktifleştiğini kontrol edin.
+- [ ] Tarayıcıda **Application > Service Workers** sekmesinden güncel `CACHE_NAME` sürümünün (`adimplan-pwa-v113`) aktifleştiğini kontrol edin.
 - [ ] Eski önbelleğin temizlendiğini görmek için gizli pencerede sert yenileme (`Ctrl+Shift+R` / `Cmd+Shift+R`) yapın.
 - [ ] PWA `manifest.json` ve ikonların hatasız yüklendiğini doğrulayın.
 
