@@ -2,7 +2,7 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 ## [Düzeltme: süper yönetici hata kutusu]
-- Hata bildirimleri kutusu artık siteye göreli adres yerine yapılandırılmış API adresine, oturum bilgisiyle istek atıyor; yetki yoksa açık mesaj gösteriyor. Test eklendi. PWA `adimplan-pwa-v98`.
+- Hata bildirimleri kutusu artık siteye göreli adres yerine yapılandırılmış API adresine, oturum bilgisiyle istek atıyor; yetki yoksa açık mesaj gösteriyor. Test eklendi. PWA `adimplan-pwa-v99`.
 
 ## [Düzeltme: sınav yorumu etiketi]
 - `/api/v1/ai/exam-commentary` yanıtı, AI anahtarı tanımlı olsa bile artık `mode: deterministic` döner; yorum her zaman sabit şablondan üretilir. Test eklendi.
