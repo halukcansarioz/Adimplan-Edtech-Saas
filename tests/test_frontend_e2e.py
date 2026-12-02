@@ -474,7 +474,7 @@ def test_super_admin_ops_tabs_desktop_and_mobile(frontend_url):
                      page.locator(tab_id).wait_for(state="visible")
                      assert page.locator(tab_id).is_visible()
                      _assert_no_overflow(page)
-                  assert errors == [], f"JS errors on super-admin ops tabs ({vp_name}): {errors}"
+                   assert errors == [], f"JS errors on super-admin ops tabs ({vp_name}): {errors}"
                 context.close()
 
 def _open(browser, url, init_script=""):
