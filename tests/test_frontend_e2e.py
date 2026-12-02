@@ -2646,3 +2646,30 @@ def test_prices_follow_site_content_on_landing_and_pricing_page(frontend_url):
             page.goto(f"{frontend_url}/pricing.html", wait_until="load")
             page.locator("#pricing-grid").get_by_text("700 ₺", exact=True).wait_for()
             context.close()
+
+
+def test_api_address_comes_from_one_config_and_ignores_stored_override_online():
+    """API adresi yalnızca config.js'te yazılı olmalı; localStorage ile değiştirilemez (localhost hariç)."""
+    root = Path(__file__).resolve().parents[1] / "frontend"
+    for path in sorted(list(root.glob("*.html")) + list(root.glob("*.js"))):
+        if path.name in {"config.js", "sw.js"}:
+            continue
+        text = path.read_text(encoding="utf-8")
+        assert "onrender.com" not in text and "adimplan-api." not in text, path.name
+        assert "ivme_api_url" not in text, path.name
+
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = browser.new_page()
+            seen = {}
+
+            def route(r):
+                seen["host"] = r.request.url
+                r.fulfill(status=200, content_type="text/html", body="<html></html>")
+
+            # Çevrimiçi (localhost dışı) bir sayfada saklanan adres yok sayılır.
+            page.route("https://adimplan.example/**", route)
+            page.goto("https://adimplan.example/x.html", wait_until="load")
+            page.add_script_tag(path=str(root / "config.js"))
+            page.evaluate("localStorage.setItem('ivme_api_url', 'https://evil.example')")
+            assert page.evaluate("adimplanApiBase()") == "https://adimplan-api.onrender.com"

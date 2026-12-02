@@ -1,6 +1,9 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [İyileştirme: API adresi tek yerden]
+- API adresi yalnızca `config.js`'te tutuluyor (`adimplanApiBase()`); koç mesajlaşma, veli raporu, uygulama, yönetici ve süper yönetici sayfaları buradan okuyor. Tarayıcıdaki `ivme_api_url` kaydı artık yalnızca localhost'ta geçerli; böylece giriş bilgisi taşıyan istekler başka bir adrese yönlendirilemez. Test eklendi. PWA `adimplan-pwa-v103`.
+
 ## [Yeni: fiyatlar süper yöneticiden]
 - Ana sayfa ve fiyatlandırma sayfasındaki Mini/Başlangıç/Orta/Profesyonel fiyatları süper yönetici "Site İçeriği" ekranından değiştirilebiliyor (yalnızca gösterim; ödeme alınmaz). Yazılar düz metin olarak gösterilir. Veritabanı değişikliği gerekmedi. Test eklendi. PWA `adimplan-pwa-v102`.
 
