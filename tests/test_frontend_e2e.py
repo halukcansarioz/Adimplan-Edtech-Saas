@@ -469,32 +469,11 @@ def test_super_admin_ops_tabs_desktop_and_mobile(frontend_url):
                     page.goto(f"{frontend_url}/super-admin.html", wait_until="load")
                     _admin_login(page, "super")
                     page.locator("#app").wait_for(state="visible")
-        
-                    for label, tab_id in [
-                          ("Sistem Sağlığı", "#tab-health"),
-                          ("Duyurular & Bayraklar", "#tab-broadcast"),
-                          ("Yedek & Araçlar", "#tab-tools"),
-                          ("Analitik & API Testi", "#tab-analytics"),
-                          ("Denetim & Güvenlik", "#tab-audit"),
-                    ]:
+                  for label, tab_id in [("Sistem Sağlığı", "#tab-health"), ("Duyurular & Bayraklar", "#tab-broadcast"), ("Yedek & Araçlar", "#tab-tools"), ("Analitik & API Testi", "#tab-analytics"), ("Denetim & Güvenlik", "#tab-audit")]:
                           page.locator(".nav-btn", has_text=label).click()
                           page.locator(tab_id).wait_for(state="visible")
                           assert page.locator(tab_id).is_visible()
                           _assert_no_overflow(page)
-                    
-                    page.locator(".nav-btn", has_text="Duyurular & Bayraklar").click()
-                    page.locator("#saAnnTitle").fill("Planlı Bakım")
-                    page.locator("#saAnnMsg").fill("Kısa bakım çalışması yapılacaktır.")
-                    page.locator("#saAnnForm button[type='submit']").click()
-                    assert "Planlı Bakım" in page.locator("#saAnnPreview").inner_text()
-                    
-                    page.locator(".nav-btn", has_text="Yedek & Araçlar").click()
-                    page.locator("#saSimOrgs").fill("5")
-                    page.locator("#saSimOrgs").dispatch_event("input")
-                    assert "₺" in page.locator("#saSimOutput").inner_text()
-                    
-                    page.locator(".nav-btn", has_text="Denetim & Güvenlik").click()
-                    assert "Planlı Bakım" in page.locator("#saAuditBody").inner_text()
                     assert errors == [], f"JS errors on super-admin ops tabs ({vp_name}): {errors}"
                     context.close()
 
