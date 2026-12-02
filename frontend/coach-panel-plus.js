@@ -162,9 +162,77 @@
       '</form>' +
       '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">' + listHtml + '</div>';
   }
+  function mountMobileDrawerToggle() {
+    var aside = document.querySelector('aside');
+    if (!aside || document.getElementById('coachMobileNavBtn')) return;
+    var header = document.querySelector('header[data-real-only]') || document.querySelector('header');
+    var btn = document.createElement('button');
+    btn.id = 'coachMobileNavBtn';
+    btn.type = 'button';
+    btn.className = 'lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 shrink-0';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.textContent = 'Menü';
+    if (header) {
+      header.insertBefore(btn, header.firstChild);
+    } else {
+      btn.className += ' fixed top-3 left-3 z-50';
+      document.body.appendChild(btn);
+    }
+    var backdrop = document.createElement('div');
+    backdrop.id = 'coachMobileNavBackdrop';
+    backdrop.className = 'fixed inset-0 z-40 hidden bg-slate-900/40 lg:hidden';
+    document.body.appendChild(backdrop);
+    var isOpen = false;
+    function setDrawer(open) {
+      isOpen = Boolean(open);
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (window.innerWidth >= 1024) {
+        aside.style.position = '';
+        aside.style.top = '';
+        aside.style.bottom = '';
+        aside.style.left = '';
+        aside.style.zIndex = '';
+        aside.style.maxWidth = '';
+        aside.style.display = '';
+        aside.classList.remove('hidden');
+        backdrop.classList.add('hidden');
+        return;
+      }
+      if (isOpen) {
+        aside.classList.remove('hidden');
+        aside.style.position = 'fixed';
+        aside.style.top = '0';
+        aside.style.bottom = '0';
+        aside.style.left = '0';
+        aside.style.zIndex = '50';
+        aside.style.maxWidth = '85vw';
+        aside.style.display = 'flex';
+        backdrop.classList.remove('hidden');
+      } else {
+        aside.style.position = '';
+        aside.style.top = '';
+        aside.style.bottom = '';
+        aside.style.left = '';
+        aside.style.zIndex = '';
+        aside.style.maxWidth = '';
+        aside.style.display = '';
+        aside.classList.add('hidden');
+        backdrop.classList.add('hidden');
+      }
+    }
+    btn.addEventListener('click', function () { setDrawer(!isOpen); });
+    backdrop.addEventListener('click', function () { setDrawer(false); });
+    aside.addEventListener('click', function (ev) {
+      if (window.innerWidth < 1024 && ev.target && ev.target.closest('a, button')) setDrawer(false);
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth >= 1024) setDrawer(false);
+    });
+  }
 
   function init() {
     injectTopbarLinks();
+    mountMobileDrawerToggle();
     var container = ensureCardContainer();
     if (!container) return;
 
