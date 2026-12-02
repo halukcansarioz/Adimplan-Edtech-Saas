@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adimplan-pwa-v107';
+const CACHE_NAME = 'adimplan-pwa-v110';
 const PRECACHE_URLS = [
   './', './index.html',
   './login.html',
@@ -51,9 +51,10 @@ const PRECACHE_URLS = [
   './super-admin-ops.js',
 './admin-enhancements.js',
 './adimplan-v33-tools.js',
-'./reset-password.html'
+'./reset-password.html',
+  './optical-reader-enhancements.js',
+  './adimplan-design-system.css'
 ];
-
 // "cleanUrls" yayında /app.html -> /app yönlendirir. Yönlendirilmiş bir yanıt
 // sayfa gezinmesine servis edilemediği için önbelleğe temiz bir kopyası yazılır.
 async function toCacheable(response) {
