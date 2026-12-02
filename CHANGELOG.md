@@ -1,6 +1,9 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [Düzeltme: dayanaksız yıllık indirim ifadesi]
+- Paket talebi kartı ve yönetici faturalama ekranındaki "Yıllık (%20 İndirim)" ifadesi ve indirim hesabı kaldırıldı; yıllık ödeme seçeneği indirimsiz (aylık x 12) gösteriliyor. Test eklendi. PWA `adimplan-pwa-v107`.
+
 ## [İyileştirme: app.html betikleri ayrıldı]
 - `app.html` içindeki 6 büyük betik (toplam ~127 KB) olduğu gibi ayrı dosyalara taşındı: app-core, app-curriculum, app-charts, app-home, app-session, app-reports (.js). Sıra ve davranış aynı; dosya 223 KB'tan 95 KB'a indi. Çevrimdışı önbelleğe eklendi. PWA `adimplan-pwa-v104`.
 

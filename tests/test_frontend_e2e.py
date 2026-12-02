@@ -2392,11 +2392,11 @@ def test_plan_request_never_claims_a_payment_session(frontend_url, vp_name, view
                 "document.getElementById('ap-v3-request-link').href.includes('wa.me/905001112233?')")
             assert card.locator("#ap-v3-billing-toggle").count() == 1
             card.locator("select").select_option("orta")
-            card.get_by_role("button", name="Yıllık (%20 İndirim)").click()
+            card.get_by_role("button", name="Yıllık", exact=True).click()
             target = urlparse(link.get_attribute("href"))
             assert (target.hostname, target.path) == ("wa.me", "/905001112233")
             message = parse_qs(target.query)["text"][0]
-            for part in ("Orta paketi", "yıllık", "17.280 TL"):
+            for part in ("Orta paketi", "yıllık", "21.600 TL"):
                 assert part in message, message
             text = card.inner_text()
             assert "Bu ekranda ödeme alınmaz" in text
@@ -2674,3 +2674,15 @@ def test_api_address_comes_from_one_config_and_ignores_stored_override_online():
             page.add_script_tag(path=str(root / "config.js"))
             page.evaluate("localStorage.setItem('ivme_api_url', 'https://evil.example')")
             assert page.evaluate("adimplanApiBase()") == "https://adimplan-api.onrender.com"
+
+
+def test_site_does_not_advertise_unbacked_discount():
+    root = Path(__file__).resolve().parents[1] / "frontend"
+    found = []
+    for path in sorted(list(root.glob("*.html")) + list(root.glob("*.js"))):
+        if path.name == "adimplan-i18n.js":
+            continue
+        text = path.read_text(encoding="utf-8")
+        if re.search(r"%\s?20\s*(\\u0130|İ)ndirim|(\\u0130|İ)ndirimli", text):
+            found.append(path.name)
+    assert found == []
