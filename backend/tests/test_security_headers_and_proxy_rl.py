@@ -12,9 +12,9 @@ def test_security_headers_on_health_and_api():
     assert res_health.headers.get("x-frame-options") == "DENY"
     assert res_health.headers.get("referrer-policy") == "strict-origin-when-cross-origin"
 
-    res_api = client.post(
-        "/api/billing/quote",
-        json={"plan_code": "baslangic", "billing_cycle": "monthly", "extra_students": 0},
+    res_api = client.get(
+       "/api/v1/system/capabilities",
+       headers={"X-Forwarded-For": "198.51.100.77"},
     )
     assert res_api.status_code == 200
     assert res_api.headers.get("x-content-type-options") == "nosniff"
