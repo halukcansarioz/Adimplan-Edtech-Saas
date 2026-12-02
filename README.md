@@ -76,7 +76,7 @@ Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coach
 
 - **Frontend:** Vanilla HTML5, CSS3, JavaScript (27 Modules, Chart.js, SVG Progress Rings, PWA `sw.js`, Dark/Light Theme Sync)
 - **Backend:** Python 3.11, FastAPI, Uvicorn (Rate Limiting & SHA-256 Response Caching)
-- **Database & Auth:** Supabase (PostgreSQL with Row-Level Security — 25 SQL migration files)
+- **Database & Auth:** Supabase (PostgreSQL with Row-Level Security — 27 SQL migration files)
 - **Testing & CI:** `pytest`, Playwright E2E (Desktop + 390px Mobile), GitHub Actions (`test` & `frontend-e2e`)
 - **Deployment:** Vercel (Frontend) & Render (Backend)
 
@@ -101,7 +101,7 @@ cp .env.example .env
 
 ### 3. Database Migration Inventory
 
-The repository currently contains these 25 SQL migration files:
+The repository currently contains these 27 SQL migration files:
 
 1. `supabase/migrations/001_initial_schema_rls.sql`
 2. `supabase/migrations/002_full_27_modules_rls.sql`

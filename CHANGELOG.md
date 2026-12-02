@@ -1,6 +1,16 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [Düzeltme: sınav yorumu etiketi]
+- `/api/v1/ai/exam-commentary` yanıtı, AI anahtarı tanımlı olsa bile artık `mode: deterministic` döner; yorum her zaman sabit şablondan üretilir. Test eklendi.
+
+## [Düzeltme: yapay zekâ ifadeleri]
+- Ürün gerçek bir yapay zekâ servisi kullanmıyor; fiyat sayfası, ana sayfa sık sorulan sorular, öğrenci/koç panelleri ve program ekranındaki "AI / yapay zekâ" ifadeleri, işleyişi doğru anlatan karşılıklarıyla değiştirildi (kural tabanlı, otomatik taslak). Bu ifadelerin geri gelmemesi için test eklendi. PWA `adimplan-pwa-v97`.
+
+## [Düzeltme: veli görünümleri]
+- Veli görünümleri, projenin varsayılan izinlerinden bağımsız olarak yalnızca okunabilir.
+- Veli analiz özeti `parent_learning_summary()` ile geliyor; risk puanı ve düzeyi veliye verilmiyor ve gösterilmiyor. PWA `adimplan-pwa-v96`.
+
 ## [Güvenlik ve Yedekleme Kotası]
 - Veli rolünün hassas sütunlara doğrudan erişimi `security_barrier` görünümlerle (`parent_students_view`, `parent_study_tasks_view`, `parent_coaching_sessions_view`) kısıtlandı ve `frontend/parent-portal.js` sorguları bu görünümlere taşındı.
 - Yedekleme sürüm geçmişi anahtar başına 5 sürüm ve kullanıcı başına toplam 25 MB ile sınırlandırıldı. PWA `adimplan-pwa-v94`.

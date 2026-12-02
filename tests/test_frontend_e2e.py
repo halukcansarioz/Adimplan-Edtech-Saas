@@ -2477,3 +2477,74 @@ def test_program_page_layout_and_sample_extras(frontend_url, state, demo, vp_nam
             assert width >= (viewport["width"] if vp_name == "mobile" else 900), width
             _assert_no_overflow(page)
             assert errors == []
+
+
+# Veli portalı için sahte Supabase istemcisi: ana tablolar veliye boş döner.
+FAKE_PARENT_SUPABASE = """
+(() => {
+  const data = {
+    parent_student_links: [{ student_id: 's1', relationship: 'Veli' }],
+    parent_students_view: [{ id: 's1', user_id: 'u1', full_name: 'Deneme Ogrenci', goal: null }],
+    parent_study_tasks_view: [{ student_id: 's1', title: 'Paragraf', status: 'pending', due_date: null }],
+    parent_coaching_sessions_view: [], notifications: [],
+  };
+  const query = (table) => {
+    const q = { then: (ok, no) => Promise.resolve({ data: data[table] || [], error: null }).then(ok, no) };
+    for (const m of ['select', 'eq', 'in', 'order', 'limit', 'gte']) q[m] = () => q;
+    return q;
+  };
+  const client = {
+    from: query,
+    rpc: async (name) => ({ error: null, data: name === 'parent_learning_summary' ? [{
+      student_id: 's1', task_completion_percent: 40, latest_net: 55.5,
+      questions_last_7_days: 12, average_mastery: null }] : [] }),
+    auth: {
+      getSession: async () => ({ data: { session: { access_token: 't', user: { id: 'p1', email: 'veli@t.com' } } } }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+      signOut: async () => ({ error: null }),
+    },
+  };
+  window.supabase = { createClient: () => client };
+})();
+"""
+
+
+@pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
+def test_parent_portal_shows_summary_without_risk(frontend_url, vp_name, viewport):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = _site_context(browser, {"content": None}, viewport)
+            context.route("**/@supabase/supabase-js@2*", lambda route: route.fulfill(
+                status=200, content_type="application/javascript", body=FAKE_PARENT_SUPABASE))
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(f"{frontend_url}/parent-portal.html", wait_until="load")
+            page.get_by_text("Deneme Ogrenci").first.wait_for()
+            text = page.locator("#students").inner_text()
+            for expected in ("%40", "55,5 net", "Paragraf"):
+                assert expected in text, expected
+            for hidden in ("Gelişim göstergesi", "Yakın takip", "Dengeli"):
+                assert hidden not in text, hidden
+            _assert_no_overflow(page)
+            assert errors == []
+
+
+def test_site_does_not_claim_ai_features():
+    """Sitede yapay zekâ yok; ürün metinlerinde bu iddia geçmemeli.
+
+    Yapay zekâ kullanılmadığını söyleyen dosyalar (v3 özellikleri, canlı koç araçları)
+    ve çeviri sözlüğü hariç tutulur.
+    """
+    import re
+    root = Path(__file__).resolve().parents[1] / "frontend"
+    skip = {"adimplan-v3-features.js", "coach-live-hooks.js", "adimplan-i18n.js", "sw.js"}
+    pattern = re.compile(r"\bAI\b|(?i:yapay zek)")
+    found = []
+    for path in sorted(list(root.glob("*.html")) + list(root.glob("*.js"))):
+        if path.name in skip:
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if pattern.search(line) and "kullanılmaz" not in line:
+                found.append(f"{path.name}:{number}")
+    assert found == []
