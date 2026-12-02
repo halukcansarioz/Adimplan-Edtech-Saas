@@ -457,6 +457,7 @@ def test_super_admin_desktop_and_mobile(frontend_url):
                 assert errors == [], f"JS errors after tab switch ({vp_name}): {errors}"
                 context.close()
 
+
 def _open(browser, url, init_script=""):
     """New page with onboarding skipped, external requests blocked and errors collected."""
     context = browser.new_context(viewport={"width": 1280, "height": 900})
