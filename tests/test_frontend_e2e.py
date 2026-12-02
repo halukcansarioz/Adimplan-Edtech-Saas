@@ -351,6 +351,7 @@ def test_student_invite_hash_mode(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1280, "height": 800})
+        page.add_init_script("localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');")
         page.goto(f"{frontend_url}/app.html#davet=zeynep", wait_until="load")
         assert "active" in (page.locator("#roleOgr").get_attribute("class") or "")
         assert not page.locator("#onboardingModal").is_visible()
@@ -530,7 +531,7 @@ def test_user_text_is_not_executed_as_html(frontend_url):
 def test_curriculum_and_weekly_drag_and_drop(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page, errors = _open(browser, f"{frontend_url}/app.html")
+        page, errors = _open(browser, f"{frontend_url}/app.html", "localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');")
         page.evaluate("switchTab(1)")
         assert "undefined" not in page.locator("#curriculumList").inner_text()
         assert page.locator("#curriculumList select").count() > 0
@@ -1279,7 +1280,7 @@ def test_panels_do_not_claim_messages_or_notifications_that_never_happen(fronten
     with sync_playwright() as p:
         browser = p.chromium.launch()
         context = browser.new_context(service_workers="block")
-        context.add_init_script(SIGNED_IN + "localStorage.setItem('ivme_demo', 'true');")
+        context.add_init_script(SIGNED_IN + "localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');")
         context.add_init_script(
             "if (!localStorage.getItem('demo:adimplan_coach_panel_v1')) localStorage.setItem('demo:adimplan_coach_panel_v1', JSON.stringify("
             "{activePage: 'weekly-reports', weeklyReportTab: 'pending', weeklyReports: ["
@@ -1513,7 +1514,7 @@ def test_demo_session_shows_no_real_tasks(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
         context = browser.new_context(service_workers="block")
-        context.add_init_script(SIGNED_IN + "localStorage.setItem('ivme_demo', 'true');")
+        context.add_init_script(SIGNED_IN + "localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');")
         page = context.new_page()
         page.goto(f"{frontend_url}/student.html", wait_until="load")
         page.locator("#liveTasks", has_text="Demo modunda").wait_for()
@@ -2582,3 +2583,27 @@ def test_super_admin_bug_inbox_uses_api_address_and_token(frontend_url):
     assert errors == []
     gets = [c for c in seen if c[0] == "GET" and c[1].endswith("/api/v1/bug-reports")]
     assert gets and gets[-1][2] == "Bearer good-token"
+
+
+@pytest.mark.parametrize("demo,expect_sample", [(False, False), (True, True)])
+def test_app_sample_student_only_for_demo(frontend_url, demo, expect_sample):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = browser.new_context(viewport={"width": 1280, "height": 900})
+            context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda route: route.abort())
+            context.add_init_script(
+                "if (!sessionStorage.getItem('_init')) { sessionStorage.setItem('_init', '1');"
+                "localStorage.setItem('ivme_onboarding_done', '1');" + SIGNED_IN
+                + f"localStorage.setItem('ivme_demo', '{'true' if demo else 'false'}');" + "}"
+            )
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda err: errors.append(str(err)))
+            page.goto(f"{frontend_url}/app.html", wait_until="load")
+            page.wait_for_timeout(800)
+            text = page.locator("body").inner_text()
+            assert ("Zeynep" in text) == expect_sample
+            assert ("İlk Öğrenci" in text) == (not expect_sample)
+            assert errors == []
+            _assert_no_overflow(page)
+            context.close()

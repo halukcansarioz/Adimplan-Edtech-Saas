@@ -342,10 +342,13 @@ const safeStrId=(v,fb)=>/^[\w-]+$/.test(String(v==null?'':v))?String(v):fb;
 const safeAnyId=(v,fb)=>(typeof v==='number'&&isFinite(v))?v:safeStrId(v,fb);
 const safeNumId=(v,fb)=>(v!==''&&v!=null&&isFinite(Number(v)))?Number(v):fb;
 /* localStorage, yedek dosyası ve bulut verisi güvenilmez kabul edilir: eksik alanları tamamlar, eski hatalı kayıtları onarır. */
+function isDemoAccount(){try{return localStorage.getItem('ivme_demo')==='true';}catch(e){return false;}}
+/* Gerçek hesaplar örnek öğrenciyle değil, boş bir kayıtla başlar. */
+function blankStudent(){return {id:'ilk_ogrenci',name:'İlk Öğrenci',goal:'',risk:'Normal',pomoMins:0,streak:0,mood:'İyi',tasks:[],exams:[],topics:[],cards:[],messages:[]};}
 function normalizeState(raw){
   const st=(raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:{};
   st.students=objList(st.students);
-  if(!st.students.length) st.students=JSON.parse(JSON.stringify(defaultData.students));
+  if(!st.students.length) st.students=isDemoAccount()?JSON.parse(JSON.stringify(defaultData.students)):[blankStudent()];
   const seed=Date.now();
   st.students.forEach((s,i)=>{
     s.id=safeStrId(s.id,'stu_fix_'+seed+'_'+i);
@@ -377,6 +380,7 @@ function loadState(){
   let raw=null;
   try{raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');}
   catch(e){try{localStorage.setItem(STORAGE_KEY+'_corrupt',localStorage.getItem(STORAGE_KEY));}catch(_){}}
+  if(!raw&&!isDemoAccount()) raw={students:[blankStudent()],activeId:'ilk_ogrenci',role:'Koç'};
   return normalizeState(raw||JSON.parse(JSON.stringify(defaultData)));
 }
 let state = loadState();
