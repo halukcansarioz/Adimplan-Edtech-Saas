@@ -262,7 +262,7 @@ def test_persist_billing_event_uses_service_role_rpc(monkeypatch):
     }
 
 
-def test_exam_commentary_never_reports_ai_mode(client, monkeypatch):
+def test_exam_commentary_never_reports_ai_mode(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "x")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
     res = client.post(
