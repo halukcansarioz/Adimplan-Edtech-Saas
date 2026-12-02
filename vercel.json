@@ -28,8 +28,9 @@
         {
           "key": "Cross-Origin-Opener-Policy",
           "value": "same-origin"
-        }
-      ]
+        },
+        
+      ]{ "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; frame-ancestors 'none'; base-uri 'self'" }
     },
     {
       "source": "/sw.js",
