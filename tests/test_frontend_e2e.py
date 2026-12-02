@@ -2548,3 +2548,37 @@ def test_site_does_not_claim_ai_features():
             if pattern.search(line) and "kullanılmaz" not in line:
                 found.append(f"{path.name}:{number}")
     assert found == []
+
+
+def test_super_admin_bug_inbox_uses_api_address_and_token(frontend_url):
+    """Hata kutusu, siteye göreli adres yerine API adresine oturum bilgisiyle istek atmalı."""
+    seen = []
+
+    def fake_api(route):
+        request = route.request
+        headers = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
+        if request.method == "OPTIONS":
+            return route.fulfill(status=204, headers=headers)
+        seen.append((request.method, request.url, request.headers.get("authorization")))
+        route.fulfill(status=200, headers=headers, content_type="application/json",
+                      body='{"ok": true, "reports": [{"ticket_id": "AP-BUG-1", "category": "ui", '
+                           '"page_path": "/x", "description": "deneme-kaydi", "status": "open"}]}')
+
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = browser.new_context(viewport={"width": 1280, "height": 900})
+            _mock_supabase(context)
+            context.route("https://adimplan-api.onrender.com/**", fake_api)
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda err: errors.append(str(err)))
+            page.goto(f"{frontend_url}/super-admin.html", wait_until="load")
+            _admin_login(page, "super")
+            page.locator("#app").wait_for(state="visible")
+            page.locator(".nav-btn", has_text="Destek").first.click()
+            page.locator("#bugRefreshBtn").click()
+            page.locator("#bugInboxBody", has_text="deneme-kaydi").wait_for(timeout=8000)
+            context.close()
+    assert errors == []
+    gets = [c for c in seen if c[0] == "GET" and c[1].endswith("/api/v1/bug-reports")]
+    assert gets and gets[-1][2] == "Bearer good-token"
