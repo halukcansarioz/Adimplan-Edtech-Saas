@@ -462,20 +462,20 @@ def test_super_admin_ops_tabs_desktop_and_mobile(frontend_url):
         with p.chromium.launch() as browser:
               for vp_name, viewport in VIEWPORTS:
                 context = browser.new_context(viewport=viewport)
-                    _mock_supabase(context)
-                    page = context.new_page()
-                    errors = []
-                    page.on("pageerror", lambda err: errors.append(str(err)))
-                    page.goto(f"{frontend_url}/super-admin.html", wait_until="load")
-                    _admin_login(page, "super")
-                    page.locator("#app").wait_for(state="visible")
-                  for label, tab_id in [("Sistem Sağlığı", "#tab-health"), ("Duyurular & Bayraklar", "#tab-broadcast"), ("Yedek & Araçlar", "#tab-tools"), ("Analitik & API Testi", "#tab-analytics"), ("Denetim & Güvenlik", "#tab-audit")]:
-                          page.locator(".nav-btn", has_text=label).click()
-                          page.locator(tab_id).wait_for(state="visible")
+                _mock_supabase(context)
+                page = context.new_page()
+                errors = []
+                page.on("pageerror", lambda err: errors.append(str(err)))
+                page.goto(f"{frontend_url}/super-admin.html", wait_until="load")
+                _admin_login(page, "super")
+                page.locator("#app").wait_for(state="visible")
+                for label, tab_id in [("Sistem Sağlığı", "#tab-health"), ("Duyurular & Bayraklar", "#tab-broadcast"), ("Yedek & Araçlar", "#tab-tools"), ("Analitik & API Testi", "#tab-analytics"), ("Denetim & Güvenlik", "#tab-audit")]:
+                     page.locator(".nav-btn", has_text=label).click()
+                     page.locator(tab_id).wait_for(state="visible")
                           assert page.locator(tab_id).is_visible()
                           _assert_no_overflow(page)
-                    assert errors == [], f"JS errors on super-admin ops tabs ({vp_name}): {errors}"
-                    context.close()
+                 assert errors == [], f"JS errors on super-admin ops tabs ({vp_name}): {errors}"
+                context.close()
 
 def _open(browser, url, init_script=""):
     """New page with onboarding skipped, external requests blocked and errors collected."""
