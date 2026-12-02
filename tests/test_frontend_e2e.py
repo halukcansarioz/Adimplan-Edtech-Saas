@@ -2473,6 +2473,12 @@ def test_program_page_layout_and_sample_extras(frontend_url, state, demo, vp_nam
             assert page.locator("#sidebar-user-name").inner_text() == "Test Koc"
             assert page.locator("#sidebar-user-initials").inner_text() == "TK"
             assert "Haluk" not in page.locator("#sidebar").inner_text()
+            # Örnek öğrenciler ve görevler yalnızca demo modunda gelir.
+            options = page.locator("#student-select option").all_inner_texts()
+            assert any("Zeynep Kaya" in o for o in options) is demo, options
+            assert page.locator(".real-note").is_visible() is (not demo)
+            if not demo:
+                assert page.evaluate("state.tasks.length") == 0
             # İçerik alanı dar ekranda yan menünün yanında sıkışmaz.
             width = page.evaluate("document.querySelector('main').offsetWidth")
             assert width >= (viewport["width"] if vp_name == "mobile" else 900), width

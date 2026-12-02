@@ -22,6 +22,7 @@ body.focus-mode #sidebar, body.focus-mode #trial-banner { display: none !importa
 .drag-over { outline: 2px dashed #10b981; background-color: #ecfdf5 !important; }
 /* Gerçek hesapta sabit örnek bilgiler gizlenir (panel-gate.js sınıfı ekler). */
 html.real-account [data-sample] { display: none !important; }
+html:not(.real-account) .real-note { display: none !important; }
 /* Dar ekranda yan menü üst şeride dönüşür; içerik tam genişliği kullanır. */
 @media (max-width: 767px) {
 #program-shell { flex-direction: column; }
@@ -88,7 +89,8 @@ html.real-account [data-sample] { display: none !important; }
 </div>
 </aside>
 <main class="flex-1 flex flex-col min-w-0 p-4 md:p-6 gap-4">
-<p class="demo-data-note" role="note" style="margin:0 0 16px;padding:10px 14px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#78350f;font-size:13px;line-height:1.5"><strong>Örnek veri:</strong> Bu sayfadaki öğrenciler ve programlar örnek verilerle başlar; yaptığınız değişiklikler yalnızca bu tarayıcıda saklanır, veritabanına kaydedilmez.</p>
+<p class="real-note" role="note" style="margin:0 0 16px;padding:10px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#334155;font-size:13px;line-height:1.5"><strong>Bilgi:</strong> Bu sayfa şimdilik boş başlar; eklediğiniz program yalnızca bu tarayıcıda saklanır, veritabanına kaydedilmez.</p>
+<p data-sample class="demo-data-note" role="note" style="margin:0 0 16px;padding:10px 14px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#78350f;font-size:13px;line-height:1.5"><strong>Örnek veri:</strong> Bu sayfadaki öğrenciler ve programlar örnek verilerle başlar; yaptığınız değişiklikler yalnızca bu tarayıcıda saklanır, veritabanına kaydedilmez.</p>
 <div class="no-print bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
 <div class="flex flex-wrap items-center gap-2">
 <button id="btn-focus" onclick="toggleFocusMode()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5" title="Tam Ekran Odak Modu (Esc ile çıkış)">
@@ -307,7 +309,9 @@ const COLORS = [
 {id:'orange', bg:'bg-orange-50 border-orange-200', badge:'bg-orange-100 text-orange-800', dot:'bg-orange-500'},
 {id:'slate', bg:'bg-slate-50 border-slate-200', badge:'bg-slate-200 text-slate-800', dot:'bg-slate-500'}
 ];
-const STUDENTS = [
+/* Gerçek hesapta örnek öğrenci ve görev yoktur; tek boş öğrenciyle başlanır. */
+const IS_REAL_ACCOUNT = document.documentElement.classList.contains('real-account');
+const STUDENTS = IS_REAL_ACCOUNT ? [{id:'s1', name:'Öğrenci 1', exam:'YKS'}] : [
 {id:'s1', name:'Zeynep Kaya', exam:'YKS'},
 {id:'s2', name:'Emir Yılmaz', exam:'YKS'},
 {id:'s3', name:'Elif Demir', exam:'LGS'},
@@ -362,7 +366,7 @@ bulkTemplates: [
 {name:'Haftalık Paragraf', subject:'TYT Türkçe', activity:'Soru Çözümü', topic:'Paragraf Rutini', target:'20 Soru', days:[0,1,2,3,4], weeks:2},
 {name:'Matematik Deneme', subject:'TYT Matematik', activity:'Branş Denemesi', topic:'Genel Deneme', target:'1 Deneme', days:[2,5], weeks:4}
 ],
-tasks: [
+tasks: IS_REAL_ACCOUNT ? [] : [
 {id:'t1', studentId:'s1', date:fmtISO(addDays(m,0)), subject:'TYT Matematik', activity:'Konu Çalışma', topic:'Fonksiyonlar', target:'60 Dk', color:'emerald', status:'YAYINDA', done:true},
 {id:'t2', studentId:'s1', date:fmtISO(addDays(m,0)), subject:'TYT Türkçe', activity:'Soru Çözümü', topic:'Paragraf', target:'30 Soru', color:'blue', status:'YAYINDA', done:false},
 {id:'t3', studentId:'s1', date:fmtISO(addDays(m,1)), subject:'AYT Fizik', activity:'Video İzleme', topic:'İtme ve Momentum', target:'2 Video', color:'violet', status:'TASLAK', done:false},
