@@ -52,13 +52,45 @@ select
 from public.coaching_sessions cs
 where public.is_parent_of_user(cs.tenant_id, cs.student_id);
 
-revoke all on public.parent_students_view from public, anon;
-revoke all on public.parent_study_tasks_view from public, anon;
-revoke all on public.parent_coaching_sessions_view from public, anon;
+-- Bu görünümler sahibinin yetkisiyle çalışır (RLS uygulanmaz) ve tek tablolu oldukları
+-- için yazılabilir. Projenin varsayılan izinleri ne olursa olsun yalnızca okunmalıdır.
+revoke all on public.parent_students_view from public, anon, authenticated;
+revoke all on public.parent_study_tasks_view from public, anon, authenticated;
+revoke all on public.parent_coaching_sessions_view from public, anon, authenticated;
 
 grant select on public.parent_students_view to authenticated;
 grant select on public.parent_study_tasks_view to authenticated;
 grant select on public.parent_coaching_sessions_view to authenticated;
+
+-- Veli artık ana tabloları okuyamadığı için student_learning_analytics ona boş döner.
+-- Özet bu fonksiyonla, risk puanı ve risk düzeyi olmadan verilir.
+create or replace function public.parent_learning_summary()
+returns table (
+  student_id uuid,
+  full_name text,
+  task_total integer,
+  task_completed integer,
+  task_completion_percent numeric,
+  latest_net numeric,
+  latest_exam_date date,
+  net_change numeric,
+  questions_last_7_days integer,
+  average_mastery numeric
+)
+language sql
+security definer
+stable
+set search_path = ''
+as $$
+  select a.student_id, a.full_name, a.task_total, a.task_completed, a.task_completion_percent::numeric,
+    a.latest_net::numeric, a.latest_exam_date::date, a.net_change::numeric,
+    a.questions_last_7_days, a.average_mastery::numeric
+  from public.student_learning_analytics a
+  where public.is_parent_of_student(a.tenant_id, a.student_id);
+$$;
+
+revoke all on function public.parent_learning_summary() from public, anon, authenticated;
+grant execute on function public.parent_learning_summary() to authenticated;
 
 create or replace function public.prune_workspace_snapshot_versions(p_owner_id uuid)
 returns void

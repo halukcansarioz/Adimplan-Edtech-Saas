@@ -62,7 +62,6 @@
         addMetric(metrics, "Son deneme", data.latest_net === null ? "Veri yok" : Number(data.latest_net).toLocaleString("tr-TR") + " net");
         addMetric(metrics, "Son 7 gün soru", String(data.questions_last_7_days));
         addMetric(metrics, "Ortalama konu hakimiyeti", data.average_mastery === null ? "Veri yok" : "%" + data.average_mastery);
-        addMetric(metrics, "Gelişim göstergesi", data.risk_level === "high" ? "Yakın takip" : data.risk_level === "medium" ? "Takipte" : "Dengeli");
         card.appendChild(metrics);
       } else {
         card.appendChild(node("p", "Bu öğrenci için henüz analiz verisi bulunmuyor.", "empty"));
@@ -184,9 +183,7 @@
     var profiles = students.map(function (student) { return student.user_id; }).filter(Boolean);
 
     var analytics = studentIds.length
-      ? unwrap(await sb.from("student_learning_analytics")
-        .select("student_id,full_name,task_total,task_completed,task_completion_percent,latest_net,latest_exam_date,net_change,questions_last_7_days,average_mastery,risk_score,risk_level")
-        .in("student_id", studentIds))
+      ? unwrap(await sb.rpc("parent_learning_summary"))
       : [];
     var tasks = studentIds.length
       ? unwrap(await sb.from("parent_study_tasks_view")
