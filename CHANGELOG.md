@@ -1,6 +1,24 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [İyileştirme: app.html betikleri ayrıldı]
+- `app.html` içindeki 6 büyük betik (toplam ~127 KB) olduğu gibi ayrı dosyalara taşındı: app-core, app-curriculum, app-charts, app-home, app-session, app-reports (.js). Sıra ve davranış aynı; dosya 223 KB'tan 95 KB'a indi. Çevrimdışı önbelleğe eklendi. PWA `adimplan-pwa-v104`.
+
+## [İyileştirme: API adresi tek yerden]
+- API adresi yalnızca `config.js`'te tutuluyor (`adimplanApiBase()`); koç mesajlaşma, veli raporu, uygulama, yönetici ve süper yönetici sayfaları buradan okuyor. Tarayıcıdaki `ivme_api_url` kaydı artık yalnızca localhost'ta geçerli; böylece giriş bilgisi taşıyan istekler başka bir adrese yönlendirilemez. Test eklendi. PWA `adimplan-pwa-v103`.
+
+## [Yeni: fiyatlar süper yöneticiden]
+- Ana sayfa ve fiyatlandırma sayfasındaki Mini/Başlangıç/Orta/Profesyonel fiyatları süper yönetici "Site İçeriği" ekranından değiştirilebiliyor (yalnızca gösterim; ödeme alınmaz). Yazılar düz metin olarak gösterilir. Veritabanı değişikliği gerekmedi. Test eklendi. PWA `adimplan-pwa-v102`.
+
+## [Düzeltme: program sayfasında örnek veri]
+- Program sayfası gerçek hesaplarda örnek öğrenci ve örnek görevlerle değil, boş başlıyor; örnek veri yalnızca demo hesapta. Test eklendi. PWA `adimplan-pwa-v101`.
+
+## [Düzeltme: gerçek hesapta örnek öğrenci]
+- Uygulama sayfası (app.html) gerçek hesaplarda örnek öğrenci (Zeynep Kaya) yerine boş bir "İlk Öğrenci" kaydıyla başlıyor; örnek veri yalnızca demo hesapta. Test eklendi. PWA `adimplan-pwa-v100`.
+
+## [Düzeltme: süper yönetici hata kutusu]
+- Hata bildirimleri kutusu artık siteye göreli adres yerine yapılandırılmış API adresine, oturum bilgisiyle istek atıyor; yetki yoksa açık mesaj gösteriyor. Test eklendi. PWA `adimplan-pwa-v99`.
+
 ## [Düzeltme: sınav yorumu etiketi]
 - `/api/v1/ai/exam-commentary` yanıtı, AI anahtarı tanımlı olsa bile artık `mode: deterministic` döner; yorum her zaman sabit şablondan üretilir. Test eklendi.
 

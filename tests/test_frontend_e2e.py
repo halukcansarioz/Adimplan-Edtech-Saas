@@ -351,6 +351,7 @@ def test_student_invite_hash_mode(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1280, "height": 800})
+        page.add_init_script("localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');")
         page.goto(f"{frontend_url}/app.html#davet=zeynep", wait_until="load")
         assert "active" in (page.locator("#roleOgr").get_attribute("class") or "")
         assert not page.locator("#onboardingModal").is_visible()
@@ -531,7 +532,7 @@ def test_user_text_is_not_executed_as_html(frontend_url):
 def test_curriculum_and_weekly_drag_and_drop(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page, errors = _open(browser, f"{frontend_url}/app.html")
+        page, errors = _open(browser, f"{frontend_url}/app.html", "localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');")
         page.evaluate("switchTab(1)")
         assert "undefined" not in page.locator("#curriculumList").inner_text()
         assert page.locator("#curriculumList select").count() > 0
@@ -1280,7 +1281,7 @@ def test_panels_do_not_claim_messages_or_notifications_that_never_happen(fronten
     with sync_playwright() as p:
         browser = p.chromium.launch()
         context = browser.new_context(service_workers="block")
-        context.add_init_script(SIGNED_IN + "localStorage.setItem('ivme_demo', 'true');")
+        context.add_init_script(SIGNED_IN + "localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');")
         context.add_init_script(
             "if (!localStorage.getItem('demo:adimplan_coach_panel_v1')) localStorage.setItem('demo:adimplan_coach_panel_v1', JSON.stringify("
             "{activePage: 'weekly-reports', weeklyReportTab: 'pending', weeklyReports: ["
@@ -1514,7 +1515,7 @@ def test_demo_session_shows_no_real_tasks(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
         context = browser.new_context(service_workers="block")
-        context.add_init_script(SIGNED_IN + "localStorage.setItem('ivme_demo', 'true');")
+        context.add_init_script(SIGNED_IN + "localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');")
         page = context.new_page()
         page.goto(f"{frontend_url}/student.html", wait_until="load")
         page.locator("#liveTasks", has_text="Demo modunda").wait_for()
@@ -2473,6 +2474,12 @@ def test_program_page_layout_and_sample_extras(frontend_url, state, demo, vp_nam
             assert page.locator("#sidebar-user-name").inner_text() == "Test Koc"
             assert page.locator("#sidebar-user-initials").inner_text() == "TK"
             assert "Haluk" not in page.locator("#sidebar").inner_text()
+            # Örnek öğrenciler ve görevler yalnızca demo modunda gelir.
+            options = page.locator("#student-select option").all_inner_texts()
+            assert any("Zeynep Kaya" in o for o in options) is demo, options
+            assert page.locator(".real-note").is_visible() is (not demo)
+            if not demo:
+                assert page.evaluate("state.tasks.length") == 0
             # İçerik alanı dar ekranda yan menünün yanında sıkışmaz.
             width = page.evaluate("document.querySelector('main').offsetWidth")
             assert width >= (viewport["width"] if vp_name == "mobile" else 900), width
@@ -2549,3 +2556,121 @@ def test_site_does_not_claim_ai_features():
             if pattern.search(line) and "kullanılmaz" not in line:
                 found.append(f"{path.name}:{number}")
     assert found == []
+
+
+def test_super_admin_bug_inbox_uses_api_address_and_token(frontend_url):
+    """Hata kutusu, siteye göreli adres yerine API adresine oturum bilgisiyle istek atmalı."""
+    seen = []
+
+    def fake_api(route):
+        request = route.request
+        headers = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
+        if request.method == "OPTIONS":
+            return route.fulfill(status=204, headers=headers)
+        seen.append((request.method, request.url, request.headers.get("authorization")))
+        route.fulfill(status=200, headers=headers, content_type="application/json",
+                      body='{"ok": true, "reports": [{"ticket_id": "AP-BUG-1", "category": "ui", '
+                           '"page_path": "/x", "description": "deneme-kaydi", "status": "open"}]}')
+
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = browser.new_context(viewport={"width": 1280, "height": 900})
+            _mock_supabase(context)
+            context.route("https://adimplan-api.onrender.com/**", fake_api)
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda err: errors.append(str(err)))
+            page.goto(f"{frontend_url}/super-admin.html", wait_until="load")
+            _admin_login(page, "super")
+            page.locator("#app").wait_for(state="visible")
+            page.locator(".nav-btn", has_text="Destek").first.click()
+            page.locator("#bugRefreshBtn").click()
+            page.locator("#bugInboxBody", has_text="deneme-kaydi").wait_for(timeout=8000)
+            context.close()
+    assert errors == []
+    gets = [c for c in seen if c[0] == "GET" and c[1].endswith("/api/v1/bug-reports")]
+    assert gets and gets[-1][2] == "Bearer good-token"
+
+
+@pytest.mark.parametrize("demo,expect_sample", [(False, False), (True, True)])
+def test_app_sample_student_only_for_demo(frontend_url, demo, expect_sample):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = browser.new_context(viewport={"width": 1280, "height": 900})
+            context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda route: route.abort())
+            context.add_init_script(
+                "if (!sessionStorage.getItem('_init')) { sessionStorage.setItem('_init', '1');"
+                "localStorage.setItem('ivme_onboarding_done', '1');" + SIGNED_IN
+                + f"localStorage.setItem('ivme_demo', '{'true' if demo else 'false'}');" + "}"
+            )
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda err: errors.append(str(err)))
+            page.goto(f"{frontend_url}/app.html", wait_until="load")
+            page.wait_for_timeout(800)
+            text = page.locator("body").inner_text()
+            assert ("Zeynep" in text) == expect_sample
+            assert ("İlk Öğrenci" in text) == (not expect_sample)
+            assert errors == []
+            _assert_no_overflow(page)
+            context.close()
+
+
+def test_prices_follow_site_content_on_landing_and_pricing_page(frontend_url):
+    custom = {"texts": {"priceMini": "799₺", "priceOrta": "<b>1.999₺</b>"}}
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = _site_context(browser, {"content": custom})
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            _open_landing(page, frontend_url)
+            prices = page.locator("#fiyatlar .price-val").all_inner_texts()
+            assert prices[0].startswith("799₺") and prices[1].startswith("1.200₺")
+            assert prices[2].startswith("<b>1.999₺</b>")  # düz yazı; HTML çalışmaz
+            assert page.locator("#fiyatlar .price-val b").count() == 0
+            page.goto(f"{frontend_url}/pricing.html", wait_until="load")
+            page.wait_for_function("Boolean(window.AdimplanSite)")
+            page.evaluate("AdimplanSite.ready")
+            grid = page.locator("#pricing-grid")
+            grid.get_by_text("799₺", exact=True).wait_for()
+            assert grid.get_by_text("1.200 ₺", exact=True).count() == 1
+            assert grid.get_by_text("3.000 ₺", exact=True).count() == 1
+            assert errors == []
+            context.close()
+
+    # Kayıt yoksa varsayılan fiyatlar görünür.
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = _site_context(browser, {"content": None})
+            page = context.new_page()
+            page.goto(f"{frontend_url}/pricing.html", wait_until="load")
+            page.locator("#pricing-grid").get_by_text("700 ₺", exact=True).wait_for()
+            context.close()
+
+
+def test_api_address_comes_from_one_config_and_ignores_stored_override_online():
+    """API adresi yalnızca config.js'te yazılı olmalı; localStorage ile değiştirilemez (localhost hariç)."""
+    root = Path(__file__).resolve().parents[1] / "frontend"
+    for path in sorted(list(root.glob("*.html")) + list(root.glob("*.js"))):
+        if path.name in {"config.js", "sw.js"}:
+            continue
+        text = path.read_text(encoding="utf-8")
+        assert "onrender.com" not in text and "adimplan-api." not in text, path.name
+        assert "ivme_api_url" not in text, path.name
+
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = browser.new_page()
+            seen = {}
+
+            def route(r):
+                seen["host"] = r.request.url
+                r.fulfill(status=200, content_type="text/html", body="<html></html>")
+
+            # Çevrimiçi (localhost dışı) bir sayfada saklanan adres yok sayılır.
+            page.route("https://adimplan.example/**", route)
+            page.goto("https://adimplan.example/x.html", wait_until="load")
+            page.add_script_tag(path=str(root / "config.js"))
+            page.evaluate("localStorage.setItem('ivme_api_url', 'https://evil.example')")
+            assert page.evaluate("adimplanApiBase()") == "https://adimplan-api.onrender.com"

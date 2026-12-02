@@ -212,6 +212,7 @@
     </main>
   </div>
 
+  <script src="./config.js"></script>
   <script>
     (function () {
       const DEFAULTS = {
@@ -598,13 +599,7 @@ if (state.student !== null && state.student !== '') {
 
   if (sendParentEmailBtn) {
     sendParentEmailBtn.addEventListener('click', async function () {
-      let apiBase = '';
-      try {
-        apiBase = (localStorage.getItem('ivme_api_url') || '').trim().replace(/\/+$/, '');
-      } catch (e) {}
-      if (!apiBase) {
-        apiBase = ((window.ADIMPLAN_CONFIG && window.ADIMPLAN_CONFIG.apiUrl) || 'https://adimplan-api.onrender.com').trim().replace(/\/+$/, '');
-      }
+      const apiBase = typeof window.adimplanApiBase === 'function' ? window.adimplanApiBase() : '';
 
       const parentEmail = parentEmailInput ? parentEmailInput.value.trim() : '';
       if (!parentEmail || (parentEmailInput && !parentEmailInput.checkValidity())) {
