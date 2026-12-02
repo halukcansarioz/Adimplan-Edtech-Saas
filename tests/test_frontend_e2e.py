@@ -2528,3 +2528,23 @@ def test_parent_portal_shows_summary_without_risk(frontend_url, vp_name, viewpor
                 assert hidden not in text, hidden
             _assert_no_overflow(page)
             assert errors == []
+
+
+def test_site_does_not_claim_ai_features():
+    """Sitede yapay zekâ yok; ürün metinlerinde bu iddia geçmemeli.
+
+    Yapay zekâ kullanılmadığını söyleyen dosyalar (v3 özellikleri, canlı koç araçları)
+    ve çeviri sözlüğü hariç tutulur.
+    """
+    import re
+    root = Path(__file__).resolve().parents[1] / "frontend"
+    skip = {"adimplan-v3-features.js", "coach-live-hooks.js", "adimplan-i18n.js", "sw.js"}
+    pattern = re.compile(r"\bAI\b|(?i:yapay zek)")
+    found = []
+    for path in sorted(list(root.glob("*.html")) + list(root.glob("*.js"))):
+        if path.name in skip:
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if pattern.search(line) and "kullanılmaz" not in line:
+                found.append(f"{path.name}:{number}")
+    assert found == []
