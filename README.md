@@ -101,7 +101,7 @@ cp .env.example .env
 
 ### 3. Database Migration Inventory
 
-The repository currently contains these 25 SQL migration files:
+The repository currently contains these 27 SQL migration files:
 
 1. `supabase/migrations/001_initial_schema_rls.sql`
 2. `supabase/migrations/002_full_27_modules_rls.sql`
@@ -128,7 +128,8 @@ The repository currently contains these 25 SQL migration files:
 23. `supabase/migrations/019_support_contact.sql`
 24. `supabase/migrations/020_site_content.sql`
 25. `supabase/migrations/021_product_foundation.sql`
-26. `supabase/migrations/023_parent_column_isolation_and_backup_quota.sql`
+26. `supabase/migrations/022_restore_function_grants.sql`
+27. `supabase/migrations/023_parent_column_isolation_and_backup_quota.sql`
 
 **Important:** this is a filename inventory, not a guaranteed execution order. Prefixes `010`, `011`, `012`, and `013` are duplicated, so do not infer a unique migration sequence from the numeric prefixes alone. Before applying SQL to an existing project, compare its migration history and current schema; never blindly rerun production migrations. The migration filenames are intentionally left unchanged to avoid breaking databases that may already have applied them.
 

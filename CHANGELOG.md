@@ -1,6 +1,10 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [Düzeltme: veli görünümleri]
+- Veli görünümleri, projenin varsayılan izinlerinden bağımsız olarak yalnızca okunabilir.
+- Veli analiz özeti `parent_learning_summary()` ile geliyor; risk puanı ve düzeyi veliye verilmiyor ve gösterilmiyor. PWA `adimplan-pwa-v95`.
+
 ## [Güvenlik ve Yedekleme Kotası]
 - Veli rolünün hassas sütunlara doğrudan erişimi `security_barrier` görünümlerle (`parent_students_view`, `parent_study_tasks_view`, `parent_coaching_sessions_view`) kısıtlandı ve `frontend/parent-portal.js` sorguları bu görünümlere taşındı.
 - Yedekleme sürüm geçmişi anahtar başına 5 sürüm ve kullanıcı başına toplam 25 MB ile sınırlandırıldı. PWA `adimplan-pwa-v94`.

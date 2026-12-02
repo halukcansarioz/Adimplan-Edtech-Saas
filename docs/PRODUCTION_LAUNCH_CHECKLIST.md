@@ -6,7 +6,7 @@ Bu rehber, AdımPlan EdTech SaaS platformunun canlı ortama alınması için izl
 
 ## 1. Supabase SQL Editor Göçleri ve RLS Doğrulama
 
-Depodaki `supabase/migrations/` dizininde **25 SQL dosyası** vardır. Önekler `001`–`021` aralığındadır; `010`, `011`, `012` ve `013` öneklerinin her biri iki dosyada kullanılmıştır. Bu nedenle aşağıdaki liste yalnızca envanterdir; sayısal öneke bakarak çalıştırma sırası varsaymayın.
+Depodaki `supabase/migrations/` dizininde **27 SQL dosyası** vardır. Önekler `001`–`021` aralığındadır; `010`, `011`, `012` ve `013` öneklerinin her biri iki dosyada kullanılmıştır. Bu nedenle aşağıdaki liste yalnızca envanterdir; sayısal öneke bakarak çalıştırma sırası varsaymayın.
 
 Önce Supabase projenizin uygulanmış migration geçmişini ve mevcut şemasını kontrol edin. Üretim veritabanında migration'ları körlemesine yeniden çalıştırmayın. Dosya adları, daha önce uygulanmış olabilecek veritabanı kayıtlarını bozmamak için değiştirilmemiştir.
 
@@ -35,7 +35,8 @@ Depodaki `supabase/migrations/` dizininde **25 SQL dosyası** vardır. Önekler 
 23. `019_support_contact.sql`
 24. `020_site_content.sql`
 25. `021_product_foundation.sql`
-26. `023_parent_column_isolation_and_backup_quota.sql`
+26. `022_restore_function_grants.sql`
+27. `023_parent_column_isolation_and_backup_quota.sql`
 
 **Not:** `005_role_based_access.sql` sonrasında `006_private_staff_notes.sql` gelir; her migration dosyasındaki bağımlılık açıklamalarını da kontrol edin. Supabase CLI kullanıyorsanız yinelenen migration önekleri CLI sürümleme gereksinimleriyle çakışabilir; veritabanı geçmişi incelenmeden migration dosyalarını yeniden adlandırmayın.
 
