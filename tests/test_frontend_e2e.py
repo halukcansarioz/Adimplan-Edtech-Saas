@@ -472,8 +472,8 @@ def test_super_admin_ops_tabs_desktop_and_mobile(frontend_url):
                 for label, tab_id in [("Sistem Sağlığı", "#tab-health"), ("Duyurular & Bayraklar", "#tab-broadcast"), ("Yedek & Araçlar", "#tab-tools"), ("Analitik & API Testi", "#tab-analytics"), ("Denetim & Güvenlik", "#tab-audit")]:
                      page.locator(".nav-btn", has_text=label).click()
                      page.locator(tab_id).wait_for(state="visible")
-                          assert page.locator(tab_id).is_visible()
-                          _assert_no_overflow(page)
+                    assert page.locator(tab_id).is_visible()
+                    _assert_no_overflow(page)
                  assert errors == [], f"JS errors on super-admin ops tabs ({vp_name}): {errors}"
                 context.close()
 
