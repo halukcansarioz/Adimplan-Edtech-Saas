@@ -1,6 +1,9 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [Düzeltme: program sayfasında örnek veri]
+- Program sayfası gerçek hesaplarda örnek öğrenci ve örnek görevlerle değil, boş başlıyor; örnek veri yalnızca demo hesapta. Test eklendi. PWA `adimplan-pwa-v101`.
+
 ## [Düzeltme: gerçek hesapta örnek öğrenci]
 - Uygulama sayfası (app.html) gerçek hesaplarda örnek öğrenci (Zeynep Kaya) yerine boş bir "İlk Öğrenci" kaydıyla başlıyor; örnek veri yalnızca demo hesapta. Test eklendi. PWA `adimplan-pwa-v100`.
 
