@@ -1,6 +1,9 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [Yeni: fiyatlar süper yöneticiden]
+- Ana sayfa ve fiyatlandırma sayfasındaki Mini/Başlangıç/Orta/Profesyonel fiyatları süper yönetici "Site İçeriği" ekranından değiştirilebiliyor (yalnızca gösterim; ödeme alınmaz). Yazılar düz metin olarak gösterilir. Veritabanı değişikliği gerekmedi. Test eklendi. PWA `adimplan-pwa-v102`.
+
 ## [Düzeltme: program sayfasında örnek veri]
 - Program sayfası gerçek hesaplarda örnek öğrenci ve örnek görevlerle değil, boş başlıyor; örnek veri yalnızca demo hesapta. Test eklendi. PWA `adimplan-pwa-v101`.
 
