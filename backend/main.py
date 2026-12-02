@@ -82,13 +82,32 @@ def _redis_limit_exceeded(limits) -> bool:
             return True
     return False
 
+def _extract_client_ip(request: Request) -> str:
+    forwarded = (request.headers.get("x-forwarded-for") or "").strip()
+    if forwarded:
+        first = forwarded.split(",", 1)[0].strip()
+        if first:
+            return first
+    return request.client.host if request.client else "unknown"
+
+
+@app.middleware("http")
+async def security_headers_middleware(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if request.url.path.startswith("/api/"):
+        response.headers.setdefault("Cache-Control", "no-store")
+    return response
+
 
 @app.middleware("http")
 async def rate_limit_middleware(request: Request, call_next):
     # Health probes and CORS preflights must not consume the quota.
     if request.method == "OPTIONS" or request.url.path == "/health":
         return await call_next(request)
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = _extract_client_ip(request)
     now = time.time()
     window_start = now - RATE_LIMIT_WINDOW_SECONDS
     limits = [(client_ip, RATE_LIMIT_REQUESTS)]
