@@ -260,3 +260,14 @@ def test_persist_billing_event_uses_service_role_rpc(monkeypatch):
         "p_provider": "generic",
         "p_provider_event_id": "evt_test",
     }
+
+
+def test_exam_commentary_never_reports_ai_mode(client, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    res = client.post(
+        "/api/v1/ai/exam-commentary",
+        json={"student_name": "Ayşe", "exam_type": "TYT", "latest_net": 70, "weak_topics": []},
+    )
+    assert res.status_code == 200
+    assert res.json()["mode"] == "deterministic"

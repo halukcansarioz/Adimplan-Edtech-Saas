@@ -1,6 +1,9 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+## [Düzeltme: sınav yorumu etiketi]
+- `/api/v1/ai/exam-commentary` yanıtı, AI anahtarı tanımlı olsa bile artık `mode: deterministic` döner; yorum her zaman sabit şablondan üretilir. Test eklendi.
+
 ## [Düzeltme: yapay zekâ ifadeleri]
 - Ürün gerçek bir yapay zekâ servisi kullanmıyor; fiyat sayfası, ana sayfa sık sorulan sorular, öğrenci/koç panelleri ve program ekranındaki "AI / yapay zekâ" ifadeleri, işleyişi doğru anlatan karşılıklarıyla değiştirildi (kural tabanlı, otomatik taslak). Bu ifadelerin geri gelmemesi için test eklendi. PWA `adimplan-pwa-v97`.
 
