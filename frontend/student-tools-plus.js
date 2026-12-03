@@ -103,7 +103,7 @@
     var eDate = new Date(eParts[0], eParts[1] - 1, eParts[2]);
     var diffDays = Math.round((eDate.getTime() - tDate.getTime()) / 86400000);
     if (diffDays > 0) {
-      return { label: diffDays + ' gün kaldı', tone: 'bg-indigo-50 text-indigo-700' };
+      return { label: diffDays + ' gün kaldı', tone: 'bg-[#ecfdf5] text-[#0d7a5f]' };
     }
     if (diffDays === 0) {
       return { label: 'Sınav günü bugün!', tone: 'bg-emerald-50 text-emerald-700' };
@@ -131,7 +131,7 @@
       var a = document.createElement('a');
       a.href = item.href;
       a.setAttribute('data-real-only', '');
-      a.className = 'text-xs font-semibold text-indigo-700 hover:underline';
+      a.className = 'text-xs font-semibold text-[#0d7a5f] hover:underline';
       a.textContent = item.text;
       if (anchorBefore) {
         topbar.insertBefore(a, anchorBefore);
@@ -173,7 +173,7 @@
       var active = Boolean(streakInfo.historySet[dStr]);
       weekHtml +=
         '<div class="flex flex-col items-center justify-center rounded-lg px-2 py-1 text-[11px] font-semibold border ' +
-        (active ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-500') +
+        (active ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-[#faf9f6] border-slate-200 text-slate-500') +
         '"><span>' + escapeHtml(dayNum) + '</span><span>' + (active ? '✓' : '·') + '</span></div>';
     }
 
@@ -183,7 +183,7 @@
     } else {
       goalsHtml = state.goals.map(function (g) {
         return (
-          '<li class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 min-w-0">' +
+          '<li class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#faf9f6] px-3 py-2 min-w-0">' +
             '<button type="button" data-action="toggle-goal" data-id="' + escapeHtml(g.id) + '" class="flex items-center gap-2 text-left text-xs font-medium min-w-0 flex-1 ' + (g.done ? 'line-through text-slate-400' : 'text-slate-700') + '">' +
               '<span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border ' + (g.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-300') + '">' + (g.done ? '✓' : '') + '</span>' +
               '<span class="truncate">' + escapeHtml(g.text) + '</span>' +
@@ -200,20 +200,20 @@
           '<h2 class="text-base font-bold text-slate-900">Günlük Çalışma &amp; Kişisel Hedefler</h2>' +
           '<p class="text-xs text-slate-500">Soru hedefin, çalışma serin, sınav geri sayımın ve kişisel yapılacakların.</p>' +
         '</div>' +
-        '<span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ' + countdown.tone + '">' + escapeHtml(countdown.label) + '</span>' +
+        '<div class="flex items-center gap-2">' + '<button type="button" id="apStuBreathBtn" class="inline-flex items-center gap-1 rounded-full bg-[#ecfdf5] px-2.5 py-1 text-xs font-semibold text-[#0d7a5f] hover:bg-[#d1fae5] border border-[#0d7a5f]/20">1 dk Nefes</button>' + '<span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ' + countdown.tone + '">' + escapeHtml(countdown.label) + '</span>' + '</div>' +
       '</div>' +
       '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 min-w-0">' +
         '<div class="rounded-xl border border-slate-200 p-3.5 space-y-3 min-w-0">' +
           '<div class="flex items-center justify-between gap-2">' +
             '<span class="text-xs font-bold text-slate-700">Günlük Soru Hedefi</span>' +
-            '<span class="text-xs font-extrabold text-indigo-700">' + state.dailyDone + ' / ' + state.dailyGoal + ' (' + pct + '%)</span>' +
+            '<span class="text-xs font-extrabold text-[#0d7a5f]">' + state.dailyDone + ' / ' + state.dailyGoal + ' (' + pct + '%)</span>' +
           '</div>' +
           '<div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">' +
-            '<div class="h-full rounded-full bg-indigo-600 transition-all" style="width:' + pct + '%"></div>' +
+            '<div class="h-full rounded-full bg-[#0d7a5f] transition-all" style="width:' + pct + '%"></div>' +
           '</div>' +
           '<div class="flex flex-wrap items-center gap-2">' +
-            '<button type="button" data-action="add-q" data-amount="10" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">+10 Soru</button>' +
-            '<button type="button" data-action="add-q" data-amount="25" class="rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">+25 Soru</button>' +
+            '<button type="button" data-action="add-q" data-amount="10" class="rounded-lg bg-[#0d7a5f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#095c47]">+10 Soru</button>' +
+            '<button type="button" data-action="add-q" data-amount="25" class="rounded-lg bg-[#ecfdf5] px-3 py-1.5 text-xs font-semibold text-[#0d7a5f] hover:bg-[#d1fae5]">+25 Soru</button>' +
             '<label class="ml-auto flex items-center gap-1 text-[11px] text-slate-600">' +
               '<span>Hedef:</span>' +
               '<input type="number" min="10" max="1000" step="5" data-field="daily-goal" value="' + state.dailyGoal + '" class="w-16 rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-800" />' +
@@ -241,9 +241,43 @@
         '</form>' +
         '<ul class="space-y-2 min-w-0">' + goalsHtml + '</ul>' +
       '</div>';
+    var breathBtn = document.getElementById('apStuBreathBtn'); if (breathBtn) breathBtn.addEventListener('click', openBreathModal);
   }
 
-  function init() {
+  function openBreathModal() {
+  var existing = document.getElementById('apBreathModal');
+  if (existing) { if (existing._apTimer) clearInterval(existing._apTimer); existing.remove(); }
+  var modal = document.createElement('div');
+  modal.id = 'apBreathModal';
+  modal.className = 'fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-white';
+  modal.style.background = '#0b162c';
+  modal.innerHTML = '<div class="flex flex-col items-center gap-6 max-w-sm w-full text-center"><div id="apBreathCircle" style="width:150px;height:150px;border-radius:9999px;background:radial-gradient(circle,#60a5fa 0%,#2563eb 55%,rgba(11,22,44,0.2) 100%);transition:transform 4s ease-in-out;transform:scale(0.85);"></div><p class="text-base font-semibold tracking-wide text-blue-100">4 sn al · 4 sn tut · 4 sn ver</p><p id="apBreathPhase" class="text-sm text-blue-300">Nefes Al</p><div id="apBreathTimer" class="text-3xl font-extrabold tabular-nums text-white">60 sn</div><button type="button" id="apBreathCloseBtn" class="rounded-xl bg-white/10 hover:bg-white/20 px-5 py-2 text-sm font-semibold text-white border border-white/20">Kapat</button></div>';
+  document.body.appendChild(modal);
+  var circle = document.getElementById('apBreathCircle');
+  var phaseEl = document.getElementById('apBreathPhase');
+  var timerEl = document.getElementById('apBreathTimer');
+  var closeBtn = document.getElementById('apBreathCloseBtn');
+  var remaining = 60;
+  var elapsed = 0;
+  function updatePhase() {
+    var step = Math.floor((elapsed % 12) / 4);
+    if (step === 0) { if (phaseEl) phaseEl.textContent = 'Nefes Al (4 sn)'; if (circle) circle.style.transform = 'scale(1.15)'; }
+    else if (step === 1) { if (phaseEl) phaseEl.textContent = 'Tut (4 sn)'; if (circle) circle.style.transform = 'scale(1.15)'; }
+    else { if (phaseEl) phaseEl.textContent = 'Nefes Ver (4 sn)'; if (circle) circle.style.transform = 'scale(0.85)'; }
+  }
+  setTimeout(updatePhase, 50);
+  function closeModal() { if (modal._apTimer) clearInterval(modal._apTimer); modal.remove(); }
+  modal._apTimer = setInterval(function () {
+    remaining -= 1; elapsed += 1;
+    if (remaining <= 0) { if (timerEl) timerEl.textContent = '0 sn'; if (phaseEl) phaseEl.textContent = 'Tamamlandı'; clearInterval(modal._apTimer); return; }
+    if (timerEl) timerEl.textContent = remaining + ' sn';
+    updatePhase();
+  }, 1000);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function (ev) { if (ev.target === modal) closeModal(); });
+}
+
+function init() {
     injectTopbarLinks();
     var container = ensureCardContainer();
     if (!container) return;
