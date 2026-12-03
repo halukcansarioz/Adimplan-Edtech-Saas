@@ -15,7 +15,7 @@
     .ticker-track:hover { animation-play-state: paused; }
   </style>
   <link rel="stylesheet" href="./tw-pricing.css">
-<link rel="stylesheet" href="adimplan-motion.css"></head>
+<link rel="stylesheet" href="adimplan-motion.css"><link rel="stylesheet" href="adimplan-design-system.css"></head>
 <body class="bg-slate-50 text-slate-900 antialiased">
   <!-- Hareketli Duyuru Şeridi -->
   <div class="bg-indigo-700 text-white text-xs sm:text-sm py-2 overflow-hidden">
@@ -188,7 +188,7 @@
         capacity: '0–25 öğrenci',
         popular: true,
         badge: 'En Popüler',
-        features: ['Toplu görev atama', 'Konu ısı haritası', 'AI program önerisi', 'Hareketli duyuru şeridi', 'Anlık veli bildirim linki']
+        features: ['Toplu görev atama', 'Konu ısı haritası', 'Otomatik program taslağı', 'Hareketli duyuru şeridi', 'Anlık veli bildirim linki']
       },
       {
         name: 'Profesyonel',
@@ -224,7 +224,7 @@
         id: 'kocluk-programi',
         title: 'Koçluk Programı',
         summary: 'Öğrencilerinize saniyeler içinde kişiselleştirilmiş haftalık çalışma planları oluşturun.',
-        points: ['Sürükle-bırak haftalık program', 'AI destekli ders ve süre dağılımı', 'Otomatik tekrar hatırlatıcıları']
+        points: ['Sürükle-bırak haftalık program', 'Kurallara dayalı ders ve süre dağılımı', 'Otomatik tekrar hatırlatıcıları']
       },
       {
         id: 'egitim-kocu-yazilimi',
@@ -253,7 +253,7 @@
     ];
 
     const COMPARISONS = [
-      ['Haftalık Program Yönetimi', 'Oluşturma, şablon kopyalama ve AI önerisi', 'Görüntüleme ve tamamlandı işaretleme'],
+      ['Haftalık Program Yönetimi', 'Oluşturma, şablon kopyalama ve otomatik taslak', 'Görüntüleme ve tamamlandı işaretleme'],
       ['Görev ve Ödev Atama', 'Tekli ve toplu görev atama', 'Günlük görev listesi ve teslim bildirimi'],
       ['Konu Isı Haritası', 'Tüm sınıf/öğrenci karşılaştırmalı analiz', 'Kişisel güçlü ve zayıf konu görünümü'],
       ['Deneme Sınavı Analizi', 'Detaylı net, puan ve optik .dat/Excel yükleme', 'Kişisel net grafiği ve hedef takibi'],
@@ -304,7 +304,7 @@
       },
       {
         q: 'Orta ve Profesyonel paketler arasındaki temel farklar nelerdir?',
-        a: 'Orta paket 0–25 öğrenci kapasitesiyle toplu görev atama, konu ısı haritası, AI program önerisi ve hareketli duyuru şeridi sunar. Profesyonel paket 0–60 öğrenci kapasitesine ek olarak gelişmiş raporlar, telefon desteği ve öncelikli dışa aktarım özelliklerini içerir.'
+        a: 'Orta paket 0–25 öğrenci kapasitesiyle toplu görev atama, konu ısı haritası, otomatik program taslağı ve hareketli duyuru şeridi sunar. Profesyonel paket 0–60 öğrenci kapasitesine ek olarak gelişmiş raporlar, telefon desteği ve öncelikli dışa aktarım özelliklerini içerir.'
       },
       {
         q: 'Kurumsal pakette optik okuyucu ve marka özelleştirmesi var mı?',
@@ -364,6 +364,14 @@
       }
     ];
 
+    // Gösterilen fiyatlar süper yöneticiden değiştirilebilir (yalnızca görüntü; ödeme alınmaz).
+    const PRICE_KEYS = { 'Mini': 'priceMini', 'Başlangıç': 'priceBaslangic', 'Orta': 'priceOrta', 'Profesyonel': 'pricePro' };
+    function displayPrice(plan) {
+      const texts = (window.AdimplanSite && window.AdimplanSite.texts) || {};
+      const custom = PRICE_KEYS[plan.name] && texts[PRICE_KEYS[plan.name]];
+      return typeof custom === 'string' && custom.trim() ? custom.trim() : plan.price;
+    }
+
     function renderPricing() {
       const grid = document.getElementById('pricing-grid');
       grid.innerHTML = PLANS.map(function (plan) {
@@ -385,7 +393,7 @@
                 '<p class="text-xs font-semibold text-indigo-600 mt-0.5">' + escapeHtml(plan.capacity) + '</p>' +
               '</div>' +
               '<div>' +
-                '<div class="text-2xl sm:text-3xl font-extrabold text-slate-900">' + escapeHtml(plan.price) + '</div>' +
+                '<div class="text-2xl sm:text-3xl font-extrabold text-slate-900">' + escapeHtml(displayPrice(plan)) + '</div>' +
                 '<div class="text-xs text-slate-500">' + escapeHtml(plan.period) + '</div>' +
               '</div>' +
               '<ul class="space-y-2 pt-2 border-t border-slate-100">' + featuresHtml + '</ul>' +
@@ -506,6 +514,7 @@
       modal.classList.remove('flex');
     }
 
+    window.addEventListener('adimplan-site-content', renderPricing);
     document.addEventListener('DOMContentLoaded', function () {
       renderPricing();
       renderExams();

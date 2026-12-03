@@ -51,7 +51,7 @@
     toggleBar.id = 'ap-v3-billing-toggle';
     var btnMonthly = el('button', btnStyle(true), 'Ayl\u0131k');
     btnMonthly.type = 'button';
-    var btnAnnual = el('button', btnStyle(false), 'Y\u0131ll\u0131k (%20 \u0130ndirim)');
+    var btnAnnual = el('button', btnStyle(false), 'Y\u0131ll\u0131k');
     btnAnnual.type = 'button';
     toggleBar.appendChild(btnMonthly);
     toggleBar.appendChild(btnAnnual);
@@ -105,7 +105,7 @@
 
     function computeAmount(plan) {
       if (state.cycle === 'annual') {
-        return Math.round(plan.monthly * 12 * 0.8);
+        return plan.monthly * 12;
       }
       return plan.monthly;
     }
@@ -113,7 +113,7 @@
     function refreshSummary() {
       var p = getSelectedPlan();
       var total = computeAmount(p);
-      var suffix = state.cycle === 'annual' ? ' / Y\u0131l (%20 \u0130ndirimli)' : ' / Ay';
+      var suffix = state.cycle === 'annual' ? ' / Y\u0131l' : ' / Ay';
       amountText.textContent = formatTL(total) + suffix;
       var message = 'Merhaba, AdımPlan ' + p.name + ' paketi için talepte bulunmak istiyorum. Ödeme dönemi: ' +
         (state.cycle === 'annual' ? 'yıllık' : 'aylık') + '. Sitede görünen tutar: ' + formatTL(total) + '.';

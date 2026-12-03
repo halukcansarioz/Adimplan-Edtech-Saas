@@ -25,6 +25,8 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant execute on functions to anon, authenticated;`);
 for (const file of fs.readdirSync(dir).sort()) {
   if (file.startsWith('009')) continue;
+  // Canlıdaki subscriptions tablosunda provider_ref yok; 021 kendisi eklemeli.
+  if (file.startsWith('021')) await db.exec('alter table public.subscriptions drop column if exists provider_ref');
   await db.exec(fs.readFileSync(new URL(file, dir), 'utf8'));
 }
 await db.exec('grant all on all tables in schema public to authenticated');
@@ -559,6 +561,83 @@ check('içerik: tek satır kalır, değiştiren kaydedilir',
     && storedContent.rows[0].content.texts.heroTitle === 'Yeni başlık <b>', storedContent.rows.length);
 result = await asAdmin(setContent, ['{}']);
 check('içerik: boş içerik varsayılana döndürür', JSON.stringify(result.rows?.[0]?.content) === '{}', result);
+
+// Fonksiyon izinleri: 013 yeniden çalıştırılsa da kapalı fonksiyonlar açılmaz.
+const canRun = async (fn) => (await one("select has_function_privilege('authenticated', $1, 'execute') as ok", [fn])).ok;
+const closed = ['public.can_invite(uuid,uuid,text)', 'public.write_audit_log()',
+  'public.apply_billing_event(text,text,uuid,text,text,text,integer,text,text,timestamptz,timestamptz)'];
+await db.exec(fs.readFileSync(new URL('013_revoke_anon_function_exec.sql', dir), 'utf8'));
+for (const fn of closed) check('izin: giriş yapmış kullanıcı çalıştıramaz', !(await canRun(fn)), fn);
+check('izin: davet oluşturma açık kalır', await canRun('public.create_invitation(uuid,text,text,uuid)'));
+
+// 021: veli bildirimi, ödeme kaydı ve kurum silme.
+const parent = user('c1');
+await db.query('insert into auth.users(id, email, email_confirmed_at) values ($1, $2, now())', [parent, 'veli@t.com']);
+const C = (await insert('tenants', { name: 'C', slug: 'c' })).id;
+const child = (await insert('students', { tenant_id: C, full_name: 'cocuk' })).id;
+await insert('parent_student_links', { tenant_id: C, student_id: child, parent_email: 'veli@t.com' });
+await insert('study_tasks', { tenant_id: C, student_id: child, title: 'Veli görevi' });
+const parentNotes = 'select id from public.notifications where tenant_id = $1';
+check('veli: bağlıyken bildirimi görür', (await as(parent, parentNotes, [C])).rows?.length === 1);
+await db.query('delete from public.parent_student_links where tenant_id = $1', [C]);
+check('veli: bağlantı kaldırılınca bildirimi göremez', (await as(parent, parentNotes, [C])).rows?.length === 0);
+result = await as(parent, 'update public.notifications set read_at = now() where tenant_id = $1', [C]);
+check('veli: bağlantı kaldırılınca bildirimi değiştiremez', result.affected === 0, result);
+
+await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ role: 'service_role' })]);
+const bill = () => db.query(`select public.apply_billing_event('test', 'evt-1', $1, 'paid', 'orta', 'active', 15,
+  'ref-1', $2) as state`, [C, 'b'.repeat(64)]).then((r) => r.rows[0].state, (e) => e.message);
+let billed = await bill();
+check('ödeme kaydı: olay uygulanır', billed === 'applied', billed);
+billed = await bill();
+check('ödeme kaydı: aynı olay tekrar uygulanmaz', billed === 'duplicate', billed);
+await db.query("select set_config('request.jwt.claims', '', false)");
+
+await insert('study_tasks', { tenant_id: C, student_id: child, title: 'Silinecek' });
+const removed = await db.query('delete from public.tenants where id = $1', [C]).then(() => 'ok', (e) => e.message);
+check('kurum silme: denetim kaydı silmeyi engellemez', removed === 'ok', removed);
+
+// 023: veli görünümleri. Yeni nesnelere yazma yetkisi varsayılan olarak açık bir
+// projede bile (bu testin ayarı) görünümler yalnızca okunabilmeli.
+await db.exec(fs.readFileSync(new URL('023_parent_column_isolation_and_backup_quota.sql', dir), 'utf8'));
+const mother = user('c2');
+const outsider = user('c3');
+for (const [id, email] of [[mother, 'anne@t.com'], [outsider, 'disaridan@t.com']]) {
+  await db.query('insert into auth.users(id, email, email_confirmed_at) values ($1, $2, now())', [id, email]);
+}
+const V = (await insert('tenants', { name: 'V', slug: 'v' })).id;
+const kid = (await insert('students', { tenant_id: V, full_name: 'cocuk-v', risk: 'high' })).id;
+await insert('parent_student_links', { tenant_id: V, student_id: kid, parent_email: 'anne@t.com' });
+await insert('study_tasks', { tenant_id: V, student_id: kid, title: 'v görevi' });
+
+for (const view of ['parent_students_view', 'parent_study_tasks_view', 'parent_coaching_sessions_view']) {
+  for (const right of ['insert', 'update', 'delete', 'truncate']) {
+    const granted = (await one('select has_table_privilege($1, $2, $3) as ok',
+      ['authenticated', 'public.' + view, right])).ok;
+    check('veli görünümü: yazma yetkisi yok', !granted, [view, right]);
+  }
+}
+result = await as(outsider, "insert into public.parent_students_view(tenant_id, full_name) values ($1, 'sahte')", [V]);
+check('veli görünümü: ilgisiz kullanıcı öğrenci ekleyemez', Boolean(result.error), result);
+result = await as(mother, 'delete from public.parent_students_view where id = $1', [kid]);
+check('veli görünümü: veli öğrenciyi silemez', Boolean(result.error), result);
+check('veli görünümü: veli bağlı öğrenciyi okur',
+  (await as(mother, 'select full_name from public.parent_students_view')).rows?.length === 1);
+check('veli görünümü: ilgisiz kullanıcı satır göremez',
+  (await as(outsider, 'select full_name from public.parent_students_view')).rows?.length === 0);
+for (const table of ['students', 'study_tasks']) {
+  result = await as(mother, `select * from public.${table} where tenant_id = $1`, [V]);
+  check('veli: ana tabloyu okuyamaz', result.rows?.length === 0, [table, result]);
+}
+result = await as(mother, 'select * from public.parent_learning_summary()');
+check('veli özeti: bağlı öğrencinin analizi gelir',
+  result.rows?.length === 1 && result.rows[0].student_id === kid && result.rows[0].task_total === 1, result);
+check('veli özeti: risk bilgisi yok',
+  result.rows?.length === 1 && !Object.keys(result.rows[0]).some((k) => k.startsWith('risk')), result);
+check('veli özeti: ilgisiz kullanıcıya boş döner',
+  (await as(outsider, 'select * from public.parent_learning_summary()')).rows?.length === 0);
+check('veli özeti: anonim çalıştıramaz', !(await one(
+  "select has_function_privilege('anon', p.oid, 'execute') as ok from pg_proc p where proname = 'parent_learning_summary'"))?.ok);
 
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);
