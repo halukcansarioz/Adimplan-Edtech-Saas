@@ -2,6 +2,9 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: ana sayfa bölümleri]
+- Ana sayfaya "Kimler İçin" (koç/öğrenci/veli), "Ücretsiz Araçlar" (puan hesaplayıcı, optik okuyucu; hesap gerekmez) ve sayfa sonu çağrı bölümü eklendi. Test eklendi. PWA `adimplan-pwa-v120`.
+
 ## [v3.4.0 — Birleşik Tasarım, Yönetim Panelleri ve Güvenlik]
 - **Tasarım Sistemi:** 18 HTML sayfasında `adimplan-design-system.css` + `adimplan-motion.css` uyumu sağlandı.
 - **Yönetim Panelleri:** Süper Admin için 5 yeni kontrol/analitik/API sekmesi; Kurum Admin için tablo arama/risk filtresi ve toplu aidat tahakkuku eklendi.
