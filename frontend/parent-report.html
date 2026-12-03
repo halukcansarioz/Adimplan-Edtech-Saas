@@ -1,660 +1,1143 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Adımplan · Haftalık Veli Gelişim Raporu</title>
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-    }
-    .report-header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
-    }
-    .hidden { display: none; }
-    .progress-fill {
-      transition: width 0.35s ease;
-    }
-    @media print {
-      .no-print {
-        display: none !important;
-      }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adımplan · Haftalık Veli Gelişim Raporu</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
       body {
-        background-color: #ffffff !important;
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background-color: #f1f5f9;
+        color: #0f172a;
       }
-      .report-card {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
+      .report-header {
+        background: linear-gradient(
+          135deg,
+          #0f172a 0%,
+          #1e1b4b 55%,
+          #312e81 100%
+        );
       }
-    }
-    .email-send-box { margin-top: 1rem; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; background-color: #f8fafc; }
-    .email-send-title { font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: #334155; margin-bottom: 0.5rem; }
-    .email-send-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-    .email-send-input { flex: 1 1 0%; min-width: 220px; border-radius: 0.5rem; border: 1px solid #cbd5e1; background-color: #ffffff; padding: 0.5rem 0.75rem; font-size: 0.875rem; line-height: 1.25rem; color: #1e293b; outline-style: none; }
-    .email-send-input:focus { border-color: #4f46e5; }
-    .email-send-btn { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.5rem 1rem; border-radius: 0.5rem; background-color: #4f46e5; color: #ffffff; font-size: 0.75rem; line-height: 1rem; font-weight: 600; border: none; cursor: pointer; }
-    .email-send-btn:hover { background-color: #4338ca; }
-    .email-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .email-send-status { font-size: 0.75rem; line-height: 1rem; font-weight: 500; color: #475569; }
-    .email-send-status.is-success { color: #047857; }
-    .email-send-status.is-warn { color: #b45309; }
-    .email-send-status.is-error { color: #e11d48; }
-    .email-send-desc { font-size: 0.75rem; line-height: 1rem; color: #64748b; margin: 0 0 0.5rem 0; }
-  </style>
-  <link rel="stylesheet" href="./tw-parent-report.css">
-<link rel="stylesheet" href="adimplan-design-system.css">
-<link rel="stylesheet" href="adimplan-motion.css">
-</head>
-<body class="min-h-screen py-6 px-4 sm:px-6 lg:px-8">
-  <div class="max-w-4xl mx-auto space-y-6">
-    <!-- Koç Araç Çubuğu -->
-    <section class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-bold uppercase tracking-wider text-indigo-700">Koç Araç Çubuğu</h2>
-          <p class="text-xs text-slate-500">Raporu canlı olarak düzenleyin, paylaşım linki veya WhatsApp özeti kopyalayın.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="toggleCustomizeBtn" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-            Raporu Özelleştir
-          </button>
-          <button id="copyLinkBtn" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition">
-            Paylaşılabilir Link Kopyala
-          </button>
-          <button id="copyWhatsappBtn" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition">
-            WhatsApp Özeti Kopyala
-          </button>
-          <button id="printBtn" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">
-            PDF / Yazdır
-          </button>
-        </div>
-      </div>
-
-      <p id="toolbarFeedback" class="hidden text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"></p>
-
-      <!-- Raporu Özelleştir Paneli -->
-      <div id="customizePanel" class="hidden pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div>
-          <label for="inputStudent" class="block text-xs font-semibold text-slate-600 mb-1">Öğrenci Adı</label>
-          <input id="inputStudent" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <label for="inputExam" class="block text-xs font-semibold text-slate-600 mb-1">Sınav Türü</label>
-          <input id="inputExam" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <label for="inputWeek" class="block text-xs font-semibold text-slate-600 mb-1">Hafta Aralığı</label>
-          <input id="inputWeek" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <label for="inputStreak" class="block text-xs font-semibold text-slate-600 mb-1">Çalışma Serisi (Gün)</label>
-          <input id="inputStreak" type="number" min="0" max="365" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <label for="inputDone" class="block text-xs font-semibold text-slate-600 mb-1">Tamamlanan Görev</label>
-          <input id="inputDone" type="number" min="0" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <label for="inputTotal" class="block text-xs font-semibold text-slate-600 mb-1">Toplam Görev</label>
-          <input id="inputTotal" type="number" min="1" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <label for="inputPomodoro" class="block text-xs font-semibold text-slate-600 mb-1">Odak Süresi (dk)</label>
-          <input id="inputPomodoro" type="number" min="0" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <label for="inputNet" class="block text-xs font-semibold text-slate-600 mb-1">Son Deneme Neti</label>
-          <input id="inputNet" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div class="sm:col-span-2 lg:col-span-4">
-          <label for="inputNote" class="block text-xs font-semibold text-slate-600 mb-1">Koç Değerlendirme Notu</label>
-          <textarea id="inputNote" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-        </div>
-      </div>
-    </section>
-
-<!-- Veliye E-posta Gönder -->
-<section class="no-print email-send-box" aria-label="Veliye E-posta Gönder">
-      <h2 class="email-send-title">Veliye E-posta Gönder</h2>
-      <p class="email-send-desc">Haftalık raporu doğrudan velinin e-posta adresine gönderin.</p>
-      <div class="email-send-row">
-        <input id="parentEmailInput" type="email" autocomplete="off" placeholder="veli@ornek.com" class="email-send-input" />
-        <button id="sendParentEmailBtn" type="button" class="email-send-btn">Veliye E-posta Gönder</button>
-      </div>
-      <p id="emailSendStatus" class="email-send-status" role="status" aria-live="polite"></p>
-</section>
-
-    <p id="sampleBanner" class="hidden rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-900 text-sm font-bold px-4 py-3">
-      ÖRNEK RAPOR · Buradaki isim ve sayılar gerçek bir öğrenciye ait değildir.
-    </p>
-
-    <!-- Ana Veli Raporu Kartı -->
-    <main class="report-card bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
-      <!-- Üst Koyu Lacivert/İndigo Başlık Bandı -->
-      <header class="report-header text-white px-6 py-7 sm:px-8">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      .hidden {
+        display: none;
+      }
+      .progress-fill {
+        transition: width 0.35s ease;
+      }
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+        body {
+          background-color: #ffffff !important;
+        }
+        .report-card {
+          box-shadow: none !important;
+          border: 1px solid #cbd5e1 !important;
+        }
+      }
+      .email-send-box {
+        margin-top: 1rem;
+        padding: 0.75rem;
+        border-radius: 0.75rem;
+        border: 1px solid #e2e8f0;
+        background-color: #f8fafc;
+      }
+      .email-send-title {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 0.5rem;
+      }
+      .email-send-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .email-send-input {
+        flex: 1 1 0%;
+        min-width: 220px;
+        border-radius: 0.5rem;
+        border: 1px solid #cbd5e1;
+        background-color: #ffffff;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        color: #1e293b;
+        outline-style: none;
+      }
+      .email-send-input:focus {
+        border-color: #4f46e5;
+      }
+      .email-send-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        background-color: #4f46e5;
+        color: #ffffff;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+      }
+      .email-send-btn:hover {
+        background-color: #4338ca;
+      }
+      .email-send-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .email-send-status {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 500;
+        color: #475569;
+      }
+      .email-send-status.is-success {
+        color: #047857;
+      }
+      .email-send-status.is-warn {
+        color: #b45309;
+      }
+      .email-send-status.is-error {
+        color: #e11d48;
+      }
+      .email-send-desc {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        color: #64748b;
+        margin: 0 0 0.5rem 0;
+      }
+    </style>
+    <link rel="stylesheet" href="./tw-parent-report.css" />
+    <link rel="stylesheet" href="adimplan-design-system.css" />
+    <link rel="stylesheet" href="adimplan-motion.css" />
+  </head>
+  <body class="min-h-screen py-6 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto space-y-6">
+      <!-- Koç Araç Çubuğu -->
+      <section
+        class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p class="text-xs font-bold tracking-widest uppercase text-indigo-200">ADIMPLAN · HAFTALIK VELİ RAPORU</p>
-            <h1 id="reportStudent" class="text-2xl sm:text-3xl font-extrabold mt-1 tracking-tight">Ayşe Yılmaz</h1>
-            <div class="flex flex-wrap items-center gap-3 mt-2 text-sm text-indigo-100">
-              <span id="reportExam" class="inline-flex items-center font-medium">YKS · Sayısal</span>
-              <span aria-hidden="true">•</span>
-              <span id="reportWeek" class="inline-flex items-center">18 - 24 Kasım 2026</span>
+            <h2
+              class="text-sm font-bold uppercase tracking-wider text-indigo-700"
+            >
+              Koç Araç Çubuğu
+            </h2>
+            <p class="text-xs text-slate-500">
+              Raporu canlı olarak düzenleyin, paylaşım linki veya WhatsApp özeti
+              kopyalayın.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="toggleCustomizeBtn"
+              type="button"
+              class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+            >
+              Raporu Özelleştir
+            </button>
+            <button
+              id="copyLinkBtn"
+              type="button"
+              class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition"
+            >
+              Paylaşılabilir Link Kopyala
+            </button>
+            <button
+              id="copyWhatsappBtn"
+              type="button"
+              class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition"
+            >
+              WhatsApp Özeti Kopyala
+            </button>
+            <button
+              id="printBtn"
+              type="button"
+              class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition"
+            >
+              PDF / Yazdır
+            </button>
+          </div>
+        </div>
+
+        <p
+          id="toolbarFeedback"
+          class="hidden text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"
+        ></p>
+
+        <!-- Raporu Özelleştir Paneli -->
+        <div
+          id="customizePanel"
+          class="hidden pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+        >
+          <div>
+            <label
+              for="inputStudent"
+              class="block text-xs font-semibold text-slate-600 mb-1"
+              >Öğrenci Adı</label
+            >
+            <input
+              id="inputStudent"
+              type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label
+              for="inputExam"
+              class="block text-xs font-semibold text-slate-600 mb-1"
+              >Sınav Türü</label
+            >
+            <input
+              id="inputExam"
+              type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label
+              for="inputWeek"
+              class="block text-xs font-semibold text-slate-600 mb-1"
+              >Hafta Aralığı</label
+            >
+            <input
+              id="inputWeek"
+              type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label
+              for="inputStreak"
+              class="block text-xs font-semibold text-slate-600 mb-1"
+              >Çalışma Serisi (Gün)</label
+            >
+            <input
+              id="inputStreak"
+              type="number"
+              min="0"
+              max="365"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label
+              for="inputDone"
+              class="block text-xs font-semibold text-slate-600 mb-1"
+              >Tamamlanan Görev</label
+            >
+            <input
+              id="inputDone"
+              type="number"
+              min="0"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label
+              for="inputTotal"
+              class="block text-xs font-semibold text-slate-600 mb-1"
+              >Toplam Görev</label
+            >
+            <input
+              id="inputTotal"
+              type="number"
+              min="1"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label
+              for="inputPomodoro"
+              class="block text-xs font-semibold text-slate-600 mb-1"
+              >Odak Süresi (dk)</label
+            >
+            <input
+              id="inputPomodoro"
+              type="number"
+              min="0"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label
+              for="inputNet"
+              class="block text-xs font-semibold text-slate-600 mb-1"
+              >Son Deneme Neti</label
+            >
+            <input
+              id="inputNet"
+              type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4">
+            <label
+              for="inputNote"
+              class="block text-xs font-semibold text-slate-600 mb-1"
+              >Koç Değerlendirme Notu</label
+            >
+            <textarea
+              id="inputNote"
+              rows="2"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Veliye E-posta Gönder -->
+      <section
+        class="no-print email-send-box"
+        aria-label="Veliye E-posta Gönder"
+      >
+        <h2 class="email-send-title">Veliye E-posta Gönder</h2>
+        <p class="email-send-desc">
+          Haftalık raporu doğrudan velinin e-posta adresine gönderin.
+        </p>
+        <div class="email-send-row">
+          <input
+            id="parentEmailInput"
+            type="email"
+            autocomplete="off"
+            placeholder="veli@ornek.com"
+            class="email-send-input"
+          />
+          <button id="sendParentEmailBtn" type="button" class="email-send-btn">
+            Veliye E-posta Gönder
+          </button>
+        </div>
+        <p
+          id="emailSendStatus"
+          class="email-send-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <p
+        id="sampleBanner"
+        class="hidden rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-900 text-sm font-bold px-4 py-3"
+      >
+        ÖRNEK RAPOR · Buradaki isim ve sayılar gerçek bir öğrenciye ait
+        değildir.
+      </p>
+
+      <!-- Ana Veli Raporu Kartı -->
+      <main
+        class="report-card bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden"
+      >
+        <!-- Üst Koyu Lacivert/İndigo Başlık Bandı -->
+        <header class="report-header text-white px-6 py-7 sm:px-8">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          >
+            <div>
+              <p
+                class="text-xs font-bold tracking-widest uppercase text-indigo-200"
+              >
+                ADIMPLAN · HAFTALIK VELİ RAPORU
+              </p>
+              <h1
+                id="reportStudent"
+                class="text-2xl sm:text-3xl font-extrabold mt-1 tracking-tight"
+              >
+                Ayşe Yılmaz
+              </h1>
+              <div
+                class="flex flex-wrap items-center gap-3 mt-2 text-sm text-indigo-100"
+              >
+                <span
+                  id="reportExam"
+                  class="inline-flex items-center font-medium"
+                  >YKS · Sayısal</span
+                >
+                <span aria-hidden="true">•</span>
+                <span id="reportWeek" class="inline-flex items-center"
+                  >18 - 24 Kasım 2026</span
+                >
+              </div>
+            </div>
+            <div class="self-start sm:self-center">
+              <span
+                id="statusBadge"
+                class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold tracking-wide bg-emerald-400/20 text-emerald-200 border border-emerald-300/30"
+              >
+                Güçlü İlerleme
+              </span>
             </div>
           </div>
-          <div class="self-start sm:self-center">
-            <span id="statusBadge" class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold tracking-wide bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
-              Güçlü İlerleme
-            </span>
-          </div>
-        </div>
-      </header>
+        </header>
 
-      <div class="p-6 sm:p-8 space-y-8">
-        <!-- 4 KPI Kartı -->
-        <section aria-label="Temel Performans Göstergeleri" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Görev Tamamlama</p>
-            <p id="kpiCompletion" class="text-xl font-extrabold text-slate-900 mt-1">8/10 · %80</p>
-            <p class="text-xs text-slate-500 mt-1">Haftalık plan hedefleri</p>
-          </div>
-          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Çözülen Soru</p>
-            <p id="kpiQuestions" class="text-xl font-extrabold text-sky-700 mt-1"></p>
-            <p id="kpiBreakdown" class="text-xs text-slate-500 mt-1"></p>
-          </div>
-          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Haftalık Odak Süresi</p>
-            <p id="kpiPomodoro" class="text-xl font-extrabold text-indigo-700 mt-1">360 dk</p>
-            <p class="text-xs text-slate-500 mt-1">Pomodoro odak toplamı</p>
-          </div>
-          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Son Deneme Neti</p>
-            <p id="kpiNet" class="text-xl font-extrabold text-emerald-700 mt-1">78.5 Net</p>
-            <p class="text-xs text-slate-500 mt-1">Güncel ölçme sonucu</p>
-          </div>
-          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Çalışma Serisi (Streak)</p>
-            <p id="kpiStreak" class="text-xl font-extrabold text-amber-600 mt-1">6 Gün</p>
-            <p class="text-xs text-slate-500 mt-1">Kesintisiz aktif gün</p>
-          </div>
-        </section>
-
-        <!-- Ders Bazlı İlerleme & Haftalık Gün Gün Özet -->
-        <div id="sampleCharts" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <section class="rounded-xl border border-slate-200 p-5">
-            <h2 class="text-base font-bold text-slate-900 mb-4">Ders Bazlı İlerleme</h2>
-            <div id="subjectList" class="space-y-4"></div>
+        <div class="p-6 sm:p-8 space-y-8">
+          <!-- 4 KPI Kartı -->
+          <section
+            aria-label="Temel Performans Göstergeleri"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+          >
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <p
+                class="text-xs font-semibold uppercase tracking-wider text-slate-500"
+              >
+                Görev Tamamlama
+              </p>
+              <p
+                id="kpiCompletion"
+                class="text-xl font-extrabold text-slate-900 mt-1"
+              >
+                8/10 · %80
+              </p>
+              <p class="text-xs text-slate-500 mt-1">Haftalık plan hedefleri</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <p
+                class="text-xs font-semibold uppercase tracking-wider text-slate-500"
+              >
+                Çözülen Soru
+              </p>
+              <p
+                id="kpiQuestions"
+                class="text-xl font-extrabold text-sky-700 mt-1"
+              ></p>
+              <p id="kpiBreakdown" class="text-xs text-slate-500 mt-1"></p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <p
+                class="text-xs font-semibold uppercase tracking-wider text-slate-500"
+              >
+                Haftalık Odak Süresi
+              </p>
+              <p
+                id="kpiPomodoro"
+                class="text-xl font-extrabold text-indigo-700 mt-1"
+              >
+                360 dk
+              </p>
+              <p class="text-xs text-slate-500 mt-1">Pomodoro odak toplamı</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <p
+                class="text-xs font-semibold uppercase tracking-wider text-slate-500"
+              >
+                Son Deneme Neti
+              </p>
+              <p
+                id="kpiNet"
+                class="text-xl font-extrabold text-emerald-700 mt-1"
+              >
+                78.5 Net
+              </p>
+              <p class="text-xs text-slate-500 mt-1">Güncel ölçme sonucu</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <p
+                class="text-xs font-semibold uppercase tracking-wider text-slate-500"
+              >
+                Çalışma Serisi (Streak)
+              </p>
+              <p
+                id="kpiStreak"
+                class="text-xl font-extrabold text-amber-600 mt-1"
+              >
+                6 Gün
+              </p>
+              <p class="text-xs text-slate-500 mt-1">Kesintisiz aktif gün</p>
+            </div>
           </section>
 
-          <section class="rounded-xl border border-slate-200 p-5">
-            <h2 class="text-base font-bold text-slate-900 mb-4">Haftalık Gün Gün Tamamlanma Özeti</h2>
-            <div id="dailySummary" class="grid grid-cols-7 gap-2"></div>
-            <p class="text-xs text-slate-500 mt-4">Her sütun ilgili gündeki planlanan görev tamamlama yoğunluğunu gösterir.</p>
+          <!-- Ders Bazlı İlerleme & Haftalık Gün Gün Özet -->
+          <div id="sampleCharts" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <section class="rounded-xl border border-slate-200 p-5">
+              <h2 class="text-base font-bold text-slate-900 mb-4">
+                Ders Bazlı İlerleme
+              </h2>
+              <div id="subjectList" class="space-y-4"></div>
+            </section>
+
+            <section class="rounded-xl border border-slate-200 p-5">
+              <h2 class="text-base font-bold text-slate-900 mb-4">
+                Haftalık Gün Gün Tamamlanma Özeti
+              </h2>
+              <div id="dailySummary" class="grid grid-cols-7 gap-2"></div>
+              <p class="text-xs text-slate-500 mt-4">
+                Her sütun ilgili gündeki planlanan görev tamamlama yoğunluğunu
+                gösterir.
+              </p>
+            </section>
+          </div>
+
+          <!-- Koç Değerlendirme Notu -->
+          <section
+            id="noteSection"
+            class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-5"
+          >
+            <h2
+              class="text-sm font-bold uppercase tracking-wider text-indigo-900 mb-2"
+            >
+              Koç Değerlendirme Notu
+            </h2>
+            <p
+              id="reportNote"
+              class="text-sm leading-relaxed text-slate-700"
+            ></p>
           </section>
+
+          <footer
+            class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-400"
+          >
+            <span
+              >Adımplan EdTech · Kişiselleştirilmiş Sınav Koçluğu
+              Platformu</span
+            >
+            <span id="reportGeneratedDate"></span>
+          </footer>
         </div>
+      </main>
+    </div>
 
-        <!-- Koç Değerlendirme Notu -->
-        <section id="noteSection" class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-5">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-indigo-900 mb-2">Koç Değerlendirme Notu</h2>
-          <p id="reportNote" class="text-sm leading-relaxed text-slate-700"></p>
-        </section>
+    <script src="./config.js"></script>
+    <script>
+      (function () {
+        const DEFAULTS = {
+          student: "Ayşe Yılmaz",
+          exam: "YKS · Sayısal",
+          week: "18 - 24 Kasım 2026",
+          done: 8,
+          total: 10,
+          pomodoro: 360,
+          net: "78.5",
+          streak: 6,
+          note: "Haftalık çalışma disiplini oldukça istikrarlı. Matematik problem ve paragraf rutinleri aksatılmadan sürdürüldü; önümüzdeki hafta fizik deneme analizlerine ağırlık verilecek.",
+        };
 
-        <footer class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-400">
-          <span>Adımplan EdTech · Kişiselleştirilmiş Sınav Koçluğu Platformu</span>
-          <span id="reportGeneratedDate"></span>
-        </footer>
-      </div>
-    </main>
-  </div>
-
-  <script src="./config.js"></script>
-  <script>
-    (function () {
-      const DEFAULTS = {
-        student: 'Ayşe Yılmaz',
-        exam: 'YKS · Sayısal',
-        week: '18 - 24 Kasım 2026',
-        done: 8,
-        total: 10,
-        pomodoro: 360,
-        net: '78.5',
-        streak: 6,
-        note: 'Haftalık çalışma disiplini oldukça istikrarlı. Matematik problem ve paragraf rutinleri aksatılmadan sürdürüldü; önümüzdeki hafta fizik deneme analizlerine ağırlık verilecek.'
-      };
-
-      // Kişisel veri sunucu kayıtlarına düşmesin diye yeni bağlantılar '#' kullanır; eski '?' bağlantıları da okunur.
-      const params = new URLSearchParams(window.location.hash.length > 1
-        ? window.location.hash.slice(1)
-        : window.location.search);
-const expParam = params.get('exp');
-if (expParam !== null && expParam !== '' && Date.now() > Number(expParam)) {
-  const mainEl = document.querySelector('main');
-  if (mainEl) mainEl.style.display = 'none';
-  const expiredBox = document.createElement('div');
-  expiredBox.setAttribute('role', 'alert');
-  expiredBox.style.maxWidth = '640px';
-  expiredBox.style.margin = '48px auto';
-  expiredBox.style.padding = '24px';
-  expiredBox.style.backgroundColor = '#ffffff';
-  expiredBox.style.border = '1px solid #fecaca';
-  expiredBox.style.borderRadius = '16px';
-  expiredBox.style.color = '#991b1b';
-  expiredBox.style.textAlign = 'center';
-  expiredBox.style.fontWeight = '600';
-  expiredBox.textContent = 'Bu paylaşılabilir veli raporu bağlantısının 7 günlük süresi dolmuştur. Güncel rapor için koçunuzdan yeni bağlantı isteyin.';
-  document.body.appendChild(expiredBox);
-  return;
-}
-      const TEXT_KEYS = ['student', 'exam', 'week', 'net', 'note'];
-      const NUMBER_KEYS = ['done', 'total', 'questions', 'correct', 'wrong', 'blank', 'pomodoro', 'streak'];
-      // Veri verilmediyse açıkça işaretli örnek gösterilir. Verildiyse eksik alan asla doldurulmaz.
-      const isSample = !TEXT_KEYS.concat(NUMBER_KEYS).some(function (key) { return params.has(key); });
-
-      function parseNonNegativeInt(val) {
-        if (val === null || val === '') return null;
-        const parsed = parseInt(val, 10);
-        return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
-      }
-
-      const state = {};
-      TEXT_KEYS.forEach(function (key) {
-        state[key] = isSample ? (DEFAULTS[key] || '') : (params.get(key) || '').trim();
-      });
-      NUMBER_KEYS.forEach(function (key) {
-        state[key] = isSample
-          ? (key in DEFAULTS ? DEFAULTS[key] : null)
-          : parseNonNegativeInt(params.get(key));
-      });
-
-      const el = {
-        reportStudent: document.getElementById('reportStudent'),
-        reportExam: document.getElementById('reportExam'),
-        reportWeek: document.getElementById('reportWeek'),
-        statusBadge: document.getElementById('statusBadge'),
-        kpiCompletion: document.getElementById('kpiCompletion'),
-        kpiPomodoro: document.getElementById('kpiPomodoro'),
-        kpiNet: document.getElementById('kpiNet'),
-        kpiStreak: document.getElementById('kpiStreak'),
-        kpiQuestions: document.getElementById('kpiQuestions'),
-        kpiBreakdown: document.getElementById('kpiBreakdown'),
-        noteSection: document.getElementById('noteSection'),
-        sampleCharts: document.getElementById('sampleCharts'),
-        sampleBanner: document.getElementById('sampleBanner'),
-        subjectList: document.getElementById('subjectList'),
-        dailySummary: document.getElementById('dailySummary'),
-        reportNote: document.getElementById('reportNote'),
-        reportGeneratedDate: document.getElementById('reportGeneratedDate'),
-        customizePanel: document.getElementById('customizePanel'),
-        toggleCustomizeBtn: document.getElementById('toggleCustomizeBtn'),
-        copyLinkBtn: document.getElementById('copyLinkBtn'),
-        copyWhatsappBtn: document.getElementById('copyWhatsappBtn'),
-        printBtn: document.getElementById('printBtn'),
-        toolbarFeedback: document.getElementById('toolbarFeedback'),
-        inputStudent: document.getElementById('inputStudent'),
-        inputExam: document.getElementById('inputExam'),
-        inputWeek: document.getElementById('inputWeek'),
-        inputStreak: document.getElementById('inputStreak'),
-        inputDone: document.getElementById('inputDone'),
-        inputTotal: document.getElementById('inputTotal'),
-        inputPomodoro: document.getElementById('inputPomodoro'),
-        inputNet: document.getElementById('inputNet'),
-        inputNote: document.getElementById('inputNote')
-      };
-
-      function clearChildren(node) {
-        while (node.firstChild) {
-          node.removeChild(node.firstChild);
-        }
-      }
-
-      // Görev bilgisi yoksa null döner.
-      function computeCompletionPct() {
-        if (state.done === null || !state.total) return null;
-        return Math.round((Math.min(state.done, state.total) / state.total) * 100);
-      }
-
-      function questionTotal() {
-        if (state.questions !== null) return state.questions;
-        const parts = [state.correct, state.wrong, state.blank];
-        return parts.every(function (v) { return v === null; })
-          ? null
-          : parts.reduce(function (sum, v) { return sum + (v || 0); }, 0);
-      }
-
-      function breakdownText() {
-        return [['Doğru', state.correct], ['Yanlış', state.wrong], ['Boş', state.blank]]
-          .filter(function (pair) { return pair[1] !== null; })
-          .map(function (pair) { return pair[0] + ' ' + pair[1]; })
-          .join(' · ');
-      }
-
-      function setKpi(node, text) {
-        node.textContent = text === null ? '' : text;
-        node.parentElement.classList.toggle('hidden', text === null);
-      }
-
-      function renderSubjects(pct) {
-        clearChildren(el.subjectList);
-        const subjects = [
-          { name: 'Matematik', ratio: Math.min(100, Math.max(20, pct + 5)), color: 'bg-indigo-600' },
-          { name: 'Türkçe / Paragraf', ratio: Math.min(100, Math.max(25, pct + 10)), color: 'bg-emerald-600' },
-          { name: 'Fen Bilimleri', ratio: Math.min(100, Math.max(15, pct - 5)), color: 'bg-sky-600' },
-          { name: 'Deneme & Tekrar', ratio: Math.min(100, Math.max(10, pct)), color: 'bg-amber-500' }
-        ];
-
-        subjects.forEach(function (subj) {
-          const wrapper = document.createElement('div');
-
-          const row = document.createElement('div');
-          row.className = 'flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5';
-
-          const nameSpan = document.createElement('span');
-          nameSpan.textContent = subj.name;
-
-          const valSpan = document.createElement('span');
-          valSpan.textContent = '%' + subj.ratio;
-
-          row.appendChild(nameSpan);
-          row.appendChild(valSpan);
-
-          const track = document.createElement('div');
-          track.className = 'w-full h-2.5 bg-slate-100 rounded-full overflow-hidden';
-
-          const bar = document.createElement('div');
-          bar.className = 'progress-fill h-full rounded-full ' + subj.color;
-          bar.style.width = subj.ratio + '%';
-
-          track.appendChild(bar);
-          wrapper.appendChild(row);
-          wrapper.appendChild(track);
-          el.subjectList.appendChild(wrapper);
-        });
-      }
-
-      function renderDailySummary(pct) {
-        clearChildren(el.dailySummary);
-        const days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-        const activeCount = Math.max(1, Math.min(7, Math.round((pct / 100) * 7)));
-
-        days.forEach(function (day, idx) {
-          const isCompleted = idx < activeCount;
-          const card = document.createElement('div');
-          card.className = 'flex flex-col items-center justify-between rounded-xl border p-2.5 text-center ' +
-            (isCompleted
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-slate-200 bg-slate-50 text-slate-400');
-
-          const dayLabel = document.createElement('span');
-          dayLabel.className = 'text-xs font-bold';
-          dayLabel.textContent = day;
-
-          const statusDot = document.createElement('span');
-          statusDot.className = 'mt-2 inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ' +
-            (isCompleted ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500');
-          statusDot.textContent = isCompleted ? '✓' : '·';
-
-          card.appendChild(dayLabel);
-          card.appendChild(statusDot);
-          el.dailySummary.appendChild(card);
-        });
-      }
-
-      function renderReport() {
-        const pct = computeCompletionPct();
-        const questions = questionTotal();
-
-        el.sampleBanner.classList.toggle('hidden', !isSample);
-        el.reportStudent.textContent = state.student || 'Öğrenci';
-        el.reportExam.textContent = state.exam;
-        el.reportWeek.textContent = state.week;
-        [el.reportExam, el.reportWeek].forEach(function (node) {
-          node.classList.toggle('hidden', !node.textContent);
-        });
-        el.reportExam.nextElementSibling.classList.toggle('hidden', !state.exam || !state.week);
-
-        setKpi(el.kpiCompletion, pct === null ? null : state.done + '/' + state.total + ' · %' + pct);
-        setKpi(el.kpiQuestions, questions === null ? null : questions + ' soru');
-        el.kpiBreakdown.textContent = breakdownText();
-        setKpi(el.kpiPomodoro, state.pomodoro === null ? null : state.pomodoro + ' dk');
-        setKpi(el.kpiNet, state.net ? state.net + ' Net' : null);
-        setKpi(el.kpiStreak, state.streak === null ? null : state.streak + ' Gün');
-        el.reportNote.textContent = state.note;
-        el.noteSection.classList.toggle('hidden', !state.note);
-
-        el.statusBadge.classList.toggle('hidden', pct === null);
-        if (pct !== null) {
-          const look = pct >= 75 ? ['Güçlü İlerleme', 'bg-emerald-400/20 text-emerald-200 border-emerald-300/30']
-            : pct >= 50 ? ['Gelişime Açık', 'bg-amber-400/20 text-amber-200 border-amber-300/30']
-              : ['Yakın Takip', 'bg-rose-400/20 text-rose-200 border-rose-300/30'];
-          el.statusBadge.textContent = look[0];
-          el.statusBadge.className = 'inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold tracking-wide border ' + look[1];
-        }
-
-        // Ders ve gün grafikleri için veri yoktur; yalnızca örnek raporda gösterilir.
-        el.sampleCharts.classList.toggle('hidden', !isSample);
-        if (isSample) {
-          renderSubjects(pct);
-          renderDailySummary(pct);
-        }
-
-        const now = new Date();
-        el.reportGeneratedDate.textContent = 'Rapor Tarihi: ' + now.toLocaleDateString('tr-TR');
-      }
-
-      function syncInputs() {
-        TEXT_KEYS.concat(NUMBER_KEYS).forEach(function (key) {
-          const input = el['input' + key.charAt(0).toUpperCase() + key.slice(1)];
-          if (input) input.value = state[key] === null ? '' : String(state[key]);
-        });
-      }
-
-      function showFeedback(message) {
-        el.toolbarFeedback.textContent = message;
-        el.toolbarFeedback.classList.remove('hidden');
-        window.setTimeout(function () {
-          el.toolbarFeedback.classList.add('hidden');
-        }, 3000);
-      }
-
-      function buildShareUrl() {
-        const url = new URL(window.location.href);
-        const share = new URLSearchParams();
-        // Örnek rapor, örnek olarak paylaşılır.
-        if (!isSample) {
-          TEXT_KEYS.concat(NUMBER_KEYS).forEach(function (key) {
-            if (state[key] !== null && state[key] !== '') share.set(key, String(state[key]));
-          });
-        }
-const exp = Date.now() + 7 * 24 * 60 * 60 * 1000;
-share.set('exp', String(exp));
-if (state.student !== null && state.student !== '') {
-  share.set('student', String(state.student));
-}
-        url.search = '';
-        url.hash = share.toString();
-        return url.toString();
-      }
-
-      function copyText(text, successMsg) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            showFeedback(successMsg);
-          }).catch(function () {
-            showFeedback(successMsg);
-          });
-        } else {
-          showFeedback(successMsg);
-        }
-      }
-
-      el.toggleCustomizeBtn.addEventListener('click', function () {
-        el.customizePanel.classList.toggle('hidden');
-      });
-
-      el.copyLinkBtn.addEventListener('click', function () {
-        copyText(buildShareUrl(), 'Paylaşılabilir veli raporu linki panoya kopyalandı.');
-      });
-
-      el.copyWhatsappBtn.addEventListener('click', function () {
-        const pct = computeCompletionPct();
-        const questions = questionTotal();
-        const summary = [
-          isSample ? 'ÖRNEK RAPOR (gerçek öğrenci verisi değildir)' : null,
-          'Merhaba, ' + (state.student || 'öğrencimiz') + ' için ' + (state.week ? state.week + ' ' : '') + 'Adımplan Gelişim Özeti:',
-          state.exam ? '• Sınav Alanı: ' + state.exam : null,
-          pct === null ? null : '• Görev Tamamlama: ' + state.done + '/' + state.total + ' (%' + pct + ')',
-          questions === null ? null : '• Çözülen Soru: ' + questions + (breakdownText() ? ' (' + breakdownText() + ')' : ''),
-          state.pomodoro === null ? null : '• Odak Süresi: ' + state.pomodoro + ' dk',
-          state.net ? '• Son Deneme Neti: ' + state.net + ' Net' : null,
-          state.streak === null ? null : '• Çalışma Serisi: ' + state.streak + ' Gün',
-          state.note ? '• Koç Notu: ' + state.note : null,
-          'Detaylı rapor: ' + buildShareUrl()
-        ].filter(Boolean).join('\n');
-        copyText(summary, 'WhatsApp özet metni panoya kopyalandı.');
-      });
-
-      el.printBtn.addEventListener('click', function () {
-        window.print();
-      });
-
-      [
-        [el.inputStudent, 'student', 'text'],
-        [el.inputExam, 'exam', 'text'],
-        [el.inputWeek, 'week', 'text'],
-        [el.inputStreak, 'streak', 'int'],
-        [el.inputDone, 'done', 'int'],
-        [el.inputTotal, 'total', 'total'],
-        [el.inputPomodoro, 'pomodoro', 'int'],
-        [el.inputNet, 'net', 'text'],
-        [el.inputNote, 'note', 'text']
-      ].forEach(function (pair) {
-        const inputEl = pair[0];
-        const key = pair[1];
-        const kind = pair[2];
-        inputEl.addEventListener('input', function () {
-          if (kind === 'int' || kind === 'total') {
-            state[key] = parseNonNegativeInt(inputEl.value);
-          } else {
-            state[key] = inputEl.value;
-          }
-          renderReport();
-        });
-      });
-
-  const parentEmailInput = document.getElementById('parentEmailInput');
-  const sendParentEmailBtn = document.getElementById('sendParentEmailBtn');
-  const emailSendStatus = document.getElementById('emailSendStatus');
-
-  function setEmailStatus(msg, tone) {
-    if (!emailSendStatus) return;
-    emailSendStatus.textContent = msg;
-    if (tone === 'success') {
-        emailSendStatus.className = 'email-send-status is-success';
-      } else if (tone === 'warn') {
-        emailSendStatus.className = 'email-send-status is-warn';
-      } else if (tone === 'error') {
-        emailSendStatus.className = 'email-send-status is-error';
-      } else {
-        emailSendStatus.className = 'email-send-status';
-    }
-  }
-
-  function getSupabaseAccessToken() {
-    try {
-      for (let i = 0; i < localStorage.length; i += 1) {
-        const key = localStorage.key(i);
-        if (key && /^sb-.*-auth-token$/.test(key)) {
-          const raw = localStorage.getItem(key);
-          if (!raw) continue;
-          const parsed = JSON.parse(raw);
-          const token = (parsed && parsed.access_token) || (parsed && parsed.currentSession && parsed.currentSession.access_token) || '';
-          if (token) return token;
-        }
-      }
-    } catch (e) {}
-    return '';
-  }
-
-  function buildReportText() {
-    const pct = computeCompletionPct();
-    const questions = questionTotal();
-    return [
-      isSample ? 'ÖRNEK RAPOR (gerçek öğrenci verisi değildir)' : null,
-      'Merhaba, ' + (state.student || 'öğrencimiz') + ' için ' + (state.week ? state.week + ' ' : '') + 'Adımplan Gelişim Özeti:',
-      state.exam ? '• Sınav Alanı: ' + state.exam : null,
-      pct === null ? null : '• Görev Tamamlama: ' + state.done + '/' + state.total + ' (%' + pct + ')',
-      questions === null ? null : '• Çözülen Soru: ' + questions + (breakdownText() ? ' (' + breakdownText() + ')' : ''),
-      state.pomodoro === null ? null : '• Odak Süresi: ' + state.pomodoro + ' dk',
-      state.net ? '• Son Deneme Neti: ' + state.net + ' Net' : null,
-      state.streak === null ? null : '• Çalışma Serisi: ' + state.streak + ' Gün',
-      state.note ? '• Koç Notu: ' + state.note : null,
-      'Detaylı rapor: ' + buildShareUrl()
-    ].filter(Boolean).join('\n');
-  }
-
-  if (sendParentEmailBtn) {
-    sendParentEmailBtn.addEventListener('click', async function () {
-      const apiBase = typeof window.adimplanApiBase === 'function' ? window.adimplanApiBase() : '';
-
-      const parentEmail = parentEmailInput ? parentEmailInput.value.trim() : '';
-      if (!parentEmail || (parentEmailInput && !parentEmailInput.checkValidity())) {
-        setEmailStatus('Lütfen geçerli bir veli e-posta adresi girin.', 'error');
-        return;
-      }
-
-      const headers = { 'Content-Type': 'application/json' };
-      const token = getSupabaseAccessToken();
-      if (token) {
-        headers['Authorization'] = 'Bearer ' + token;
-      } else {
-        headers['X-User-Role'] = 'coach';
-      }
-
-      sendParentEmailBtn.disabled = true;
-      setEmailStatus('E-posta gönderiliyor...', 'info');
-
-      try {
-        const res = await fetch(apiBase + '/api/notify/parent-email', {
-          method: 'POST',
-          headers: headers,
-          body: JSON.stringify({
-            parent_email: parentEmail,
-            student_name: state.student || 'öğrencimiz',
-            report_text: buildReportText()
-          })
-        });
-        const data = await res.json().catch(function () { return {}; });
-        if (res.status === 401 || res.status === 403) {
-          setEmailStatus('Giriş veya yetki doğrulaması başarısız (' + res.status + '). Lütfen koç veya yönetici hesabıyla giriş yapın.', 'error');
+        // Kişisel veri sunucu kayıtlarına düşmesin diye yeni bağlantılar '#' kullanır; eski '?' bağlantıları da okunur.
+        const params = new URLSearchParams(
+          window.location.hash.length > 1
+            ? window.location.hash.slice(1)
+            : window.location.search,
+        );
+        const expParam = params.get("exp");
+        if (
+          expParam !== null &&
+          expParam !== "" &&
+          Date.now() > Number(expParam)
+        ) {
+          const mainEl = document.querySelector("main");
+          if (mainEl) mainEl.style.display = "none";
+          const expiredBox = document.createElement("div");
+          expiredBox.setAttribute("role", "alert");
+          expiredBox.style.maxWidth = "640px";
+          expiredBox.style.margin = "48px auto";
+          expiredBox.style.padding = "24px";
+          expiredBox.style.backgroundColor = "#ffffff";
+          expiredBox.style.border = "1px solid #fecaca";
+          expiredBox.style.borderRadius = "16px";
+          expiredBox.style.color = "#991b1b";
+          expiredBox.style.textAlign = "center";
+          expiredBox.style.fontWeight = "600";
+          expiredBox.textContent =
+            "Bu paylaşılabilir veli raporu bağlantısının 7 günlük süresi dolmuştur. Güncel rapor için koçunuzdan yeni bağlantı isteyin.";
+          document.body.appendChild(expiredBox);
           return;
         }
-        if (data && data.status === 'sent') {
-          setEmailStatus('Veli raporu e-posta ile başarıyla gönderildi.', 'success');
-        } else if (data && data.status === 'dry_run') {
-          setEmailStatus('Test modu (dry-run): E-posta simüle edildi, gerçek gönderim yapılmadı.', 'warn');
-        } else {
-          const serverMsg = (data && (data.detail || data.message || data.error)) || ('Sunucu yanıtı: HTTP ' + res.status);
-          setEmailStatus(String(serverMsg), res.ok ? 'info' : 'error');
-        }
-      } catch (err) {
-        setEmailStatus('E-posta gönderilemedi: ' + (err && err.message ? err.message : 'Bağlantı hatası'), 'error');
-      } finally {
-        sendParentEmailBtn.disabled = false;
-      }
-    });
-  }
+        const TEXT_KEYS = ["student", "exam", "week", "net", "note"];
+        const NUMBER_KEYS = [
+          "done",
+          "total",
+          "questions",
+          "correct",
+          "wrong",
+          "blank",
+          "pomodoro",
+          "streak",
+        ];
+        // Veri verilmediyse açıkça işaretli örnek gösterilir. Verildiyse eksik alan asla doldurulmaz.
+        const isSample = !TEXT_KEYS.concat(NUMBER_KEYS).some(function (key) {
+          return params.has(key);
+        });
 
-      syncInputs();
-      renderReport();
-    })();
-  </script>
-<script src="adimplan-v32-modules.js?v=89" defer></script>
-<script src="./adimplan-error-handler.js"></script></body>
+        function parseNonNegativeInt(val) {
+          if (val === null || val === "") return null;
+          const parsed = parseInt(val, 10);
+          return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+        }
+
+        const state = {};
+        TEXT_KEYS.forEach(function (key) {
+          state[key] = isSample
+            ? DEFAULTS[key] || ""
+            : (params.get(key) || "").trim();
+        });
+        NUMBER_KEYS.forEach(function (key) {
+          state[key] = isSample
+            ? key in DEFAULTS
+              ? DEFAULTS[key]
+              : null
+            : parseNonNegativeInt(params.get(key));
+        });
+
+        const el = {
+          reportStudent: document.getElementById("reportStudent"),
+          reportExam: document.getElementById("reportExam"),
+          reportWeek: document.getElementById("reportWeek"),
+          statusBadge: document.getElementById("statusBadge"),
+          kpiCompletion: document.getElementById("kpiCompletion"),
+          kpiPomodoro: document.getElementById("kpiPomodoro"),
+          kpiNet: document.getElementById("kpiNet"),
+          kpiStreak: document.getElementById("kpiStreak"),
+          kpiQuestions: document.getElementById("kpiQuestions"),
+          kpiBreakdown: document.getElementById("kpiBreakdown"),
+          noteSection: document.getElementById("noteSection"),
+          sampleCharts: document.getElementById("sampleCharts"),
+          sampleBanner: document.getElementById("sampleBanner"),
+          subjectList: document.getElementById("subjectList"),
+          dailySummary: document.getElementById("dailySummary"),
+          reportNote: document.getElementById("reportNote"),
+          reportGeneratedDate: document.getElementById("reportGeneratedDate"),
+          customizePanel: document.getElementById("customizePanel"),
+          toggleCustomizeBtn: document.getElementById("toggleCustomizeBtn"),
+          copyLinkBtn: document.getElementById("copyLinkBtn"),
+          copyWhatsappBtn: document.getElementById("copyWhatsappBtn"),
+          printBtn: document.getElementById("printBtn"),
+          toolbarFeedback: document.getElementById("toolbarFeedback"),
+          inputStudent: document.getElementById("inputStudent"),
+          inputExam: document.getElementById("inputExam"),
+          inputWeek: document.getElementById("inputWeek"),
+          inputStreak: document.getElementById("inputStreak"),
+          inputDone: document.getElementById("inputDone"),
+          inputTotal: document.getElementById("inputTotal"),
+          inputPomodoro: document.getElementById("inputPomodoro"),
+          inputNet: document.getElementById("inputNet"),
+          inputNote: document.getElementById("inputNote"),
+        };
+
+        function clearChildren(node) {
+          while (node.firstChild) {
+            node.removeChild(node.firstChild);
+          }
+        }
+
+        // Görev bilgisi yoksa null döner.
+        function computeCompletionPct() {
+          if (state.done === null || !state.total) return null;
+          return Math.round(
+            (Math.min(state.done, state.total) / state.total) * 100,
+          );
+        }
+
+        function questionTotal() {
+          if (state.questions !== null) return state.questions;
+          const parts = [state.correct, state.wrong, state.blank];
+          return parts.every(function (v) {
+            return v === null;
+          })
+            ? null
+            : parts.reduce(function (sum, v) {
+                return sum + (v || 0);
+              }, 0);
+        }
+
+        function breakdownText() {
+          return [
+            ["Doğru", state.correct],
+            ["Yanlış", state.wrong],
+            ["Boş", state.blank],
+          ]
+            .filter(function (pair) {
+              return pair[1] !== null;
+            })
+            .map(function (pair) {
+              return pair[0] + " " + pair[1];
+            })
+            .join(" · ");
+        }
+
+        function setKpi(node, text) {
+          node.textContent = text === null ? "" : text;
+          node.parentElement.classList.toggle("hidden", text === null);
+        }
+
+        function renderSubjects(pct) {
+          clearChildren(el.subjectList);
+          const subjects = [
+            {
+              name: "Matematik",
+              ratio: Math.min(100, Math.max(20, pct + 5)),
+              color: "bg-indigo-600",
+            },
+            {
+              name: "Türkçe / Paragraf",
+              ratio: Math.min(100, Math.max(25, pct + 10)),
+              color: "bg-emerald-600",
+            },
+            {
+              name: "Fen Bilimleri",
+              ratio: Math.min(100, Math.max(15, pct - 5)),
+              color: "bg-sky-600",
+            },
+            {
+              name: "Deneme & Tekrar",
+              ratio: Math.min(100, Math.max(10, pct)),
+              color: "bg-amber-500",
+            },
+          ];
+
+          subjects.forEach(function (subj) {
+            const wrapper = document.createElement("div");
+
+            const row = document.createElement("div");
+            row.className =
+              "flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5";
+
+            const nameSpan = document.createElement("span");
+            nameSpan.textContent = subj.name;
+
+            const valSpan = document.createElement("span");
+            valSpan.textContent = "%" + subj.ratio;
+
+            row.appendChild(nameSpan);
+            row.appendChild(valSpan);
+
+            const track = document.createElement("div");
+            track.className =
+              "w-full h-2.5 bg-slate-100 rounded-full overflow-hidden";
+
+            const bar = document.createElement("div");
+            bar.className = "progress-fill h-full rounded-full " + subj.color;
+            bar.style.width = subj.ratio + "%";
+
+            track.appendChild(bar);
+            wrapper.appendChild(row);
+            wrapper.appendChild(track);
+            el.subjectList.appendChild(wrapper);
+          });
+        }
+
+        function renderDailySummary(pct) {
+          clearChildren(el.dailySummary);
+          const days = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+          const activeCount = Math.max(
+            1,
+            Math.min(7, Math.round((pct / 100) * 7)),
+          );
+
+          days.forEach(function (day, idx) {
+            const isCompleted = idx < activeCount;
+            const card = document.createElement("div");
+            card.className =
+              "flex flex-col items-center justify-between rounded-xl border p-2.5 text-center " +
+              (isCompleted
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border-slate-200 bg-slate-50 text-slate-400");
+
+            const dayLabel = document.createElement("span");
+            dayLabel.className = "text-xs font-bold";
+            dayLabel.textContent = day;
+
+            const statusDot = document.createElement("span");
+            statusDot.className =
+              "mt-2 inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold " +
+              (isCompleted
+                ? "bg-emerald-600 text-white"
+                : "bg-slate-200 text-slate-500");
+            statusDot.textContent = isCompleted ? "✓" : "·";
+
+            card.appendChild(dayLabel);
+            card.appendChild(statusDot);
+            el.dailySummary.appendChild(card);
+          });
+        }
+
+        function renderReport() {
+          const pct = computeCompletionPct();
+          const questions = questionTotal();
+
+          el.sampleBanner.classList.toggle("hidden", !isSample);
+          el.reportStudent.textContent = state.student || "Öğrenci";
+          el.reportExam.textContent = state.exam;
+          el.reportWeek.textContent = state.week;
+          [el.reportExam, el.reportWeek].forEach(function (node) {
+            node.classList.toggle("hidden", !node.textContent);
+          });
+          el.reportExam.nextElementSibling.classList.toggle(
+            "hidden",
+            !state.exam || !state.week,
+          );
+
+          setKpi(
+            el.kpiCompletion,
+            pct === null ? null : state.done + "/" + state.total + " · %" + pct,
+          );
+          setKpi(
+            el.kpiQuestions,
+            questions === null ? null : questions + " soru",
+          );
+          el.kpiBreakdown.textContent = breakdownText();
+          setKpi(
+            el.kpiPomodoro,
+            state.pomodoro === null ? null : state.pomodoro + " dk",
+          );
+          setKpi(el.kpiNet, state.net ? state.net + " Net" : null);
+          setKpi(
+            el.kpiStreak,
+            state.streak === null ? null : state.streak + " Gün",
+          );
+          el.reportNote.textContent = state.note;
+          el.noteSection.classList.toggle("hidden", !state.note);
+
+          el.statusBadge.classList.toggle("hidden", pct === null);
+          if (pct !== null) {
+            const look =
+              pct >= 75
+                ? [
+                    "Güçlü İlerleme",
+                    "bg-emerald-400/20 text-emerald-200 border-emerald-300/30",
+                  ]
+                : pct >= 50
+                  ? [
+                      "Gelişime Açık",
+                      "bg-amber-400/20 text-amber-200 border-amber-300/30",
+                    ]
+                  : [
+                      "Yakın Takip",
+                      "bg-rose-400/20 text-rose-200 border-rose-300/30",
+                    ];
+            el.statusBadge.textContent = look[0];
+            el.statusBadge.className =
+              "inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold tracking-wide border " +
+              look[1];
+          }
+
+          // Ders ve gün grafikleri için veri yoktur; yalnızca örnek raporda gösterilir.
+          el.sampleCharts.classList.toggle("hidden", !isSample);
+          if (isSample) {
+            renderSubjects(pct);
+            renderDailySummary(pct);
+          }
+
+          const now = new Date();
+          el.reportGeneratedDate.textContent =
+            "Rapor Tarihi: " + now.toLocaleDateString("tr-TR");
+        }
+
+        function syncInputs() {
+          TEXT_KEYS.concat(NUMBER_KEYS).forEach(function (key) {
+            const input =
+              el["input" + key.charAt(0).toUpperCase() + key.slice(1)];
+            if (input)
+              input.value = state[key] === null ? "" : String(state[key]);
+          });
+        }
+
+        function showFeedback(message) {
+          el.toolbarFeedback.textContent = message;
+          el.toolbarFeedback.classList.remove("hidden");
+          window.setTimeout(function () {
+            el.toolbarFeedback.classList.add("hidden");
+          }, 3000);
+        }
+
+        function buildShareUrl() {
+          const url = new URL(window.location.href);
+          const share = new URLSearchParams();
+          // Örnek rapor, örnek olarak paylaşılır.
+          if (!isSample) {
+            TEXT_KEYS.concat(NUMBER_KEYS).forEach(function (key) {
+              if (state[key] !== null && state[key] !== "")
+                share.set(key, String(state[key]));
+            });
+          }
+          const exp = Date.now() + 7 * 24 * 60 * 60 * 1000;
+          share.set("exp", String(exp));
+          if (state.student !== null && state.student !== "") {
+            share.set("student", String(state.student));
+          }
+          url.search = "";
+          url.hash = share.toString();
+          return url.toString();
+        }
+
+        function copyText(text, successMsg) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard
+              .writeText(text)
+              .then(function () {
+                showFeedback(successMsg);
+              })
+              .catch(function () {
+                showFeedback(successMsg);
+              });
+          } else {
+            showFeedback(successMsg);
+          }
+        }
+
+        el.toggleCustomizeBtn.addEventListener("click", function () {
+          el.customizePanel.classList.toggle("hidden");
+        });
+
+        el.copyLinkBtn.addEventListener("click", function () {
+          copyText(
+            buildShareUrl(),
+            "Paylaşılabilir veli raporu linki panoya kopyalandı.",
+          );
+        });
+
+        el.copyWhatsappBtn.addEventListener("click", function () {
+          const pct = computeCompletionPct();
+          const questions = questionTotal();
+          const summary = [
+            isSample ? "ÖRNEK RAPOR (gerçek öğrenci verisi değildir)" : null,
+            "Merhaba, " +
+              (state.student || "öğrencimiz") +
+              " için " +
+              (state.week ? state.week + " " : "") +
+              "Adımplan Gelişim Özeti:",
+            state.exam ? "• Sınav Alanı: " + state.exam : null,
+            pct === null
+              ? null
+              : "• Görev Tamamlama: " +
+                state.done +
+                "/" +
+                state.total +
+                " (%" +
+                pct +
+                ")",
+            questions === null
+              ? null
+              : "• Çözülen Soru: " +
+                questions +
+                (breakdownText() ? " (" + breakdownText() + ")" : ""),
+            state.pomodoro === null
+              ? null
+              : "• Odak Süresi: " + state.pomodoro + " dk",
+            state.net ? "• Son Deneme Neti: " + state.net + " Net" : null,
+            state.streak === null
+              ? null
+              : "• Çalışma Serisi: " + state.streak + " Gün",
+            state.note ? "• Koç Notu: " + state.note : null,
+            "Detaylı rapor: " + buildShareUrl(),
+          ]
+            .filter(Boolean)
+            .join("\n");
+          copyText(summary, "WhatsApp özet metni panoya kopyalandı.");
+        });
+
+        el.printBtn.addEventListener("click", function () {
+          window.print();
+        });
+
+        [
+          [el.inputStudent, "student", "text"],
+          [el.inputExam, "exam", "text"],
+          [el.inputWeek, "week", "text"],
+          [el.inputStreak, "streak", "int"],
+          [el.inputDone, "done", "int"],
+          [el.inputTotal, "total", "total"],
+          [el.inputPomodoro, "pomodoro", "int"],
+          [el.inputNet, "net", "text"],
+          [el.inputNote, "note", "text"],
+        ].forEach(function (pair) {
+          const inputEl = pair[0];
+          const key = pair[1];
+          const kind = pair[2];
+          inputEl.addEventListener("input", function () {
+            if (kind === "int" || kind === "total") {
+              state[key] = parseNonNegativeInt(inputEl.value);
+            } else {
+              state[key] = inputEl.value;
+            }
+            renderReport();
+          });
+        });
+
+        const parentEmailInput = document.getElementById("parentEmailInput");
+        const sendParentEmailBtn =
+          document.getElementById("sendParentEmailBtn");
+        const emailSendStatus = document.getElementById("emailSendStatus");
+
+        function setEmailStatus(msg, tone) {
+          if (!emailSendStatus) return;
+          emailSendStatus.textContent = msg;
+          if (tone === "success") {
+            emailSendStatus.className = "email-send-status is-success";
+          } else if (tone === "warn") {
+            emailSendStatus.className = "email-send-status is-warn";
+          } else if (tone === "error") {
+            emailSendStatus.className = "email-send-status is-error";
+          } else {
+            emailSendStatus.className = "email-send-status";
+          }
+        }
+
+        function getSupabaseAccessToken() {
+          try {
+            for (let i = 0; i < localStorage.length; i += 1) {
+              const key = localStorage.key(i);
+              if (key && /^sb-.*-auth-token$/.test(key)) {
+                const raw = localStorage.getItem(key);
+                if (!raw) continue;
+                const parsed = JSON.parse(raw);
+                const token =
+                  (parsed && parsed.access_token) ||
+                  (parsed &&
+                    parsed.currentSession &&
+                    parsed.currentSession.access_token) ||
+                  "";
+                if (token) return token;
+              }
+            }
+          } catch (e) {}
+          return "";
+        }
+
+        function buildReportText() {
+          const pct = computeCompletionPct();
+          const questions = questionTotal();
+          return [
+            isSample ? "ÖRNEK RAPOR (gerçek öğrenci verisi değildir)" : null,
+            "Merhaba, " +
+              (state.student || "öğrencimiz") +
+              " için " +
+              (state.week ? state.week + " " : "") +
+              "Adımplan Gelişim Özeti:",
+            state.exam ? "• Sınav Alanı: " + state.exam : null,
+            pct === null
+              ? null
+              : "• Görev Tamamlama: " +
+                state.done +
+                "/" +
+                state.total +
+                " (%" +
+                pct +
+                ")",
+            questions === null
+              ? null
+              : "• Çözülen Soru: " +
+                questions +
+                (breakdownText() ? " (" + breakdownText() + ")" : ""),
+            state.pomodoro === null
+              ? null
+              : "• Odak Süresi: " + state.pomodoro + " dk",
+            state.net ? "• Son Deneme Neti: " + state.net + " Net" : null,
+            state.streak === null
+              ? null
+              : "• Çalışma Serisi: " + state.streak + " Gün",
+            state.note ? "• Koç Notu: " + state.note : null,
+            "Detaylı rapor: " + buildShareUrl(),
+          ]
+            .filter(Boolean)
+            .join("\n");
+        }
+
+        if (sendParentEmailBtn) {
+          sendParentEmailBtn.addEventListener("click", async function () {
+            const apiBase =
+              typeof window.adimplanApiBase === "function"
+                ? window.adimplanApiBase()
+                : "";
+
+            const parentEmail = parentEmailInput
+              ? parentEmailInput.value.trim()
+              : "";
+            if (
+              !parentEmail ||
+              (parentEmailInput && !parentEmailInput.checkValidity())
+            ) {
+              setEmailStatus(
+                "Lütfen geçerli bir veli e-posta adresi girin.",
+                "error",
+              );
+              return;
+            }
+
+            const headers = { "Content-Type": "application/json" };
+            const token = getSupabaseAccessToken();
+            if (token) {
+              headers["Authorization"] = "Bearer " + token;
+            } else {
+              headers["X-User-Role"] = "coach";
+            }
+
+            sendParentEmailBtn.disabled = true;
+            setEmailStatus("E-posta gönderiliyor...", "info");
+
+            try {
+              const res = await fetch(apiBase + "/api/notify/parent-email", {
+                method: "POST",
+                headers: headers,
+                body: JSON.stringify({
+                  parent_email: parentEmail,
+                  student_name: state.student || "öğrencimiz",
+                  report_text: buildReportText(),
+                }),
+              });
+              const data = await res.json().catch(function () {
+                return {};
+              });
+              if (res.status === 401 || res.status === 403) {
+                setEmailStatus(
+                  "Giriş veya yetki doğrulaması başarısız (" +
+                    res.status +
+                    "). Lütfen koç veya yönetici hesabıyla giriş yapın.",
+                  "error",
+                );
+                return;
+              }
+              if (data && data.status === "sent") {
+                setEmailStatus(
+                  "Veli raporu e-posta ile başarıyla gönderildi.",
+                  "success",
+                );
+              } else if (data && data.status === "dry_run") {
+                setEmailStatus(
+                  "Test modu (dry-run): E-posta simüle edildi, gerçek gönderim yapılmadı.",
+                  "warn",
+                );
+              } else {
+                const serverMsg =
+                  (data && (data.detail || data.message || data.error)) ||
+                  "Sunucu yanıtı: HTTP " + res.status;
+                setEmailStatus(String(serverMsg), res.ok ? "info" : "error");
+              }
+            } catch (err) {
+              setEmailStatus(
+                "E-posta gönderilemedi: " +
+                  (err && err.message ? err.message : "Bağlantı hatası"),
+                "error",
+              );
+            } finally {
+              sendParentEmailBtn.disabled = false;
+            }
+          });
+        }
+
+        syncInputs();
+        renderReport();
+      })();
+    </script>
+    <script src="adimplan-v32-modules.js?v=89" defer></script>
+    <script src="./adimplan-error-handler.js"></script>
+  </body>
 </html>

@@ -1,77 +1,260 @@
 <!doctype html>
 <html lang="tr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <title>AdımPlan · Veli Paneli</title>
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root{font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#f4f6fb;font-synthesis:none}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh}
-    header{background:linear-gradient(120deg,#111827,#312e81);color:#fff;padding:22px max(20px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
-    .brand{font-weight:800;font-size:1.15rem;letter-spacing:-.03em}.brand small{display:block;color:#c7d2fe;font-size:.75rem;font-weight:500;letter-spacing:0;margin-top:3px}
-    button,.button{font:inherit;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;text-decoration:none}
-    header button{background:#fff;color:#312e81}
-    main{max-width:1120px;margin:28px auto;padding:0 20px 48px}
-    .intro{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:20px}
-    h1{font-size:clamp(1.6rem,4vw,2.25rem);letter-spacing:-.04em;margin:0}
-    .muted{color:#64748b;line-height:1.6}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-    .card{min-width:0;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:20px;box-shadow:0 8px 26px rgba(15,23,42,.04)}
-    .card h2{margin:0 0 14px;font-size:1rem}
-    .student{grid-column:1/-1}
-    .student-top{display:flex;align-items:start;justify-content:space-between;gap:12px}
-    .student-name{font-size:1.2rem;font-weight:800}
-    .tag{display:inline-flex;padding:5px 9px;border-radius:999px;background:#eef2ff;color:#3730a3;font-size:.75rem;font-weight:700}
-    .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
-    .metric{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px}
-    .metric span{display:block;color:#64748b;font-size:.75rem}.metric strong{display:block;font-size:1.1rem;margin-top:5px}
-    ul{list-style:none;padding:0;margin:0}
-    li{border-top:1px solid #eef2f7;padding:12px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-    li:first-child{border-top:0}
-    .item-title{font-weight:700}.item-meta{font-size:.82rem;color:#64748b;margin-top:4px}
-    .read{background:#eef2ff;color:#3730a3;padding:6px 9px;font-size:.75rem;white-space:nowrap}
-    .notice{border-radius:12px;padding:14px 16px;margin-bottom:18px;background:#eef2ff;color:#312e81;line-height:1.5}
-    .notice.error{background:#fef2f2;color:#991b1b}
-    .empty{color:#64748b;font-size:.9rem;padding:8px 0}
-    [hidden]{display:none!important}
-    @media(max-width:700px){header{padding:18px 20px}main{margin-top:22px}.grid{grid-template-columns:1fr}.student{grid-column:auto}.intro{align-items:flex-start;flex-direction:column}}
-  </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js"></script>
-  <script src="./supabase-sync.js"></script>
-  <script src="./parent-portal.js" defer></script>
-<link rel="stylesheet" href="adimplan-design-system.css"><link rel="stylesheet" href="adimplan-motion.css"></head>
-<body>
-  <header>
-    <div class="brand">AdımPlan <small>Güvenli veli paneli</small></div>
-    <button id="signOut" type="button" hidden>Çıkış yap</button>
-  </header>
-  <main>
-    <div class="intro">
-      <div>
-        <h1>Öğrencinizin gelişimi</h1>
-        <p class="muted">Görevler, görüşmeler, bildirimler ve öğrenme göstergeleri tek yerde.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111827" />
+    <title>AdımPlan · Veli Paneli</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        font-family: Inter, system-ui, sans-serif;
+        color: #0f172a;
+        background: #f4f6fb;
+        font-synthesis: none;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+      header {
+        background: linear-gradient(120deg, #111827, #312e81);
+        color: #fff;
+        padding: 22px max(20px, calc((100vw - 1120px) / 2));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        font-weight: 800;
+        font-size: 1.15rem;
+        letter-spacing: -0.03em;
+      }
+      .brand small {
+        display: block;
+        color: #c7d2fe;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0;
+        margin-top: 3px;
+      }
+      button,
+      .button {
+        font: inherit;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      header button {
+        background: #fff;
+        color: #312e81;
+      }
+      main {
+        max-width: 1120px;
+        margin: 28px auto;
+        padding: 0 20px 48px;
+      }
+      .intro {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+      h1 {
+        font-size: clamp(1.6rem, 4vw, 2.25rem);
+        letter-spacing: -0.04em;
+        margin: 0;
+      }
+      .muted {
+        color: #64748b;
+        line-height: 1.6;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .card {
+        min-width: 0;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 8px 26px rgba(15, 23, 42, 0.04);
+      }
+      .card h2 {
+        margin: 0 0 14px;
+        font-size: 1rem;
+      }
+      .student {
+        grid-column: 1/-1;
+      }
+      .student-top {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .student-name {
+        font-size: 1.2rem;
+        font-weight: 800;
+      }
+      .tag {
+        display: inline-flex;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: #eef2ff;
+        color: #3730a3;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .metric {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .metric span {
+        display: block;
+        color: #64748b;
+        font-size: 0.75rem;
+      }
+      .metric strong {
+        display: block;
+        font-size: 1.1rem;
+        margin-top: 5px;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      li {
+        border-top: 1px solid #eef2f7;
+        padding: 12px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      li:first-child {
+        border-top: 0;
+      }
+      .item-title {
+        font-weight: 700;
+      }
+      .item-meta {
+        font-size: 0.82rem;
+        color: #64748b;
+        margin-top: 4px;
+      }
+      .read {
+        background: #eef2ff;
+        color: #3730a3;
+        padding: 6px 9px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+      }
+      .notice {
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 18px;
+        background: #eef2ff;
+        color: #312e81;
+        line-height: 1.5;
+      }
+      .notice.error {
+        background: #fef2f2;
+        color: #991b1b;
+      }
+      .empty {
+        color: #64748b;
+        font-size: 0.9rem;
+        padding: 8px 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 700px) {
+        header {
+          padding: 18px 20px;
+        }
+        main {
+          margin-top: 22px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .student {
+          grid-column: auto;
+        }
+        .intro {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./config.js"></script>
+    <script src="./supabase-sync.js"></script>
+    <script src="./parent-portal.js" defer></script>
+    <link rel="stylesheet" href="adimplan-design-system.css" />
+    <link rel="stylesheet" href="adimplan-motion.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">AdımPlan <small>Güvenli veli paneli</small></div>
+      <button id="signOut" type="button" hidden>Çıkış yap</button>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>Öğrencinizin gelişimi</h1>
+          <p class="muted">
+            Görevler, görüşmeler, bildirimler ve öğrenme göstergeleri tek yerde.
+          </p>
+        </div>
       </div>
-    </div>
-    <div id="status" class="notice" role="status" aria-live="polite">Güvenli oturum kontrol ediliyor…</div>
-    <section id="dashboard" class="grid" hidden>
-      <section id="students" class="grid student" aria-label="Bağlı öğrenciler"></section>
-      <section class="card">
-        <h2>Yaklaşan görüşmeler</h2>
-        <ul id="sessions"></ul>
+      <div id="status" class="notice" role="status" aria-live="polite">
+        Güvenli oturum kontrol ediliyor…
+      </div>
+      <section id="dashboard" class="grid" hidden>
+        <section
+          id="students"
+          class="grid student"
+          aria-label="Bağlı öğrenciler"
+        ></section>
+        <section class="card">
+          <h2>Yaklaşan görüşmeler</h2>
+          <ul id="sessions"></ul>
+        </section>
+        <section class="card">
+          <h2>Bildirimler</h2>
+          <ul id="notifications"></ul>
+        </section>
       </section>
-      <section class="card">
-        <h2>Bildirimler</h2>
-        <ul id="notifications"></ul>
-      </section>
-    </section>
-  </main>
-<script src="./adimplan-error-handler.js"></script><script src="./adimplan-announcements.js" defer></script>
-</body>
+    </main>
+    <script src="./adimplan-error-handler.js"></script>
+    <script src="./adimplan-announcements.js" defer></script>
+  </body>
 </html>

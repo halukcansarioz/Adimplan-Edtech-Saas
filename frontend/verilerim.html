@@ -1,135 +1,463 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Verilerim — AdımPlan Akademi</title>
-<link rel="icon" type="image/svg+xml" href="./favicon.svg">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:#F8FAFC;color:#0F172A;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;line-height:1.5}
-.card{width:100%;max-width:440px;background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:28px}
-h1{font-size:1.35rem;margin-bottom:8px}
-p{color:#475569;font-size:.92rem;margin-bottom:16px}
-label{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px}
-input{width:100%;padding:11px 12px;border:1px solid #CBD5E1;border-radius:10px;font:inherit;margin-bottom:14px}
-.btn{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:#4F46E5;color:#fff;font:600 .95rem system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
-.btn:disabled{opacity:.6}
-#message{margin:14px 0 0;color:#B91C1C}
-.hidden{display:none}
-.back{display:block;margin-top:16px;text-align:center;font-size:.85rem;color:#4F46E5}
-select{width:100%;padding:11px 12px;border:1px solid #CBD5E1;border-radius:10px;font:inherit;margin-bottom:14px;background:#fff}
-li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #E2E8F0;font-size:.85rem;overflow-wrap:anywhere}
-ul{list-style:none;margin-top:16px}
-li button{border:0;background:none;color:#B91C1C;font-weight:600;cursor:pointer}
-textarea{width:100%;padding:11px 12px;border:1px solid #CBD5E1;border-radius:10px;font:inherit;margin-bottom:14px;min-height:90px}
-h2{font-size:1rem;margin:22px 0 4px} .actions{display:flex;gap:10px;margin-top:12px} .secondary{background:#eef4f3;color:#0b5d56;border:1px solid #bcd1ce} .danger{background:#b42318;color:#fff} .kvkk-box{margin-top:14px;padding:14px;border:1px solid #d7dee6;border-radius:10px;background:#f8fafc} .nav-links{display:flex;gap:16px;margin-top:18px} .nav-links .back{margin-top:0}
-</style>
-<link rel="stylesheet" href="adimplan-design-system.css">
- <link rel="stylesheet" href="adimplan-motion.css">
-  /head>
-<body>
-<main class="card">
-<h1>Verilerim</h1>
-<p id="status" role="status">Kontrol ediliyor…</p>
-<a id="loginLink" class="btn hidden" href="./login.html">Giriş yap</a>
-<div id="content" class="hidden">
-<h2>Onay kayıtlarım</h2>
-<ul id="consents"></ul><div class="actions"><button id="downloadJsonBtn" type="button" class="secondary">Onay ve Talep Kayıtlarımı İndir (JSON)</button><button id="openDeleteFlowBtn" type="button" class="danger">Veri Silme Talebi Oluştur</button></div><div id="deleteFlowBox" class="kvkk-box hidden"><label for="deleteReason">Silme talebi sebebi (isteğe bağlı)</label><textarea id="deleteReason" rows="2" maxlength="1000" placeholder="Örn: Hesabımın ve tüm kişisel verilerimin silinmesini istiyorum."></textarea><div class="actions"><button id="confirmDeleteBtn" type="button" class="danger">Silme Talebini Onayla ve Kaydet</button><button id="cancelDeleteFlowBtn" type="button" class="secondary">Vazgeç</button></div><p id="deleteStatus" role="status"></p><p id="deleteMailWrap" class="hidden"><a id="deleteMailLink" data-support-mailto href="mailto:halukcansarioz19@gmail.com"><span data-support-email>halukcansarioz19@gmail.com</span> adresine e-posta ile bildir</a></p></div>
-<h2>Yeni talep</h2>
-<form id="requestForm">
-<label for="type">Talep türü</label>
-<select id="type">
-<option value="access">Verilerim hakkında bilgi veya kopya istiyorum</option>
-<option value="correction">Verilerimin düzeltilmesini istiyorum</option>
-<option value="delete">Hesabımın ve verilerimin silinmesini istiyorum</option>
-</select>
-<label for="details">Açıklama (isteğe bağlı)</label>
-<textarea id="details" maxlength="1000"></textarea>
-<button class="btn" id="send" type="submit">Talebi gönder</button>
-</form>
-<p id="message" role="alert"></p>
-<h2>Taleplerim</h2>
-<ul id="requests"></ul>
-</div>
-<a class="back" href="./index.html">Ana sayfaya dön</a> <a class="back" href="./coach-panel.html" style="margin-left:16px">Panele dön</a>
-</main>
-<script src="./support-contact.js"></script><script src="./config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-(function () {
-  'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var ERRORS = {
-    not_signed_in: 'Önce giriş yapın.',
-    already_pending: 'Bu türde bekleyen bir talebiniz zaten var.',
-    too_long: 'Açıklama en fazla 1000 karakter olabilir.',
-    too_many_requests: 'Bir gün içinde çok fazla talep gönderdiniz. Daha sonra tekrar deneyin.',
-    not_allowed: 'Bu işlem yapılamadı.'
-  };
-  var TYPES = { access: 'Bilgi veya kopya', correction: 'Düzeltme', delete: 'Silme' };
-  var STATES = { pending: 'Bekliyor', completed: 'Tamamlandı', rejected: 'Reddedildi', cancelled: 'İptal edildi' };
-  function show(id, visible) { $(id).classList.toggle('hidden', !visible); }
-  function fail(error) {
-    $('message').textContent = ERRORS[error && error.message] || 'İşlem tamamlanamadı. Daha sonra tekrar deneyin.';
-  }
-  function check(result) { if (result.error) throw result.error; return result.data; }
-  function day(value) { return new Date(value).toLocaleDateString('tr-TR'); }
-  function line(list, text) {
-    var li = document.createElement('li'), span = document.createElement('span');
-    span.textContent = text; li.appendChild(span); $(list).appendChild(li); return li;
-  }
-  var cfg = window.ADIMPLAN_CONFIG;
-  if (!window.supabase || !cfg) { $('status').textContent = 'Sayfa yüklenemedi. Bağlantınızı kontrol edip yenileyin.'; return; }
-  var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-  var loadedState = { email: '', consents: [], requests: [] };
-  async function load() {
-    var consents = check(await sb.rpc('my_consents')) || [];
-    var requests = check(await sb.rpc('my_data_requests')) || []; loadedState.consents = consents; loadedState.requests = requests;
-    $('consents').textContent = ''; $('requests').textContent = '';
-    if (!consents.length) line('consents', 'Sunucuda kayıtlı onayınız yok.');
-    consents.forEach(function (c) { line('consents', 'Metin sürümü ' + c.version + ' · kayıt tarihi ' + day(c.recorded_at)); });
-    if (!requests.length) line('requests', 'Henüz talebiniz yok.');
-    requests.forEach(function (r) {
-      var li = line('requests', TYPES[r.type] + ' · ' + day(r.created_at) + ' · ' + STATES[r.status] +
-        (r.resolution_note ? ' · ' + r.resolution_note : ''));
-      if (r.status !== 'pending') return;
-      var button = document.createElement('button');
-      button.type = 'button'; button.textContent = 'İptal et';
-      button.addEventListener('click', async function () {
-        $('message').textContent = '';
-        try { check(await sb.rpc('cancel_data_request', { p_id: r.id })); await load(); } catch (e) { fail(e); }
-      });
-      li.appendChild(button);
-    });
-  }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Verilerim — AdımPlan Akademi</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #f8fafc;
+        color: #0f172a;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        line-height: 1.5;
+      }
+      .card {
+        width: 100%;
+        max-width: 440px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 28px;
+      }
+      h1 {
+        font-size: 1.35rem;
+        margin-bottom: 8px;
+      }
+      p {
+        color: #475569;
+        font-size: 0.92rem;
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        font: inherit;
+        margin-bottom: 14px;
+      }
+      .btn {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        border: 0;
+        border-radius: 10px;
+        background: #4f46e5;
+        color: #fff;
+        font:
+          600 0.95rem system-ui,
+          sans-serif;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .btn:disabled {
+        opacity: 0.6;
+      }
+      #message {
+        margin: 14px 0 0;
+        color: #b91c1c;
+      }
+      .hidden {
+        display: none;
+      }
+      .back {
+        display: block;
+        margin-top: 16px;
+        text-align: center;
+        font-size: 0.85rem;
+        color: #4f46e5;
+      }
+      select {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        font: inherit;
+        margin-bottom: 14px;
+        background: #fff;
+      }
+      li {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 0.85rem;
+        overflow-wrap: anywhere;
+      }
+      ul {
+        list-style: none;
+        margin-top: 16px;
+      }
+      li button {
+        border: 0;
+        background: none;
+        color: #b91c1c;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      textarea {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        font: inherit;
+        margin-bottom: 14px;
+        min-height: 90px;
+      }
+      h2 {
+        font-size: 1rem;
+        margin: 22px 0 4px;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .secondary {
+        background: #eef4f3;
+        color: #0b5d56;
+        border: 1px solid #bcd1ce;
+      }
+      .danger {
+        background: #b42318;
+        color: #fff;
+      }
+      .kvkk-box {
+        margin-top: 14px;
+        padding: 14px;
+        border: 1px solid #d7dee6;
+        border-radius: 10px;
+        background: #f8fafc;
+      }
+      .nav-links {
+        display: flex;
+        gap: 16px;
+        margin-top: 18px;
+      }
+      .nav-links .back {
+        margin-top: 0;
+      }
+    </style>
+    <link rel="stylesheet" href="adimplan-design-system.css" />
+    <link rel="stylesheet" href="adimplan-motion.css" />
+  </head>
+  <body>
+    <main class="card">
+      <h1>Verilerim</h1>
+      <p id="status" role="status">Kontrol ediliyor…</p>
+      <a id="loginLink" class="btn hidden" href="./login.html">Giriş yap</a>
+      <div id="content" class="hidden">
+        <h2>Onay kayıtlarım</h2>
+        <ul id="consents"></ul>
+        <div class="actions">
+          <button id="downloadJsonBtn" type="button" class="secondary">
+            Onay ve Talep Kayıtlarımı İndir (JSON)</button
+          ><button id="openDeleteFlowBtn" type="button" class="danger">
+            Veri Silme Talebi Oluştur
+          </button>
+        </div>
+        <div id="deleteFlowBox" class="kvkk-box hidden">
+          <label for="deleteReason">Silme talebi sebebi (isteğe bağlı)</label
+          ><textarea
+            id="deleteReason"
+            rows="2"
+            maxlength="1000"
+            placeholder="Örn: Hesabımın ve tüm kişisel verilerimin silinmesini istiyorum."
+          ></textarea>
+          <div class="actions">
+            <button id="confirmDeleteBtn" type="button" class="danger">
+              Silme Talebini Onayla ve Kaydet</button
+            ><button id="cancelDeleteFlowBtn" type="button" class="secondary">
+              Vazgeç
+            </button>
+          </div>
+          <p id="deleteStatus" role="status"></p>
+          <p id="deleteMailWrap" class="hidden">
+            <a
+              id="deleteMailLink"
+              data-support-mailto
+              href="mailto:halukcansarioz19@gmail.com"
+              ><span data-support-email>halukcansarioz19@gmail.com</span>
+              adresine e-posta ile bildir</a
+            >
+          </p>
+        </div>
+        <h2>Yeni talep</h2>
+        <form id="requestForm">
+          <label for="type">Talep türü</label>
+          <select id="type">
+            <option value="access">
+              Verilerim hakkında bilgi veya kopya istiyorum
+            </option>
+            <option value="correction">
+              Verilerimin düzeltilmesini istiyorum
+            </option>
+            <option value="delete">
+              Hesabımın ve verilerimin silinmesini istiyorum
+            </option>
+          </select>
+          <label for="details">Açıklama (isteğe bağlı)</label>
+          <textarea id="details" maxlength="1000"></textarea>
+          <button class="btn" id="send" type="submit">Talebi gönder</button>
+        </form>
+        <p id="message" role="alert"></p>
+        <h2>Taleplerim</h2>
+        <ul id="requests"></ul>
+      </div>
+      <a class="back" href="./index.html">Ana sayfaya dön</a>
+      <a class="back" href="./coach-panel.html" style="margin-left: 16px"
+        >Panele dön</a
+      >
+    </main>
+    <script src="./support-contact.js"></script>
+    <script src="./config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      (function () {
+        "use strict";
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+        var ERRORS = {
+          not_signed_in: "Önce giriş yapın.",
+          already_pending: "Bu türde bekleyen bir talebiniz zaten var.",
+          too_long: "Açıklama en fazla 1000 karakter olabilir.",
+          too_many_requests:
+            "Bir gün içinde çok fazla talep gönderdiniz. Daha sonra tekrar deneyin.",
+          not_allowed: "Bu işlem yapılamadı.",
+        };
+        var TYPES = {
+          access: "Bilgi veya kopya",
+          correction: "Düzeltme",
+          delete: "Silme",
+        };
+        var STATES = {
+          pending: "Bekliyor",
+          completed: "Tamamlandı",
+          rejected: "Reddedildi",
+          cancelled: "İptal edildi",
+        };
+        function show(id, visible) {
+          $(id).classList.toggle("hidden", !visible);
+        }
+        function fail(error) {
+          $("message").textContent =
+            ERRORS[error && error.message] ||
+            "İşlem tamamlanamadı. Daha sonra tekrar deneyin.";
+        }
+        function check(result) {
+          if (result.error) throw result.error;
+          return result.data;
+        }
+        function day(value) {
+          return new Date(value).toLocaleDateString("tr-TR");
+        }
+        function line(list, text) {
+          var li = document.createElement("li"),
+            span = document.createElement("span");
+          span.textContent = text;
+          li.appendChild(span);
+          $(list).appendChild(li);
+          return li;
+        }
+        var cfg = window.ADIMPLAN_CONFIG;
+        if (!window.supabase || !cfg) {
+          $("status").textContent =
+            "Sayfa yüklenemedi. Bağlantınızı kontrol edip yenileyin.";
+          return;
+        }
+        var sb = window.supabase.createClient(
+          cfg.supabaseUrl,
+          cfg.supabaseAnonKey,
+        );
+        var loadedState = { email: "", consents: [], requests: [] };
+        async function load() {
+          var consents = check(await sb.rpc("my_consents")) || [];
+          var requests = check(await sb.rpc("my_data_requests")) || [];
+          loadedState.consents = consents;
+          loadedState.requests = requests;
+          $("consents").textContent = "";
+          $("requests").textContent = "";
+          if (!consents.length)
+            line("consents", "Sunucuda kayıtlı onayınız yok.");
+          consents.forEach(function (c) {
+            line(
+              "consents",
+              "Metin sürümü " +
+                c.version +
+                " · kayıt tarihi " +
+                day(c.recorded_at),
+            );
+          });
+          if (!requests.length) line("requests", "Henüz talebiniz yok.");
+          requests.forEach(function (r) {
+            var li = line(
+              "requests",
+              TYPES[r.type] +
+                " · " +
+                day(r.created_at) +
+                " · " +
+                STATES[r.status] +
+                (r.resolution_note ? " · " + r.resolution_note : ""),
+            );
+            if (r.status !== "pending") return;
+            var button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "İptal et";
+            button.addEventListener("click", async function () {
+              $("message").textContent = "";
+              try {
+                check(await sb.rpc("cancel_data_request", { p_id: r.id }));
+                await load();
+              } catch (e) {
+                fail(e);
+              }
+            });
+            li.appendChild(button);
+          });
+        }
 
-  $('requestForm').addEventListener('submit', async function (event) {
-    event.preventDefault();
-    $('message').textContent = '';
-    var type = $('type').value;
-    if (type === 'delete' && !confirm('Silme talebi gönderilsin mi? Talep incelenip işlendikten sonra silinen veriler geri getirilemez.')) return;
-    $('send').disabled = true;
-    try {
-      check(await sb.rpc('create_data_request', { p_type: type, p_details: $('details').value }));
-      $('details').value = '';
-      await load();
-    } catch (e) { fail(e); } finally { $('send').disabled = false; }
-  });
-  $('downloadJsonBtn').addEventListener('click', function () { var payload = { exported_at: new Date().toISOString(), email: loadedState.email, status: $('status').textContent, consents: loadedState.consents, requests: loadedState.requests }; var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }); var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href = url; a.download = 'adimplan_verilerim.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); $('message').textContent = 'Onay ve talep kayıtlarınız adimplan_verilerim.json olarak indirildi. Dosyada görev, net ve mesaj gibi diğer verileriniz yoktur; onlar için erişim talebi oluşturun.'; }); $('openDeleteFlowBtn').addEventListener('click', function () { show('deleteFlowBox', true); $('deleteStatus').textContent = ''; show('deleteMailWrap', false); }); $('cancelDeleteFlowBtn').addEventListener('click', function () { show('deleteFlowBox', false); }); $('confirmDeleteBtn').addEventListener('click', async function () { var reason = $('deleteReason').value.trim(); var subject = 'KVKK Veri Silme Talebi'; var body = 'Hesap: ' + (loadedState.email || '') + '\nSebep: ' + (reason || 'Belirtilmedi'); $('deleteMailLink').href = 'mailto:' + AdimplanSupport.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body); $('confirmDeleteBtn').disabled = true; try { check(await sb.rpc('create_data_request', { p_type: 'delete', p_details: reason || 'KVKK veri silme talebi' })); $('deleteReason').value = ''; $('deleteStatus').textContent = 'Veri silme talebiniz kaydedildi. Dilerseniz ' + AdimplanSupport.email + ' adresine e-posta ile de iletebilirsiniz.'; show('deleteMailWrap', true); await load(); } catch (e) { $('deleteStatus').textContent = (ERRORS[e && e.message] || 'Talep sunucuya iletilemedi; ' + AdimplanSupport.email + ' üzerinden iletebilirsiniz.'); show('deleteMailWrap', true); } finally { $('confirmDeleteBtn').disabled = false; } });
-  (async function () {
-    var session = (await sb.auth.getSession()).data.session;
-    if (!session) {
-      sessionStorage.setItem('adimplan_next', 'verilerim.html');
-      $('status').textContent = 'Kayıtlarınızı görmek ve talep göndermek için giriş yapın.';
-      show('loginLink', true);
-      return;
-    }
-    $('status').textContent = session.user.email + ' hesabının kayıtları.'; loadedState.email = session.user.email || '';
-    await load();
-    show('content', true);
-  })().catch(function () { $('status').textContent = 'Kayıtlar yüklenemedi. Daha sonra tekrar deneyin.'; });
-})();
-</script>
-<script src="./adimplan-error-handler.js"></script></body>
+        $("requestForm").addEventListener("submit", async function (event) {
+          event.preventDefault();
+          $("message").textContent = "";
+          var type = $("type").value;
+          if (
+            type === "delete" &&
+            !confirm(
+              "Silme talebi gönderilsin mi? Talep incelenip işlendikten sonra silinen veriler geri getirilemez.",
+            )
+          )
+            return;
+          $("send").disabled = true;
+          try {
+            check(
+              await sb.rpc("create_data_request", {
+                p_type: type,
+                p_details: $("details").value,
+              }),
+            );
+            $("details").value = "";
+            await load();
+          } catch (e) {
+            fail(e);
+          } finally {
+            $("send").disabled = false;
+          }
+        });
+        $("downloadJsonBtn").addEventListener("click", function () {
+          var payload = {
+            exported_at: new Date().toISOString(),
+            email: loadedState.email,
+            status: $("status").textContent,
+            consents: loadedState.consents,
+            requests: loadedState.requests,
+          };
+          var blob = new Blob([JSON.stringify(payload, null, 2)], {
+            type: "application/json;charset=utf-8",
+          });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "adimplan_verilerim.json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          $("message").textContent =
+            "Onay ve talep kayıtlarınız adimplan_verilerim.json olarak indirildi. Dosyada görev, net ve mesaj gibi diğer verileriniz yoktur; onlar için erişim talebi oluşturun.";
+        });
+        $("openDeleteFlowBtn").addEventListener("click", function () {
+          show("deleteFlowBox", true);
+          $("deleteStatus").textContent = "";
+          show("deleteMailWrap", false);
+        });
+        $("cancelDeleteFlowBtn").addEventListener("click", function () {
+          show("deleteFlowBox", false);
+        });
+        $("confirmDeleteBtn").addEventListener("click", async function () {
+          var reason = $("deleteReason").value.trim();
+          var subject = "KVKK Veri Silme Talebi";
+          var body =
+            "Hesap: " +
+            (loadedState.email || "") +
+            "\nSebep: " +
+            (reason || "Belirtilmedi");
+          $("deleteMailLink").href =
+            "mailto:" +
+            AdimplanSupport.email +
+            "?subject=" +
+            encodeURIComponent(subject) +
+            "&body=" +
+            encodeURIComponent(body);
+          $("confirmDeleteBtn").disabled = true;
+          try {
+            check(
+              await sb.rpc("create_data_request", {
+                p_type: "delete",
+                p_details: reason || "KVKK veri silme talebi",
+              }),
+            );
+            $("deleteReason").value = "";
+            $("deleteStatus").textContent =
+              "Veri silme talebiniz kaydedildi. Dilerseniz " +
+              AdimplanSupport.email +
+              " adresine e-posta ile de iletebilirsiniz.";
+            show("deleteMailWrap", true);
+            await load();
+          } catch (e) {
+            $("deleteStatus").textContent =
+              ERRORS[e && e.message] ||
+              "Talep sunucuya iletilemedi; " +
+                AdimplanSupport.email +
+                " üzerinden iletebilirsiniz.";
+            show("deleteMailWrap", true);
+          } finally {
+            $("confirmDeleteBtn").disabled = false;
+          }
+        });
+        (async function () {
+          var session = (await sb.auth.getSession()).data.session;
+          if (!session) {
+            sessionStorage.setItem("adimplan_next", "verilerim.html");
+            $("status").textContent =
+              "Kayıtlarınızı görmek ve talep göndermek için giriş yapın.";
+            show("loginLink", true);
+            return;
+          }
+          $("status").textContent =
+            session.user.email + " hesabının kayıtları.";
+          loadedState.email = session.user.email || "";
+          await load();
+          show("content", true);
+        })().catch(function () {
+          $("status").textContent =
+            "Kayıtlar yüklenemedi. Daha sonra tekrar deneyin.";
+        });
+      })();
+    </script>
+    <script src="./adimplan-error-handler.js"></script>
+  </body>
 </html>
