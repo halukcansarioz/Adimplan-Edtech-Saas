@@ -2732,3 +2732,33 @@ def test_landing_has_audience_tools_and_final_cta(frontend_url, vp_name, viewpor
                 page.goto(f"{frontend_url}/index.html", wait_until="load")
             context.close()
     assert errors == []
+
+
+def test_coach_sidebar_groups_collapse_and_remember(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", COACH_DB, "Bireysel Koç")
+        # Kenar çubuğu örnek (demo) panelin parçasıdır; gerçek hesapta gizlidir.
+        page.evaluate("localStorage.setItem('ivme_demo', 'true')")
+        page.reload(wait_until="load")
+        nav = page.locator("#sidebarNav")
+        group = '[data-group="Analiz & Rapor"]'
+        items = '#sidebarNav [data-nav="exam-analytics"]'
+        panel_hidden = "document.querySelector('%s').closest('.nav-group').querySelector('.nav-group-items').hidden"
+        assert nav.locator("svg.nav-icon").count() >= 15
+        assert "🏠" not in nav.inner_text()
+        assert nav.locator(group).get_attribute("aria-expanded") == "true"
+        assert page.evaluate(panel_hidden % group) is False
+        nav.locator(group).click()
+        assert nav.locator(group).get_attribute("aria-expanded") == "false"
+        assert page.evaluate(panel_hidden % group) is True
+        # Seçim hatırlanır
+        page.reload(wait_until="load")
+        assert page.locator("#sidebarNav " + group).get_attribute("aria-expanded") == "false"
+        # Etkin sayfanın grubu kapalı olsa da açık kalır
+        page.locator("#sidebarNav " + group).click()
+        page.locator(items).click()
+        assert page.locator(items).get_attribute("aria-current") == "page"
+        assert page.locator("#sidebarAvatar").inner_text().strip() != ""
+        assert errors == []
+        browser.close()

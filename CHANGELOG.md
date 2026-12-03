@@ -2,6 +2,9 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: koç paneli kenar çubuğu]
+- Koç panelinin (örnek/demo görünüm) kenar çubuğu çizgi ikonlar, açılır-kapanır gruplar (seçim hatırlanır), etkin sayfa işareti ve profil avatarıyla yenilendi. Test eklendi. PWA `adimplan-pwa-v122`.
+
 ## [Yeni: ana sayfa bölümleri]
 - Ana sayfaya "Kimler İçin" (koç/öğrenci/veli), "Ücretsiz Araçlar" (puan hesaplayıcı, optik okuyucu; hesap gerekmez) ve sayfa sonu çağrı bölümü eklendi. Test eklendi. PWA `adimplan-pwa-v120`.
 
