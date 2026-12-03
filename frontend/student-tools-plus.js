@@ -152,7 +152,8 @@
     var links = [
       { href: './program.html', text: 'Program' },
       { href: './puan-hesapla.html', text: 'Puan Hesapla' },
-      { href: './deneme-kronometre.html', text: 'Kronometre', id: 'stuQuickTimerLink' }
+      { href: './deneme-kronometre.html', text: 'Kronometre', id: 'stuQuickTimerLink' },
+      { href: './flashcard.html', text: 'Flashcard', id: 'stuQuickFlashcardLink' }
     ];
 
     links.forEach(function (item) {
