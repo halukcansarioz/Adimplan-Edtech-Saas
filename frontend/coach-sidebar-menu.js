@@ -569,8 +569,8 @@
     var logoutBtn = document.createElement("button");
     logoutBtn.type = "button";
     logoutBtn.className = "ap-rc-logout-btn";
-    logoutBtn.setAttribute("aria-label", "Çıkış Yap");
-    logoutBtn.title = "Çıkış Yap";
+    logoutBtn.setAttribute("aria-label", "Oturumu Kapat");
+    logoutBtn.title = "Oturumu Kapat";
     logoutBtn.appendChild(createSvgIcon("logout", 16, "currentColor"));
 
     logoutBtn.addEventListener("click", function () {
