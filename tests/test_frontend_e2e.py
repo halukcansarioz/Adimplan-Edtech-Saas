@@ -115,6 +115,16 @@ def test_pricing_ticker_stays_on_one_line(frontend_url, vp_name, viewport):
         browser.close()
 
 
+def test_service_worker_precaches_shared_assets_and_no_unused_admin_module():
+    sw_source = (FRONTEND_DIR / "sw.js").read_text(encoding="utf-8")
+
+    assert "./adimplan-design-system.css" in sw_source
+    assert "./adimplan-motion.css" in sw_source
+    assert "./adimplan-motion.js" in sw_source
+    assert "./admin-enterprise.js" not in sw_source
+    assert "adimplan-pwa-v121" in sw_source
+
+
 def _minimal_xlsx():
     parts = {
         "[Content_Types].xml": (

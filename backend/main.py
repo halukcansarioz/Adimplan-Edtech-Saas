@@ -316,15 +316,15 @@ def _cache_put(key: str, value: dict) -> None:
 
 
 class TopicResult(BaseModel):
-    topic_name: str = Field(..., min_length=1)
-    correct: int = Field(..., ge=0)
-    wrong: int = Field(..., ge=0)
-    empty: int = Field(..., ge=0)
+    topic_name: str = Field(..., min_length=1, max_length=120)
+    correct: int = Field(..., ge=0, le=10_000)
+    wrong: int = Field(..., ge=0, le=10_000)
+    empty: int = Field(..., ge=0, le=10_000)
 
 
 class ExamAnalysisRequest(BaseModel):
-    exam_name: str = Field(default="TYT Deneme")
-    topics: List[TopicResult]
+    exam_name: str = Field(default="TYT Deneme", min_length=1, max_length=120)
+    topics: List[TopicResult] = Field(..., max_length=100)
 
 
 @app.get("/health")
@@ -367,7 +367,7 @@ def analyze_exam(payload: ExamAnalysisRequest):
     return {**result, "cached": False}
 
 class OpticalCsvImportRequest(BaseModel):
-    csv_text: str
+    csv_text: str = Field(..., min_length=1, max_length=2_000_000)
 
 @app.post("/api/import-optical-csv")
 def import_optical_csv(request: Request, payload: OpticalCsvImportRequest):
@@ -377,15 +377,15 @@ def import_optical_csv(request: Request, payload: OpticalCsvImportRequest):
     return parse_optical_csv(payload.csv_text)
 
 class ParentReportRequest(BaseModel):
-    student_name: str = Field(..., min_length=1)
-    exam_type: str = Field(default="YKS")
-    completed_tasks: int = Field(..., ge=0)
-    total_tasks: int = Field(..., ge=0)
-    last_net: float  # may be negative: wrong answers are penalised
-    focus_minutes: int = Field(..., ge=0)
-    study_streak: int = Field(..., ge=0)
-    mood: str = Field(default="normal")
-    weak_topics: List[str] = Field(default_factory=list)
+    student_name: str = Field(..., min_length=1, max_length=120)
+    exam_type: str = Field(default="YKS", min_length=1, max_length=60)
+    completed_tasks: int = Field(..., ge=0, le=10_000)
+    total_tasks: int = Field(..., ge=0, le=10_000)
+    last_net: float = Field(..., ge=-200, le=200)  # may be negative: wrong answers are penalised
+    focus_minutes: int = Field(..., ge=0, le=100_800)
+    study_streak: int = Field(..., ge=0, le=3_650)
+    mood: str = Field(default="normal", min_length=1, max_length=30)
+    weak_topics: List[str] = Field(default_factory=list, max_length=50)
 
 
 @app.post("/api/parent-report")
@@ -614,8 +614,8 @@ SUBSCRIPTION_PLAN_LIMITS = {
 class SubscriptionEvaluateRequest(BaseModel):
     status: Literal["trial", "active", "past_due", "read_only", "canceled"]
     plan: Literal["trial", "baslangic", "pro", "kurumsal", "mini", "starter", "medium", "enterprise"]
-    trial_days_left: int = Field(default=14, ge=0)
-    current_students: int = Field(default=0, ge=0)
+    trial_days_left: int = Field(default=14, ge=0, le=365)
+    current_students: int = Field(default=0, ge=0, le=100_000)
 
 
 @app.post("/api/subscription/evaluate")

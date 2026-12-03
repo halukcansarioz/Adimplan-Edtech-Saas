@@ -45,6 +45,30 @@ def test_analyze_exam_empty_topics():
     assert response.status_code == 400
 
 
+def test_request_models_reject_oversized_values():
+    oversized_exam = client.post(
+        "/api/analyze-exam",
+        json={
+            "exam_name": "T" * 121,
+            "topics": [{"topic_name": "Matematik", "correct": 10_001, "wrong": 0, "empty": 0}],
+        },
+    )
+    assert oversized_exam.status_code == 422
+
+    oversized_report = client.post(
+        "/api/parent-report",
+        json={
+            "student_name": "Ali",
+            "completed_tasks": 1,
+            "total_tasks": 10,
+            "last_net": 201,
+            "focus_minutes": 180,
+            "study_streak": 5,
+        },
+    )
+    assert oversized_report.status_code == 422
+
+
 def test_analyze_exam_zero_questions():
     payload = {
         "exam_name": "TYT",

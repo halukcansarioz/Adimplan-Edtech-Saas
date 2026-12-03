@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adimplan-pwa-v120';
+const CACHE_NAME = 'adimplan-pwa-v121';
 const PRECACHE_URLS = [
   './', './index.html',
   './login.html',
@@ -47,7 +47,6 @@ const PRECACHE_URLS = [
   './optical-reader.html',
   './site-content.js',
   './super-admin-content.js',
-  './admin-enterprise.js',
   './puan-hesapla.html',
   './super-admin-ops.js',
 './admin-enhancements.js',
@@ -55,6 +54,8 @@ const PRECACHE_URLS = [
 './reset-password.html',
   './optical-reader-enhancements.js',
   './adimplan-design-system.css',
+  './adimplan-motion.css',
+  './adimplan-motion.js',
   './student-tools-plus.js',
   './coach-panel-plus.js',
   './adimplan-announcements.js',
@@ -123,7 +124,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/')) return;
 
   const isStaticAsset = /\.(js|svg|json)$/i.test(url.pathname);
-    if (isStaticAsset) {
+  if (isStaticAsset) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cachedResponse = await cache.match(event.request);
