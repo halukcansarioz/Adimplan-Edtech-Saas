@@ -38,6 +38,19 @@ jobs:
           /tmp/prod/bin/pip install -q -r backend/requirements.txt
           cp -r backend /tmp/prod-app
           cd /tmp/prod-app && /tmp/prod/bin/python -c "import main"
+  python-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install Ruff
+        run: python -m pip install "ruff>=0.11,<1.0"
+      - name: Run Ruff
+        run: ruff check backend tests
   frontend-e2e:
     runs-on: ubuntu-latest
     steps:
@@ -86,3 +99,41 @@ jobs:
         run: |
           cd tools/tailwind && npm ci --no-audit --no-fund && npm run build && cd ../..
           git diff --exit-code -- frontend || { echo "Run 'npm run build' in tools/tailwind and commit the result."; exit 1; }
+      - name: Check frontend CSS formatting
+        run: cd tools/tailwind && npm ci --no-audit --no-fund && npm run format:check
+  javascript-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: node --check frontend/*.js
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Start frontend server
+        run: python -m http.server 4173 --directory frontend &
+      - name: Wait for frontend
+        run: npx --yes wait-on http://127.0.0.1:4173/index.html
+      - name: Run Lighthouse
+        run: |
+          npx --yes lighthouse@13.0.1 http://127.0.0.1:4173/index.html \
+            --only-categories=performance,accessibility,best-practices,seo \
+            --chrome-flags="--headless --no-sandbox" \
+            --output=json --output-path=./lighthouse.json
+      - name: Upload Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: lighthouse.json

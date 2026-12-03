@@ -21,6 +21,10 @@ try:
 except ImportError:
     from backend.optical_parser import parse_optical_csv
 logger = logging.getLogger(__name__)
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO").upper(),
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
 
 
 @asynccontextmanager
@@ -149,6 +153,7 @@ async def request_id_middleware(request: Request, call_next):
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     request_id = getattr(request.state, "request_id", None) or request.headers.get("X-Request-Id") or str(uuid.uuid4())
+    logger.exception("Unhandled request error", extra={"request_id": request_id, "path": request.url.path})
     return JSONResponse(
         status_code=500,
         content={
@@ -592,7 +597,7 @@ def notify_parent_email(request: Request, payload: ParentEmailRequest):
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="ignore")
         raise HTTPException(status_code=502, detail=f"Resend API hatasi: {detail}")
-    except Exception as exc:
+    except Exception:
         logger.exception("E-posta gonderim hatasi")
         raise HTTPException(status_code=502, detail="E-posta gonderimi sirasinda bir hata olustu.")
 

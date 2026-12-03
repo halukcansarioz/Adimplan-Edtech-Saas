@@ -2,12 +2,12 @@ import functools
 import io
 import json
 import re
+import threading
 import zipfile
 from datetime import date, timedelta
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlparse
-import threading
 
 import pytest
 from playwright.sync_api import sync_playwright
@@ -48,6 +48,27 @@ def _signed_in_page(browser, **kwargs):
 def _assert_no_overflow(page):
     ok = page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 2")
     assert ok, "Horizontal overflow detected"
+
+
+@pytest.mark.parametrize("page_name", PAGES)
+def test_basic_accessibility_attributes(frontend_url, page_name):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page.goto(f"{frontend_url}/{page_name}", wait_until="load")
+
+        missing_img_alt = page.locator("img:not([alt])").count()
+        assert missing_img_alt == 0, f"{page_name}: images missing alt attributes"
+
+        unlabeled_controls = page.evaluate(
+            """() => [...document.querySelectorAll('input,select,textarea')].filter((element) => {
+                if (element.getAttribute('aria-label') || element.getAttribute('aria-labelledby')) return false;
+                if (element.id && document.querySelector(`label[for="${CSS.escape(element.id)}"]`)) return false;
+                return element.type !== 'hidden';
+            }).length"""
+        )
+        assert unlabeled_controls == 0, f"{page_name}: unlabeled form controls"
+        browser.close()
 
 
 @pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
@@ -175,7 +196,6 @@ def test_app_onboarding_and_all_tabs(frontend_url, vp_name, viewport):
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = _signed_in_page(browser, viewport=viewport)
-        context = page.context
         errors = []
         page.on("pageerror", lambda err: errors.append(str(err)))
         page.goto(f"{frontend_url}/app.html", wait_until="load")
@@ -1668,7 +1688,8 @@ def test_student_sees_only_own_exam_nets_by_type(frontend_url, viewport):
 
 def test_weekly_parent_summary_uses_this_weeks_tasks_and_nets(frontend_url):
     today = date.today()
-    day = lambda back: (today - timedelta(days=back)).isoformat()
+    def day(back):
+        return (today - timedelta(days=back)).isoformat()
     db = {
         "memberships": [{"tenant_id": "ten", "user_id": "me", "role": "coach"}],
         "students": [

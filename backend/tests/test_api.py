@@ -347,6 +347,7 @@ def test_development_demo_auth_remains_available(monkeypatch):
 def test_real_email_request_sends_user_agent(monkeypatch):
     """Resend answers 403 (error 1010) to urllib's default User-Agent."""
     import io
+
     import main
 
     _use_supabase(monkeypatch, [{"role": "coach"}])
