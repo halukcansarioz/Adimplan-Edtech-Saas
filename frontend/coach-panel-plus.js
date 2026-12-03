@@ -41,13 +41,15 @@
     var links = [
       { href: './program.html', text: 'Program' },
       { href: './optical-reader.html', text: 'Optik Okuyucu' },
-      { href: './puan-hesapla.html', text: 'Puan Hesapla' }
+      { href: './puan-hesapla.html', text: 'Puan Hesapla' },
+      { href: './sinav-hazirla.html', text: 'Sınav Hazırla', id: 'coachQuickExamCreatorLink' }
     ];
 
     links.forEach(function (item) {
       if (header.querySelector('a[href="' + item.href + '"]')) return;
       var a = document.createElement('a');
       a.href = item.href;
+      if (item.id) a.id = item.id;
       a.className = 'text-xs font-semibold text-[#0d7a5f] hover:underline';
       a.textContent = item.text;
       if (anchorBefore) {
