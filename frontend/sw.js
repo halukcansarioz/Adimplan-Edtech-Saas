@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adimplan-pwa-v121';
+const CACHE_NAME = 'adimplan-pwa-v122';
 const PRECACHE_URLS = [
   './', './index.html',
   './login.html',
@@ -123,7 +123,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
-  const isStaticAsset = /\.(js|svg|json)$/i.test(url.pathname);
+  const isStaticAsset = /\.(svg|png|jpg|jpeg|webp|woff2|ico)$/i.test(url.pathname);
   if (isStaticAsset) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
@@ -144,7 +144,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then(async (networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const copy = await toCacheable(networkResponse.clone());
