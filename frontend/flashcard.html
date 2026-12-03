@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flashcard &amp; Aralıklı Tekrar | AdımPlan</title>
+    <link rel="stylesheet" href="./adimplan-design-system.css" />
+    <link rel="stylesheet" href="./adimplan-motion.css" />
+    <script src="./adimplan-error-handler.js" defer></script>
+    <script src="./adimplan-announcements.js" defer></script>
+    <style>
+      :root {
+        --fc-bg: #faf9f6;
+        --fc-surface: #ffffff;
+        --fc-surface-soft: #f3f1eb;
+        --fc-ink: #18221f;
+        --fc-muted: #5a6661;
+        --fc-emerald: #0d7a5f;
+        --fc-emerald-dark: #095c47;
+        --fc-emerald-soft: #e6f4ef;
+        --fc-border: #e2dfd7;
+        --fc-warn: #b45309;
+        --fc-warn-soft: #fef3c7;
+        --fc-danger: #b91c1c;
+        --fc-danger-soft: #fee2e2;
+        --fc-radius: 16px;
+        --fc-shadow: 0 10px 30px rgba(13, 122, 95, 0.08);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--fc-bg);
+        color: var(--fc-ink);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.5;
+        overflow-x: hidden;
+      }
+
+      .fc-shell {
+        width: 100%;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+
+      .fc-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        background: var(--fc-surface);
+        border: 1px solid var(--fc-border);
+        border-radius: var(--fc-radius);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+        margin-bottom: 18px;
+      }
+
+      .fc-topbar-left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .fc-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: var(--fc-surface-soft);
+        color: var(--fc-ink);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: 1px solid var(--fc-border);
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .fc-back-link:hover {
+        background: var(--fc-emerald-soft);
+        border-color: var(--fc-emerald);
+        color: var(--fc-emerald-dark);
+      }
+
+      .fc-title {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--fc-ink);
+        word-break: break-word;
+      }
+
+      .fc-topbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .fc-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--fc-border);
+        background: var(--fc-surface);
+        color: var(--fc-ink);
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .fc-btn:hover {
+        background: var(--fc-surface-soft);
+        border-color: var(--fc-emerald);
+      }
+
+      .fc-btn:active {
+        transform: scale(0.98);
+      }
+
+      .fc-btn-primary {
+        background: var(--fc-emerald);
+        color: #ffffff;
+        border-color: var(--fc-emerald);
+      }
+
+      .fc-btn-primary:hover {
+        background: var(--fc-emerald-dark);
+        border-color: var(--fc-emerald-dark);
+      }
+
+      .fc-btn-warn {
+        background: var(--fc-warn-soft);
+        color: var(--fc-warn);
+        border-color: #fcd34d;
+      }
+
+      .fc-btn-warn:hover {
+        background: #fde68a;
+      }
+
+      .fc-btn-neutral {
+        background: var(--fc-surface-soft);
+        color: var(--fc-ink);
+        border-color: var(--fc-border);
+      }
+
+      .fc-btn-danger {
+        background: var(--fc-danger-soft);
+        color: var(--fc-danger);
+        border-color: #fecaca;
+        padding: 6px 10px;
+        font-size: 0.82rem;
+      }
+
+      .fc-btn-danger:hover {
+        background: #fecaca;
+      }
+
+      .fc-controls-bar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 14px;
+        align-items: center;
+        background: var(--fc-surface);
+        border: 1px solid var(--fc-border);
+        border-radius: var(--fc-radius);
+        padding: 14px 18px;
+        margin-bottom: 18px;
+      }
+
+      .fc-filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .fc-label {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--fc-muted);
+      }
+
+      .fc-select,
+      .fc-input,
+      .fc-textarea {
+        width: 100%;
+        max-width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--fc-border);
+        background: var(--fc-bg);
+        color: var(--fc-ink);
+        font-family: inherit;
+        font-size: 0.95rem;
+      }
+
+      .fc-select:focus,
+      .fc-input:focus,
+      .fc-textarea:focus {
+        outline: 2px solid var(--fc-emerald);
+        outline-offset: 1px;
+      }
+
+      .fc-filter-select {
+        width: auto;
+        min-width: 190px;
+        max-width: 100%;
+      }
+
+      .fc-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .fc-stat-pill {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 92px;
+        padding: 8px 12px;
+        border-radius: 12px;
+        background: var(--fc-surface-soft);
+        border: 1px solid var(--fc-border);
+      }
+
+      .fc-stat-pill.is-due {
+        background: var(--fc-emerald-soft);
+        border-color: #a7f3d0;
+      }
+
+      .fc-stat-value {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--fc-ink);
+      }
+
+      .fc-stat-pill.is-due .fc-stat-value {
+        color: var(--fc-emerald-dark);
+      }
+
+      .fc-stat-label {
+        font-size: 0.75rem;
+        color: var(--fc-muted);
+        text-align: center;
+      }
+
+      .fc-stage {
+        background: var(--fc-surface);
+        border: 1px solid var(--fc-border);
+        border-radius: var(--fc-radius);
+        box-shadow: var(--fc-shadow);
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+
+      .fc-stage-meta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .fc-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--fc-emerald-soft);
+        color: var(--fc-emerald-dark);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .fc-hint {
+        font-size: 0.82rem;
+        color: var(--fc-muted);
+      }
+
+      .fc-card-box {
+        width: 100%;
+        min-height: 220px;
+        padding: 28px 20px;
+        border-radius: 14px;
+        border: 2px solid var(--fc-border);
+        background: var(--fc-bg);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        cursor: pointer;
+        user-select: none;
+        transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .fc-card-box:hover {
+        border-color: var(--fc-emerald);
+      }
+
+      .fc-card-box.is-flipped {
+        background: var(--fc-emerald-soft);
+        border-color: var(--fc-emerald);
+      }
+
+      .fc-card-side-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--fc-emerald-dark);
+        margin-bottom: 10px;
+      }
+
+      .fc-card-text {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--fc-ink);
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-width: 100%;
+      }
+
+      .fc-rating-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .fc-rating-row .fc-btn {
+        width: 100%;
+        padding: 12px 10px;
+      }
+
+      .fc-empty-study {
+        padding: 28px 16px;
+        text-align: center;
+        color: var(--fc-muted);
+      }
+
+      .fc-grid-two {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+      }
+
+      .fc-panel {
+        background: var(--fc-surface);
+        border: 1px solid var(--fc-border);
+        border-radius: var(--fc-radius);
+        padding: 18px;
+      }
+
+      .fc-panel-title {
+        margin: 0 0 14px 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--fc-ink);
+      }
+
+      .fc-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .fc-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .fc-textarea {
+        min-height: 78px;
+        resize: vertical;
+      }
+
+      .fc-status-msg {
+        min-height: 20px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--fc-emerald-dark);
+      }
+
+      .fc-card-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .fc-list-item {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--fc-border);
+        background: var(--fc-bg);
+      }
+
+      .fc-list-content {
+        flex: 1 1 220px;
+        min-width: 0;
+      }
+
+      .fc-list-front {
+        font-weight: 700;
+        font-size: 0.96rem;
+        color: var(--fc-ink);
+        word-break: break-word;
+        margin: 4px 0;
+      }
+
+      .fc-list-back {
+        font-size: 0.9rem;
+        color: var(--fc-muted);
+        word-break: break-word;
+        margin: 0 0 6px 0;
+      }
+
+      .fc-list-due {
+        font-size: 0.78rem;
+        color: var(--fc-muted);
+      }
+
+      .fc-hidden {
+        display: none;
+      }
+
+      @media (max-width: 640px) {
+        .fc-shell {
+          padding: 12px;
+        }
+
+        .fc-controls-bar {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .fc-filter-select {
+          width: 100%;
+        }
+
+        .fc-stats {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          width: 100%;
+        }
+
+        .fc-stat-pill {
+          min-width: 0;
+          padding: 8px 6px;
+        }
+
+        .fc-rating-row {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="fc-shell">
+      <header class="fc-topbar">
+        <div class="fc-topbar-left">
+          <a class="fc-back-link" href="./student.html">← Öğrenci Paneline Dön</a>
+          <h1 class="fc-title">Flashcard &amp; Aralıklı Tekrar</h1>
+        </div>
+        <div class="fc-topbar-actions">
+          <button type="button" class="fc-btn" id="fc-export-btn">JSON İndir</button>
+          <button type="button" class="fc-btn" id="fc-import-btn">JSON Yükle</button>
+          <input
+            type="file"
+            id="fc-import-file"
+            class="fc-hidden"
+            accept="application/json,.json"
+          />
+        </div>
+      </header>
+
+      <section class="fc-controls-bar" aria-label="Deste Filtresi ve İstatistikler">
+        <div class="fc-filter-group">
+          <label class="fc-label" for="fc-deck-filter">Deste:</label>
+          <select id="fc-deck-filter" class="fc-select fc-filter-select">
+            <option value="ALL">Tüm Desteler</option>
+            <option value="TYT Türkçe">TYT Türkçe</option>
+            <option value="TYT Matematik">TYT Matematik</option>
+            <option value="AYT Fen">AYT Fen</option>
+            <option value="Tarih &amp; Coğrafya">Tarih &amp; Coğrafya</option>
+            <option value="YDS Kelime">YDS Kelime</option>
+            <option value="Genel">Genel</option>
+          </select>
+        </div>
+
+        <div class="fc-stats">
+          <div class="fc-stat-pill">
+            <span class="fc-stat-value" id="fc-stat-total">0</span>
+            <span class="fc-stat-label">Toplam Kart</span>
+          </div>
+          <div class="fc-stat-pill is-due">
+            <span class="fc-stat-value" id="fc-stat-due">0</span>
+            <span class="fc-stat-label">Bugün Tekrar</span>
+          </div>
+          <div class="fc-stat-pill">
+            <span class="fc-stat-value" id="fc-stat-learned">0</span>
+            <span class="fc-stat-label">Öğrenilen</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="fc-stage" aria-label="Etkileşimli Çalışma Kartı">
+        <div class="fc-stage-meta">
+          <span class="fc-badge" id="fc-active-deck">-</span>
+          <span class="fc-hint">Çevirmek için karta tıkla veya Boşluk tuşuna bas</span>
+        </div>
+
+        <div
+          id="fc-study-card"
+          class="fc-card-box"
+          role="button"
+          tabindex="0"
+          aria-label="Çalışma kartını çevir"
+        >
+          <span class="fc-card-side-label" id="fc-card-side">Ön Yüz (Soru / Kavram)</span>
+          <p class="fc-card-text" id="fc-card-text"></p>
+        </div>
+
+        <div id="fc-empty-study" class="fc-empty-study fc-hidden">
+          <p id="fc-empty-study-text">Bu destede tekrar edilecek kart bulunmuyor.</p>
+          <button type="button" class="fc-btn fc-btn-primary" id="fc-review-all-btn">
+            Tüm Kartları Şimdi Çalış
+          </button>
+        </div>
+
+        <div class="fc-rating-row" id="fc-rating-row">
+          <button type="button" class="fc-btn fc-btn-warn" id="fc-rate-hard">
+            Zor (1 Gün)
+          </button>
+          <button type="button" class="fc-btn fc-btn-neutral" id="fc-rate-medium">
+            Orta (3 Gün)
+          </button>
+          <button type="button" class="fc-btn fc-btn-primary" id="fc-rate-easy">
+            Kolay (7+ Gün)
+          </button>
+        </div>
+      </section>
+
+      <div class="fc-grid-two">
+        <section class="fc-panel" aria-label="Yeni Kart Ekle">
+          <h2 class="fc-panel-title">Yeni Kart Ekle</h2>
+          <form id="fc-add-form" class="fc-form">
+            <div class="fc-field">
+              <label class="fc-label" for="fc-new-deck">Deste</label>
+              <select id="fc-new-deck" class="fc-select" required>
+                <option value="TYT Türkçe">TYT Türkçe</option>
+                <option value="TYT Matematik">TYT Matematik</option>
+                <option value="AYT Fen">AYT Fen</option>
+                <option value="Tarih &amp; Coğrafya">Tarih &amp; Coğrafya</option>
+                <option value="YDS Kelime">YDS Kelime</option>
+                <option value="Genel">Genel</option>
+              </select>
+            </div>
+            <div class="fc-field">
+              <label class="fc-label" for="fc-new-front">Ön Yüz (Soru / Kavram)</label>
+              <textarea
+                id="fc-new-front"
+                class="fc-textarea"
+                placeholder="Örn: İki kare farkı özdeşliği nedir?"
+                required
+              ></textarea>
+            </div>
+            <div class="fc-field">
+              <label class="fc-label" for="fc-new-back">Arka Yüz (Cevap / Açıklama)</label>
+              <textarea
+                id="fc-new-back"
+                class="fc-textarea"
+                placeholder="Örn: a² - b² = (a - b)(a + b)"
+                required
+              ></textarea>
+            </div>
+            <button type="submit" class="fc-btn fc-btn-primary">Kart Ekle</button>
+            <div id="fc-status-msg" class="fc-status-msg" role="status" aria-live="polite"></div>
+          </form>
+        </section>
+
+        <section class="fc-panel" aria-label="Kayıtlı Kart Listesi">
+          <h2 class="fc-panel-title">Kayıtlı Kartlar</h2>
+          <div id="fc-card-list" class="fc-card-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = 'adimplan_flashcards_v1';
+        const ALLOWED_DECKS = [
+          'TYT Türkçe',
+          'TYT Matematik',
+          'AYT Fen',
+          'Tarih & Coğrafya',
+          'YDS Kelime',
+          'Genel',
+        ];
+
+        const nowMs = function () {
+          return Date.now();
+        };
+
+        const addDaysMs = function (days) {
+          return nowMs() + days * 24 * 60 * 60 * 1000;
+        };
+
+        const createDefaultCards = function () {
+          const ts = nowMs();
+          return [
+            {
+              id: 'fc-default-1',
+              deck: 'TYT Matematik',
+              front: 'İki kare farkı özdeşliği nedir?',
+              back: 'a² - b² = (a - b)(a + b)',
+              interval: 0,
+              easeFactor: 2.5,
+              repetitions: 0,
+              nextReview: ts,
+            },
+            {
+              id: 'fc-default-2',
+              deck: 'TYT Türkçe',
+              front: 'Yazım kurallarında "ki" bağlacı nasıl yazılır?',
+              back: 'Bağlaç olan "ki" her zaman ayrı yazılır (istisna: sanki, oysaki, mademki, belki, halbuki, çünkü, meğerki, illaki).',
+              interval: 0,
+              easeFactor: 2.5,
+              repetitions: 0,
+              nextReview: ts,
+            },
+            {
+              id: 'fc-default-3',
+              deck: 'AYT Fen',
+              front: 'Newton’un İkinci Hareket Yasası formülü nedir?',
+              back: 'F_net = m · a (Net kuvvet = Kütle × İvme)',
+              interval: 0,
+              easeFactor: 2.5,
+              repetitions: 0,
+              nextReview: ts,
+            },
+            {
+              id: 'fc-default-4',
+              deck: 'YDS Kelime',
+              front: 'Ubiquitous (sıfat)',
+              back: 'Her yerde bulunan, yaygın, çok sık rastlanan.',
+              interval: 0,
+              easeFactor: 2.5,
+              repetitions: 0,
+              nextReview: ts,
+            },
+          ];
+        };
+
+        const loadCards = function () {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+              const defaults = createDefaultCards();
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults));
+              return defaults;
+            }
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) {
+              return createDefaultCards();
+            }
+            return parsed.filter(function (item) {
+              return (
+                item &&
+                typeof item.id === 'string' &&
+                typeof item.front === 'string' &&
+                typeof item.back === 'string'
+              );
+            });
+          } catch (err) {
+            return createDefaultCards();
+          }
+        };
+
+        let cards = loadCards();
+        let selectedDeck = 'ALL';
+        let forceAllMode = false;
+        let isFlipped = false;
+        let activeCardId = null;
+
+        const deckFilterEl = document.getElementById('fc-deck-filter');
+        const statTotalEl = document.getElementById('fc-stat-total');
+        const statDueEl = document.getElementById('fc-stat-due');
+        const statLearnedEl = document.getElementById('fc-stat-learned');
+        const activeDeckEl = document.getElementById('fc-active-deck');
+        const studyCardEl = document.getElementById('fc-study-card');
+        const cardSideEl = document.getElementById('fc-card-side');
+        const cardTextEl = document.getElementById('fc-card-text');
+        const emptyStudyEl = document.getElementById('fc-empty-study');
+        const emptyStudyTextEl = document.getElementById('fc-empty-study-text');
+        const reviewAllBtn = document.getElementById('fc-review-all-btn');
+        const ratingRowEl = document.getElementById('fc-rating-row');
+        const rateHardBtn = document.getElementById('fc-rate-hard');
+        const rateMediumBtn = document.getElementById('fc-rate-medium');
+        const rateEasyBtn = document.getElementById('fc-rate-easy');
+        const addFormEl = document.getElementById('fc-add-form');
+        const newDeckEl = document.getElementById('fc-new-deck');
+        const newFrontEl = document.getElementById('fc-new-front');
+        const newBackEl = document.getElementById('fc-new-back');
+        const statusMsgEl = document.getElementById('fc-status-msg');
+        const cardListEl = document.getElementById('fc-card-list');
+        const exportBtn = document.getElementById('fc-export-btn');
+        const importBtn = document.getElementById('fc-import-btn');
+        const importFileEl = document.getElementById('fc-import-file');
+
+        const saveCards = function () {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+        };
+
+        const setStatus = function (msg) {
+          statusMsgEl.textContent = msg;
+        };
+
+        const getFilteredCards = function () {
+          if (selectedDeck === 'ALL') {
+            return cards;
+          }
+          return cards.filter(function (c) {
+            return c.deck === selectedDeck;
+          });
+        };
+
+        const getDueCards = function (pool) {
+          const t = nowMs();
+          return pool.filter(function (c) {
+            return !c.nextReview || c.nextReview <= t;
+          });
+        };
+
+        const formatDateShort = function (ms) {
+          if (!ms || ms <= nowMs()) {
+            return 'Bugün tekrar';
+          }
+          const d = new Date(ms);
+          return 'Sonraki: ' + d.toLocaleDateString('tr-TR');
+        };
+
+        const pickActiveCard = function () {
+          const filtered = getFilteredCards();
+          const due = getDueCards(filtered);
+          const pool = forceAllMode ? filtered : due;
+
+          if (pool.length === 0) {
+            activeCardId = null;
+            return null;
+          }
+
+          const existing = pool.find(function (c) {
+            return c.id === activeCardId;
+          });
+          if (existing) {
+            return existing;
+          }
+          activeCardId = pool[0].id;
+          return pool[0];
+        };
+
+        const renderStats = function () {
+          const filtered = getFilteredCards();
+          const due = getDueCards(filtered);
+          const learned = filtered.filter(function (c) {
+            return (c.repetitions || 0) >= 1;
+          });
+
+          statTotalEl.textContent = String(filtered.length);
+          statDueEl.textContent = String(due.length);
+          statLearnedEl.textContent = String(learned.length);
+        };
+
+        const renderStudyStage = function () {
+          const filtered = getFilteredCards();
+          const card = pickActiveCard();
+
+          if (!card) {
+            studyCardEl.classList.add('fc-hidden');
+            ratingRowEl.classList.add('fc-hidden');
+            emptyStudyEl.classList.remove('fc-hidden');
+            activeDeckEl.textContent = selectedDeck === 'ALL' ? 'Tüm Desteler' : selectedDeck;
+
+            if (filtered.length === 0) {
+              emptyStudyTextEl.textContent = 'Bu destede henüz kart yok. Aşağıdan yeni kart ekleyebilirsiniz.';
+              reviewAllBtn.classList.add('fc-hidden');
+            } else {
+              emptyStudyTextEl.textContent = 'Harika! Bu destede bugün tekrar zamanı gelen tüm kartları tamamladınız.';
+              reviewAllBtn.classList.remove('fc-hidden');
+            }
+            return;
+          }
+
+          studyCardEl.classList.remove('fc-hidden');
+          ratingRowEl.classList.remove('fc-hidden');
+          emptyStudyEl.classList.add('fc-hidden');
+
+          activeDeckEl.textContent = card.deck || 'Genel';
+
+          if (isFlipped) {
+            studyCardEl.classList.add('is-flipped');
+            cardSideEl.textContent = 'Arka Yüz (Cevap / Formül)';
+            cardTextEl.textContent = card.back;
+          } else {
+            studyCardEl.classList.remove('is-flipped');
+            cardSideEl.textContent = 'Ön Yüz (Soru / Kavram)';
+            cardTextEl.textContent = card.front;
+          }
+        };
+
+        const renderCardList = function () {
+          while (cardListEl.firstChild) {
+            cardListEl.removeChild(cardListEl.firstChild);
+          }
+
+          const filtered = getFilteredCards();
+          if (filtered.length === 0) {
+            const emptyMsg = document.createElement('p');
+            emptyMsg.className = 'fc-hint';
+            emptyMsg.textContent = 'Gösterilecek kart bulunamadı.';
+            cardListEl.appendChild(emptyMsg);
+            return;
+          }
+
+          filtered.forEach(function (card) {
+            const item = document.createElement('div');
+            item.className = 'fc-list-item';
+
+            const content = document.createElement('div');
+            content.className = 'fc-list-content';
+
+            const badge = document.createElement('span');
+            badge.className = 'fc-badge';
+            badge.textContent = card.deck || 'Genel';
+
+            const frontP = document.createElement('p');
+            frontP.className = 'fc-list-front';
+            frontP.textContent = card.front;
+
+            const backP = document.createElement('p');
+            backP.className = 'fc-list-back';
+            backP.textContent = card.back;
+
+            const dueSpan = document.createElement('span');
+            dueSpan.className = 'fc-list-due';
+            dueSpan.textContent = formatDateShort(card.nextReview);
+
+            content.appendChild(badge);
+            content.appendChild(frontP);
+            content.appendChild(backP);
+            content.appendChild(dueSpan);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'fc-btn fc-btn-danger';
+            delBtn.textContent = 'Sil';
+            delBtn.addEventListener('click', function () {
+              cards = cards.filter(function (c) {
+                return c.id !== card.id;
+              });
+              if (activeCardId === card.id) {
+                activeCardId = null;
+                isFlipped = false;
+              }
+              saveCards();
+              renderAll();
+              setStatus('Kart silindi.');
+            });
+
+            item.appendChild(content);
+            item.appendChild(delBtn);
+            cardListEl.appendChild(item);
+          });
+        };
+
+        const renderAll = function () {
+          renderStats();
+          renderStudyStage();
+          renderCardList();
+        };
+
+        const flipCard = function () {
+          if (!activeCardId) {
+            return;
+          }
+          isFlipped = !isFlipped;
+          renderStudyStage();
+        };
+
+        const rateActiveCard = function (quality) {
+          const card = cards.find(function (c) {
+            return c.id === activeCardId;
+          });
+          if (!card) {
+            return;
+          }
+
+          const currentEase = typeof card.easeFactor === 'number' ? card.easeFactor : 2.5;
+          const currentInterval = typeof card.interval === 'number' ? card.interval : 0;
+          const currentReps = typeof card.repetitions === 'number' ? card.repetitions : 0;
+
+          if (quality === 'hard') {
+            card.repetitions = 0;
+            card.interval = 1;
+            card.easeFactor = Math.max(1.3, Number((currentEase - 0.2).toFixed(2)));
+            card.nextReview = addDaysMs(1);
+          } else if (quality === 'medium') {
+            card.repetitions = currentReps + 1;
+            card.interval = currentInterval > 0 ? Math.max(3, Math.round(currentInterval * 1.5)) : 3;
+            card.easeFactor = currentEase;
+            card.nextReview = addDaysMs(card.interval);
+          } else {
+            card.repetitions = currentReps + 1;
+            card.easeFactor = Math.min(3.0, Number((currentEase + 0.15).toFixed(2)));
+            card.interval = currentInterval > 0 ? Math.max(7, Math.round(currentInterval * card.easeFactor)) : 7;
+            card.nextReview = addDaysMs(card.interval);
+          }
+
+          saveCards();
+          isFlipped = false;
+
+          if (forceAllMode) {
+            const filtered = getFilteredCards();
+            const idx = filtered.findIndex(function (c) {
+              return c.id === card.id;
+            });
+            const nextCard = filtered[(idx + 1) % filtered.length];
+            activeCardId = nextCard ? nextCard.id : null;
+          } else {
+            activeCardId = null;
+          }
+
+          renderAll();
+        };
+
+        studyCardEl.addEventListener('click', flipCard);
+        studyCardEl.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            flipCard();
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') {
+            return;
+          }
+          if (e.code === 'Space' || e.key === ' ') {
+            e.preventDefault();
+            flipCard();
+          }
+        });
+
+        rateHardBtn.addEventListener('click', function () {
+          rateActiveCard('hard');
+        });
+        rateMediumBtn.addEventListener('click', function () {
+          rateActiveCard('medium');
+        });
+        rateEasyBtn.addEventListener('click', function () {
+          rateActiveCard('easy');
+        });
+
+        deckFilterEl.addEventListener('change', function () {
+          selectedDeck = deckFilterEl.value;
+          forceAllMode = false;
+          activeCardId = null;
+          isFlipped = false;
+          renderAll();
+        });
+
+        reviewAllBtn.addEventListener('click', function () {
+          forceAllMode = true;
+          activeCardId = null;
+          isFlipped = false;
+          renderAll();
+        });
+
+        addFormEl.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const deck = ALLOWED_DECKS.includes(newDeckEl.value) ? newDeckEl.value : 'Genel';
+          const front = newFrontEl.value.trim();
+          const back = newBackEl.value.trim();
+
+          if (!front || !back) {
+            setStatus('Lütfen ön yüz ve arka yüz alanlarını doldurun.');
+            return;
+          }
+
+          const newCard = {
+            id: 'fc-' + nowMs() + '-' + Math.random().toString(36).slice(2, 7),
+            deck: deck,
+            front: front,
+            back: back,
+            interval: 0,
+            easeFactor: 2.5,
+            repetitions: 0,
+            nextReview: nowMs(),
+          };
+
+          cards.unshift(newCard);
+          saveCards();
+          newFrontEl.value = '';
+          newBackEl.value = '';
+          forceAllMode = false;
+          activeCardId = newCard.id;
+          isFlipped = false;
+          renderAll();
+          setStatus('Yeni kart eklendi.');
+        });
+
+        exportBtn.addEventListener('click', function () {
+          const blob = new Blob([JSON.stringify(cards, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'adimplan-flashcards.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          setStatus('Kartlar JSON olarak indirildi.');
+        });
+
+        importBtn.addEventListener('click', function () {
+          importFileEl.click();
+        });
+
+        importFileEl.addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) {
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = function () {
+            try {
+              const parsed = JSON.parse(String(reader.result || '[]'));
+              if (!Array.isArray(parsed)) {
+                setStatus('Geçersiz JSON formatı.');
+                return;
+              }
+              const valid = parsed
+                .filter(function (item) {
+                  return (
+                    item &&
+                    typeof item.front === 'string' &&
+                    item.front.trim() &&
+                    typeof item.back === 'string' &&
+                    item.back.trim()
+                  );
+                })
+                .map(function (item, idx) {
+                  return {
+                    id: typeof item.id === 'string' ? item.id : 'fc-imp-' + nowMs() + '-' + idx,
+                    deck: ALLOWED_DECKS.includes(item.deck) ? item.deck : 'Genel',
+                    front: item.front.trim(),
+                    back: item.back.trim(),
+                    interval: typeof item.interval === 'number' ? item.interval : 0,
+                    easeFactor: typeof item.easeFactor === 'number' ? item.easeFactor : 2.5,
+                    repetitions: typeof item.repetitions === 'number' ? item.repetitions : 0,
+                    nextReview: typeof item.nextReview === 'number' ? item.nextReview : nowMs(),
+                  };
+                });
+
+              cards = valid;
+              saveCards();
+              activeCardId = null;
+              isFlipped = false;
+              forceAllMode = false;
+              renderAll();
+              setStatus(valid.length + ' kart JSON dosyasından yüklendi.');
+            } catch (err) {
+              setStatus('JSON dosyası okunamadı.');
+            }
+          };
+          reader.readAsText(file);
+          importFileEl.value = '';
+        });
+
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>
