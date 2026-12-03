@@ -1392,8 +1392,9 @@ window.supabase = {createClient: () => {
         kind === 'lte' ? r[key] <= value : value.includes(r[key]));
       const rows = window.__db[table] = window.__db[table] || [];
       if (q.op === 'insert') {
-        rows.unshift(Object.assign({id: 'new-' + rows.length, status: 'pending'}, q.payload));
-        return {data: null, error: null};
+        const created = Object.assign({id: 'new-' + rows.length, status: 'pending', user_id: null}, q.payload);
+        rows.unshift(created);
+        return {data: [Object.assign({}, created)], error: null};
       }
       const found = rows.filter(match);
       if (q.op === 'update') found.forEach((r) => Object.assign(r, q.payload));
@@ -2760,5 +2761,40 @@ def test_coach_sidebar_groups_collapse_and_remember(frontend_url):
         page.locator(items).click()
         assert page.locator(items).get_attribute("aria-current") == "page"
         assert page.locator("#sidebarAvatar").inner_text().strip() != ""
+        assert errors == []
+        browser.close()
+
+
+def test_coach_adds_and_edits_real_students(frontend_url):
+    import copy
+    db = copy.deepcopy(COACH_DB)
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.click("#liveStudents > summary")
+        section = page.locator("#liveStudents")
+        section.locator("li", has_text="Ayla").wait_for()
+        assert "Hesabı bağlı" in section.locator("li", has_text="Ayla").inner_text()
+        assert "Hesabı yok" in section.locator("li", has_text="Bora").inner_text()
+        # Kısa ad reddedilir, istek gitmez
+        page.fill('#liveStudents [name="name"]', "A")
+        page.click("#liveStudents .lt-primary")
+        assert "en az 2 harf" in section.inner_text()
+        assert page.evaluate("window.__calls.filter(c => c.table === 'students' && c.op === 'insert').length") == 0
+        page.fill('#liveStudents [name="name"]', "  Deniz Kara ")
+        page.fill('#liveStudents [name="goal"]', "Tıp")
+        page.click("#liveStudents form >> .lt-primary")
+        section.locator("li", has_text="Deniz Kara").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.table === 'students' && c.op === 'insert')")
+        assert sent[0]["payload"] == {"tenant_id": "ten", "full_name": "Deniz Kara", "goal": "Tıp"}
+        assert "Hedef: Tıp" in section.locator("li", has_text="Deniz Kara").inner_text()
+        # Düzenleme
+        section.locator("li", has_text="Bora").get_by_role("button", name="Düzenle").click()
+        page.fill('#liveStudents li form input >> nth=1', "Mühendislik")
+        section.locator("li form .lt-primary").click()
+        section.locator("li", has_text="Hedef: Mühendislik").wait_for()
+        updates = page.evaluate("window.__calls.filter(c => c.table === 'students' && c.op === 'update')")
+        assert updates[0]["payload"]["goal"] == "Mühendislik"
+        assert ["eq", "tenant_id", "ten"] in updates[0]["filters"]
         assert errors == []
         browser.close()

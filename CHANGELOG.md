@@ -2,6 +2,9 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: gerçek öğrenci listesi]
+- Koç paneline "Öğrenciler (gerçek kayıtlar)" bölümü eklendi: öğrenci ekleme (ad, hedef) ve düzenleme, hesap bağlı/yok durumu. Mevcut `students` tablosu ve RLS kullanılır; veritabanı değişikliği yok. Testler eklendi. PWA `adimplan-pwa-v123`.
+
 ## [Yeni: koç paneli kenar çubuğu]
 - Koç panelinin (örnek/demo görünüm) kenar çubuğu çizgi ikonlar, açılır-kapanır gruplar (seçim hatırlanır), etkin sayfa işareti ve profil avatarıyla yenilendi. Test eklendi. PWA `adimplan-pwa-v122`.
 
