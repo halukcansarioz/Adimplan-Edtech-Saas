@@ -2707,3 +2707,28 @@ def test_site_does_not_advertise_unbacked_discount():
         if re.search(r"%\s?20\s*(\\u0130|İ)ndirim|(\\u0130|İ)ndirimli", text):
             found.append(path.name)
     assert found == []
+
+
+@pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
+def test_landing_has_audience_tools_and_final_cta(frontend_url, vp_name, viewport):
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = _site_context(browser, {"content": None}, viewport=viewport)
+            page = context.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            _open_landing(page, frontend_url)
+            for section in ("#kimler-icin", "#ucretsiz-araclar", "#son-cagri"):
+                assert page.locator(section).count() == 1, section
+            assert page.locator("#kimler-icin .card").count() == 3
+            assert "risk puanı gösterilmez" in page.locator("#kimler-icin").inner_text()
+            _assert_no_overflow(page)
+            for link, marker in (("#ucretsiz-araclar a[href='./puan-hesapla.html']", "puan-hesapla"),
+                                 ("#ucretsiz-araclar a[href='./optical-reader.html']", "optical-reader")):
+                page.locator(link).scroll_into_view_if_needed()
+                with page.expect_navigation():
+                    page.locator(link).click()
+                assert marker in page.url and "login" not in page.url, page.url
+                page.goto(f"{frontend_url}/index.html", wait_until="load")
+            context.close()
+    assert errors == []

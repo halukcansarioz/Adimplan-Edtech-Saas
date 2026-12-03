@@ -140,8 +140,8 @@ body.dark input:focus-visible,
 body.dark select:focus-visible,
 body.dark textarea:focus-visible {
   box-shadow:
-  0 0 0 2px var(--ap-surface),
-  0 0 0 4px #818cf8;
+    0 0 0 2px var(--ap-surface),
+    0 0 0 4px #818cf8;
 }
 
 .table-wrap {

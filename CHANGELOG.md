@@ -2,6 +2,9 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: ana sayfa bölümleri]
+- Ana sayfaya "Kimler İçin" (koç/öğrenci/veli), "Ücretsiz Araçlar" (puan hesaplayıcı, optik okuyucu; hesap gerekmez) ve sayfa sonu çağrı bölümü eklendi. Test eklendi. PWA `adimplan-pwa-v120`.
+
 ## [v3.4.0 — Birleşik Tasarım, Yönetim Panelleri ve Güvenlik]
 - **Tasarım Sistemi:** 18 HTML sayfasında `adimplan-design-system.css` + `adimplan-motion.css` uyumu sağlandı.
 - **Yönetim Panelleri:** Süper Admin için 5 yeni kontrol/analitik/API sekmesi; Kurum Admin için tablo arama/risk filtresi ve toplu aidat tahakkuku eklendi.
@@ -9,7 +12,7 @@ Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürü
 - **Güvenlik ve Doğrulama:** Arka uç güvenlik başlıkları, `X-Forwarded-For` proxy rate limit, `optical_parser` DoS/CSV enjeksiyon koruması ve `v17`/`v25` doğrulama sertleştirmeleri uygulandı. PWA `adimplan-pwa-v113`.
 
 ## [Düzeltme: dayanaksız yıllık indirim ifadesi]
-- Paket talebi kartı ve yönetici faturalama ekranındaki "Yıllık (%20 İndirim)" ifadesi ve indirim hesabı kaldırıldı; yıllık ödeme seçeneği indirimsiz (aylık x 12) gösteriliyor. Test eklendi. PWA `adimplan-pwa-v107`.
+- Paket talebi kartı ve yönetici faturalama ekranındaki "Yıllık (%20 İndirim)" ifadesi ve indirim hesabı kaldırıldı; yıllık ödeme seçeneği indirimsiz (aylık x 12) gösteriliyor. Test eklendi. Program sayfasının derlenmiş Tailwind CSS'i güncellendi (CI uyarısı giderildi). PWA `adimplan-pwa-v121`.
 
 ## [İyileştirme: app.html betikleri ayrıldı]
 - `app.html` içindeki 6 büyük betik (toplam ~127 KB) olduğu gibi ayrı dosyalara taşındı: app-core, app-curriculum, app-charts, app-home, app-session, app-reports (.js). Sıra ve davranış aynı; dosya 223 KB'tan 95 KB'a indi. Çevrimdışı önbelleğe eklendi. PWA `adimplan-pwa-v104`.
