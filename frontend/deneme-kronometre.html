@@ -569,7 +569,11 @@
             var li = document.createElement('li');
             li.className = 'lap-item';
             var left = document.createElement('span');
-            left.innerHTML = '<strong style="color:' + color + '">\u25cf</strong> ' + lap.subject;
+            var dot = document.createElement('strong');
+            dot.style.color = color;
+            dot.textContent = '\u25cf';
+            left.appendChild(dot);
+            left.appendChild(document.createTextNode(' ' + lap.subject));
             var right = document.createElement('strong');
             right.textContent = formatMS(lap.durationSec);
             li.appendChild(left);
