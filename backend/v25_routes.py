@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-=======
-from datetime import datetime, timezone
 import inspect
->>>>>>> a999c0e9864787f3a4eb121f9132aeef3af42789
 import os
 import uuid
 from datetime import datetime, timezone

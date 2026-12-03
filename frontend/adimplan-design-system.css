@@ -17,12 +17,19 @@
   --ap-radius-md: 10px;
   --ap-radius-lg: 16px;
   --ap-radius-xl: 20px;
-  --ap-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.06);
-  --ap-shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  --ap-shadow-sm:
+    0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --ap-shadow-md:
+    0 8px 24px -6px rgba(15, 23, 42, 0.08),
+    0 2px 6px -2px rgba(15, 23, 42, 0.04);
   --ap-shadow-brand: 0 10px 26px -8px rgba(79, 70, 229, 0.28);
-  --ap-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --ap-font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --ap-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ap-font-sans:
+    "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --ap-font-display:
+    "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  --ap-font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html.dark,
@@ -61,7 +68,10 @@ table th {
 .pricing-card {
   border-radius: var(--ap-radius-lg);
   box-shadow: var(--ap-shadow-sm);
-  transition: box-shadow 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+  transition:
+    box-shadow 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.22s ease;
 }
 
 .card:hover,
@@ -87,7 +97,9 @@ select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--ap-brand);
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 4px var(--ap-brand);
 }
 
 html.dark a:focus-visible,
@@ -100,7 +112,9 @@ body.dark button:focus-visible,
 body.dark input:focus-visible,
 body.dark select:focus-visible,
 body.dark textarea:focus-visible {
-  box-shadow: 0 0 0 2px #0b1120, 0 0 0 4px #818cf8;
+  box-shadow:
+    0 0 0 2px #0b1120,
+    0 0 0 4px #818cf8;
 }
 
 /* Mobile-safe responsive tables */
