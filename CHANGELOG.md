@@ -1,6 +1,13 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+
+## [v3.4.0 — Birleşik Tasarım, Yönetim Panelleri ve Güvenlik]
+- **Tasarım Sistemi:** 18 HTML sayfasında `adimplan-design-system.css` + `adimplan-motion.css` uyumu sağlandı.
+- **Yönetim Panelleri:** Süper Admin için 5 yeni kontrol/analitik/API sekmesi; Kurum Admin için tablo arama/risk filtresi ve toplu aidat tahakkuku eklendi.
+- **Öğrenci, Koç ve Araçlar:** Öğrenci ve Koç paneli hedef/seri araçları (mobilde yan menü düğmesi dahil), Puan Hesaplayıcı AYT SÖZ + kopyala/sıfırla, Optik Okuyucu örnek CSV şablonları ve durum bildirimi eklendi.
+- **Güvenlik ve Doğrulama:** Arka uç güvenlik başlıkları, `X-Forwarded-For` proxy rate limit, `optical_parser` DoS/CSV enjeksiyon koruması ve `v17`/`v25` doğrulama sertleştirmeleri uygulandı. PWA `adimplan-pwa-v113`.
+
 ## [Düzeltme: dayanaksız yıllık indirim ifadesi]
 - Paket talebi kartı ve yönetici faturalama ekranındaki "Yıllık (%20 İndirim)" ifadesi ve indirim hesabı kaldırıldı; yıllık ödeme seçeneği indirimsiz (aylık x 12) gösteriliyor. Test eklendi. PWA `adimplan-pwa-v107`.
 
