@@ -2,6 +2,9 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [v3.7.0 — Öğrenci Paneli Araçları & CSS Senkronizasyonu] (`adimplan-pwa-v120`)
+- **Öğrenci Paneli (`student-tools-plus.js`):** Günlük kalıcı 5 kademeli ruh hali seçici, 200×200 `<canvas>` profil fotoğrafı yükleme, Pomodoro 13 derslik (TYT+AYT) seçici ve tek tıkla "Durdur ve Kaydet", Haftalık Program `< Önceki / Sonraki >` hafta geçişi, Soru Takibi Süre (dk) + 13 renkli ders hapı ve toplam soruya göre dinamik `SEVİYE N` rozeti eklendi.
+- **Tailwind CSS:** `frontend/tw-program.css` içindeki `.flex-shrink` sınıfı senkronize edilerek `Backend CI / tailwind-css` kontrolü yeşile döndürüldü.
 ## [Yeni: koç paneli kenar çubuğu]
 - Koç panelinin (örnek/demo görünüm) kenar çubuğu çizgi ikonlar, açılır-kapanır gruplar (seçim hatırlanır), etkin sayfa işareti ve profil avatarıyla yenilendi. Test eklendi. PWA `adimplan-pwa-v122`.
 
