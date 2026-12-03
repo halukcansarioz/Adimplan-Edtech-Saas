@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koç Profili &amp; Teklifler — AdımPlan</title>
+  <link rel="stylesheet" href="./adimplan-design-system.css" />
+  <link rel="stylesheet" href="./adimplan-motion.css" />
+  <style>
+    :root {
+      --kp-bg: #faf9f6;
+      --kp-surface: #ffffff;
+      --kp-surface-alt: #f3f1eb;
+      --kp-emerald: #0d7a5f;
+      --kp-emerald-dark: #095c47;
+      --kp-emerald-soft: #e6f4ef;
+      --kp-border: #e5e2d9;
+      --kp-text: #1e293b;
+      --kp-muted: #64748b;
+      --kp-amber: #d97706;
+      --kp-danger: #dc2626;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--kp-bg);
+      color: var(--kp-text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      width: 100%;
+    }
+    .kp-header {
+      background: var(--kp-surface);
+      border-bottom: 1px solid var(--kp-border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .kp-header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .kp-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .kp-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--kp-surface-alt);
+      color: var(--kp-emerald-dark);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--kp-border);
+      white-space: nowrap;
+    }
+    .kp-back-link:hover {
+      background: var(--kp-emerald-soft);
+      border-color: var(--kp-emerald);
+    }
+    .kp-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--kp-text);
+    }
+    .kp-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    @media (min-width: 768px) {
+      .kp-tabs { width: auto; }
+    }
+    .kp-tab-btn {
+      flex: 1 1 auto;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--kp-border);
+      background: var(--kp-bg);
+      color: var(--kp-text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .kp-tab-btn.active {
+      background: var(--kp-emerald);
+      color: #ffffff;
+      border-color: var(--kp-emerald);
+    }
+    .kp-main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      width: 100%;
+    }
+    .kp-panel { display: none; }
+    .kp-panel.active { display: block; }
+    .kp-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width: 900px) {
+      .kp-grid-2 { grid-template-columns: 1.2fr 0.8fr; }
+    }
+    .kp-card {
+      background: var(--kp-surface);
+      border: 1px solid var(--kp-border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .kp-card-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--kp-text);
+    }
+    .kp-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .kp-form-grid.two-col { grid-template-columns: 1fr 1fr; }
+    }
+    .kp-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .kp-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--kp-muted);
+    }
+    .kp-input, .kp-select, .kp-textarea {
+      width: 100%;
+      max-width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--kp-border);
+      background: var(--kp-bg);
+      color: var(--kp-text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .kp-input:focus, .kp-select:focus, .kp-textarea:focus {
+      outline: 2px solid var(--kp-emerald);
+      outline-offset: 1px;
+      background: #ffffff;
+    }
+    .kp-textarea { min-height: 90px; resize: vertical; }
+    .kp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .kp-btn-primary {
+      background: var(--kp-emerald);
+      color: #ffffff;
+    }
+    .kp-btn-primary:hover { background: var(--kp-emerald-dark); }
+    .kp-btn-outline {
+      background: var(--kp-surface);
+      color: var(--kp-emerald-dark);
+      border-color: var(--kp-emerald);
+    }
+    .kp-btn-outline:hover { background: var(--kp-emerald-soft); }
+    .kp-btn-ghost {
+      background: var(--kp-surface-alt);
+      color: var(--kp-text);
+      border-color: var(--kp-border);
+    }
+    .kp-btn-danger {
+      background: #fef2f2;
+      color: var(--kp-danger);
+      border-color: #fecaca;
+    }
+    .kp-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+    }
+    .kp-progress-box {
+      background: var(--kp-surface-alt);
+      border: 1px solid var(--kp-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .kp-progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .kp-progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e2dfd5;
+      overflow: hidden;
+    }
+    .kp-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--kp-emerald);
+      transition: width 0.25s ease;
+    }
+    .kp-mobile-frame {
+      max-width: 340px;
+      width: 100%;
+      margin: 0 auto;
+      border: 6px solid #1e293b;
+      border-radius: 26px;
+      background: var(--kp-bg);
+      padding: 16px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+    }
+    .kp-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--kp-emerald);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .kp-badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--kp-emerald-soft);
+      color: var(--kp-emerald-dark);
+    }
+    .kp-badge-muted {
+      background: var(--kp-surface-alt);
+      color: var(--kp-muted);
+    }
+    .kp-badge-warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .kp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .kp-item {
+      border: 1px solid var(--kp-border);
+      background: var(--kp-bg);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      word-break: break-word;
+    }
+    .kp-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .kp-stars {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .kp-star-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--kp-border);
+      background: var(--kp-bg);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--kp-muted);
+    }
+    .kp-star-btn.selected {
+      background: #fef3c7;
+      border-color: var(--kp-amber);
+      color: #b45309;
+    }
+    .kp-toast {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--kp-emerald-dark);
+    }
+    .kp-empty {
+      padding: 20px;
+      text-align: center;
+      border: 1px dashed var(--kp-border);
+      border-radius: 12px;
+      color: var(--kp-muted);
+      font-size: 13px;
+      background: var(--kp-bg);
+    }
+  </style>
+</head>
+<body>
+  <header class="kp-header">
+    <div class="kp-header-inner">
+      <div class="kp-brand-row">
+        <a href="./coach-panel.html" class="kp-back-link">← Koç Paneline Dön</a>
+        <h1 class="kp-title">Koç Profili &amp; Teklifler</h1>
+      </div>
+      <nav class="kp-tabs" role="tablist" aria-label="Koç Profili Sekmeleri">
+        <button type="button" class="kp-tab-btn active" role="tab" aria-selected="true" data-tab="profile">Profilim &amp; Önizleme</button>
+        <button type="button" class="kp-tab-btn" role="tab" aria-selected="false" data-tab="reviews">Öğrenci Yorumları</button>
+        <button type="button" class="kp-tab-btn" role="tab" aria-selected="false" data-tab="offers">Gelen Teklifler</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="kp-main">
+    <section id="panel-profile" class="kp-panel active" role="tabpanel">
+      <div class="kp-grid-2">
+        <div class="kp-card">
+          <h2 class="kp-card-title">Herkese Açık Koç Profili</h2>
+          <div class="kp-progress-box">
+            <div class="kp-progress-head">
+              <span>Profil Doluluk</span>
+              <span id="kpCompletenessPct">%0</span>
+            </div>
+            <div class="kp-progress-track">
+              <div id="kpCompletenessBar" class="kp-progress-fill"></div>
+            </div>
+          </div>
+          <form id="kpProfileForm" class="kp-form-grid two-col">
+            <div class="kp-field">
+              <label for="kpFullName">Ad Soyad</label>
+              <input id="kpFullName" name="fullName" type="text" class="kp-input" placeholder="Örn. Ayşe Yılmaz" />
+            </div>
+            <div class="kp-field">
+              <label for="kpTitle">Unvan</label>
+              <input id="kpTitle" name="title" type="text" class="kp-input" placeholder="Örn. YKS &amp; LGS Eğitim Koçu" />
+            </div>
+            <div class="kp-field">
+              <label for="kpCity">Şehir</label>
+              <input id="kpCity" name="city" type="text" class="kp-input" placeholder="Örn. İstanbul / Online" />
+            </div>
+            <div class="kp-field">
+              <label for="kpExams">Uzmanlık Sınavları</label>
+              <input id="kpExams" name="exams" type="text" class="kp-input" placeholder="Örn. YKS, LGS, KPSS" />
+            </div>
+            <div class="kp-field">
+              <label for="kpFeeNote">Aylık Ücret Notu</label>
+              <input id="kpFeeNote" name="feeNote" type="text" class="kp-input" placeholder="Örn. 3.500 TL / Ay (4 Görüşme)" />
+            </div>
+            <div class="kp-field">
+              <label for="kpWhatsapp">WhatsApp Numarası</label>
+              <input id="kpWhatsapp" name="whatsapp" type="tel" class="kp-input" placeholder="Örn. 905551234567" />
+            </div>
+            <div class="kp-field" style="grid-column: 1 / -1;">
+              <label for="kpBio">Biyografi</label>
+              <textarea id="kpBio" name="bio" class="kp-textarea" placeholder="Deneyiminiz, çalışma sisteminiz ve öğrenci takip yaklaşımınız..."></textarea>
+            </div>
+          </form>
+          <div class="kp-actions-row">
+            <button type="button" id="kpCopySummaryBtn" class="kp-btn kp-btn-primary">Profil Özetini Kopyala</button>
+            <span id="kpProfileToast" class="kp-toast" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="kp-card">
+          <h2 class="kp-card-title">Canlı Mobil Kart Önizlemesi</h2>
+          <div class="kp-mobile-frame">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+              <div id="kpPrevAvatar" class="kp-avatar">K</div>
+              <div style="min-width:0;">
+                <div id="kpPrevName" style="font-weight:700;font-size:15px;">Koç Adı Soyadı</div>
+                <div id="kpPrevTitle" style="font-size:12px;color:var(--kp-muted);">Eğitim Koçu</div>
+                <div id="kpPrevCity" style="font-size:12px;color:var(--kp-emerald-dark);font-weight:600;">Şehir</div>
+              </div>
+            </div>
+            <div id="kpPrevExams" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+            <div id="kpPrevFee" style="font-size:13px;font-weight:700;color:var(--kp-emerald-dark);margin-bottom:8px;">Ücret notu belirtilmedi</div>
+            <p id="kpPrevBio" style="margin:0 0 12px;font-size:13px;line-height:1.45;color:var(--kp-text);">Biyografi henüz eklenmedi.</p>
+            <div id="kpPrevReviewSummary" style="font-size:12px;color:var(--kp-muted);margin-bottom:12px;">Henüz yayında yorum yok</div>
+            <a id="kpPrevWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="kp-btn kp-btn-primary" style="width:100%;">WhatsApp ile İletişime Geç</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-reviews" class="kp-panel" role="tabpanel">
+      <div class="kp-grid-2">
+        <div class="kp-card">
+          <h2 class="kp-card-title">Öğrenci Yorumu Ekle</h2>
+          <form id="kpReviewForm" class="kp-form-grid">
+            <div class="kp-field">
+              <label for="kpRevStudent">Öğrenci Adı</label>
+              <input id="kpRevStudent" type="text" class="kp-input" placeholder="Örn. Zeynep K." required />
+            </div>
+            <div class="kp-field">
+              <label>Puan (1–5 Yıldız)</label>
+              <div id="kpStarPicker" class="kp-stars">
+                <button type="button" class="kp-star-btn" data-star="1">1 ★</button>
+                <button type="button" class="kp-star-btn" data-star="2">2 ★</button>
+                <button type="button" class="kp-star-btn" data-star="3">3 ★</button>
+                <button type="button" class="kp-star-btn" data-star="4">4 ★</button>
+                <button type="button" class="kp-star-btn selected" data-star="5">5 ★</button>
+              </div>
+            </div>
+            <div class="kp-field">
+              <label for="kpRevText">Yorum</label>
+              <textarea id="kpRevText" class="kp-textarea" placeholder="Öğrenci veya veli geri bildirimi..." required></textarea>
+            </div>
+            <div>
+              <button type="submit" class="kp-btn kp-btn-primary">Yorumu Kaydet</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="kp-card">
+          <h2 class="kp-card-title">Kayıtlı Yorumlar</h2>
+          <div id="kpReviewsList" class="kp-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-offers" class="kp-panel" role="tabpanel">
+      <div class="kp-grid-2">
+        <div class="kp-card">
+          <h2 class="kp-card-title">Yeni Teklif Kaydı Ekle</h2>
+          <form id="kpOfferForm" class="kp-form-grid">
+            <div class="kp-field">
+              <label for="kpOfferName">Öğrenci / Veli Adı</label>
+              <input id="kpOfferName" type="text" class="kp-input" placeholder="Örn. Mehmet Demir (Veli)" required />
+            </div>
+            <div class="kp-field">
+              <label for="kpOfferExam">Hedef Sınav</label>
+              <select id="kpOfferExam" class="kp-select">
+                <option value="YKS">YKS</option>
+                <option value="LGS">LGS</option>
+                <option value="KPSS">KPSS</option>
+                <option value="DGS">DGS</option>
+                <option value="ALES">ALES</option>
+                <option value="Diğer">Diğer</option>
+              </select>
+            </div>
+            <div class="kp-field">
+              <label for="kpOfferContact">İletişim / Not</label>
+              <textarea id="kpOfferContact" class="kp-textarea" placeholder="Telefon (90555...) ve talep notu..." required></textarea>
+            </div>
+            <div>
+              <button type="submit" class="kp-btn kp-btn-primary">Teklif Kaydını Ekle</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="kp-card">
+          <h2 class="kp-card-title">Gelen Teklifler</h2>
+          <div id="kpOffersList" class="kp-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./adimplan-error-handler.js"></script>
+  <script src="./adimplan-announcements.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var PROFILE_KEY = 'adimplan_coach_profile_v1';
+      var REVIEWS_KEY = 'adimplan_coach_reviews_v1';
+      var OFFERS_KEY = 'adimplan_coach_offers_v1';
+
+      function readJson(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      function sanitizePhone(str) {
+        var digits = String(str || '').replace(/\D+/g, '');
+        if (!digits) return '';
+        if (digits.length === 10 && digits.charAt(0) === '5') return '90' + digits;
+        if (digits.length === 11 && digits.charAt(0) === '0') return '9' + digits;
+        return digits;
+      }
+
+      // Tab switching
+      var tabButtons = document.querySelectorAll('.kp-tab-btn');
+      var panels = {
+        profile: document.getElementById('panel-profile'),
+        reviews: document.getElementById('panel-reviews'),
+        offers: document.getElementById('panel-offers')
+      };
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-tab');
+          tabButtons.forEach(function (b) {
+            var isTarget = b === btn;
+            b.classList.toggle('active', isTarget);
+            b.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+          });
+          Object.keys(panels).forEach(function (k) {
+            if (panels[k]) panels[k].classList.toggle('active', k === target);
+          });
+        });
+      });
+
+      // Tab 1: Profile & Preview
+      var profileFields = {
+        fullName: document.getElementById('kpFullName'),
+        title: document.getElementById('kpTitle'),
+        city: document.getElementById('kpCity'),
+        exams: document.getElementById('kpExams'),
+        feeNote: document.getElementById('kpFeeNote'),
+        whatsapp: document.getElementById('kpWhatsapp'),
+        bio: document.getElementById('kpBio')
+      };
+
+      var profileData = readJson(PROFILE_KEY, {
+        fullName: '',
+        title: '',
+        city: '',
+        exams: '',
+        feeNote: '',
+        whatsapp: '',
+        bio: ''
+      });
+
+      function renderProfilePreview() {
+        var keys = Object.keys(profileFields);
+        var filled = 0;
+        keys.forEach(function (k) {
+          if (String(profileData[k] || '').trim()) filled += 1;
+        });
+        var pct = Math.round((filled / keys.length) * 100);
+        document.getElementById('kpCompletenessPct').textContent = '%' + pct;
+        document.getElementById('kpCompletenessBar').style.width = pct + '%';
+
+        var name = String(profileData.fullName || '').trim();
+        document.getElementById('kpPrevAvatar').textContent = name ? name.charAt(0).toUpperCase() : 'K';
+        document.getElementById('kpPrevName').textContent = name || 'Koç Adı Soyadı';
+        document.getElementById('kpPrevTitle').textContent = String(profileData.title || '').trim() || 'Eğitim Koçu';
+        document.getElementById('kpPrevCity').textContent = String(profileData.city || '').trim() || 'Şehir';
+        document.getElementById('kpPrevFee').textContent = String(profileData.feeNote || '').trim() || 'Ücret notu belirtilmedi';
+        document.getElementById('kpPrevBio').textContent = String(profileData.bio || '').trim() || 'Biyografi henüz eklenmedi.';
+
+        var examsWrap = document.getElementById('kpPrevExams');
+        examsWrap.innerHTML = '';
+        var examsList = String(profileData.exams || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        if (examsList.length === 0) {
+          var emptyBadge = document.createElement('span');
+          emptyBadge.className = 'kp-badge kp-badge-muted';
+          emptyBadge.textContent = 'Uzmanlık sınavı yok';
+          examsWrap.appendChild(emptyBadge);
+        } else {
+          examsList.forEach(function (ex) {
+            var b = document.createElement('span');
+            b.className = 'kp-badge';
+            b.textContent = ex;
+            examsWrap.appendChild(b);
+          });
+        }
+
+        var reviews = readJson(REVIEWS_KEY, []);
+        var published = reviews.filter(function (r) { return r && r.published; });
+        var revSummary = document.getElementById('kpPrevReviewSummary');
+        if (published.length > 0) {
+          var sum = published.reduce(function (acc, r) { return acc + (Number(r.stars) || 5); }, 0);
+          var avg = (sum / published.length).toFixed(1);
+          revSummary.textContent = '★ ' + avg + ' / 5 (' + published.length + ' yayında yorum)';
+        } else {
+          revSummary.textContent = 'Henüz yayında yorum yok';
+        }
+
+        var waBtn = document.getElementById('kpPrevWaBtn');
+        var phone = sanitizePhone(profileData.whatsapp);
+        if (phone) {
+          waBtn.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Merhaba, koçluk profiliniz üzerinden ulaşıyorum.');
+          waBtn.style.opacity = '1';
+          waBtn.style.pointerEvents = 'auto';
+        } else {
+          waBtn.href = '#';
+          waBtn.style.opacity = '0.55';
+          waBtn.style.pointerEvents = 'none';
+        }
+      }
+
+      Object.keys(profileFields).forEach(function (k) {
+        var el = profileFields[k];
+        if (!el) return;
+        el.value = profileData[k] || '';
+        el.addEventListener('input', function () {
+          profileData[k] = el.value;
+          writeJson(PROFILE_KEY, profileData);
+          renderProfilePreview();
+        });
+      });
+
+      document.getElementById('kpCopySummaryBtn').addEventListener('click', function () {
+        var summary = [
+          'Koç: ' + (profileData.fullName || '-'),
+          'Unvan: ' + (profileData.title || '-'),
+          'Şehir: ' + (profileData.city || '-'),
+          'Uzmanlık Sınavları: ' + (profileData.exams || '-'),
+          'Aylık Ücret Notu: ' + (profileData.feeNote || '-'),
+          'WhatsApp: ' + (profileData.whatsapp || '-'),
+          'Biyografi: ' + (profileData.bio || '-')
+        ].join('\n');
+
+        var toast = document.getElementById('kpProfileToast');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summary).then(function () {
+            toast.textContent = 'Profil özeti kopyalandı!';
+            setTimeout(function () { toast.textContent = ''; }, 2500);
+          }).catch(function () {
+            toast.textContent = 'Kopyalama başarısız oldu.';
+          });
+        } else {
+          toast.textContent = 'Tarayıcı panoya kopyalamayı desteklemiyor.';
+        }
+      });
+
+      // Tab 2: Student Reviews
+      var selectedStar = 5;
+      var starButtons = document.querySelectorAll('#kpStarPicker .kp-star-btn');
+      starButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedStar = Number(btn.getAttribute('data-star')) || 5;
+          starButtons.forEach(function (b) {
+            b.classList.toggle('selected', Number(b.getAttribute('data-star')) === selectedStar);
+          });
+        });
+      });
+
+      function renderReviews() {
+        var listEl = document.getElementById('kpReviewsList');
+        var reviews = readJson(REVIEWS_KEY, []);
+        listEl.innerHTML = '';
+
+        if (!reviews.length) {
+          var empty = document.createElement('div');
+          empty.className = 'kp-empty';
+          empty.textContent = 'Henüz kayıtlı öğrenci yorumu bulunmuyor.';
+          listEl.appendChild(empty);
+          renderProfilePreview();
+          return;
+        }
+
+        reviews.forEach(function (rev) {
+          var item = document.createElement('div');
+          item.className = 'kp-item';
+
+          var top = document.createElement('div');
+          top.className = 'kp-item-top';
+
+          var left = document.createElement('div');
+          var nameEl = document.createElement('strong');
+          nameEl.textContent = rev.student || 'Öğrenci';
+          var starsEl = document.createElement('span');
+          starsEl.style.marginLeft = '8px';
+          starsEl.style.color = '#d97706';
+          starsEl.textContent = '★'.repeat(Number(rev.stars) || 5);
+          left.appendChild(nameEl);
+          left.appendChild(starsEl);
+
+          var statusBadge = document.createElement('span');
+          statusBadge.className = rev.published ? 'kp-badge' : 'kp-badge kp-badge-muted';
+          statusBadge.textContent = rev.published ? 'Yayında' : 'Gizli';
+
+          top.appendChild(left);
+          top.appendChild(statusBadge);
+
+          var textEl = document.createElement('p');
+          textEl.style.margin = '0';
+          textEl.style.fontSize = '13px';
+          textEl.textContent = rev.text || '';
+
+          var actions = document.createElement('div');
+          actions.className = 'kp-actions-row';
+          actions.style.marginTop = '4px';
+
+          var toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'kp-btn kp-btn-outline';
+          toggleBtn.textContent = rev.published ? 'Gizle' : 'Yayınla';
+          toggleBtn.addEventListener('click', function () {
+            var all = readJson(REVIEWS_KEY, []);
+            all = all.map(function (r) {
+              if (r.id === rev.id) r.published = !r.published;
+              return r;
+            });
+            writeJson(REVIEWS_KEY, all);
+            renderReviews();
+          });
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'kp-btn kp-btn-danger';
+          delBtn.textContent = 'Sil';
+          delBtn.addEventListener('click', function () {
+            var all = readJson(REVIEWS_KEY, []).filter(function (r) { return r.id !== rev.id; });
+            writeJson(REVIEWS_KEY, all);
+            renderReviews();
+          });
+
+          actions.appendChild(toggleBtn);
+          actions.appendChild(delBtn);
+
+          item.appendChild(top);
+          item.appendChild(textEl);
+          item.appendChild(actions);
+          listEl.appendChild(item);
+        });
+        renderProfilePreview();
+      }
+
+      document.getElementById('kpReviewForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var studentInput = document.getElementById('kpRevStudent');
+        var textInput = document.getElementById('kpRevText');
+        var student = studentInput.value.trim();
+        var text = textInput.value.trim();
+        if (!student || !text) return;
+
+        var reviews = readJson(REVIEWS_KEY, []);
+        reviews.unshift({
+          id: 'rev_' + Date.now(),
+          student: student,
+          stars: selectedStar,
+          text: text,
+          published: true,
+          createdAt: new Date().toISOString()
+        });
+        writeJson(REVIEWS_KEY, reviews);
+        studentInput.value = '';
+        textInput.value = '';
+        renderReviews();
+      });
+
+      // Tab 3: Incoming Offers
+      function renderOffers() {
+        var listEl = document.getElementById('kpOffersList');
+        var offers = readJson(OFFERS_KEY, []);
+        listEl.innerHTML = '';
+
+        if (!offers.length) {
+          var empty = document.createElement('div');
+          empty.className = 'kp-empty';
+          empty.textContent = 'Henüz gelen teklif kaydı bulunmuyor.';
+          listEl.appendChild(empty);
+          return;
+        }
+
+        offers.forEach(function (offer) {
+          var item = document.createElement('div');
+          item.className = 'kp-item';
+
+          var top = document.createElement('div');
+          top.className = 'kp-item-top';
+
+          var info = document.createElement('div');
+          var nameEl = document.createElement('strong');
+          nameEl.textContent = offer.name || 'Öğrenci / Veli';
+          var examBadge = document.createElement('span');
+          examBadge.className = 'kp-badge';
+          examBadge.style.marginLeft = '8px';
+          examBadge.textContent = offer.exam || 'YKS';
+          info.appendChild(nameEl);
+          info.appendChild(examBadge);
+
+          var statusBadge = document.createElement('span');
+          statusBadge.className = offer.status === 'Kabul'
+            ? 'kp-badge'
+            : (offer.status === 'Görüşüldü' ? 'kp-badge kp-badge-warn' : 'kp-badge kp-badge-muted');
+          statusBadge.textContent = offer.status || 'Yeni';
+
+          top.appendChild(info);
+          top.appendChild(statusBadge);
+
+          var noteEl = document.createElement('p');
+          noteEl.style.margin = '0';
+          noteEl.style.fontSize = '13px';
+          noteEl.textContent = offer.contact || '';
+
+          var controls = document.createElement('div');
+          controls.className = 'kp-actions-row';
+          controls.style.marginTop = '4px';
+
+          ['Yeni', 'Görüşüldü', 'Kabul'].forEach(function (st) {
+            var stBtn = document.createElement('button');
+            stBtn.type = 'button';
+            stBtn.className = offer.status === st ? 'kp-btn kp-btn-primary' : 'kp-btn kp-btn-ghost';
+            stBtn.textContent = st;
+            stBtn.addEventListener('click', function () {
+              var all = readJson(OFFERS_KEY, []).map(function (o) {
+                if (o.id === offer.id) o.status = st;
+                return o;
+              });
+              writeJson(OFFERS_KEY, all);
+              renderOffers();
+            });
+            controls.appendChild(stBtn);
+          });
+
+          var phone = sanitizePhone(offer.contact);
+          var waUrl = phone
+            ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Merhaba ' + (offer.name || '') + ', ' + (offer.exam || '') + ' koçluk talebiniz için yazıyorum.')
+            : 'https://wa.me/?text=' + encodeURIComponent('Merhaba ' + (offer.name || '') + ', ' + (offer.exam || '') + ' koçluk talebiniz için yazıyorum.');
+
+          var waLink = document.createElement('a');
+          waLink.href = waUrl;
+          waLink.target = '_blank';
+          waLink.rel = 'noopener noreferrer';
+          waLink.className = 'kp-btn kp-btn-outline';
+          waLink.textContent = 'WhatsApp Yanıt';
+          controls.appendChild(waLink);
+
+          item.appendChild(top);
+          item.appendChild(noteEl);
+          item.appendChild(controls);
+          listEl.appendChild(item);
+        });
+      }
+
+      document.getElementById('kpOfferForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var nameEl = document.getElementById('kpOfferName');
+        var examEl = document.getElementById('kpOfferExam');
+        var contactEl = document.getElementById('kpOfferContact');
+        var name = nameEl.value.trim();
+        var contact = contactEl.value.trim();
+        if (!name || !contact) return;
+
+        var offers = readJson(OFFERS_KEY, []);
+        offers.unshift({
+          id: 'offer_' + Date.now(),
+          name: name,
+          exam: examEl.value,
+          contact: contact,
+          status: 'Yeni',
+          createdAt: new Date().toISOString()
+        });
+        writeJson(OFFERS_KEY, offers);
+        nameEl.value = '';
+        contactEl.value = '';
+        renderOffers();
+      });
+
+      renderProfilePreview();
+      renderReviews();
+      renderOffers();
+    })();
+  </script>
+</body>
+</html>
