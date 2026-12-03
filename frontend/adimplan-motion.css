@@ -10,7 +10,7 @@
   background: linear-gradient(90deg, #4f46e5, #06b6d4, #10b981);
   z-index: 1200;
   pointer-events: none;
-  transition: transform .08s linear;
+  transition: transform 0.08s linear;
   will-change: transform;
 }
 
@@ -23,8 +23,10 @@
 header.ap-scrolled {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 8px 28px rgba(15, 23, 42, .08);
-  transition: box-shadow .25s ease, background-color .25s ease;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+  transition:
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
 }
 
 @keyframes apFadeUp {
@@ -40,14 +42,16 @@ header.ap-scrolled {
 
 .ap-reveal {
   opacity: 1;
-  transition: opacity .45s cubic-bezier(.22, 1, .36, 1), transform .45s cubic-bezier(.22, 1, .36, 1);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
 .ap-reveal.ap-in {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  animation: apFadeUp .45s cubic-bezier(.22, 1, .36, 1) both;
+  animation: apFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes apSlideUp {
@@ -63,7 +67,9 @@ header.ap-scrolled {
 
 .ap-stagger {
   opacity: 1;
-  transition: opacity .45s cubic-bezier(.22, 1, .36, 1), transform .45s cubic-bezier(.22, 1, .36, 1);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--ap-delay, 0ms);
   will-change: opacity, transform;
 }
@@ -76,7 +82,8 @@ header.ap-scrolled {
 .ap-stagger.ap-in {
   opacity: 1;
   transform: translateY(0);
-  animation: apSlideUp .48s cubic-bezier(.22, 1, .36, 1) var(--ap-delay, 0ms) both;
+  animation: apSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) var(--ap-delay, 0ms)
+    both;
 }
 
 .im-c,
@@ -86,7 +93,10 @@ header.ap-scrolled {
 .step-card,
 .pricing-card {
   border-radius: 16px;
-  transition: transform .24s cubic-bezier(.22, 1, .36, 1), box-shadow .24s ease, border-color .24s ease;
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease,
+    border-color 0.24s ease;
 }
 
 @media (hover: hover) {
@@ -97,45 +107,52 @@ header.ap-scrolled {
   .step-card:hover,
   .pricing-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 16px 36px rgba(79, 70, 229, .12);
-    border-color: rgba(99, 102, 241, .35);
+    box-shadow: 0 16px 36px rgba(79, 70, 229, 0.12);
+    border-color: rgba(99, 102, 241, 0.35);
   }
 }
 
 .im-b,
 button {
-  transition: transform .16s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease, opacity .14s ease;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    opacity 0.14s ease;
 }
 
 .im-b:active,
 button:active {
-  transform: scale(.98);
+  transform: scale(0.98);
 }
 
 .btn-primary,
 .im-bp {
-  transition: transform .18s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease, opacity .14s ease;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    opacity 0.14s ease;
 }
 
 @media (hover: hover) {
   .btn-primary:hover,
   .im-bp:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(79, 70, 229, .28);
+    box-shadow: 0 10px 24px rgba(79, 70, 229, 0.28);
   }
 }
 
 .btn-primary:active,
 .im-bp:active {
-  transform: scale(.97);
+  transform: scale(0.97);
 }
 
 @keyframes apPulseGlow {
-  0%, 100% {
-    box-shadow: 0 4px 16px rgba(79, 70, 229, .2);
+  0%,
+  100% {
+    box-shadow: 0 4px 16px rgba(79, 70, 229, 0.2);
   }
   50% {
-    box-shadow: 0 8px 26px rgba(79, 70, 229, .36);
+    box-shadow: 0 8px 26px rgba(79, 70, 229, 0.36);
   }
 }
 
@@ -144,7 +161,8 @@ button:active {
 }
 
 @keyframes apFloat {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
@@ -157,7 +175,9 @@ button:active {
 }
 
 :focus-visible {
-  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #4f46e5;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px #4f46e5;
 }
 
 @keyframes apTabIn {
@@ -172,7 +192,7 @@ button:active {
 }
 
 .ap-tab-in {
-  animation: apTabIn .28s cubic-bezier(.22, 1, .36, 1) both;
+  animation: apTabIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 ::-webkit-scrollbar {
@@ -181,16 +201,16 @@ button:active {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, .04);
+  background: rgba(15, 23, 42, 0.04);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, .32);
+  background: rgba(99, 102, 241, 0.32);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(79, 70, 229, .55);
+  background: rgba(79, 70, 229, 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -244,14 +264,22 @@ button:active {
 body[data-cms-page="landing"] .hero {
   padding: clamp(56px, 7vw, 88px) 0 72px;
   background:
-    radial-gradient(ellipse at 74% 44%, rgba(99, 102, 241, .14), transparent 40%),
-    radial-gradient(ellipse at 4% 12%, rgba(14, 165, 233, .09), transparent 36%),
+    radial-gradient(
+      ellipse at 74% 44%,
+      rgba(99, 102, 241, 0.14),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 4% 12%,
+      rgba(14, 165, 233, 0.09),
+      transparent 36%
+    ),
     linear-gradient(180deg, #f8faff 0%, #fff 100%);
 }
 
 body[data-cms-page="landing"] .hero .container {
   display: grid;
-  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
   grid-template-areas:
     "badge preview"
     "title preview"
@@ -270,8 +298,8 @@ body[data-cms-page="landing"] .hero .badge {
   grid-area: badge;
   justify-self: start;
   margin-bottom: 20px;
-  border: 1px solid rgba(79, 70, 229, .12);
-  background: rgba(238, 242, 255, .8);
+  border: 1px solid rgba(79, 70, 229, 0.12);
+  background: rgba(238, 242, 255, 0.8);
 }
 
 body[data-cms-page="landing"] .hero h1 {
@@ -280,7 +308,7 @@ body[data-cms-page="landing"] .hero h1 {
   margin-bottom: 16px;
   font-size: clamp(2.6rem, 5vw, 4.6rem);
   line-height: 1.04;
-  letter-spacing: -.055em;
+  letter-spacing: -0.055em;
   text-wrap: balance;
 }
 
@@ -303,7 +331,7 @@ body[data-cms-page="landing"] .hero-ctas .btn {
 }
 
 body[data-cms-page="landing"] .hero-ctas .btn-primary {
-  box-shadow: 0 12px 24px rgba(79, 70, 229, .24);
+  box-shadow: 0 12px 24px rgba(79, 70, 229, 0.24);
 }
 
 body[data-cms-page="landing"] .exam-pills {
@@ -322,7 +350,7 @@ body[data-cms-page="landing"] .panel-link {
   min-height: 54px;
   padding: 12px 14px;
   border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, .045);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.045);
 }
 
 body[data-cms-page="landing"] .hero .hero-showcase {
@@ -334,8 +362,10 @@ body[data-cms-page="landing"] .hero .hero-showcase {
 
 body[data-cms-page="landing"] .hero-svg-wrap {
   padding: 10px;
-  border-color: rgba(255, 255, 255, .9);
-  box-shadow: 0 32px 80px -32px rgba(30, 41, 59, .36), 0 0 0 1px rgba(99, 102, 241, .08);
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 32px 80px -32px rgba(30, 41, 59, 0.36),
+    0 0 0 1px rgba(99, 102, 241, 0.08);
 }
 
 body[data-cms-page="landing"] .sample-caption {
@@ -344,8 +374,9 @@ body[data-cms-page="landing"] .sample-caption {
   margin-top: 24px !important;
 }
 
-body[data-cms-page="landing"] :is(.btn, .panel-link, .nav-links a):focus-visible {
-  outline: 3px solid rgba(79, 70, 229, .6);
+body[data-cms-page="landing"]
+  :is(.btn, .panel-link, .nav-links a):focus-visible {
+  outline: 3px solid rgba(79, 70, 229, 0.6);
   outline-offset: 3px;
 }
 
@@ -393,7 +424,7 @@ body[data-cms-page="landing"] :is(.btn, .panel-link, .nav-links a):focus-visible
   body[data-cms-page="landing"] .panel-link {
     min-height: 50px;
     padding: 10px;
-    font-size: .82rem;
+    font-size: 0.82rem;
   }
 
   body[data-cms-page="landing"] .hero-svg-wrap {
@@ -412,9 +443,9 @@ body:has(#appShell) .topbar {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(255, 255, 255, .92);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(16px);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, .05);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
 }
 
 body:has(#appShell) .content {
@@ -429,7 +460,7 @@ body:has(#appShell) .plan {
 
 body:has(#appShell) .nav-btn:focus-visible,
 body:has(#appShell) .top-actions .btn:focus-visible {
-  outline: 3px solid rgba(129, 140, 248, .8);
+  outline: 3px solid rgba(129, 140, 248, 0.8);
   outline-offset: 2px;
 }
 
