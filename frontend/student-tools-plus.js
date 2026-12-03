@@ -2,6 +2,30 @@
   'use strict';
 
   var STORAGE_KEY = 'adimplan_student_personal_v1';
+  var AVATAR_STORAGE_KEY = 'adimplan_student_avatar_v1';
+  var POMO_SESSIONS_KEY = 'adimplan_pomo_sessions_v1';
+  var LESSONS_13 = [
+    { name: 'TYT Türkçe', group: 'TYT', color: '#2563eb' },
+    { name: 'TYT Matematik', group: 'TYT', color: '#dc2626' },
+    { name: 'TYT Geometri', group: 'TYT', color: '#d97706' },
+    { name: 'TYT Fizik', group: 'TYT', color: '#7c3aed' },
+    { name: 'TYT Kimya', group: 'TYT', color: '#059669' },
+    { name: 'TYT Biyoloji', group: 'TYT', color: '#16a34a' },
+    { name: 'TYT Tarih', group: 'TYT', color: '#b45309' },
+    { name: 'TYT Coğrafya', group: 'TYT', color: '#0891b2' },
+    { name: 'TYT Felsefe', group: 'TYT', color: '#db2777' },
+    { name: 'AYT Matematik', group: 'AYT', color: '#4f46e5' },
+    { name: 'AYT Fizik', group: 'AYT', color: '#9333ea' },
+    { name: 'AYT Kimya', group: 'AYT', color: '#0d9488' },
+    { name: 'AYT Biyoloji', group: 'AYT', color: '#65a30d' }
+  ];
+  var MOOD_OPTIONS = [
+    { key: 'cok_kotu', label: 'Çok kötü', emoji: '😫' },
+    { key: 'kotu', label: 'Kötü', emoji: '😕' },
+    { key: 'idare_eder', label: 'İdare eder', emoji: '😐' },
+    { key: 'iyi', label: 'İyi', emoji: '🙂' },
+    { key: 'harika', label: 'Harika', emoji: '🤩' }
+  ];
 
   function getLocalDateStr(dateObj) {
     var d = dateObj || new Date();
@@ -37,7 +61,9 @@
       studyHistory: [],
       examName: 'YKS / LGS Hedef Sınavı',
       examDate: nextYear + '-06-20',
-      goals: []
+      goals: [],
+      totalQuestions: 0,
+      moods: {}
     };
   }
 
@@ -55,6 +81,8 @@
           base.examName = typeof parsed.examName === 'string' && parsed.examName.trim() ? parsed.examName : base.examName;
           base.examDate = typeof parsed.examDate === 'string' ? parsed.examDate : base.examDate;
           base.goals = Array.isArray(parsed.goals) ? parsed.goals : [];
+          base.totalQuestions = Math.max(0, Number(parsed.totalQuestions) || 0);
+          base.moods = parsed.moods && typeof parsed.moods === 'object' ? parsed.moods : {};
         }
       }
     } catch (_) {}
@@ -165,6 +193,30 @@
     var streakInfo = computeStreak(state.studyHistory);
     var countdown = computeExamCountdown(state.examDate);
     var todayStr = getLocalDateStr();
+    var totalQuestions = Math.max(Number(state.totalQuestions) || 0, Number(state.dailyDone) || 0);
+    var level = 1 + Math.floor(totalQuestions / 250);
+    var todayMood = (state.moods && state.moods[todayStr]) || '';
+    var savedAvatar = '';
+    try {
+      savedAvatar = localStorage.getItem(AVATAR_STORAGE_KEY) || '';
+    } catch (e) {}
+    var moodHtml = MOOD_OPTIONS.map(function (m) {
+      var active = todayMood === m.key;
+      var cls = active
+        ? 'px-2 py-1 rounded-lg border border-indigo-500 bg-indigo-50 text-indigo-800 text-xs font-bold'
+        : 'px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium';
+      return '<button type="button" data-action="set-mood" data-mood="' + m.key + '" class="' + cls + '">' + m.emoji + ' ' + escapeHtml(m.label) + '</button>';
+    }).join('');
+    var avatarImgHtml = savedAvatar
+      ? '<img src="' + escapeHtml(savedAvatar) + '" alt="Öğrenci profil fotoğrafı" class="w-11 h-11 rounded-full object-cover border border-slate-300">'
+      : '<img src="data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#e2e8f0"/><circle cx="100" cy="78" r="34" fill="#94a3b8"/><path d="M40 176c8-34 32-52 60-52s52 18 60 52" fill="#94a3b8"/></svg>') + '" alt="Öğrenci profil fotoğrafı" class="w-11 h-11 rounded-full object-cover border border-slate-300">';
+    var avatarHtml =
+      '<div class="flex items-center gap-2 shrink-0">' +
+      '<button type="button" data-action="pick-avatar" title="Profil fotoğrafı yükle" class="relative rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500">' +
+      avatarImgHtml +
+      '</button>' +
+      '<input type="file" id="apAvatarFileInput" data-field="avatar-file" accept="image/*" class="hidden">' +
+      '</div>';
 
     var weekHtml = '';
     for (var offset = -6; offset <= 0; offset++) {
@@ -195,12 +247,18 @@
     }
 
     container.innerHTML =
+      avatarHtml +
+      '<span id="apStudentLevelBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-200">SEVİYE ' + level + '</span>' +
       '<div class="flex flex-wrap items-center justify-between gap-2 min-w-0">' +
         '<div class="min-w-0">' +
           '<h2 class="text-base font-bold text-slate-900">Günlük Çalışma &amp; Kişisel Hedefler</h2>' +
           '<p class="text-xs text-slate-500">Soru hedefin, çalışma serin, sınav geri sayımın ve kişisel yapılacakların.</p>' +
         '</div>' +
         '<div class="flex items-center gap-2">' + '<button type="button" id="apStuBreathBtn" class="inline-flex items-center gap-1 rounded-full bg-[#ecfdf5] px-2.5 py-1 text-xs font-semibold text-[#0d7a5f] hover:bg-[#d1fae5] border border-[#0d7a5f]/20">1 dk Nefes</button>' + '<span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ' + countdown.tone + '">' + escapeHtml(countdown.label) + '</span>' + '</div>' +
+      '</div>' +
+      '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#faf9f6] px-3 py-2 min-w-0">' +
+        '<span class="text-xs font-bold text-slate-700">Bugünkü Ruh Halin</span>' +
+        '<div class="flex flex-wrap items-center gap-1.5">' + moodHtml + '</div>' +
       '</div>' +
       '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 min-w-0">' +
         '<div class="rounded-xl border border-slate-200 p-3.5 space-y-3 min-w-0">' +
@@ -276,9 +334,215 @@
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
   modal.addEventListener('click', function (ev) { if (ev.target === modal) closeModal(); });
 }
+  function handleAvatarUpload(file, onDone) {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var canvas = document.createElement('canvas');
+        canvas.width = 200;
+        canvas.height = 200;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        var size = Math.min(img.width, img.height);
+        var sx = Math.floor((img.width - size) / 2);
+        var sy = Math.floor((img.height - size) / 2);
+        ctx.drawImage(img, sx, sy, size, size, 0, 0, 200, 200);
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        try {
+          localStorage.setItem(AVATAR_STORAGE_KEY, dataUrl);
+        } catch (e) {}
+        if (typeof onDone === 'function') onDone(dataUrl);
+      };
+      img.src = ev.target && ev.target.result ? ev.target.result : '';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function enhancePomodoro() {
+    var pomoSubject = document.getElementById('pomo-subject');
+    if (!pomoSubject) return;
+    if (!document.getElementById('apPomoLessonSelect')) {
+      var sel = document.createElement('select');
+      sel.id = 'apPomoLessonSelect';
+      sel.setAttribute('aria-label', 'Pomodoro dersi seç');
+      sel.className = 'rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 max-w-full min-w-0';
+      var tytGroup = document.createElement('optgroup');
+      tytGroup.label = 'TYT (9 Ders)';
+      var aytGroup = document.createElement('optgroup');
+      aytGroup.label = 'AYT (4 Ders)';
+      LESSONS_13.forEach(function (item) {
+        var opt = document.createElement('option');
+        opt.value = item.name;
+        opt.textContent = item.name;
+        if (item.group === 'TYT') tytGroup.appendChild(opt);
+        else aytGroup.appendChild(opt);
+      });
+      sel.appendChild(tytGroup);
+      sel.appendChild(aytGroup);
+      if (pomoSubject.value) {
+        for (var i = 0; i < LESSONS_13.length; i += 1) {
+          if (LESSONS_13[i].name === pomoSubject.value) {
+            sel.value = pomoSubject.value;
+            break;
+          }
+        }
+      }
+      pomoSubject.insertAdjacentElement('afterend', sel);
+      sel.addEventListener('change', function () {
+        pomoSubject.value = sel.value;
+        pomoSubject.dispatchEvent(new Event('input', { bubbles: true }));
+        pomoSubject.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      pomoSubject.addEventListener('change', function () {
+        for (var j = 0; j < LESSONS_13.length; j += 1) {
+          if (LESSONS_13[j].name === pomoSubject.value) {
+            sel.value = pomoSubject.value;
+            break;
+          }
+        }
+      });
+    }
+    if (!document.getElementById('apPomoStopSaveBtn')) {
+      var refBtn = document.getElementById('pomo-pause') || document.getElementById('pomo-start') || document.getElementById('pomo-reset');
+      var btnHost = (refBtn && refBtn.parentElement) || pomoSubject.parentElement;
+      if (btnHost) {
+        var stopSaveBtn = document.createElement('button');
+        stopSaveBtn.type = 'button';
+        stopSaveBtn.id = 'apPomoStopSaveBtn';
+        stopSaveBtn.className = 'rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 text-xs font-semibold transition max-w-full';
+        stopSaveBtn.textContent = 'Durdur ve Kaydet';
+        btnHost.appendChild(stopSaveBtn);
+        stopSaveBtn.addEventListener('click', function () {
+          var pauseBtn = document.getElementById('pomo-pause') || document.getElementById('pomo-stop');
+          if (pauseBtn) pauseBtn.click();
+          var selEl = document.getElementById('apPomoLessonSelect');
+          var subj = (pomoSubject && pomoSubject.value) || (selEl && selEl.value) || '';
+          try {
+            var list = JSON.parse(localStorage.getItem(POMO_SESSIONS_KEY) || '[]');
+            if (!Array.isArray(list)) list = [];
+            list.push({ subject: subj, savedAt: new Date().toISOString() });
+            localStorage.setItem(POMO_SESSIONS_KEY, JSON.stringify(list));
+          } catch (e) {}
+          stopSaveBtn.textContent = 'Kaydedildi ✓';
+          setTimeout(function () {
+            stopSaveBtn.textContent = 'Durdur ve Kaydet';
+          }, 1800);
+        });
+      }
+    }
+  }
+
+  function enhanceWeeklyProgram() {
+    var secProgram = document.getElementById('sec-program');
+    if (!secProgram || document.getElementById('apWeekNavBar')) return;
+    var weekOffset = 0;
+    var TR_MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+    function formatWeekRange(offset) {
+      var now = new Date();
+      var day = now.getDay();
+      var diffToMon = (day === 0 ? -6 : 1 - day) + offset * 7;
+      var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+      var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      var fmt = function (d) {
+        return String(d.getDate()).padStart(2, '0') + ' ' + TR_MONTHS[d.getMonth()];
+      };
+      return fmt(mon) + ' – ' + fmt(sun);
+    }
+    var bar = document.createElement('div');
+    bar.id = 'apWeekNavBar';
+    bar.className = 'flex flex-wrap items-center justify-between gap-2 my-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200 max-w-full box-border';
+    bar.innerHTML =
+      '<div class="flex flex-wrap items-center gap-1.5">' +
+      '<button type="button" data-week-nav="-1" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">&lt; Önceki</button>' +
+      '<button type="button" data-week-nav="0" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700">Bu Hafta</button>' +
+      '<button type="button" data-week-nav="1" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">Sonraki &gt;</button>' +
+      '</div>' +
+      '<span id="apWeekRangeLabel" class="text-xs sm:text-sm font-bold text-slate-700">' + escapeHtml(formatWeekRange(0)) + '</span>';
+    var heading = secProgram.querySelector('h1, h2, h3, .section-header');
+    if (heading && heading.parentElement) {
+      heading.insertAdjacentElement('afterend', bar);
+    } else {
+      secProgram.insertBefore(bar, secProgram.firstChild);
+    }
+    bar.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('[data-week-nav]') : null;
+      if (!btn) return;
+      var delta = Number(btn.getAttribute('data-week-nav'));
+      if (delta === 0) weekOffset = 0;
+      else weekOffset += delta;
+      var lbl = document.getElementById('apWeekRangeLabel');
+      if (lbl) lbl.textContent = formatWeekRange(weekOffset);
+    });
+  }
+
+  function enhanceStudyQuestions() {
+    var tabQ = document.getElementById('tab-study-questions');
+    if (!tabQ) return;
+    var qForm = tabQ.querySelector('form') || tabQ;
+    if (!document.getElementById('apQDurationMin')) {
+      var durWrap = document.createElement('div');
+      durWrap.className = 'inline-flex flex-col gap-1 max-w-full';
+      durWrap.innerHTML =
+        '<label for="apQDurationMin" class="block text-xs font-semibold text-slate-600">Süre (dk)</label>' +
+        '<input type="number" id="apQDurationMin" min="0" max="600" placeholder="0–600" class="w-28 max-w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">';
+      var submitBtn = qForm.querySelector('button[type="submit"]');
+      if (submitBtn && submitBtn.parentElement === qForm) {
+        qForm.insertBefore(durWrap, submitBtn);
+      } else {
+        qForm.appendChild(durWrap);
+      }
+    }
+    if (!document.getElementById('apColoredSubjectPills')) {
+      var pillsWrap = document.createElement('div');
+      pillsWrap.id = 'apColoredSubjectPills';
+      pillsWrap.className = 'flex flex-wrap gap-1.5 my-2 max-w-full';
+      LESSONS_13.forEach(function (item) {
+        var pill = document.createElement('button');
+        pill.type = 'button';
+        pill.setAttribute('data-lesson-pill', item.name);
+        pill.className = 'px-2.5 py-1 rounded-full text-xs font-semibold text-white transition shadow-sm';
+        pill.style.backgroundColor = item.color;
+        pill.textContent = item.name;
+        pillsWrap.appendChild(pill);
+      });
+      pillsWrap.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('[data-lesson-pill]') : null;
+        if (!btn) return;
+        var lessonName = btn.getAttribute('data-lesson-pill') || '';
+        var subjectInput =
+          tabQ.querySelector('input[name*="subject" i], input[id*="subject" i], input[id*="ders" i], select[id*="subject" i], select[id*="ders" i], input[type="text"]');
+        if (subjectInput) {
+          subjectInput.value = lessonName;
+          subjectInput.dispatchEvent(new Event('input', { bubbles: true }));
+          subjectInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        var allPills = pillsWrap.querySelectorAll('[data-lesson-pill]');
+        for (var i = 0; i < allPills.length; i += 1) {
+          allPills[i].style.outline = allPills[i] === btn ? '2px solid #0f172a' : 'none';
+          allPills[i].style.outlineOffset = '1px';
+        }
+      });
+      qForm.insertBefore(pillsWrap, qForm.firstChild);
+    }
+  }
+
+  function runParityEnhancements() {
+    enhancePomodoro();
+    enhanceWeeklyProgram();
+    enhanceStudyQuestions();
+  }
 
 function init() {
     injectTopbarLinks();
+    runParityEnhancements();
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      var obs = new MutationObserver(function () {
+        runParityEnhancements();
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
     var container = ensureCardContainer();
     if (!container) return;
 
@@ -298,6 +562,7 @@ function init() {
           state.lastStudyDate = today;
         }
         state.dailyDone += amt;
+        state.totalQuestions = Math.max(0, (Number(state.totalQuestions) || 0) + amt);
         if (state.studyHistory.indexOf(today) === -1) {
           state.studyHistory.push(today);
         }
@@ -318,6 +583,15 @@ function init() {
         state.goals = state.goals.filter(function (g) { return g.id !== delId; });
         saveState(state);
         renderHub(container, state);
+      } else if (action === 'set-mood') {
+        var moodKey = btn.getAttribute('data-mood') || '';
+        if (!state.moods || typeof state.moods !== 'object') state.moods = {};
+        state.moods[getLocalDateStr()] = moodKey;
+        saveState(state);
+        renderHub(container, state);
+      } else if (action === 'pick-avatar') {
+        var fi = container.querySelector('#apAvatarFileInput');
+        if (fi) fi.click();
       }
     });
 
@@ -336,6 +610,10 @@ function init() {
         state.examDate = target.value;
         saveState(state);
         renderHub(container, state);
+      } else if (field === 'avatar-file' && target.files && target.files[0]) {
+        handleAvatarUpload(target.files[0], function () {
+          renderHub(container, state);
+        });
       }
     });
 
