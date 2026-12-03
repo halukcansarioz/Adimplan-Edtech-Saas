@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Sınav Hazırla | AdımPlan</title>
+  <link rel="stylesheet" href="./adimplan-design-system.css" />
+  <link rel="stylesheet" href="./adimplan-motion.css" />
+  <script src="./adimplan-error-handler.js" defer></script>
+  <script src="./adimplan-announcements.js" defer></script>
+  <style>
+    :root {
+      --bg-ivory: #faf9f6;
+      --surface-card: #ffffff;
+      --emerald: #0d7a5f;
+      --emerald-dark: #095c47;
+      --emerald-soft: #e6f4ef;
+      --ink: #1c2421;
+      --muted: #5b6762;
+      --border: #dfe5e2;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-ivory);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 249, 246, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--emerald);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--emerald-soft);
+      transition: background-color 0.2s ease;
+    }
+
+    .back-link:hover {
+      background: #d5ece4;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald-dark);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+    }
+
+    .workspace {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 410px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(13, 122, 95, 0.04);
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0 0 14px 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--emerald-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid rgba(13, 122, 95, 0.2);
+      border-color: var(--emerald);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .option-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .option-badge {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      margin-top: 8px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .checkbox-row span {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .dropzone {
+      border: 2px dashed #9fc9bc;
+      background: #f5fbf9;
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 12px;
+    }
+
+    .dropzone.drag-over {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+    }
+
+    .dropzone p {
+      margin: 0 0 6px 0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--emerald-dark);
+    }
+
+    .dropzone small {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .file-input-hidden {
+      display: none;
+    }
+
+    .image-preview-wrap {
+      display: none;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #ffffff;
+      text-align: center;
+    }
+
+    .image-preview-wrap.visible {
+      display: block;
+    }
+
+    .image-preview-wrap img {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+
+    .preview-actions {
+      margin-top: 8px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .right-panel {
+      min-width: 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    #examSheet {
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sheet-header {
+      border-bottom: 2px solid var(--emerald);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .sheet-meta {
+      text-align: right;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .questions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .questions-grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+
+    .question-item {
+      border: 1px solid #edf1ef;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #ffffff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      min-width: 0;
+    }
+
+    .question-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .question-number {
+      font-weight: 800;
+      color: var(--emerald-dark);
+      font-size: 0.96rem;
+    }
+
+    .question-controls {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .question-text {
+      margin: 0 0 10px 0;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .question-image {
+      display: block;
+      max-width: 100%;
+      max-height: 260px;
+      height: auto;
+      border-radius: 6px;
+      margin: 6px 0 10px 0;
+      object-fit: contain;
+    }
+
+    .question-options {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .question-options li {
+      font-size: 0.9rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      grid-column: 1 / -1;
+    }
+
+    .answer-key-box {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 2px dashed var(--border);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .answer-key-title {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--emerald-dark);
+    }
+
+    .answer-key-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .answer-chip {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+
+      #examSheet {
+        padding: 18px 16px;
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .topbar {
+        padding: 10px 12px;
+      }
+
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .questions-grid.cols-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .sheet-meta {
+        text-align: left;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+
+      html, body {
+        background: #ffffff !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block;
+        padding: 0;
+        margin: 0;
+        max-width: none;
+      }
+
+      .right-panel {
+        display: block;
+      }
+
+      #examSheet {
+        width: 100%;
+        max-width: none;
+        min-height: auto;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0;
+      }
+
+      .question-item {
+        border: none;
+        padding: 6px 4px;
+      }
+
+      .questions-grid.cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-left">
+      <a href="./coach-panel.html" class="back-link">← Koç Paneline Dön</a>
+      <h1 class="page-title">PDF Sınav Hazırla</h1>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="clearAllBtn" class="btn btn-danger-outline">Hepsini Temizle</button>
+      <button type="button" id="printPdfBtn" class="btn btn-primary">PDF Sınav Oluştur / Yazdır</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="left-panel no-print">
+      <section class="card" aria-labelledby="settingsHeading">
+        <h2 class="card-title" id="settingsHeading">Sınav Ayarları</h2>
+        <div class="form-group">
+          <label for="examTitleInput">Sınav Başlığı</label>
+          <input type="text" id="examTitleInput" placeholder="Örn: TYT Matematik Deneme Sınavı" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="institutionInput">Kurum / Koç Adı</label>
+            <input type="text" id="institutionInput" placeholder="Örn: AdımPlan Akademi" />
+          </div>
+          <div class="form-group">
+            <label for="examDateInput">Tarih</label>
+            <input type="date" id="examDateInput" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="columnLayoutSelect">Sütun Düzeni</label>
+          <select id="columnLayoutSelect">
+            <option value="1">1 Sütun</option>
+            <option value="2">2 Sütun</option>
+          </select>
+        </div>
+        <label class="checkbox-row" for="showAnswerKeyCheck">
+          <input type="checkbox" id="showAnswerKeyCheck" checked />
+          <span>Cevap Anahtarı Ekle</span>
+        </label>
+      </section>
+
+      <section class="card" aria-labelledby="textQuestionHeading">
+        <h2 class="card-title" id="textQuestionHeading">Metin Sorusu Ekle</h2>
+        <div class="form-group">
+          <label for="questionTextInput">Soru Metni</label>
+          <textarea id="questionTextInput" placeholder="Soru metnini buraya yazın..."></textarea>
+        </div>
+        <div class="options-grid">
+          <div class="option-input-row">
+            <span class="option-badge">A</span>
+            <input type="text" id="optAInput" placeholder="A şıkkı" aria-label="A şıkkı" />
+          </div>
+          <div class="option-input-row">
+            <span class="option-badge">B</span>
+            <input type="text" id="optBInput" placeholder="B şıkkı" aria-label="B şıkkı" />
+          </div>
+          <div class="option-input-row">
+            <span class="option-badge">C</span>
+            <input type="text" id="optCInput" placeholder="C şıkkı" aria-label="C şıkkı" />
+          </div>
+          <div class="option-input-row">
+            <span class="option-badge">D</span>
+            <input type="text" id="optDInput" placeholder="D şıkkı" aria-label="D şıkkı" />
+          </div>
+          <div class="option-input-row">
+            <span class="option-badge">E</span>
+            <input type="text" id="optEInput" placeholder="E şıkkı (isteğe bağlı)" aria-label="E şıkkı" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="textCorrectAnswerSelect">Doğru Cevap</label>
+          <select id="textCorrectAnswerSelect">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+          </select>
+        </div>
+        <button type="button" id="addTextQuestionBtn" class="btn btn-primary" style="width: 100%;">+ Metin Sorusu Ekle</button>
+      </section>
+
+      <section class="card" aria-labelledby="imageQuestionHeading">
+        <h2 class="card-title" id="imageQuestionHeading">Görsel Sorusu Ekle</h2>
+        <div class="dropzone" id="imageDropzone" tabindex="0" role="button" aria-label="Görsel yükle, sürükle bırak veya Ctrl+V ile yapıştır">
+          <p>Görseli buraya sürükleyin veya seçmek için tıklayın</p>
+          <small>Ayrıca ekran görüntüsünü Ctrl+V ile doğrudan yapıştırabilirsiniz</small>
+          <input type="file" id="imageFileInput" accept="image/*" class="file-input-hidden" />
+        </div>
+        <div class="image-preview-wrap" id="imagePreviewWrap">
+          <img id="imagePreviewImg" src="" alt="Soru görseli önizleme" />
+          <div class="preview-actions">
+            <button type="button" id="clearImagePreviewBtn" class="btn btn-outline btn-sm">Önizlemeyi Temizle</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="imageCorrectAnswerSelect">Doğru Cevap</label>
+          <select id="imageCorrectAnswerSelect">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+          </select>
+        </div>
+        <button type="button" id="addImageQuestionBtn" class="btn btn-primary" style="width: 100%;">+ Görsel Sorusu Ekle</button>
+      </section>
+    </aside>
+
+    <section class="right-panel" aria-label="Yazdırılabilir Sınav Kağıdı">
+      <article id="examSheet">
+        <div class="sheet-header">
+          <div>
+            <h2 class="sheet-title" id="sheetTitlePreview">Deneme Sınavı</h2>
+          </div>
+          <div class="sheet-meta">
+            <div id="sheetInstitutionPreview"></div>
+            <div id="sheetDatePreview"></div>
+          </div>
+        </div>
+
+        <div class="questions-grid" id="questionsGrid"></div>
+
+        <div class="answer-key-box" id="answerKeyBox">
+          <h3 class="answer-key-title">Cevap Anahtarı</h3>
+          <div class="answer-key-list" id="answerKeyList"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'adimplan_exam_creator_v1';
+
+      const defaultState = {
+        title: 'Deneme Sınavı',
+        institution: '',
+        date: new Date().toISOString().slice(0, 10),
+        columns: '1',
+        showAnswerKey: true,
+        questions: []
+      };
+
+      let state = loadState();
+      let pendingImageDataUrl = '';
+
+      const examTitleInput = document.getElementById('examTitleInput');
+      const institutionInput = document.getElementById('institutionInput');
+      const examDateInput = document.getElementById('examDateInput');
+      const columnLayoutSelect = document.getElementById('columnLayoutSelect');
+      const showAnswerKeyCheck = document.getElementById('showAnswerKeyCheck');
+
+      const questionTextInput = document.getElementById('questionTextInput');
+      const optAInput = document.getElementById('optAInput');
+      const optBInput = document.getElementById('optBInput');
+      const optCInput = document.getElementById('optCInput');
+      const optDInput = document.getElementById('optDInput');
+      const optEInput = document.getElementById('optEInput');
+      const textCorrectAnswerSelect = document.getElementById('textCorrectAnswerSelect');
+      const addTextQuestionBtn = document.getElementById('addTextQuestionBtn');
+
+      const imageDropzone = document.getElementById('imageDropzone');
+      const imageFileInput = document.getElementById('imageFileInput');
+      const imagePreviewWrap = document.getElementById('imagePreviewWrap');
+      const imagePreviewImg = document.getElementById('imagePreviewImg');
+      const clearImagePreviewBtn = document.getElementById('clearImagePreviewBtn');
+      const imageCorrectAnswerSelect = document.getElementById('imageCorrectAnswerSelect');
+      const addImageQuestionBtn = document.getElementById('addImageQuestionBtn');
+
+      const clearAllBtn = document.getElementById('clearAllBtn');
+      const printPdfBtn = document.getElementById('printPdfBtn');
+
+      const sheetTitlePreview = document.getElementById('sheetTitlePreview');
+      const sheetInstitutionPreview = document.getElementById('sheetInstitutionPreview');
+      const sheetDatePreview = document.getElementById('sheetDatePreview');
+      const questionsGrid = document.getElementById('questionsGrid');
+      const answerKeyBox = document.getElementById('answerKeyBox');
+      const answerKeyList = document.getElementById('answerKeyList');
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return Object.assign({}, defaultState, { questions: [] });
+          const parsed = JSON.parse(raw);
+          return {
+            title: typeof parsed.title === 'string' ? parsed.title : defaultState.title,
+            institution: typeof parsed.institution === 'string' ? parsed.institution : '',
+            date: typeof parsed.date === 'string' ? parsed.date : defaultState.date,
+            columns: parsed.columns === '2' ? '2' : '1',
+            showAnswerKey: typeof parsed.showAnswerKey === 'boolean' ? parsed.showAnswerKey : true,
+            questions: Array.isArray(parsed.questions) ? parsed.questions : []
+          };
+        } catch (err) {
+          return Object.assign({}, defaultState, { questions: [] });
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Sınav verileri kaydedilemedi:', err);
+        }
+      }
+
+      function syncInputsFromState() {
+        examTitleInput.value = state.title;
+        institutionInput.value = state.institution;
+        examDateInput.value = state.date;
+        columnLayoutSelect.value = state.columns;
+        showAnswerKeyCheck.checked = state.showAnswerKey;
+      }
+
+      function formatDateDisplay(isoDate) {
+        if (!isoDate) return '';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        return parts[2] + '.' + parts[1] + '.' + parts[0];
+      }
+
+      function renderSheet() {
+        sheetTitlePreview.textContent = state.title.trim() || 'Deneme Sınavı';
+        sheetInstitutionPreview.textContent = state.institution.trim();
+        sheetDatePreview.textContent = formatDateDisplay(state.date);
+
+        if (state.columns === '2') {
+          questionsGrid.classList.add('cols-2');
+        } else {
+          questionsGrid.classList.remove('cols-2');
+        }
+
+        questionsGrid.innerHTML = '';
+
+        if (state.questions.length === 0) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'empty-state';
+          emptyDiv.textContent = 'Henüz soru eklenmedi. Sol panelden metin veya görsel sorusu ekleyebilirsiniz.';
+          questionsGrid.appendChild(emptyDiv);
+        } else {
+          state.questions.forEach(function (q, index) {
+            const card = document.createElement('div');
+            card.className = 'question-item';
+
+            const top = document.createElement('div');
+            top.className = 'question-top';
+
+            const numSpan = document.createElement('span');
+            numSpan.className = 'question-number';
+            numSpan.textContent = 'Soru ' + (index + 1);
+
+            const controls = document.createElement('div');
+            controls.className = 'question-controls no-print';
+
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'btn btn-outline btn-sm';
+            upBtn.textContent = '↑';
+            upBtn.title = 'Yukarı Taşı';
+            upBtn.disabled = index === 0;
+            upBtn.addEventListener('click', function () {
+              moveQuestion(index, -1);
+            });
+
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'btn btn-outline btn-sm';
+            downBtn.textContent = '↓';
+            downBtn.title = 'Aşağı Taşı';
+            downBtn.disabled = index === state.questions.length - 1;
+            downBtn.addEventListener('click', function () {
+              moveQuestion(index, 1);
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-danger-outline btn-sm';
+            delBtn.textContent = 'Sil';
+            delBtn.title = 'Soruyu Sil';
+            delBtn.addEventListener('click', function () {
+              deleteQuestion(index);
+            });
+
+            controls.appendChild(upBtn);
+            controls.appendChild(downBtn);
+            controls.appendChild(delBtn);
+
+            top.appendChild(numSpan);
+            top.appendChild(controls);
+            card.appendChild(top);
+
+            if (q.type === 'image' && q.imageData) {
+              const img = document.createElement('img');
+              img.className = 'question-image';
+              img.src = q.imageData;
+              img.alt = 'Soru görseli';
+              card.appendChild(img);
+            } else {
+              const p = document.createElement('p');
+              p.className = 'question-text';
+              p.textContent = q.text || '';
+              card.appendChild(p);
+
+              if (q.options && typeof q.options === 'object') {
+                const ul = document.createElement('ul');
+                ul.className = 'question-options';
+                ['A', 'B', 'C', 'D', 'E'].forEach(function (letter) {
+                  const val = q.options[letter];
+                  if (val && val.trim() !== '') {
+                    const li = document.createElement('li');
+                    li.textContent = letter + ') ' + val.trim();
+                    ul.appendChild(li);
+                  }
+                });
+                card.appendChild(ul);
+              }
+            }
+
+            questionsGrid.appendChild(card);
+          });
+        }
+
+        if (state.showAnswerKey && state.questions.length > 0) {
+          answerKeyBox.style.display = 'block';
+          answerKeyList.innerHTML = '';
+          state.questions.forEach(function (q, index) {
+            const chip = document.createElement('span');
+            chip.className = 'answer-chip';
+            chip.textContent = (index + 1) + '. ' + (q.correctAnswer || '-');
+            answerKeyList.appendChild(chip);
+          });
+        } else {
+          answerKeyBox.style.display = 'none';
+          answerKeyList.innerHTML = '';
+        }
+      }
+
+      function moveQuestion(index, delta) {
+        const targetIndex = index + delta;
+        if (targetIndex < 0 || targetIndex >= state.questions.length) return;
+        const temp = state.questions[index];
+        state.questions[index] = state.questions[targetIndex];
+        state.questions[targetIndex] = temp;
+        saveState();
+        renderSheet();
+      }
+
+      function deleteQuestion(index) {
+        state.questions.splice(index, 1);
+        saveState();
+        renderSheet();
+      }
+
+      function setImagePreview(dataUrl) {
+        pendingImageDataUrl = dataUrl;
+        imagePreviewImg.src = dataUrl;
+        imagePreviewWrap.classList.add('visible');
+      }
+
+      function clearImagePreview() {
+        pendingImageDataUrl = '';
+        imagePreviewImg.src = '';
+        imagePreviewWrap.classList.remove('visible');
+        imageFileInput.value = '';
+      }
+
+      function handleImageFile(file) {
+        if (!file || !file.type || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          if (ev.target && typeof ev.target.result === 'string') {
+            setImagePreview(ev.target.result);
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+
+      examTitleInput.addEventListener('input', function () {
+        state.title = examTitleInput.value;
+        saveState();
+        renderSheet();
+      });
+
+      institutionInput.addEventListener('input', function () {
+        state.institution = institutionInput.value;
+        saveState();
+        renderSheet();
+      });
+
+      examDateInput.addEventListener('change', function () {
+        state.date = examDateInput.value;
+        saveState();
+        renderSheet();
+      });
+
+      columnLayoutSelect.addEventListener('change', function () {
+        state.columns = columnLayoutSelect.value === '2' ? '2' : '1';
+        saveState();
+        renderSheet();
+      });
+
+      showAnswerKeyCheck.addEventListener('change', function () {
+        state.showAnswerKey = showAnswerKeyCheck.checked;
+        saveState();
+        renderSheet();
+      });
+
+      addTextQuestionBtn.addEventListener('click', function () {
+        const text = questionTextInput.value.trim();
+        if (!text) {
+          questionTextInput.focus();
+          return;
+        }
+        state.questions.push({
+          id: Date.now(),
+          type: 'text',
+          text: text,
+          options: {
+            A: optAInput.value.trim(),
+            B: optBInput.value.trim(),
+            C: optCInput.value.trim(),
+            D: optDInput.value.trim(),
+            E: optEInput.value.trim()
+          },
+          correctAnswer: textCorrectAnswerSelect.value
+        });
+        questionTextInput.value = '';
+        optAInput.value = '';
+        optBInput.value = '';
+        optCInput.value = '';
+        optDInput.value = '';
+        optEInput.value = '';
+        saveState();
+        renderSheet();
+      });
+
+      imageDropzone.addEventListener('click', function () {
+        imageFileInput.click();
+      });
+
+      imageDropzone.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          imageFileInput.click();
+        }
+      });
+
+      imageFileInput.addEventListener('change', function () {
+        if (imageFileInput.files && imageFileInput.files[0]) {
+          handleImageFile(imageFileInput.files[0]);
+        }
+      });
+
+      imageDropzone.addEventListener('dragover', function (ev) {
+        ev.preventDefault();
+        imageDropzone.classList.add('drag-over');
+      });
+
+      imageDropzone.addEventListener('dragleave', function () {
+        imageDropzone.classList.remove('drag-over');
+      });
+
+      imageDropzone.addEventListener('drop', function (ev) {
+        ev.preventDefault();
+        imageDropzone.classList.remove('drag-over');
+        if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]) {
+          handleImageFile(ev.dataTransfer.files[0]);
+        }
+      });
+
+      document.addEventListener('paste', function (ev) {
+        if (!ev.clipboardData || !ev.clipboardData.items) return;
+        const items = ev.clipboardData.items;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.indexOf('image') !== -1) {
+            const blob = items[i].getAsFile();
+            if (blob) {
+              handleImageFile(blob);
+              break;
+            }
+          }
+        }
+      });
+
+      clearImagePreviewBtn.addEventListener('click', clearImagePreview);
+
+      addImageQuestionBtn.addEventListener('click', function () {
+        if (!pendingImageDataUrl) {
+          imageFileInput.click();
+          return;
+        }
+        state.questions.push({
+          id: Date.now(),
+          type: 'image',
+          imageData: pendingImageDataUrl,
+          correctAnswer: imageCorrectAnswerSelect.value
+        });
+        clearImagePreview();
+        saveState();
+        renderSheet();
+      });
+
+      clearAllBtn.addEventListener('click', function () {
+        state = Object.assign({}, defaultState, { questions: [] });
+        clearImagePreview();
+        saveState();
+        syncInputsFromState();
+        renderSheet();
+      });
+
+      printPdfBtn.addEventListener('click', function () {
+        window.print();
+      });
+
+      syncInputsFromState();
+      renderSheet();
+    })();
+  </script>
+</body>
+</html>
