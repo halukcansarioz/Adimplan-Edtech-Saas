@@ -48,7 +48,7 @@
       if (header.querySelector('a[href="' + item.href + '"]')) return;
       var a = document.createElement('a');
       a.href = item.href;
-      a.className = 'text-xs font-semibold text-indigo-700 hover:underline';
+      a.className = 'text-xs font-semibold text-[#0d7a5f] hover:underline';
       a.textContent = item.text;
       if (anchorBefore) {
         header.insertBefore(a, anchorBefore);
@@ -110,11 +110,11 @@
         var done = current >= target;
 
         return (
-          '<article class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5 min-w-0">' +
+          '<article class="rounded-xl border border-slate-200 bg-[#faf9f6] p-3.5 space-y-2.5 min-w-0">' +
             '<div class="flex flex-wrap items-start justify-between gap-2 min-w-0">' +
               '<div class="min-w-0 flex-1">' +
                 '<div class="flex flex-wrap items-center gap-2 min-w-0">' +
-                  '<span class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">' + escapeHtml(g.student) + '</span>' +
+                  '<span class="inline-flex items-center rounded-full bg-[#ecfdf5] px-2.5 py-0.5 text-[11px] font-semibold text-[#0d7a5f]">' + escapeHtml(g.student) + '</span>' +
                   '<span class="text-xs font-bold text-slate-900 break-words">' + escapeHtml(g.title) + '</span>' +
                 '</div>' +
               '</div>' +
@@ -123,16 +123,16 @@
             '<div class="space-y-1">' +
               '<div class="flex items-center justify-between gap-2 text-xs">' +
                 '<span class="text-slate-600 font-medium">İlerleme: <strong class="text-slate-900">' + current + ' / ' + target + '</strong></span>' +
-                '<span class="font-bold ' + (done ? 'text-emerald-700' : 'text-indigo-700') + '">' + pct + '%</span>' +
+                '<span class="font-bold ' + (done ? 'text-emerald-700' : 'text-[#0d7a5f]') + '">' + pct + '%</span>' +
               '</div>' +
               '<div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">' +
-                '<div class="h-full rounded-full transition-all ' + (done ? 'bg-emerald-600' : 'bg-indigo-600') + '" style="width:' + pct + '%"></div>' +
+                '<div class="h-full rounded-full transition-all ' + (done ? 'bg-emerald-600' : 'bg-[#0d7a5f]') + '" style="width:' + pct + '%"></div>' +
               '</div>' +
             '</div>' +
             '<div class="flex flex-wrap items-center gap-2 pt-1">' +
               '<button type="button" data-action="step-goal" data-id="' + escapeHtml(g.id) + '" data-delta="-1" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100">-1</button>' +
-              '<button type="button" data-action="step-goal" data-id="' + escapeHtml(g.id) + '" data-delta="1" class="rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-700">+1</button>' +
-              '<button type="button" data-action="step-goal" data-id="' + escapeHtml(g.id) + '" data-delta="5" class="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">+5</button>' +
+              '<button type="button" data-action="step-goal" data-id="' + escapeHtml(g.id) + '" data-delta="1" class="rounded-lg bg-[#0d7a5f] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#095c47]">+1</button>' +
+              '<button type="button" data-action="step-goal" data-id="' + escapeHtml(g.id) + '" data-delta="5" class="rounded-lg bg-[#ecfdf5] px-2.5 py-1 text-xs font-semibold text-[#0d7a5f] hover:bg-[#d1fae5]">+5</button>' +
               '<label class="ml-auto flex items-center gap-1.5 text-[11px] text-slate-600">' +
                 '<span>Mevcut:</span>' +
                 '<input type="number" min="0" data-action="set-current" data-id="' + escapeHtml(g.id) + '" value="' + current + '" class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800" />' +
@@ -169,7 +169,7 @@
     var btn = document.createElement('button');
     btn.id = 'coachMobileNavBtn';
     btn.type = 'button';
-    btn.className = 'lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 shrink-0';
+    btn.className = 'lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-[#faf9f6] shrink-0';
     btn.setAttribute('aria-expanded', 'false');
     btn.textContent = 'Menü';
     if (header) {
