@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gerçek Sınav Kronometresi &amp; Ders Tur Analizi | AdımPlan</title>
+    <link rel="stylesheet" href="./adimplan-design-system.css" />
+    <link rel="stylesheet" href="./adimplan-motion.css" />
+    <style>
+      :root {
+        --bg-ivory: #faf9f6;
+        --surface: #ffffff;
+        --surface-soft: #f3f1eb;
+        --emerald: #0d7a5f;
+        --emerald-dark: #095c47;
+        --emerald-soft: rgba(13, 122, 95, 0.1);
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --border: #e2dfd7;
+        --danger: #dc2626;
+        --warn: #d97706;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg-ivory);
+        color: var(--text-main);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(250, 249, 246, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      .topbar-inner {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .topbar-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-main);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .topbar-link:hover {
+        border-color: var(--emerald);
+        color: var(--emerald);
+      }
+      .topbar-link--primary {
+        background: var(--emerald);
+        border-color: var(--emerald);
+        color: #ffffff;
+      }
+      .topbar-link--primary:hover {
+        background: var(--emerald-dark);
+        color: #ffffff;
+      }
+      .topbar-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--text-main);
+      }
+      .page-wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 20px 16px 48px;
+        display: grid;
+        gap: 18px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        min-width: 0;
+      }
+      .card-title {
+        margin: 0 0 12px;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-main);
+      }
+      .preset-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .preset-btn {
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-soft);
+        color: var(--text-main);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .preset-btn.active {
+        background: var(--emerald);
+        border-color: var(--emerald);
+        color: #ffffff;
+      }
+      .custom-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .input-field,
+      .select-field {
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        color: var(--text-main);
+        font-size: 14px;
+        max-width: 100%;
+      }
+      .btn {
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-main);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .btn-primary {
+        background: var(--emerald);
+        border-color: var(--emerald);
+        color: #ffffff;
+      }
+      .btn-primary:hover {
+        background: var(--emerald-dark);
+      }
+      .btn-warn {
+        background: #fef3c7;
+        border-color: #f59e0b;
+        color: #92400e;
+      }
+      .btn-danger {
+        background: #fee2e2;
+        border-color: #fca5a5;
+        color: var(--danger);
+      }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .timer-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .exam-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--emerald-soft);
+        color: var(--emerald);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .countdown-display {
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(40px, 11vw, 72px);
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        text-align: center;
+        margin: 14px 0 10px;
+        color: var(--text-main);
+      }
+      .countdown-display.warning {
+        color: var(--warn);
+      }
+      .countdown-display.finished {
+        color: var(--danger);
+      }
+      .progress-track {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--surface-soft);
+        overflow: hidden;
+        margin-bottom: 14px;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--emerald);
+        transition: width 0.3s ease;
+      }
+      .controls-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-bottom: 12px;
+      }
+      .audio-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+      .lap-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .dist-bar {
+        display: flex;
+        width: 100%;
+        height: 16px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--surface-soft);
+        margin-bottom: 12px;
+      }
+      .dist-seg {
+        height: 100%;
+        min-width: 2px;
+      }
+      .lap-list,
+      .history-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .lap-item,
+      .history-item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: var(--bg-ivory);
+        border: 1px solid var(--border);
+        font-size: 13px;
+      }
+      .history-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .muted {
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+      @media (max-width: 480px) {
+        .topbar-title {
+          font-size: 15px;
+        }
+        .card {
+          padding: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="topbar-link" href="./student.html">&larr; Öğrenci Paneline Dön</a>
+        <h1 class="topbar-title">Deneme Kronometresi</h1>
+        <a class="topbar-link topbar-link--primary" href="./puan-hesapla.html">Puan Hesapla</a>
+      </div>
+    </header>
+
+    <main class="page-wrap">
+      <section class="card" aria-label="Sınav Şablonu Seçici">
+        <h2 class="card-title">Sınav Şablonu Seçici</h2>
+        <div class="preset-grid" id="presetGrid">
+          <button type="button" class="preset-btn active" data-exam="TYT" data-minutes="165">TYT (165 dk)</button>
+          <button type="button" class="preset-btn" data-exam="AYT" data-minutes="180">AYT (180 dk)</button>
+          <button type="button" class="preset-btn" data-exam="LGS Sözel" data-minutes="75">LGS Sözel (75 dk)</button>
+          <button type="button" class="preset-btn" data-exam="LGS Sayısal" data-minutes="80">LGS Sayısal (80 dk)</button>
+          <button type="button" class="preset-btn" data-exam="KPSS" data-minutes="130">KPSS (130 dk)</button>
+          <button type="button" class="preset-btn" data-exam="ALES" data-minutes="150">ALES (150 dk)</button>
+          <button type="button" class="preset-btn" data-exam="DGS" data-minutes="135">DGS (135 dk)</button>
+          <button type="button" class="preset-btn" data-exam="YDS" data-minutes="180">YDS (180 dk)</button>
+        </div>
+        <div class="custom-row">
+          <label for="customMinutesInput" class="muted">Özel (dk):</label>
+          <input id="customMinutesInput" class="input-field" type="number" min="1" max="600" placeholder="Örn: 90" />
+          <button type="button" class="btn" id="applyCustomBtn">Uygula</button>
+        </div>
+      </section>
+
+      <section class="card" id="timerCard" aria-label="Canlı Geri Sayım Kartı">
+        <div class="timer-card-head">
+          <div>
+            <span class="exam-badge" id="activeExamBadge">TYT &bull; 165 dk</span>
+          </div>
+          <label class="audio-toggle">
+            <input type="checkbox" id="soundToggle" checked />
+            <span>Son 15 dk / Bitiş Sesi</span>
+          </label>
+        </div>
+
+        <div class="countdown-display" id="countdownDisplay" aria-live="polite">02:45:00</div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="controls-row">
+          <button type="button" class="btn btn-primary" id="startBtn">Başlat</button>
+          <button type="button" class="btn btn-warn" id="pauseBtn" disabled>Duraklat</button>
+          <button type="button" class="btn" id="resetBtn">Sıfırla</button>
+          <button type="button" class="btn btn-primary" id="finishBtn">Sınavı Bitir &amp; Kaydet</button>
+          <button type="button" class="btn" id="fullscreenBtn">Tam Ekran</button>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Ders Tur Zamanlayıcısı">
+        <h2 class="card-title">Ders Tur Zamanlayıcısı (Lap Timer)</h2>
+        <div class="lap-controls">
+          <select id="subjectSelect" class="select-field" aria-label="Ders seçimi">
+            <option value="Türkçe">Türkçe</option>
+            <option value="Matematik">Matematik</option>
+            <option value="Fen">Fen</option>
+            <option value="Sosyal">Sosyal</option>
+            <option value="Edebiyat">Edebiyat</option>
+            <option value="Geometri">Geometri</option>
+            <option value="Paragraf">Paragraf</option>
+            <option value="Tarih">Tarih</option>
+            <option value="Coğrafya">Coğrafya</option>
+            <option value="Fizik">Fizik</option>
+            <option value="Kimya">Kimya</option>
+            <option value="Biyoloji">Biyoloji</option>
+            <option value="Diğer">Diğer</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="lapBtn">Dersi Bitir / Tur Kaydet</button>
+        </div>
+        <div class="dist-bar" id="distBar" aria-label="Ders bazlı zaman dağılım çubuğu"></div>
+        <ul class="lap-list" id="lapList">
+          <li class="muted">Henüz ders turu kaydedilmedi.</li>
+        </ul>
+      </section>
+
+      <section class="card" aria-label="Geçmiş Deneme Süreleri">
+        <div class="history-head">
+          <h2 class="card-title" style="margin: 0">Geçmiş Deneme Süreleri</h2>
+          <button type="button" class="btn btn-danger" id="clearHistoryBtn">Tümünü Temizle</button>
+        </div>
+        <ul class="history-list" id="historyList">
+          <li class="muted">Kayıtlı deneme süresi bulunmuyor.</li>
+        </ul>
+      </section>
+    </main>
+
+    <script src="./adimplan-error-handler.js"></script>
+    <script src="./adimplan-announcements.js"></script>
+    <script>
+      (function () {
+        var HISTORY_KEY = 'adimplan_exam_timer_history_v1';
+        var PALETTE = ['#0d7a5f', '#2563eb', '#d97706', '#9333ea', '#dc2626', '#0891b2', '#65a30d', '#db2777'];
+
+        var totalSeconds = 165 * 60;
+        var remainingSeconds = totalSeconds;
+        var examName = 'TYT';
+        var isRunning = false;
+        var endTimeMs = null;
+        var lastLapElapsedSec = 0;
+        var laps = [];
+        var warned15 = false;
+        var tickId = null;
+
+        var presetGrid = document.getElementById('presetGrid');
+        var customMinutesInput = document.getElementById('customMinutesInput');
+        var applyCustomBtn = document.getElementById('applyCustomBtn');
+        var activeExamBadge = document.getElementById('activeExamBadge');
+        var soundToggle = document.getElementById('soundToggle');
+        var countdownDisplay = document.getElementById('countdownDisplay');
+        var progressFill = document.getElementById('progressFill');
+        var startBtn = document.getElementById('startBtn');
+        var pauseBtn = document.getElementById('pauseBtn');
+        var resetBtn = document.getElementById('resetBtn');
+        var finishBtn = document.getElementById('finishBtn');
+        var fullscreenBtn = document.getElementById('fullscreenBtn');
+        var timerCard = document.getElementById('timerCard');
+        var subjectSelect = document.getElementById('subjectSelect');
+        var lapBtn = document.getElementById('lapBtn');
+        var distBar = document.getElementById('distBar');
+        var lapList = document.getElementById('lapList');
+        var historyList = document.getElementById('historyList');
+        var clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+        function formatHMS(sec) {
+          var s = Math.max(0, Math.floor(sec));
+          var h = Math.floor(s / 3600);
+          var m = Math.floor((s % 3600) / 60);
+          var r = s % 60;
+          return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+        }
+
+        function formatMS(sec) {
+          var s = Math.max(0, Math.floor(sec));
+          var m = Math.floor(s / 60);
+          var r = s % 60;
+          return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+        }
+
+        function playTone(freq, durationMs) {
+          if (!soundToggle.checked) return;
+          try {
+            var AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            var ctx = new AudioCtx();
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.15, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + durationMs / 1000);
+          } catch (_e) {}
+        }
+
+        function getElapsedSeconds() {
+          if (isRunning && endTimeMs !== null) {
+            var rem = Math.max(0, Math.ceil((endTimeMs - Date.now()) / 1000));
+            return Math.max(0, totalSeconds - rem);
+          }
+          return Math.max(0, totalSeconds - remainingSeconds);
+        }
+
+        function renderTimer() {
+          countdownDisplay.textContent = formatHMS(remainingSeconds);
+          countdownDisplay.classList.toggle('warning', remainingSeconds > 0 && remainingSeconds <= 900);
+          countdownDisplay.classList.toggle('finished', remainingSeconds === 0);
+          var pct = totalSeconds > 0 ? Math.min(100, Math.max(0, ((totalSeconds - remainingSeconds) / totalSeconds) * 100)) : 0;
+          progressFill.style.width = pct.toFixed(1) + '%';
+          activeExamBadge.textContent = examName + ' \u2022 ' + Math.round(totalSeconds / 60) + ' dk';
+          startBtn.disabled = isRunning || remainingSeconds === 0;
+          pauseBtn.disabled = !isRunning;
+        }
+
+        function tick() {
+          if (!isRunning || endTimeMs === null) return;
+          remainingSeconds = Math.max(0, Math.ceil((endTimeMs - Date.now()) / 1000));
+          if (!warned15 && totalSeconds > 900 && remainingSeconds <= 900 && remainingSeconds > 0) {
+            warned15 = true;
+            playTone(660, 450);
+          }
+          if (remainingSeconds === 0) {
+            isRunning = false;
+            endTimeMs = null;
+            clearInterval(tickId);
+            tickId = null;
+            playTone(880, 800);
+          }
+          renderTimer();
+        }
+
+        function startTimer() {
+          if (isRunning || remainingSeconds <= 0) return;
+          isRunning = true;
+          endTimeMs = Date.now() + remainingSeconds * 1000;
+          tickId = setInterval(tick, 250);
+          renderTimer();
+        }
+
+        function pauseTimer() {
+          if (!isRunning) return;
+          tick();
+          isRunning = false;
+          endTimeMs = null;
+          if (tickId) {
+            clearInterval(tickId);
+            tickId = null;
+          }
+          renderTimer();
+        }
+
+        function resetTimer() {
+          pauseTimer();
+          remainingSeconds = totalSeconds;
+          lastLapElapsedSec = 0;
+          laps = [];
+          warned15 = false;
+          renderTimer();
+          renderLaps();
+        }
+
+        function selectExam(name, minutes) {
+          pauseTimer();
+          examName = name;
+          totalSeconds = minutes * 60;
+          remainingSeconds = totalSeconds;
+          lastLapElapsedSec = 0;
+          laps = [];
+          warned15 = false;
+          renderTimer();
+          renderLaps();
+        }
+
+        function renderLaps() {
+          distBar.innerHTML = '';
+          lapList.innerHTML = '';
+          if (!laps.length) {
+            var emptyLi = document.createElement('li');
+            emptyLi.className = 'muted';
+            emptyLi.textContent = 'Henüz ders turu kaydedilmedi.';
+            lapList.appendChild(emptyLi);
+            return;
+          }
+          var totalLapSec = laps.reduce(function (acc, item) {
+            return acc + item.durationSec;
+          }, 0);
+          laps.forEach(function (lap, idx) {
+            var color = PALETTE[idx % PALETTE.length];
+            var seg = document.createElement('div');
+            seg.className = 'dist-seg';
+            seg.style.background = color;
+            var pct = totalLapSec > 0 ? (lap.durationSec / totalLapSec) * 100 : 0;
+            seg.style.width = pct.toFixed(2) + '%';
+            seg.title = lap.subject + ': ' + formatMS(lap.durationSec);
+            distBar.appendChild(seg);
+
+            var li = document.createElement('li');
+            li.className = 'lap-item';
+            var left = document.createElement('span');
+            var dot = document.createElement('strong');
+            dot.style.color = color;
+            dot.textContent = '\u25cf';
+            left.appendChild(dot);
+            left.appendChild(document.createTextNode(' ' + lap.subject));
+            var right = document.createElement('strong');
+            right.textContent = formatMS(lap.durationSec);
+            li.appendChild(left);
+            li.appendChild(right);
+            lapList.appendChild(li);
+          });
+        }
+
+        function recordLap() {
+          var elapsed = getElapsedSeconds();
+          var diff = Math.max(1, elapsed - lastLapElapsedSec);
+          lastLapElapsedSec = elapsed;
+          laps.push({
+            subject: subjectSelect.value,
+            durationSec: diff
+          });
+          renderLaps();
+        }
+
+        function loadHistory() {
+          try {
+            var raw = localStorage.getItem(HISTORY_KEY);
+            return raw ? JSON.parse(raw) : [];
+          } catch (_e) {
+            return [];
+          }
+        }
+
+        function saveHistory(items) {
+          try {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+          } catch (_e) {}
+        }
+
+        function renderHistory() {
+          var items = loadHistory();
+          historyList.innerHTML = '';
+          if (!items.length) {
+            var emptyLi = document.createElement('li');
+            emptyLi.className = 'muted';
+            emptyLi.textContent = 'Kayıtlı deneme süresi bulunmuyor.';
+            historyList.appendChild(emptyLi);
+            return;
+          }
+          items.forEach(function (entry, idx) {
+            var li = document.createElement('li');
+            li.className = 'history-item';
+
+            var info = document.createElement('div');
+            var lapSummary = (entry.laps || [])
+              .map(function (l) {
+                return l.subject + ' (' + formatMS(l.durationSec) + ')';
+              })
+              .join(', ');
+            var titleEl = document.createElement('strong');
+            titleEl.textContent = entry.examType + ' \u2022 ' + formatHMS(entry.totalElapsedSec);
+            var metaEl = document.createElement('div');
+            metaEl.className = 'muted';
+            metaEl.textContent = entry.date + (lapSummary ? ' | ' + lapSummary : '');
+            info.appendChild(titleEl);
+            info.appendChild(metaEl);
+
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-danger';
+            delBtn.textContent = 'Sil';
+            delBtn.addEventListener('click', function () {
+              var current = loadHistory();
+              current.splice(idx, 1);
+              saveHistory(current);
+              renderHistory();
+            });
+
+            li.appendChild(info);
+            li.appendChild(delBtn);
+            historyList.appendChild(li);
+          });
+        }
+
+        function finishAndSave() {
+          var elapsed = getElapsedSeconds();
+          pauseTimer();
+          var items = loadHistory();
+          items.unshift({
+            date: new Date().toLocaleString('tr-TR'),
+            examType: examName,
+            totalElapsedSec: elapsed,
+            laps: laps.slice()
+          });
+          saveHistory(items);
+          renderHistory();
+          resetTimer();
+        }
+
+        presetGrid.addEventListener('click', function (e) {
+          var btn = e.target.closest('.preset-btn');
+          if (!btn) return;
+          presetGrid.querySelectorAll('.preset-btn').forEach(function (b) {
+            b.classList.remove('active');
+          });
+          btn.classList.add('active');
+          selectExam(btn.getAttribute('data-exam'), Number(btn.getAttribute('data-minutes')) || 60);
+        });
+
+        applyCustomBtn.addEventListener('click', function () {
+          var mins = parseInt(customMinutesInput.value, 10);
+          if (!mins || mins < 1) return;
+          presetGrid.querySelectorAll('.preset-btn').forEach(function (b) {
+            b.classList.remove('active');
+          });
+          selectExam('Özel', mins);
+        });
+
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+        finishBtn.addEventListener('click', finishAndSave);
+        lapBtn.addEventListener('click', recordLap);
+
+        fullscreenBtn.addEventListener('click', function () {
+          if (!document.fullscreenElement) {
+            if (timerCard.requestFullscreen) timerCard.requestFullscreen();
+          } else if (document.exitFullscreen) {
+            document.exitFullscreen();
+          }
+        });
+
+        clearHistoryBtn.addEventListener('click', function () {
+          saveHistory([]);
+          renderHistory();
+        });
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && isRunning) tick();
+        });
+
+        renderTimer();
+        renderLaps();
+        renderHistory();
+      })();
+    </script>
+  </body>
+</html>

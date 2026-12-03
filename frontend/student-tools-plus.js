@@ -151,13 +151,15 @@
     var anchorBefore = topbar.querySelector('a[href="./app.html"]') || topbar.querySelector('[data-logout]');
     var links = [
       { href: './program.html', text: 'Program' },
-      { href: './puan-hesapla.html', text: 'Puan Hesapla' }
+      { href: './puan-hesapla.html', text: 'Puan Hesapla' },
+      { href: './deneme-kronometre.html', text: 'Kronometre', id: 'stuQuickTimerLink' }
     ];
 
     links.forEach(function (item) {
       if (topbar.querySelector('a[href="' + item.href + '"]')) return;
       var a = document.createElement('a');
       a.href = item.href;
+      if (item.id) a.id = item.id;
       a.setAttribute('data-real-only', '');
       a.className = 'text-xs font-semibold text-[#0d7a5f] hover:underline';
       a.textContent = item.text;
