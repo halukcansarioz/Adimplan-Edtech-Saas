@@ -77,7 +77,34 @@ def test_weekly_parent_report_zero_totals():
     assert data["accuracy_rate"] == 0.0
     assert data["task_completion_rate"] == 0.0
 
+def test_weekly_parent_report_rejects_correct_exceeding_total():
+    payload = {
+        "student_id": "stu-4",
+        "student_name": "Zeynep Kaya",
+        "week_start": "2026-11-23",
+        "total_questions": 50,
+        "correct_count": 60,
+        "pomodoro_minutes": 120,
+        "completed_tasks": 3,
+        "total_tasks": 5,
+    }
+    response = client.post("/api/v1/reports/weekly-parent", json=payload)
+    assert response.status_code == 422
 
+def test_weekly_parent_report_rejects_completed_exceeding_total_tasks():
+    payload = {
+        "student_id": "stu-5",
+        "student_name": "Can Arslan",
+        "week_start": "2026-11-23",
+        "total_questions": 50,
+        "correct_count": 40,
+        "pomodoro_minutes": 120,
+        "completed_tasks": 6,
+        "total_tasks": 5
+    }
+    response = client.post("/api/v1/reports/weekly-parent", json=payload)
+    assert response.status_code == 422
+        
 def test_sessions_ledger_active_and_depleted():
     active_payload = {
         "coach_id": "coach-1",

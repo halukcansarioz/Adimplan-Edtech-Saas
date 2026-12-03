@@ -222,11 +222,7 @@ async def billing_webhook(request: Request) -> dict[str, Any]:
 
 @router.post("/ai/exam-commentary")
 def generate_exam_commentary(payload: ExamCommentaryRequest) -> dict[str, Any]:
-    has_ai_key = bool(
-        os.getenv("GEMINI_API_KEY", "").strip()
-        or os.getenv("ANTHROPIC_API_KEY", "").strip()
-    )
-
+    # Yorum her zaman sabit şablondan üretilir; yapay zekâ servisi çağrılmaz.
     prev_net = payload.previous_net if payload.previous_net is not None else payload.latest_net
     net_delta = round(payload.latest_net - prev_net, 2)
     topics = [t.strip() for t in payload.weak_topics if t.strip()]
@@ -251,9 +247,8 @@ def generate_exam_commentary(payload: ExamCommentaryRequest) -> dict[str, Any]:
         "Hafta ortasında 1 adet süre tutularak branş denemesi uygula.",
     ]
 
-    mode = "ai" if has_ai_key else "deterministic"
     return {
-        "mode": mode,
+        "mode": "deterministic",
         "student_name": payload.student_name,
         "exam_type": payload.exam_type,
         "latest_net": payload.latest_net,

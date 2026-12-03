@@ -24,6 +24,7 @@
   };
 
   var site = {
+    texts: {},
     whatsapp: DEFAULT_WHATSAPP,
     defaultWhatsapp: DEFAULT_WHATSAPP,
     sections: SECTIONS
@@ -111,8 +112,10 @@
   site.apply = function (content) {
     current = site.normalize(content);
     site.whatsapp = current.whatsapp || DEFAULT_WHATSAPP;
+    site.texts = current.texts;
     if (landing()) applyLanding(current);
     applyLinks();
+    try { window.dispatchEvent(new CustomEvent('adimplan-site-content')); } catch (e) {}
     return current;
   };
 

@@ -1,6 +1,52 @@
 # Değişiklik Günlüğü (Changelog)
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+
+## [v3.4.0 — Birleşik Tasarım, Yönetim Panelleri ve Güvenlik]
+- **Tasarım Sistemi:** 18 HTML sayfasında `adimplan-design-system.css` + `adimplan-motion.css` uyumu sağlandı.
+- **Yönetim Panelleri:** Süper Admin için 5 yeni kontrol/analitik/API sekmesi; Kurum Admin için tablo arama/risk filtresi ve toplu aidat tahakkuku eklendi.
+- **Öğrenci, Koç ve Araçlar:** Öğrenci ve Koç paneli hedef/seri araçları (mobilde yan menü düğmesi dahil), Puan Hesaplayıcı AYT SÖZ + kopyala/sıfırla, Optik Okuyucu örnek CSV şablonları ve durum bildirimi eklendi.
+- **Güvenlik ve Doğrulama:** Arka uç güvenlik başlıkları, `X-Forwarded-For` proxy rate limit, `optical_parser` DoS/CSV enjeksiyon koruması ve `v17`/`v25` doğrulama sertleştirmeleri uygulandı. PWA `adimplan-pwa-v113`.
+
+## [Düzeltme: dayanaksız yıllık indirim ifadesi]
+- Paket talebi kartı ve yönetici faturalama ekranındaki "Yıllık (%20 İndirim)" ifadesi ve indirim hesabı kaldırıldı; yıllık ödeme seçeneği indirimsiz (aylık x 12) gösteriliyor. Test eklendi. PWA `adimplan-pwa-v107`.
+
+## [İyileştirme: app.html betikleri ayrıldı]
+- `app.html` içindeki 6 büyük betik (toplam ~127 KB) olduğu gibi ayrı dosyalara taşındı: app-core, app-curriculum, app-charts, app-home, app-session, app-reports (.js). Sıra ve davranış aynı; dosya 223 KB'tan 95 KB'a indi. Çevrimdışı önbelleğe eklendi. PWA `adimplan-pwa-v104`.
+
+## [İyileştirme: API adresi tek yerden]
+- API adresi yalnızca `config.js`'te tutuluyor (`adimplanApiBase()`); koç mesajlaşma, veli raporu, uygulama, yönetici ve süper yönetici sayfaları buradan okuyor. Tarayıcıdaki `ivme_api_url` kaydı artık yalnızca localhost'ta geçerli; böylece giriş bilgisi taşıyan istekler başka bir adrese yönlendirilemez. Test eklendi. PWA `adimplan-pwa-v103`.
+
+## [Yeni: fiyatlar süper yöneticiden]
+- Ana sayfa ve fiyatlandırma sayfasındaki Mini/Başlangıç/Orta/Profesyonel fiyatları süper yönetici "Site İçeriği" ekranından değiştirilebiliyor (yalnızca gösterim; ödeme alınmaz). Yazılar düz metin olarak gösterilir. Veritabanı değişikliği gerekmedi. Test eklendi. PWA `adimplan-pwa-v102`.
+
+## [Düzeltme: program sayfasında örnek veri]
+- Program sayfası gerçek hesaplarda örnek öğrenci ve örnek görevlerle değil, boş başlıyor; örnek veri yalnızca demo hesapta. Test eklendi. PWA `adimplan-pwa-v101`.
+
+## [Düzeltme: gerçek hesapta örnek öğrenci]
+- Uygulama sayfası (app.html) gerçek hesaplarda örnek öğrenci (Zeynep Kaya) yerine boş bir "İlk Öğrenci" kaydıyla başlıyor; örnek veri yalnızca demo hesapta. Test eklendi. PWA `adimplan-pwa-v100`.
+
+## [Düzeltme: süper yönetici hata kutusu]
+- Hata bildirimleri kutusu artık siteye göreli adres yerine yapılandırılmış API adresine, oturum bilgisiyle istek atıyor; yetki yoksa açık mesaj gösteriyor. Test eklendi. PWA `adimplan-pwa-v99`.
+
+## [Düzeltme: sınav yorumu etiketi]
+- `/api/v1/ai/exam-commentary` yanıtı, AI anahtarı tanımlı olsa bile artık `mode: deterministic` döner; yorum her zaman sabit şablondan üretilir. Test eklendi.
+
+## [Düzeltme: yapay zekâ ifadeleri]
+- Ürün gerçek bir yapay zekâ servisi kullanmıyor; fiyat sayfası, ana sayfa sık sorulan sorular, öğrenci/koç panelleri ve program ekranındaki "AI / yapay zekâ" ifadeleri, işleyişi doğru anlatan karşılıklarıyla değiştirildi (kural tabanlı, otomatik taslak). Bu ifadelerin geri gelmemesi için test eklendi. PWA `adimplan-pwa-v97`.
+
+## [Düzeltme: veli görünümleri]
+- Veli görünümleri, projenin varsayılan izinlerinden bağımsız olarak yalnızca okunabilir.
+- Veli analiz özeti `parent_learning_summary()` ile geliyor; risk puanı ve düzeyi veliye verilmiyor ve gösterilmiyor. PWA `adimplan-pwa-v96`.
+
+## [Güvenlik ve Yedekleme Kotası]
+- Veli rolünün hassas sütunlara doğrudan erişimi `security_barrier` görünümlerle (`parent_students_view`, `parent_study_tasks_view`, `parent_coaching_sessions_view`) kısıtlandı ve `frontend/parent-portal.js` sorguları bu görünümlere taşındı.
+- Yedekleme sürüm geçmişi anahtar başına 5 sürüm ve kullanıcı başına toplam 25 MB ile sınırlandırıldı. PWA `adimplan-pwa-v94`.
+
+## [Düzeltme: program sayfası]
+- Telefonda yan menü artık üst şeride dönüşüyor; program tam genişlikte görünüyor.
+- Gerçek hesapta uydurma görüşme hatırlatması, sabit deneme süresi bandı ve bildirim noktası gizlendi. Sol bilgide sabit bir isim yerine oturum açan kullanıcının adı yazıyor. PWA `adimplan-pwa-v93`.
+
 ## [Düzeltme: program taslağı ve rozetler]
 - “Yapay Zekâ Haftalık Program Üretici” adı “Haftalık Program Taslağı” oldu. Kutu, programın sabit kurallarla oluşturulduğunu ve yapay zekâ kullanılmadığını söylüyor.
 - XP/rozet kartı yanlışlıkla Pomodoro geçmiş kutusuna ekleniyordu. Artık yalnızca demo modunda, öğrenci panelinin ana bölümünde görünüyor ve örnek olduğunu belirtiyor. PWA `adimplan-pwa-v87`.

@@ -1,8 +1,18 @@
+<<<<<<< HEAD
 const CACHE_NAME = 'adimplan-pwa-v92';
+=======
+const CACHE_NAME = 'adimplan-pwa-v114';
+>>>>>>> a999c0e9864787f3a4eb121f9132aeef3af42789
 const PRECACHE_URLS = [
   './', './index.html',
   './login.html',
   './app.html',
+  './app-core.js',
+  './app-curriculum.js',
+  './app-charts.js',
+  './app-home.js',
+  './app-session.js',
+  './app-reports.js',
   './admin.html',
   './manifest.json',
   './super-admin.html',
@@ -41,9 +51,18 @@ const PRECACHE_URLS = [
   './optical-reader.html',
   './site-content.js',
   './super-admin-content.js',
-  './admin-enterprise.js'
+  './admin-enterprise.js',
+  './puan-hesapla.html',
+  './super-admin-ops.js',
+'./admin-enhancements.js',
+'./adimplan-v33-tools.js',
+'./reset-password.html',
+  './optical-reader-enhancements.js',
+  './adimplan-design-system.css',
+  './student-tools-plus.js',
+  './coach-panel-plus.js',
+  './adimplan-announcements.js'
 ];
-
 // "cleanUrls" yayında /app.html -> /app yönlendirir. Yönlendirilmiş bir yanıt
 // sayfa gezinmesine servis edilemediği için önbelleğe temiz bir kopyası yazılır.
 async function toCacheable(response) {
