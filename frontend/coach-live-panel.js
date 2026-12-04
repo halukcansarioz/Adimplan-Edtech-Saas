@@ -106,7 +106,7 @@
       button.classList.add("on");
       if (typeof window.switchTab === "function") window.switchTab(5);
     });
-    group.appendChild(button);
+    group.insertBefore(button, group.firstChild);
     return true;
   }
 

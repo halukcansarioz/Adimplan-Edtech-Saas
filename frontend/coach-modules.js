@@ -1,7 +1,10 @@
 (function(){
   if(window.__ivmeModLoaded) return;
   window.__ivmeModLoaded = true;
-  const K='ivme_coach_modules_v1', TODAY=(d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10))(new Date());
+  const APP_USER=(()=>{try{return JSON.parse(localStorage.getItem('ivme_user')||'{}')||{};}catch(e){return {};}})();
+  const DEMO_MODE=localStorage.getItem('ivme_demo')==='true';
+  const ACCOUNT_KEY=String(APP_USER.id||APP_USER.email||APP_USER.name||'anonymous').trim().toLowerCase();
+  const K='ivme_coach_modules_v1:'+encodeURIComponent(ACCOUNT_KEY), LEGACY_K='ivme_coach_modules_v1', TODAY=(d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10))(new Date());
   const GROUPS=['LGS','6. Sınıf','7. Sınıf','8. Sınıf','9. Sınıf','10. Sınıf','11. Sınıf','12. Sınıf','YKS (TYT/AYT)','KPSS Lisans','KPSS Ön Lisans','KPSS Orta Öğ.','ALES','DGS','YDS','TUS'];
   const CURR={
     YKS:[{s:'TYT Türkçe',t:['Sözcükte Anlam','Paragraf','Ses Bilgisi','Yazım Kuralları','Dil Bilgisi']},{s:'TYT Matematik',t:['Temel Kavramlar','Sayılar','Problemler','Fonksiyonlar','Olasılık']},{s:'AYT Kimya',t:['Modern Atom','Gazlar','Asit-Baz Dengesi','Organik Kimya']}],
@@ -36,7 +39,28 @@
     };
   }
   let S=def(), pInt=null;
-  try{const r=localStorage.getItem(K); if(r) S=Object.assign(def(),JSON.parse(r));}catch(e){}
+  if(!DEMO_MODE){
+    S.coach={name:APP_USER.name||'Koç',email:APP_USER.email||''};
+    S.students=[{id:'new-student',name:'Yeni Öğrenci',exam:'YKS',track:'Sayısal',risk:'Düzenli',archived:false,rem:0,tot:4,note:'',topics:{}}];
+    S.meetings=[];S.goals=[];S.books=[];S.library=[];S.exams=[];S.weeklyReports=[];
+    S.ui.stu='new-student';S.ui.cmpA='';S.ui.cmpB='';
+  }
+  try{
+    let r=localStorage.getItem(K);
+    if(!r&&DEMO_MODE)r=localStorage.getItem(LEGACY_K);
+    if(!r&&!DEMO_MODE&&APP_USER.email){
+      const legacy=localStorage.getItem(LEGACY_K);
+      if(legacy){const saved=JSON.parse(legacy);if(String(saved.coach&&saved.coach.email||'').trim().toLowerCase()===String(APP_USER.email).trim().toLowerCase())r=legacy;}
+    }
+    if(r){S=Object.assign(S,JSON.parse(r));if(!DEMO_MODE){
+      const sampleNames=new Set(['Demo Öğrenci (silebilirsin)','Elif Demir','Kerem Yılmaz']);
+      const removed=S.students.filter(x=>/^ms-[123]$/.test(String(x.id))&&sampleNames.has(x.name)).map(x=>x.id);
+      if(removed.length){S.students=S.students.filter(x=>removed.indexOf(x.id)===-1);['meetings','goals','books','exams','weeklyReports'].forEach(k=>{S[k]=(S[k]||[]).filter(x=>removed.indexOf(x.sid)===-1);});}
+      if(!S.students.length)S.students=[{id:'new-student',name:'Yeni Öğrenci',exam:'YKS',track:'Sayısal',risk:'Düzenli',archived:false,rem:0,tot:4,note:'',topics:{}}];
+      if(!S.students.some(x=>x.id===S.ui.stu))S.ui.stu=S.students[0].id;
+      if(!S.coach)S.coach={name:APP_USER.name||'Koç',email:APP_USER.email||''};
+    }}
+  }catch(e){}
   const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}};
   // Earlier versions stored passwords in plain text although nothing ever used them.
   if((S.coach&&'pass' in S.coach)||(S.students||[]).some(x=>'pass' in x)){if(S.coach)delete S.coach.pass;(S.students||[]).forEach(x=>delete x.pass);save();}

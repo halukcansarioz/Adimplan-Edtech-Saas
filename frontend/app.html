@@ -328,6 +328,9 @@
         border-radius: 10px;
         border: 1px solid var(--border);
       }
+      html.real-account .role-switch {
+        display: none !important;
+      }
       .role-btn {
         border: none;
         background: transparent;
@@ -1493,6 +1496,9 @@
         transition: transform 0.25s ease;
         overflow-y: auto;
       }
+      html.real-account #appSidebar #sidebarTab5 {
+        display: none !important;
+      }
       .sidebar-header {
         display: flex;
         align-items: center;
@@ -1670,7 +1676,7 @@
       .sidebar-backdrop.open {
         display: block;
       }
-      @media (min-width: 768px) {
+      @media (min-width: 1024px) {
         .container {
           margin-left: 248px !important;
           width: calc(100% - 248px) !important;
@@ -1678,7 +1684,7 @@
           box-sizing: border-box;
         }
       }
-      @media (max-width: 767px) {
+      @media (max-width: 1023px) {
         .app-sidebar {
           transform: translateX(-100%);
         }
@@ -4610,7 +4616,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
     <script src="adimplan-motion.js" defer></script>
     <script src="./app-session.js"></script>
     <style>
-      @media (max-width: 768px) {
+      @media (max-width: 1023px) {
         html,
         body {
           overflow-x: hidden !important;
@@ -5002,7 +5008,11 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
         if (lbl) lbl.textContent = "Adım " + n + " / 4";
       }
       function obCreateDemoAndNext() {
-        if (typeof state !== "undefined" && Array.isArray(state.students)) {
+        if (
+          localStorage.getItem("ivme_demo") === "true" &&
+          typeof state !== "undefined" &&
+          Array.isArray(state.students)
+        ) {
           var id = "demo_" + Date.now();
           var tasks = [
             {
@@ -5059,6 +5069,16 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
       };
       function bootOb() {
         wrapTablesForMobile();
+        if (document.documentElement.classList.contains("real-account")) {
+          var demoPrompt = document.querySelector("#obStep2 p");
+          var demoButton = document.querySelector(
+            '#obStep2 [onclick="obCreateDemoAndNext()"]',
+          );
+          if (demoPrompt)
+            demoPrompt.textContent =
+              "Gerçek öğrenci kayıtlarını + Yeni Öğrenci düğmesiyle ekleyin.";
+          if (demoButton) demoButton.hidden = true;
+        }
         var h = location.hash || "";
         if (
           !localStorage.getItem("ivme_onboarding_done") &&
@@ -5120,7 +5140,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
     <script src="./tasks-live.js"></script>
     <script src="./exams-live.js"></script>
     <script src="./messages-live.js"></script>
-    <script src="coach-modules.js?v=6"></script>
+    <script src="coach-modules.js?v=7"></script>
     <script src="./adimplan-error-handler.js"></script>
   </body>
 </html>

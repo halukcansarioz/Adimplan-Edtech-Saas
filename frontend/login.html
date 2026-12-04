@@ -951,7 +951,7 @@
             ? "Koç"
             : "Bireysel Koç";
       }
-      async function enterWithSupabase(userId, name, rawRole) {
+      async function enterWithSupabase(userId, name, rawRole, email) {
         var role = normalizeRole(rawRole);
         /* Üyelik kaydı varsa panel rolü ondan gelir; kayıt formunda seçilen rol yalnızca üyeliği olmayanlar için geçerlidir. Kuruma bağlı olmayan dershane hesabı başvuruya gider; bekleyen yönlendirme (ör. davet) önceliklidir. */ try {
           var m = await sb
@@ -983,7 +983,9 @@
             sessionStorage.setItem("adimplan_next", "app.html");
         } catch (e) {}
         saveUserAndGo({
+          id: userId,
           name: name || "Kullanıcı",
+          email: email || "",
           role: role,
           provider: "supabase",
         });
@@ -1020,6 +1022,7 @@
               res.data.user.id,
               email.split("@")[0],
               meta.role,
+              res.data.user.email || email,
             );
             return;
           }
@@ -1104,6 +1107,7 @@
                 res.data.user.id,
                 name || email.split("@")[0],
                 role,
+                res.data.user.email || email,
               );
               return;
             }
@@ -1203,6 +1207,7 @@
             user.id,
             m.full_name || m.name || (user.email || "").split("@")[0],
             rawRole,
+            user.email || "",
           );
         });
       }

@@ -72,6 +72,10 @@ function normalizeState(raw){
   const st=(raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:{};
   st.students=objList(st.students);
   if(!st.students.length) st.students=isDemoAccount()?JSON.parse(JSON.stringify(defaultData.students)):[blankStudent()];
+  if(!isDemoAccount()){
+    st.students=st.students.filter(s=>!(String(s.id||'').startsWith('demo_')&&s.name==='Demo Öğrenci'));
+    if(!st.students.length) st.students=[blankStudent()];
+  }
   const seed=Date.now();
   st.students.forEach((s,i)=>{
     s.id=safeStrId(s.id,'stu_fix_'+seed+'_'+i);

@@ -208,7 +208,9 @@
         '#' + FAB_ID + '{position:fixed;left:18px;bottom:18px;z-index:950;max-width:calc(100vw - 36px);box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 14px;border:none;border-radius:9999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#ffffff;font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:600;line-height:1;box-shadow:0 4px 14px rgba(220,38,38,0.35);cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease;}' +
         '#' + FAB_ID + ':hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(220,38,38,0.45);}' +
         '#' + FAB_ID + ':active{transform:translateY(0);}' +
-        '@media (max-width:480px){#' + FAB_ID + '{width:44px;height:44px;padding:0;left:18px;bottom:18px;}#' + FAB_ID + ' .ap-bug-fab-label{display:none;}}';
+        '@media (max-width:480px){#' + FAB_ID + '{width:44px;height:44px;padding:0;left:18px;bottom:18px;}#' + FAB_ID + ' .ap-bug-fab-label{display:none;}}' +
+        '@media (min-width:1024px){#appSidebar ~ #' + FAB_ID + '{left:266px;}html.ap-real-sidebar-ready #' + FAB_ID + '{left:300px;}}' +
+        '@media (max-width:1023px){#appSidebar.open ~ #' + FAB_ID + ',#apRealCoachSidebar.is-open ~ #' + FAB_ID + '{display:none;}}';
       (document.head || document.body).appendChild(style);
     }
     var fab = document.createElement('button');
