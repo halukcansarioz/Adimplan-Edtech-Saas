@@ -15,8 +15,9 @@ client = TestClient(router_only)
 
 
 def test_unauthenticated_v25_routes_are_not_served(monkeypatch):
-    if hasattr(main, "_rate_limit_store"): main._rate_limit_store.clear()
-        live = TestClient(main.app)
+    if hasattr(main, "_rate_limit_store"): 
+        main._rate_limit_store.clear()
+    live = TestClient(main.app)
     monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
     monkeypatch.setenv("SUPABASE_ANON_KEY", "test-anon-key")
     assert live.get("/api/v1/messages", params={"tenant_id": "t1"}).status_code == 401
