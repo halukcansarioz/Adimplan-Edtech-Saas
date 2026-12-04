@@ -2,9 +2,24 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: gerçek hedefler ve kaynaklar]
+- Koç paneline "Hedefler ve Kaynaklar (gerçek kayıtlar)" bölümü eklendi: öğrenci bazında hedef (şu an/hedef değer, ilerleme çubuğu) ve kaynak (kitap/test, tamamlanan/toplam) ekleme, güncelleme, silme. Hesabı olmayan öğrencilerde de çalışır.
+- **Veritabanı:** yeni `025_student_goals_resources.sql` (`student_goals`, `student_resources`; RLS: personel yazar, öğrenci yalnızca kendi satırını okur, veli ve başka kurum göremez). Canlı veritabanına onayla uygulanır. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v137`.
+
+## [Yeni: gerçek haftalık program]
+- Koç paneline "Haftalık / Günlük Program (gerçek kayıtlar)" bölümü eklendi: öğrenci seçimi, 7 günlük hafta ızgarası (tamamlanma sayısı), hafta ileri/geri, gün ayrıntısı ve o güne hızlı görev ekleme. Mevcut `study_tasks` tablosu ve RLS kullanılır; veritabanı değişikliği yok. Testi eklendi. PWA `adimplan-pwa-v136`.
+
+## [Yeni: gerçek konu takibi]
+- Koç paneline "Konu Takibi (gerçek kayıtlar)" bölümü eklendi: öğrenci seçip konu tamamlama işaretleme, Tümü/Tamamlanan/Tamamlanmayan süzgeci, özel konu ekleme. Hesabı olmayan öğrencilerde de çalışır.
+- **Veritabanı:** yeni `024_student_topic_progress.sql` (tablo `student_topic_progress`, RLS: personel yazar, öğrenci yalnızca kendi satırını okur, veli ve başka kurum göremez). Canlı veritabanına onayla uygulanır. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v135`.
+
+## [Yeni: gerçek öğrenci listesi]
+- Koç paneline "Öğrenciler (gerçek kayıtlar)" bölümü eklendi: öğrenci ekleme (ad, hedef) ve düzenleme, hesap bağlı/yok durumu. Mevcut `students` tablosu ve RLS kullanılır; veritabanı değişikliği yok. Testler eklendi. PWA `adimplan-pwa-v123`.
+
 ## [v3.7.0 — Öğrenci Paneli Araçları & CSS Senkronizasyonu] (`adimplan-pwa-v120`)
 - **Öğrenci Paneli (`student-tools-plus.js`):** Günlük kalıcı 5 kademeli ruh hali seçici, 200×200 `<canvas>` profil fotoğrafı yükleme, Pomodoro 13 derslik (TYT+AYT) seçici ve tek tıkla "Durdur ve Kaydet", Haftalık Program `< Önceki / Sonraki >` hafta geçişi, Soru Takibi Süre (dk) + 13 renkli ders hapı ve toplam soruya göre dinamik `SEVİYE N` rozeti eklendi.
 - **Tailwind CSS:** `frontend/tw-program.css` içindeki `.flex-shrink` sınıfı senkronize edilerek `Backend CI / tailwind-css` kontrolü yeşile döndürüldü.
+
 ## [Yeni: koç paneli kenar çubuğu]
 - Koç panelinin (örnek/demo görünüm) kenar çubuğu çizgi ikonlar, açılır-kapanır gruplar (seçim hatırlanır), etkin sayfa işareti ve profil avatarıyla yenilendi. Test eklendi. PWA `adimplan-pwa-v122`.
 

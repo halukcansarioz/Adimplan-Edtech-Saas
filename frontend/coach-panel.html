@@ -194,6 +194,64 @@
     </details>
 
     <details
+      id="liveStudents"
+      class="no-print live-card"
+      style="margin: 0 16px 8px"
+    >
+      <summary>Öğrenciler (gerçek kayıtlar)</summary>
+      <p class="lt-muted">
+        Buraya eklediğiniz öğrenciler veritabanına kaydedilir.
+        <button type="button" data-live-refresh>Yenile</button>
+      </p>
+      <div data-live-body><p class="lt-muted">Yükleniyor...</p></div>
+    </details>
+
+    <details
+      id="liveWeek"
+      data-mode="coach"
+      class="no-print live-card"
+      style="margin: 0 16px 8px"
+    >
+      <summary>Haftalık / Günlük Program (gerçek kayıtlar)</summary>
+      <p class="lt-muted">
+        Öğrencinin görevlerini son güne göre haftalık görün, güne tıklayıp
+        ayrıntıya bakın ve o güne görev ekleyin.
+        <button type="button" data-live-refresh>Yenile</button>
+      </p>
+      <div data-live-body><p class="lt-muted">Yükleniyor...</p></div>
+    </details>
+
+    <details
+      id="liveGoals"
+      data-mode="coach"
+      class="no-print live-card"
+      style="margin: 0 16px 8px"
+    >
+      <summary>Hedefler ve Kaynaklar (gerçek kayıtlar)</summary>
+      <p class="lt-muted">
+        Öğrencinin hedeflerini ve kitap/test ilerlemesini izleyin. Hesabı
+        olmayan öğrenciler için de çalışır.
+        <button type="button" data-live-refresh>Yenile</button>
+      </p>
+      <div data-live-body><p class="lt-muted">Yükleniyor...</p></div>
+    </details>
+
+    <details
+      id="liveTopics"
+      data-mode="coach"
+      class="no-print live-card"
+      style="margin: 0 16px 8px"
+    >
+      <summary>Konu Takibi (gerçek kayıtlar)</summary>
+      <p class="lt-muted">
+        Öğrencinin hangi konuları bitirdiğini işaretleyin. Hesabı olmayan
+        öğrenciler için de çalışır.
+        <button type="button" data-live-refresh>Yenile</button>
+      </p>
+      <div data-live-body><p class="lt-muted">Yükleniyor...</p></div>
+    </details>
+
+    <details
       id="liveExams"
       data-mode="coach"
       class="no-print live-card"
@@ -2380,6 +2438,10 @@
     <script src="./supabase-sync.js" defer></script>
     <script src="./coach-live-hooks.js" defer></script>
     <script src="./live-common.js" defer></script>
+    <script src="./students-live.js" defer></script>
+    <script src="./topics-live.js" defer></script>
+    <script src="./week-live.js" defer></script>
+    <script src="./goals-live.js" defer></script>
     <script src="./tasks-live.js" defer></script>
     <script src="./exams-live.js" defer></script>
     <script src="./messages-live.js" defer></script>
@@ -2394,5 +2456,6 @@
 <script src="./coach-views-analytics.js" defer></script>
   <script src="./coach-views-ops.js" defer></script>
   <script src="./coach-views-modals.js" defer></script>
+    <script src="./coach-exam-and-offers.js" defer></script>
 </body>
 </html>

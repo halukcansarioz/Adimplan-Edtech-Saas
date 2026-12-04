@@ -122,7 +122,7 @@ def test_service_worker_precaches_shared_assets_and_no_unused_admin_module():
     assert "./adimplan-motion.css" in sw_source
     assert "./adimplan-motion.js" in sw_source
     assert "./admin-enterprise.js" not in sw_source
-    assert "adimplan-pwa-v132" in sw_source
+    assert "adimplan-pwa-v137" in sw_source
 
 
 def _minimal_xlsx():
@@ -1393,7 +1393,7 @@ window.__db = __DB__;
 window.__fail = null;
 window.supabase = {createClient: () => {
   const from = (table) => {
-    const q = {op: 'select', filters: [], payload: null};
+    const q = {op: 'select', filters: [], payload: null, conflict: null};
     const run = () => {
       window.__calls.push({table, op: q.op, payload: q.payload, filters: q.filters});
       if (window.__fail && window.__fail.table === table && window.__fail.op === q.op) return window.__fail.response;
@@ -1402,8 +1402,16 @@ window.supabase = {createClient: () => {
         kind === 'lte' ? r[key] <= value : value.includes(r[key]));
       const rows = window.__db[table] = window.__db[table] || [];
       if (q.op === 'insert') {
-        rows.unshift(Object.assign({id: 'new-' + rows.length, status: 'pending'}, q.payload));
-        return {data: null, error: null};
+        const created = Object.assign({id: 'new-' + rows.length, status: 'pending', user_id: null}, q.payload);
+        rows.unshift(created);
+        return {data: [Object.assign({}, created)], error: null};
+      }
+      if (q.op === 'upsert') {
+        const keys = q.conflict.split(',');
+        let row = rows.find((r) => keys.every((k) => r[k] === q.payload[k]));
+        if (row) Object.assign(row, q.payload);
+        else { row = Object.assign({id: 'new-' + rows.length}, q.payload); rows.unshift(row); }
+        return {data: [Object.assign({}, row)], error: null};
       }
       const found = rows.filter(match);
       if (q.op === 'update') found.forEach((r) => Object.assign(r, q.payload));
@@ -1418,6 +1426,7 @@ window.supabase = {createClient: () => {
       in: (k, v) => { q.filters.push(['in', k, v]); return api; },
       insert: (p) => { q.op = 'insert'; q.payload = p; return api; },
       update: (p) => { q.op = 'update'; q.payload = p; return api; },
+      upsert: (p, o) => { q.op = 'upsert'; q.payload = p; q.conflict = o.onConflict; return api; },
       delete: () => { q.op = 'delete'; return api; },
       then: (resolve, reject) => Promise.resolve(run()).then(resolve, reject),
     };
@@ -2770,5 +2779,165 @@ def test_coach_sidebar_groups_collapse_and_remember(frontend_url):
         page.locator(items).click()
         assert page.locator(items).get_attribute("aria-current") == "page"
         assert page.locator("#sidebarAvatar").inner_text().strip() != ""
+        assert errors == []
+        browser.close()
+
+
+def test_coach_adds_and_edits_real_students(frontend_url):
+    import copy
+    db = copy.deepcopy(COACH_DB)
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.click("#liveStudents > summary")
+        section = page.locator("#liveStudents")
+        section.locator("li", has_text="Ayla").wait_for()
+        assert "Hesabı bağlı" in section.locator("li", has_text="Ayla").inner_text()
+        assert "Hesabı yok" in section.locator("li", has_text="Bora").inner_text()
+        # Kısa ad reddedilir, istek gitmez
+        page.fill('#liveStudents [name="name"]', "A")
+        page.click("#liveStudents .lt-primary")
+        assert "en az 2 harf" in section.inner_text()
+        assert page.evaluate("window.__calls.filter(c => c.table === 'students' && c.op === 'insert').length") == 0
+        page.fill('#liveStudents [name="name"]', "  Deniz Kara ")
+        page.fill('#liveStudents [name="goal"]', "Tıp")
+        page.click("#liveStudents form >> .lt-primary")
+        section.locator("li", has_text="Deniz Kara").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.table === 'students' && c.op === 'insert')")
+        assert sent[0]["payload"] == {"tenant_id": "ten", "full_name": "Deniz Kara", "goal": "Tıp"}
+        assert "Hedef: Tıp" in section.locator("li", has_text="Deniz Kara").inner_text()
+        # Düzenleme
+        section.locator("li", has_text="Bora").get_by_role("button", name="Düzenle").click()
+        page.fill('#liveStudents li form input >> nth=1', "Mühendislik")
+        section.locator("li form .lt-primary").click()
+        section.locator("li", has_text="Hedef: Mühendislik").wait_for()
+        updates = page.evaluate("window.__calls.filter(c => c.table === 'students' && c.op === 'update')")
+        assert updates[0]["payload"]["goal"] == "Mühendislik"
+        assert ["eq", "tenant_id", "ten"] in updates[0]["filters"]
+        assert errors == []
+        browser.close()
+
+
+def test_coach_marks_real_topic_progress(frontend_url):
+    import copy
+    db = copy.deepcopy(COACH_DB)
+    db["exam_subjects"] = [{"name": "Matematik", "exam_type": "TYT", "exam_topics": [
+        {"name": "Temel Kavramlar", "order_index": 1}, {"name": "Problemler", "order_index": 2}]}]
+    db["student_topic_progress"] = [{"id": "p1", "tenant_id": "ten", "student_id": "s1", "exam_code": "TYT",
+                                     "subject": "Matematik", "topic": "Problemler", "completed": True,
+                                     "is_custom": False}]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.click("#liveTopics > summary")
+        section = page.locator("#liveTopics")
+        section.locator('input[data-topic="Temel Kavramlar"]').wait_for()
+        assert "1 / 2 konu tamamlandı" in section.inner_text()
+        assert section.locator('input[data-topic="Problemler"]').is_checked()
+        section.locator('input[data-topic="Temel Kavramlar"]').check()
+        section.get_by_text("2 / 2 konu tamamlandı").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.table === 'student_topic_progress' && c.op === 'upsert')")
+        assert sent[0]["payload"]["student_id"] == "s1" and sent[0]["payload"]["tenant_id"] == "ten"
+        assert sent[0]["payload"]["completed"] is True
+        # Hesabı olmayan öğrenciye geçiş: kayıtlar o öğrenciye göre gelir
+        section.locator("select").first.select_option("s2")
+        section.get_by_text("0 / 2 konu tamamlandı").wait_for()
+        # Özel konu ekleme
+        section.locator('form input >> nth=0').fill("Fizik")
+        section.locator('form input >> nth=1').fill("Optik")
+        section.locator("form .lt-primary").click()
+        section.get_by_text("Optik (özel)").wait_for()
+        assert "0 / 3 konu tamamlandı" in section.inner_text()
+        assert errors == []
+        browser.close()
+
+
+def test_coach_weekly_program_shows_and_adds_real_tasks(frontend_url):
+    import copy
+    import datetime
+    today = datetime.date.today()
+    monday = today - datetime.timedelta(days=today.weekday())
+    db = copy.deepcopy(COACH_DB)
+    db["study_tasks"] = [
+        {"id": "w1", "tenant_id": "ten", "student_id": "s1", "title": "Pazartesi problemleri",
+         "task_type": "Konu", "meta": "", "due_date": monday.isoformat(), "status": "completed"},
+        {"id": "w2", "tenant_id": "ten", "student_id": "s1", "title": "Gelecek hafta",
+         "task_type": "Konu", "meta": "", "due_date": (monday + datetime.timedelta(days=8)).isoformat(),
+         "status": "pending"},
+        {"id": "w3", "tenant_id": "ten", "student_id": "s2", "title": "Bora görevi",
+         "task_type": "Konu", "meta": "", "due_date": monday.isoformat(), "status": "pending"},
+    ]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.click("#liveWeek > summary")
+        section = page.locator("#liveWeek")
+        cell = section.locator(f'[data-day="{monday.isoformat()}"]')
+        cell.wait_for()
+        assert "1/1 tamam" in cell.inner_text()
+        assert "Gelecek hafta" not in section.inner_text()
+        cell.click()
+        assert "Pazartesi problemleri" in section.inner_text()
+        assert "Bora görevi" not in section.inner_text()
+        section.locator('[name="quick"]').fill("  Paragraf 20 soru ")
+        section.get_by_role("button", name="Ekle").click()
+        section.get_by_text("Paragraf 20 soru").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.table === 'study_tasks' && c.op === 'insert')")
+        assert sent[0]["payload"]["due_date"] == monday.isoformat()
+        assert sent[0]["payload"]["student_id"] == "s1" and sent[0]["payload"]["title"] == "Paragraf 20 soru"
+        # Sonraki haftaya geçince o haftanın görevi gelir
+        section.get_by_role("button", name="Sonraki hafta").click()
+        next_cell = section.locator(f'[data-day="{(monday + datetime.timedelta(days=7)).isoformat()}"]')
+        next_cell.wait_for()
+        section.locator(f'[data-day="{(monday + datetime.timedelta(days=8)).isoformat()}"]').click()
+        section.get_by_text("Gelecek hafta").wait_for()
+        assert errors == []
+        browser.close()
+
+
+def test_coach_manages_real_goals_and_resources(frontend_url):
+    import copy
+    db = copy.deepcopy(COACH_DB)
+    db["student_goals"] = [{"id": "g1", "tenant_id": "ten", "student_id": "s1", "title": "TYT Mat neti",
+                            "exam_code": "", "current_value": 10, "target_value": 40, "due_date": None},
+                           {"id": "g2", "tenant_id": "ten", "student_id": "s2", "title": "Bora hedefi",
+                            "exam_code": "", "current_value": 1, "target_value": 2, "due_date": None}]
+    db["student_resources"] = [{"id": "r1", "tenant_id": "ten", "student_id": "s1", "title": "Problemler Kitabı",
+                                "total_units": 20, "done_units": 5}]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.on("dialog", lambda d: d.accept())
+        page.click("#liveGoals > summary")
+        section = page.locator("#liveGoals")
+        section.locator("li", has_text="TYT Mat neti").wait_for()
+        assert "%25" in section.locator("li", has_text="TYT Mat neti").inner_text()
+        assert "Bora hedefi" not in section.inner_text()
+        assert "5 / 20 tamamlandı (%25)" in section.inner_text()
+        # Hedef ekle
+        section.locator('[name="goal-title"]').fill(" Paragraf neti ")
+        section.locator('[name="goal-target"]').fill("30")
+        section.get_by_role("button", name="Hedef ekle").click()
+        section.locator("li", has_text="Paragraf neti").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.table === 'student_goals' && c.op === 'insert')")
+        assert sent[0]["payload"]["title"] == "Paragraf neti" and sent[0]["payload"]["target_value"] == 30
+        assert sent[0]["payload"]["student_id"] == "s1" and sent[0]["payload"]["tenant_id"] == "ten"
+        # Hedef güncelle
+        row = section.locator("li", has_text="TYT Mat neti")
+        row.locator("input").fill("20")
+        row.get_by_role("button", name="Güncelle").click()
+        section.locator("li", has_text="%50").wait_for()
+        # Kaynak: toplamı aşan değer reddedilir, istek gitmez
+        res = section.locator("li", has_text="Problemler Kitabı")
+        res.locator("input").fill("25")
+        res.get_by_role("button", name="Güncelle").click()
+        assert "0 ile 20 arasında" in section.inner_text()
+        assert page.evaluate("window.__calls.filter(c => c.table === 'student_resources' && c.op === 'update').length") == 0
+        res.locator("input").fill("10")
+        res.get_by_role("button", name="Güncelle").click()
+        section.locator("li", has_text="10 / 20 tamamlandı").wait_for()
+        # Silme
+        section.locator("li", has_text="Paragraf neti").get_by_role("button", name="Sil").click()
+        section.locator("li", has_text="Paragraf neti").wait_for(state="detached")
         assert errors == []
         browser.close()
