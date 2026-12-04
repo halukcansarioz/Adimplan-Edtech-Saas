@@ -66,7 +66,7 @@ Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coach
 - **Veli portalı, oturum takvimi ve kalıcı bildirimler:** E-posta ile öğrenci bağlantısı; yalnızca bağlantılı öğrenci verisine RLS kontrollü erişim.
 - **Öğrenme analitiği ve risk göstergeleri:** Görev tamamlanması, son deneme, soru aktivitesi ve konu hakimiyetini birleştiren kurum içi görünüm.
 - **Kalıcı faturalandırma, denetim ve yedek geçmişi:** İmzalı webhook için idempotent Supabase kaydı; son 10 yedeği listeleme ve geri yükleme.
-- **27 Supabase SQL migration dosyası:** `001`–`023` aralığındadır; `010`–`013` öneklerinin her biri iki kez geçtiğinden dosya adları yeniden numaralandırılmamıştır. Tam envanter ve sıralama uyarısı aşağıdadır.
+- **31 Supabase SQL migration dosyası:** `001`–`027` aralığındadır; `010`–`013` öneklerinin her biri iki kez geçtiğinden dosya adları yeniden numaralandırılmamıştır. Tam envanter ve sıralama uyarısı aşağıdadır.
 - **FastAPI Rate-Limited & SHA-256 Önbellekli Backend:** Hız sınırlamalı (rate-limited), SHA-256 önbellekli API uç noktaları ve Optik CSV ayrıştırıcı (`backend/optical_parser.py`).
 - **Playwright Masaüstü + 390px Mobil E2E & Backend CI Testleri:** GitHub Actions üzerinde hem `test` (pytest) hem `frontend-e2e` (masaüstü ve 390px mobil viewport Playwright) test doğrulaması.
 
@@ -101,7 +101,7 @@ cp .env.example .env
 
 ### 3. Database Migration Inventory
 
-The repository currently contains these 27 SQL migration files:
+The repository currently contains these 31 SQL migration files:
 
 1. `supabase/migrations/001_initial_schema_rls.sql`
 2. `supabase/migrations/002_full_27_modules_rls.sql`
@@ -130,7 +130,11 @@ The repository currently contains these 27 SQL migration files:
 25. `supabase/migrations/021_product_foundation.sql`
 26. `supabase/migrations/022_restore_function_grants.sql`
 27. `supabase/migrations/023_parent_column_isolation_and_backup_quota.sql`
-
+28. `supabase/migrations/024_student_topic_progress.sql`
+29. `supabase/migrations/025_student_goals_resources.sql`
+30. `supabase/migrations/026_session_ledger.sql`
+31. `supabase/migrations/027_session_ledger_delta_sessions.sql`
+ 
 **Important:** this is a filename inventory, not a guaranteed execution order. Prefixes `010`, `011`, `012`, and `013` are duplicated, so do not infer a unique migration sequence from the numeric prefixes alone. Before applying SQL to an existing project, compare its migration history and current schema; never blindly rerun production migrations. The migration filenames are intentionally left unchanged to avoid breaking databases that may already have applied them.
 
 **API authentication:** set `APP_ENV=production`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY` on the API server. Production startup fails if either Supabase setting is missing, and protected routes never fall back to demo authorization. Local development defaults to demo mode when Supabase is not configured. The parent e-mail and optical CSV import endpoints require a signed-in Supabase user with an `owner` or `coach` row in `public.memberships`. Create the first tenant and its owner membership in the SQL Editor.
