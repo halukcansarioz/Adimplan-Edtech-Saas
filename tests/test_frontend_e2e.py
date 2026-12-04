@@ -122,7 +122,7 @@ def test_service_worker_precaches_shared_assets_and_no_unused_admin_module():
     assert "./adimplan-motion.css" in sw_source
     assert "./adimplan-motion.js" in sw_source
     assert "./admin-enterprise.js" not in sw_source
-    assert "adimplan-pwa-v129" in sw_source
+    assert "adimplan-pwa-v130" in sw_source
 
 
 def _minimal_xlsx():
