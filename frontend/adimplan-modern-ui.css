@@ -12,7 +12,11 @@ body:has(#appSidebar) {
   --radius: 16px;
   --shadow: 0 10px 30px rgba(24, 35, 62, 0.055);
   background:
-    radial-gradient(ellipse at 84% 0%, rgba(99, 102, 241, 0.065), transparent 32rem),
+    radial-gradient(
+      ellipse at 84% 0%,
+      rgba(99, 102, 241, 0.065),
+      transparent 32rem
+    ),
     #f4f6fb;
   color: var(--ink);
   font-family: var(--ap-font-sans);
@@ -57,7 +61,10 @@ body:has(#appSidebar) .sidebar-bell,
 body:has(#appSidebar) .sidebar-toggle {
   border-color: #e8ebf2;
   background: #f7f8fc;
-  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
 }
 
 body:has(#appSidebar) .sidebar-bell:hover,
@@ -225,7 +232,10 @@ body:has(#appSidebar) button,
 body:has(#appSidebar) .btn,
 body:has(#appSidebar) .btn-primary,
 body:has(#appSidebar) .btn-secondary {
-  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
 }
 
 body:has(#appSidebar) button:not(:disabled):hover,
@@ -295,7 +305,9 @@ html[data-theme="dark"] body:has(#appSidebar) .tab-btn.active {
   color: #fff;
 }
 
-html[data-theme="dark"] body:has(#appSidebar) input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"]
+  body:has(#appSidebar)
+  input:not([type="checkbox"]):not([type="radio"]),
 html[data-theme="dark"] body:has(#appSidebar) select,
 html[data-theme="dark"] body:has(#appSidebar) textarea {
   background: #1a2436;
@@ -403,7 +415,11 @@ body:has(#appShell) th {
 
 body:has(#appShell) .gate {
   background:
-    radial-gradient(ellipse at 18% 18%, rgba(129, 140, 248, 0.24), transparent 35rem),
+    radial-gradient(
+      ellipse at 18% 18%,
+      rgba(129, 140, 248, 0.24),
+      transparent 35rem
+    ),
     linear-gradient(135deg, #11152c, #242044 58%, #18223e);
 }
 
@@ -443,7 +459,11 @@ html.dark body:has(#appShell) th {
 
 body:has(.auth-card) {
   background:
-    radial-gradient(ellipse at 12% 8%, rgba(99, 102, 241, 0.1), transparent 32rem),
+    radial-gradient(
+      ellipse at 12% 8%,
+      rgba(99, 102, 241, 0.1),
+      transparent 32rem
+    ),
     #f4f6fb;
 }
 

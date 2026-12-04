@@ -700,8 +700,13 @@ for (const table of ['student_goals', 'student_resources']) {
   check(`${table}: personel okur`, result.rows?.length >= 2, result);
   result = await as(U.studentA, `select id from public.${table}`);
   check(`${table}: öğrenci yalnızca kendi satırlarını okur`, result.rows?.length === 2, result);
-  result = await as(U.studentA, `delete from public.${table}`);
-  check(`${table}: öğrenci silemez`, !result.error && result.affected === 0, result);
+  if (table === 'student_resources') {
+    result = await as(U.studentA, `delete from public.${table} where id = $1`, [rRow]);
+    check(`${table}: öğrenci kendi kaynağını silebilir`, !result.error && result.affected === 1, result);
+  } else {
+    result = await as(U.studentA, `delete from public.${table}`);
+    check(`${table}: öğrenci silemez`, !result.error && result.affected === 0, result);
+  }
   result = await as(mother, `select id from public.${table}`);
   check(`${table}: veli göremez`, result.rows?.length === 0, result);
   result = await as(U.ownerB, `select id from public.${table}`);
@@ -709,10 +714,18 @@ for (const table of ['student_goals', 'student_resources']) {
 }
 result = await as(U.studentA, 'update public.student_goals set current_value = 80 where id = $1', [gRow]);
 check('student_goals: öğrenci güncelleyemez', !result.error && result.affected === 0, result);
-result = await as(U.ownerA, 'update public.student_resources set done_units = 21 where id = $1', [rRow]);
+result = await as(U.studentA, 'insert into public.student_resources(tenant_id, student_id, title, total_units) values ($1, $2, $3, $4) returning id', [A, tpOwn, 'Öğrenci kitabı', 10]);
+check('student_resources: öğrenci kendi kaynağını ekleyebilir', !result.error && result.rows?.length === 1, result);
+const rStudentRow = result.rows?.[0]?.id;
+result = await as(U.studentA, 'update public.student_resources set done_units = 5 where id = $1', [rStudentRow]);
+check('student_resources: öğrenci kendi ilerlemesini güncelleyebilir', !result.error && result.affected === 1, result);
+const rStaffRow = (await insert('student_resources', { tenant_id: A, student_id: tpOwn, title: 'Koç kitabı', total_units: 20 })).id;
+result = await as(U.ownerA, 'update public.student_resources set done_units = 21 where id = $1', [rStaffRow]);
 check('student_resources: tamamlanan toplamı aşamaz', Boolean(result.error), result);
-result = await as(U.ownerA, 'update public.student_resources set done_units = 20 where id = $1', [rRow]);
+result = await as(U.ownerA, 'update public.student_resources set done_units = 20 where id = $1', [rStaffRow]);
 check('student_resources: personel güncelleyebilir', result.affected === 1, result);
+result = await as(U.studentA, 'delete from public.student_resources where id = $1', [rStudentRow]);
+check('student_resources: öğrenci kendi kaynağını silebilir', !result.error && result.affected === 1, result);
 result = await as(U.ownerA, 'insert into public.student_goals(tenant_id, student_id, title, target_value) values ($1, $2, $3, 0)', [A, tpOwn, 'Sıfır hedef']);
 check('student_goals: sıfır hedef reddedilir', Boolean(result.error), result);
 result = await as(U.ownerB, 'insert into public.student_goals(tenant_id, student_id, title, target_value) values ($1, $2, $3, 5)', [B, tpOwn, 'Çapraz']);

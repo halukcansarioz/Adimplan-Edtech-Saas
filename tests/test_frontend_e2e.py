@@ -2605,24 +2605,14 @@ def test_parent_portal_shows_summary_without_risk(frontend_url, vp_name, viewpor
             assert errors == []
 
 
-def test_site_does_not_claim_ai_features():
-    """Sitede yapay zekâ yok; ürün metinlerinde bu iddia geçmemeli.
-
-    Yapay zekâ kullanılmadığını söyleyen dosyalar (v3 özellikleri, canlı koç araçları)
-    ve çeviri sözlüğü hariç tutulur.
-    """
-    import re
+def test_wrong_notebook_ai_is_opt_in_and_reviewed():
+    """Wrong notebook sends a photo only after consent and treats model output as a suggestion."""
     root = Path(__file__).resolve().parents[1] / "frontend"
-    skip = {"adimplan-v3-features.js", "coach-live-hooks.js", "adimplan-i18n.js", "sw.js"}
-    pattern = re.compile(r"\bAI\b|(?i:yapay zek)")
-    found = []
-    for path in sorted(list(root.glob("*.html")) + list(root.glob("*.js"))):
-        if path.name in skip:
-            continue
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            if pattern.search(line) and "kullanılmaz" not in line:
-                found.append(f"{path.name}:{number}")
-    assert found == []
+    source = (root / "student-wrong-notebook.js").read_text(encoding="utf-8")
+    assert "Fotoğrafın konu tahmini için OpenAI yapay zekâ servisine gönderilmesini onaylıyorum" in source
+    assert '"/api/v1/ai/analyze-wrong-question"' in source
+    assert "Öneriyi düzenleyip Deftere Ekle'ye basarak kaydedin." in source
+    assert "Bir fotoğrafta tek soru kullanın." in source
 
 
 def test_super_admin_bug_inbox_uses_api_address_and_token(frontend_url):
