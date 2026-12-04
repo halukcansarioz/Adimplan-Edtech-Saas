@@ -69,7 +69,28 @@ jobs:
           playwright install chromium
 
       - name: Run Frontend Playwright E2E tests
-        run: pytest -v tests/test_frontend_e2e.py
+        run: |
+          status=0
+          pytest -v tests/test_frontend_e2e.py --junitxml=frontend-e2e-results.xml || status=$?
+          if [ "$status" -ne 0 ]; then
+            python - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse("frontend-e2e-results.xml").getroot()
+          failed = []
+          for case in root.iter("testcase"):
+              if case.find("failure") is not None or case.find("error") is not None:
+                  failed.append(f"{case.attrib.get('classname', '')}::{case.attrib.get('name', '')}")
+          if failed:
+              for name in failed:
+                  print(f"::error title=Frontend E2E failure::{name}")
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                  summary.write("## Frontend E2E failures\n\n")
+                  summary.writelines(f"- `{name}`\n" for name in failed)
+          PY
+          fi
+          exit "$status"
   rls-isolation:
     runs-on: ubuntu-latest
     steps:
