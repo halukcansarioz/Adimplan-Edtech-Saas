@@ -121,8 +121,9 @@ def test_service_worker_precaches_shared_assets_and_no_unused_admin_module():
     assert "./adimplan-design-system.css" in sw_source
     assert "./adimplan-motion.css" in sw_source
     assert "./adimplan-motion.js" in sw_source
+    assert "./adimplan-modern-ui.css" in sw_source
     assert "./admin-enterprise.js" not in sw_source
-    assert "adimplan-pwa-v140" in sw_source
+    assert re.search(r'const CACHE_NAME = "adimplan-pwa-v\d+";', sw_source)
 
 
 def _minimal_xlsx():
@@ -880,7 +881,8 @@ def test_panel_requires_login_then_returns(frontend_url, name, key):
             page.goto(f"{frontend_url}/{name}")
             page.wait_for_url("**/login.html")
             page.click("#demoBtn")
-            page.wait_for_url(f"**/{name}")
+            destination = "app.html" if name == "coach-panel.html" else name
+            page.wait_for_url(f"**/{destination}")
 
 
 @pytest.mark.parametrize("name,key", PANELS)

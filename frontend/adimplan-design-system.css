@@ -3,24 +3,24 @@
   --ap-brand: #4f46e5;
   --ap-brand-hover: #4338ca;
   --ap-brand-soft: #eef2ff;
-  --ap-accent: #0ea5e9;
+  --ap-accent: #0891b2;
   --ap-forest: #0b2524;
-  --ap-success: #059669;
-  --ap-warn: #d97706;
-  --ap-danger: #dc2626;
-  --ap-bg: #f8fafc;
+  --ap-success: #047857;
+  --ap-warn: #b45309;
+  --ap-danger: #b91c1c;
+  --ap-bg: #f5f7fb;
   --ap-surface: #ffffff;
-  --ap-surface-2: #f1f5f9;
-  --ap-ink: #0f172a;
-  --ap-muted: #475569;
-  --ap-border: #e2e8f0;
-  --ap-radius-sm: 8px;
-  --ap-radius-md: 12px;
-  --ap-radius-lg: 16px;
-  --ap-radius-xl: 22px;
-  --ap-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-  --ap-shadow-md: 0 12px 28px -10px rgba(15, 23, 42, 0.18);
-  --ap-shadow-brand: 0 10px 24px -8px rgba(79, 70, 229, 0.24);
+  --ap-surface-2: #f1f4fa;
+  --ap-ink: #172033;
+  --ap-muted: #647089;
+  --ap-border: #e3e8f1;
+  --ap-radius-sm: 9px;
+  --ap-radius-md: 13px;
+  --ap-radius-lg: 18px;
+  --ap-radius-xl: 24px;
+  --ap-shadow-sm: 0 2px 8px rgba(23, 32, 51, 0.045);
+  --ap-shadow-md: 0 18px 38px -20px rgba(23, 32, 51, 0.24);
+  --ap-shadow-brand: 0 12px 26px -12px rgba(79, 70, 229, 0.4);
   --ap-font-sans: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --ap-font-serif: Georgia, "Times New Roman", serif;
   --ap-font-display: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
@@ -47,6 +47,18 @@ html {
   accent-color: var(--ap-brand);
 }
 
+body {
+  color: var(--ap-ink);
+  font-family: var(--ap-font-sans);
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
 .kpi,
 .ap-score-val,
 .ap-net,
@@ -61,6 +73,7 @@ table th {
 .gate-card,
 .plan-card,
 .pricing-card {
+  border: 1px solid var(--ap-border);
   border-radius: var(--ap-radius-lg);
   box-shadow: var(--ap-shadow-sm);
   transition:
@@ -72,6 +85,7 @@ table th {
 .card:hover,
 .ap-card:hover {
   box-shadow: var(--ap-shadow-md);
+  border-color: #d5dcef;
 }
 
 ::selection {
@@ -83,6 +97,17 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 select,
 textarea {
   min-height: 44px;
+  border-color: var(--ap-border);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):hover,
+select:hover,
+textarea:hover {
+  border-color: #c7d0e1;
 }
 
 textarea {
@@ -153,6 +178,20 @@ body.dark textarea:focus-visible {
 
 .table tbody tr {
   transition: background-color 0.15s ease;
+}
+
+.table tbody tr:hover {
+  background: rgba(79, 70, 229, 0.035);
+}
+
+@media (max-width: 640px) {
+  .card,
+  .ap-card,
+  .gate-card,
+  .plan-card,
+  .pricing-card {
+    border-radius: var(--ap-radius-md);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

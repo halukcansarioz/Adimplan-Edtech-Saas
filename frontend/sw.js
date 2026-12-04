@@ -1,4 +1,4 @@
-const CACHE_NAME = "adimplan-pwa-v143";
+const CACHE_NAME = "adimplan-pwa-v144";
 const PRECACHE_URLS = [
   "./student-wrong-notebook.js",
   './', './index.html',
@@ -48,6 +48,7 @@ const PRECACHE_URLS = [
   './tw-optical-reader.css',
   './tw-parent-report.css',
   './tw-pricing.css',
+  './tw-coach-panel.css',
   './tw-program.css',
   './tw-student.css',
   './optical-reader.html',
@@ -60,6 +61,7 @@ const PRECACHE_URLS = [
 './reset-password.html',
   './optical-reader-enhancements.js',
   './adimplan-design-system.css',
+  './adimplan-modern-ui.css',
   './adimplan-motion.css',
   './adimplan-motion.js',
   './student-tools-plus.js',

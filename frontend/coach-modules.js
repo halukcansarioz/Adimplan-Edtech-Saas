@@ -63,7 +63,9 @@
   }catch(e){}
   const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}};
   // Earlier versions stored passwords in plain text although nothing ever used them.
-  if((S.coach&&'pass' in S.coach)||(S.students||[]).some(x=>'pass' in x)){if(S.coach)delete S.coach.pass;(S.students||[]).forEach(x=>delete x.pass);save();}
+  function stripStoredPasswords(data){let changed=false;if(data&&data.coach&&Object.prototype.hasOwnProperty.call(data.coach,'pass')){delete data.coach.pass;changed=true;}if(data&&Array.isArray(data.students))data.students.forEach(student=>{if(student&&Object.prototype.hasOwnProperty.call(student,'pass')){delete student.pass;changed=true;}});return changed;}
+  try{const legacy=localStorage.getItem(LEGACY_K);if(legacy){const stored=JSON.parse(legacy);if(stripStoredPasswords(stored))localStorage.setItem(LEGACY_K,JSON.stringify(stored));}}catch(e){}
+  if(stripStoredPasswords(S))save();
   const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const stu=id=>S.students.find(x=>x.id===id)||S.students[0];
   function tPct(st){const a=CURR[st.exam]||CURR.YKS;let t=0,d=0;a.forEach(g=>g.t.forEach(tp=>{t++;const v=(st.topics||{})[g.s+'::'+tp];if(v==='done')d+=1;else if(v==='progress')d+=0.4;}));return t?Math.round(d/t*100):0;}

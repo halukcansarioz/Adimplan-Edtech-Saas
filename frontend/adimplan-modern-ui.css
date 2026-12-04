@@ -1,0 +1,553 @@
+/* Polished presentation layer for the authenticated app and admin workspace. */
+
+body:has(#appSidebar) {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #172033;
+  --text: #172033;
+  --muted: #647089;
+  --border: #e4e8f0;
+  --primary: #4f46e5;
+  --primary-soft: #eef0ff;
+  --radius: 16px;
+  --shadow: 0 10px 30px rgba(24, 35, 62, 0.055);
+  background:
+    radial-gradient(ellipse at 84% 0%, rgba(99, 102, 241, 0.065), transparent 32rem),
+    #f4f6fb;
+  color: var(--ink);
+  font-family: var(--ap-font-sans);
+}
+
+body:has(#appSidebar) .app-sidebar {
+  width: 256px;
+  padding: 18px 14px;
+  background: rgba(255, 255, 255, 0.97);
+  border-right-color: #e4e8f0;
+  box-shadow: 8px 0 32px rgba(24, 35, 62, 0.035);
+  scrollbar-width: thin;
+  scrollbar-color: #cbd3e2 transparent;
+}
+
+body:has(#appSidebar) .sidebar-header {
+  padding: 4px 7px 16px;
+  margin-bottom: 16px;
+  border-bottom-color: #edf0f5;
+}
+
+body:has(#appSidebar) .sidebar-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #6257f5, #4338ca);
+  box-shadow: 0 7px 16px rgba(79, 70, 229, 0.22);
+}
+
+body:has(#appSidebar) .sidebar-title {
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+
+body:has(#appSidebar) .sidebar-subtitle {
+  margin-top: 2px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+body:has(#appSidebar) .sidebar-bell,
+body:has(#appSidebar) .sidebar-toggle {
+  border-color: #e8ebf2;
+  background: #f7f8fc;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+body:has(#appSidebar) .sidebar-bell:hover,
+body:has(#appSidebar) .sidebar-toggle:hover {
+  border-color: #d6d9f6;
+  background: #f0f0ff;
+  transform: translateY(-1px);
+}
+
+body:has(#appSidebar) .sidebar-nav {
+  gap: 5px;
+}
+
+body:has(#appSidebar) .sidebar-nav-item {
+  min-height: 42px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  color: #566078;
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+}
+
+body:has(#appSidebar) .sidebar-nav-item:hover {
+  background: #f5f6fb;
+  color: #252d43;
+}
+
+body:has(#appSidebar) .sidebar-nav-item.active {
+  background: #eeefff;
+  color: #4338ca;
+  box-shadow: inset 3px 0 #5b52e8;
+}
+
+body:has(#appSidebar) .sidebar-footer {
+  border-top-color: #edf0f5;
+}
+
+body:has(#appSidebar) .sidebar-profile {
+  background: #f5f6fa;
+  border: 1px solid #edf0f5;
+}
+
+body:has(#appSidebar) .sidebar-profile-avatar {
+  background: linear-gradient(145deg, #655bf5, #4338ca);
+}
+
+body:has(#appSidebar) .container {
+  padding: 14px 22px 30px;
+}
+
+body:has(#appSidebar) .topbar {
+  position: sticky;
+  top: 10px;
+  z-index: 900;
+  padding: 15px 18px;
+  border: 1px solid rgba(226, 231, 241, 0.92);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.91);
+  box-shadow: 0 8px 24px rgba(24, 35, 62, 0.055);
+  backdrop-filter: blur(18px);
+}
+
+body:has(#appSidebar) .brand h1 {
+  font-family: var(--ap-font-display);
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+
+body:has(#appSidebar) .top-controls {
+  gap: 8px;
+}
+
+body:has(#appSidebar) #ap-lang-switch {
+  align-self: flex-start;
+  margin-left: auto;
+}
+
+body:has(#appSidebar) .top-controls > button,
+body:has(#appSidebar) .top-controls > a,
+body:has(#appSidebar) .top-controls select {
+  min-height: 40px;
+  border-color: #e2e7f0;
+  border-radius: 11px;
+  box-shadow: none;
+}
+
+body:has(#appSidebar) .tabs {
+  margin: 0 0 16px;
+  padding: 6px;
+  gap: 5px;
+  border: 1px solid #e4e8f0;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+body:has(#appSidebar) .tab-btn {
+  min-height: 38px;
+  padding: 9px 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #58627a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+body:has(#appSidebar) .tab-btn:hover {
+  background: #f0f1ff;
+  color: #4338ca;
+}
+
+body:has(#appSidebar) .tab-btn.active {
+  background: #4f46e5;
+  color: #fff;
+  box-shadow: 0 5px 12px rgba(79, 70, 229, 0.2);
+}
+
+body:has(#appSidebar) .card,
+body:has(#appSidebar) .home-panel,
+body:has(#appSidebar) .home-welcome-card,
+body:has(#appSidebar) .home-kpi-card {
+  border-color: #e5e9f1;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(24, 35, 62, 0.035);
+}
+
+body:has(#appSidebar) .card {
+  padding: 19px;
+}
+
+body:has(#appSidebar) .card:hover,
+body:has(#appSidebar) .home-panel:hover,
+body:has(#appSidebar) .home-kpi-card:hover {
+  border-color: #dce1ef;
+  box-shadow: 0 10px 26px rgba(24, 35, 62, 0.065);
+}
+
+body:has(#appSidebar) .home-welcome-card {
+  padding: 20px 22px;
+}
+
+body:has(#appSidebar) .home-welcome-title,
+body:has(#appSidebar) .home-panel-title {
+  letter-spacing: -0.025em;
+}
+
+body:has(#appSidebar) .home-kpi-card {
+  padding: 16px 17px;
+}
+
+body:has(#appSidebar) .home-kpi-val {
+  font-family: var(--ap-font-display);
+  letter-spacing: -0.04em;
+}
+
+body:has(#appSidebar) input:not([type="checkbox"]):not([type="radio"]),
+body:has(#appSidebar) select,
+body:has(#appSidebar) textarea {
+  border-color: #e0e5ee;
+  border-radius: 10px;
+  background-color: #fff;
+}
+
+body:has(#appSidebar) button,
+body:has(#appSidebar) .btn,
+body:has(#appSidebar) .btn-primary,
+body:has(#appSidebar) .btn-secondary {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+body:has(#appSidebar) button:not(:disabled):hover,
+body:has(#appSidebar) .btn:not(:disabled):hover,
+body:has(#appSidebar) .btn-primary:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+body:has(#appSidebar) .announce-bar,
+body:has(#appSidebar) .session-alert {
+  border-radius: 12px;
+}
+
+body:has(#appSidebar) .table-scroll-wrap {
+  border: 1px solid #e7eaf1;
+  border-radius: 12px;
+}
+
+html[data-theme="dark"] body:has(#appSidebar) {
+  --bg: #0b1120;
+  --card: #111827;
+  --ink: #edf1fb;
+  --text: #edf1fb;
+  --muted: #9ca8bd;
+  --border: #263148;
+  --primary: #818cf8;
+  --primary-soft: #24234d;
+  background: #0b1120;
+}
+
+html[data-theme="dark"] body:has(#appSidebar) .app-sidebar,
+html[data-theme="dark"] body:has(#appSidebar) .topbar,
+html[data-theme="dark"] body:has(#appSidebar) .card,
+html[data-theme="dark"] body:has(#appSidebar) .home-panel,
+html[data-theme="dark"] body:has(#appSidebar) .home-welcome-card,
+html[data-theme="dark"] body:has(#appSidebar) .home-kpi-card {
+  background: #111827;
+  border-color: #263148;
+  color: #edf1fb;
+}
+
+html[data-theme="dark"] body:has(#appSidebar) .sidebar-nav-item {
+  color: #aab4c8;
+}
+
+html[data-theme="dark"] body:has(#appSidebar) .sidebar-nav-item:hover,
+html[data-theme="dark"] body:has(#appSidebar) .sidebar-profile {
+  background: #1a2436;
+  color: #edf1fb;
+}
+
+html[data-theme="dark"] body:has(#appSidebar) .sidebar-nav-item.active {
+  background: #262451;
+  color: #c4c8ff;
+}
+
+html[data-theme="dark"] body:has(#appSidebar) .tabs {
+  background: #111827;
+  border-color: #263148;
+}
+
+html[data-theme="dark"] body:has(#appSidebar) .tab-btn {
+  color: #aab4c8;
+}
+
+html[data-theme="dark"] body:has(#appSidebar) .tab-btn.active {
+  color: #fff;
+}
+
+html[data-theme="dark"] body:has(#appSidebar) input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] body:has(#appSidebar) select,
+html[data-theme="dark"] body:has(#appSidebar) textarea {
+  background: #1a2436;
+  border-color: #344057;
+  color: #edf1fb;
+}
+
+body:has(#appShell) {
+  --sb: #17172f;
+  --ac: #5549e8;
+  --bg: #f4f6fb;
+  --card: #fff;
+  --tx: #172033;
+  --mu: #68748c;
+  --bd: #e4e8f0;
+  background: #f4f6fb;
+  color: #172033;
+  font-family: var(--ap-font-sans);
+}
+
+body:has(#appShell) .sidebar {
+  width: 268px;
+  padding: 22px 15px;
+  background: linear-gradient(180deg, #191a35, #17172f 72%);
+}
+
+body:has(#appShell) .sb-brand {
+  padding: 6px 9px 19px;
+  margin-bottom: 18px;
+}
+
+body:has(#appShell) .sb-brand .logo-badge {
+  background: linear-gradient(145deg, #7168ff, #5145dc);
+  border-radius: 12px;
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
+}
+
+body:has(#appShell) .nav-btn {
+  min-height: 43px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  color: #c4c8d9;
+  font-size: 13px;
+}
+
+body:has(#appShell) .nav-btn.active {
+  background: linear-gradient(135deg, #5c51ec, #4d43d1);
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.26);
+}
+
+body:has(#appShell) .main {
+  background: #f4f6fb;
+}
+
+body:has(#appShell) .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 15px clamp(16px, 2.5vw, 32px);
+  border-bottom: 1px solid rgba(226, 231, 241, 0.9);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 20px rgba(24, 35, 62, 0.04);
+  backdrop-filter: blur(18px);
+}
+
+body:has(#appShell) #pageTitle {
+  letter-spacing: -0.035em;
+}
+
+body:has(#appShell) .content {
+  max-width: 1480px;
+  padding: clamp(18px, 2.5vw, 34px);
+}
+
+body:has(#appShell) .card,
+body:has(#appShell) .kpi {
+  border-color: #e5e9f1;
+  border-radius: 17px;
+  box-shadow: 0 3px 12px rgba(24, 35, 62, 0.035);
+}
+
+body:has(#appShell) .kpi {
+  padding: 21px;
+}
+
+body:has(#appShell) .kpi-val {
+  letter-spacing: -0.045em;
+}
+
+body:has(#appShell) .card h3 {
+  letter-spacing: -0.025em;
+}
+
+body:has(#appShell) input,
+body:has(#appShell) select {
+  min-height: 42px;
+  border-color: #e0e5ee;
+  border-radius: 10px;
+}
+
+body:has(#appShell) th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+body:has(#appShell) .gate {
+  background:
+    radial-gradient(ellipse at 18% 18%, rgba(129, 140, 248, 0.24), transparent 35rem),
+    linear-gradient(135deg, #11152c, #242044 58%, #18223e);
+}
+
+body:has(#appShell) .gate-card {
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 22px;
+  box-shadow: 0 28px 70px rgba(5, 9, 24, 0.38);
+}
+
+html.dark body:has(#appShell),
+body.dark:has(#appShell) {
+  --bg: #0b1120;
+  --card: #111827;
+  --tx: #edf1fb;
+  --mu: #9ca8bd;
+  --bd: #263148;
+  background: #0b1120;
+  color: #edf1fb;
+}
+
+html.dark body:has(#appShell) .main,
+html.dark body:has(#appShell) .topbar,
+html.dark body:has(#appShell) .card,
+html.dark body:has(#appShell) .kpi,
+html.dark body:has(#appShell) .btn,
+html.dark body:has(#appShell) input,
+html.dark body:has(#appShell) select {
+  background: #111827;
+  border-color: #263148;
+  color: #edf1fb;
+}
+
+html.dark body:has(#appShell) th {
+  background: #1a2436;
+  color: #aab4c8;
+}
+
+body:has(.auth-card) {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(99, 102, 241, 0.1), transparent 32rem),
+    #f4f6fb;
+}
+
+body:has(.auth-card) .auth-card {
+  border: 1px solid rgba(226, 231, 241, 0.9);
+  box-shadow: 0 26px 70px rgba(24, 35, 62, 0.12);
+}
+
+@media (min-width: 1024px) {
+  body:has(#appSidebar) .container {
+    margin-left: 256px !important;
+    width: calc(100% - 256px) !important;
+    max-width: calc(100% - 256px) !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  body:has(#appSidebar) .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 12px 14px 24px;
+  }
+
+  body:has(#appSidebar) .topbar {
+    position: relative;
+    top: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  body:has(#appShell) .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    width: 100%;
+    min-height: 0;
+    padding: 9px 12px;
+    background: #191a35;
+    box-shadow: 0 6px 18px rgba(13, 16, 38, 0.15);
+  }
+
+  body:has(#appShell) .nav-btn {
+    width: auto;
+    flex: 0 0 auto;
+    min-height: 39px;
+    margin: 0 3px 0 0;
+    padding: 9px 11px;
+  }
+
+  body:has(#appShell) .topbar {
+    position: relative;
+    top: auto;
+  }
+
+  body:has(#appShell) .content {
+    padding: 20px 16px 30px;
+  }
+}
+
+@media (max-width: 640px) {
+  body:has(#appSidebar) .container {
+    padding: 8px 10px 20px;
+  }
+
+  body:has(#appSidebar) .topbar {
+    gap: 11px;
+    padding: 12px;
+    border-radius: 15px;
+  }
+
+  body:has(#appSidebar) .brand h1 {
+    font-size: 16px;
+  }
+
+  body:has(#appSidebar) .card {
+    padding: 15px;
+  }
+
+  body:has(#appShell) .topbar {
+    align-items: flex-start;
+    padding: 13px 14px;
+  }
+
+  body:has(#appShell) .top-actions {
+    width: 100%;
+  }
+
+  body:has(#appShell) .content {
+    padding: 16px 12px 24px;
+  }
+
+  body:has(#appShell) .card,
+  body:has(#appShell) .kpi {
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(#appSidebar) *,
+  body:has(#appShell) * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
