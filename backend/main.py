@@ -1,4 +1,5 @@
 import hashlib
+import ipaddress
 import json
 import logging
 import os
@@ -91,11 +92,26 @@ def _redis_limit_exceeded(limits) -> bool:
     return False
 
 def _extract_client_ip(request: Request) -> str:
+    cloudflare_ip = (request.headers.get("cf-connecting-ip") or "").strip()
+    if cloudflare_ip:
+        try:
+            return str(ipaddress.ip_address(cloudflare_ip))
+        except ValueError:
+            pass
+
+    # Render puts the client IP in CF-Connecting-IP. In production, never trust
+    # a caller-controlled X-Forwarded-For value when that proxy header is absent.
+    if _is_production():
+        return request.client.host if request.client else "unknown"
+
     forwarded = (request.headers.get("x-forwarded-for") or "").strip()
     if forwarded:
         first = forwarded.split(",", 1)[0].strip()
         if first:
-            return first
+            try:
+                return str(ipaddress.ip_address(first))
+            except ValueError:
+                pass
     return request.client.host if request.client else "unknown"
 
 

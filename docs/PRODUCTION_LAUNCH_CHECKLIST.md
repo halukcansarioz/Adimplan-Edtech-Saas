@@ -6,7 +6,7 @@ Bu rehber, AdımPlan EdTech SaaS platformunun canlı ortama alınması için izl
 
 ## 1. Supabase SQL Editor Göçleri ve RLS Doğrulama
 
-Depodaki `supabase/migrations/` dizininde **27 SQL dosyası** vardır. Önekler `001`–`023` aralığındadır; `010`, `011`, `012` ve `013` öneklerinin her biri iki dosyada kullanılmıştır. Bu nedenle aşağıdaki liste yalnızca envanterdir; sayısal öneke bakarak çalıştırma sırası varsaymayın.
+Depodaki `supabase/migrations/` dizininde **32 SQL dosyası** vardır. Önekler `001`–`028` aralığındadır; `010`, `011`, `012` ve `013` öneklerinin her biri iki dosyada kullanılmıştır. Bu nedenle aşağıdaki liste yalnızca envanterdir; sayısal öneke bakarak çalıştırma sırası varsaymayın.
 
 Önce Supabase projenizin uygulanmış migration geçmişini ve mevcut şemasını kontrol edin. Üretim veritabanında migration'ları körlemesine yeniden çalıştırmayın. Dosya adları, daha önce uygulanmış olabilecek veritabanı kayıtlarını bozmamak için değiştirilmemiştir.
 
@@ -37,6 +37,11 @@ Depodaki `supabase/migrations/` dizininde **27 SQL dosyası** vardır. Önekler 
 25. `021_product_foundation.sql`
 26. `022_restore_function_grants.sql`
 27. `023_parent_column_isolation_and_backup_quota.sql`
+28. `024_student_topic_progress.sql`
+29. `025_student_goals_resources.sql`
+30. `026_session_ledger.sql`
+31. `027_session_ledger_delta_sessions.sql`
+32. `028_product_feedback.sql`
 
 **Not:** `005_role_based_access.sql` sonrasında `006_private_staff_notes.sql` gelir; her migration dosyasındaki bağımlılık açıklamalarını da kontrol edin. Supabase CLI kullanıyorsanız yinelenen migration önekleri CLI sürümleme gereksinimleriyle çakışabilir; veritabanı geçmişi incelenmeden migration dosyalarını yeniden adlandırmayın.
 
@@ -60,12 +65,16 @@ Render Web Service panelindeki **Environment > Environment Variables** bölümü
 | `SUPABASE_ANON_KEY` | Supabase genel (anon) API anahtarı | Zorunlu |
 | `SUPABASE_SERVICE_ROLE_KEY` | İmzalı faturalandırma webhook'unun yalnızca backend'den Supabase RPC çağırması için; frontend'e koymayın | Webhook için zorunlu |
 | `RESEND_API_KEY` | Gerçek e-posta gönderimi için Resend anahtarı | Yalnızca gerçek e-posta için |
+| `SENTRY_DSN` | Backend hata izleme projesinin DSN değeri | Üretimde önerilir |
+| `REDIS_URL` | Birden fazla backend örneği için paylaşılan rate limit deposu | Yatay ölçeklemede gerekli |
 | `BILLING_WEBHOOK_SECRET` | Webhook HMAC-SHA256 imzasını doğrular; üretimde yoksa webhook 503 döndürür | Webhook için zorunlu |
 | `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` | İsteğe bağlı yorumlayıcı; anahtar yoksa deterministik yorum kullanılır | Gerekli değil |
 | `STRIPE_SECRET_KEY` / `IYZICO_API_KEY` | Ödeme sağlayıcısı anahtarları; mevcut bağlı API'de canlı ödeme akışı etkin değil | Gerekli değil |
 
 - [ ] Tüm değişkenler girildikten sonra **Manual Deploy > Deploy latest commit** ile servisi yeniden başlatın.
 - [ ] `/health` veya `/docs` uç noktasının `200 OK` döndürdüğünü doğrulayın.
+- [ ] `SENTRY_DSN` ayarlıysa test hatasının Sentry projesinde göründüğünü; değilse sunucu loglarının erişilebilir olduğunu doğrulayın.
+- [ ] Birden fazla backend örneği çalışıyorsa `REDIS_URL` bağlantısını ve paylaşılan rate limit davranışını doğrulayın.
 
 ---
 
@@ -89,5 +98,7 @@ Render Web Service panelindeki **Environment > Environment Variables** bölümü
 - [ ] **Veli Portalı:** Koç panelinden test öğrencisine veli e-postası bağlayın; e-postası doğrulanmış veli hesabıyla oturum açıp yalnızca bağlı öğrencinin görev, analiz, görüşme ve bildirimlerini doğrulayın.
 - [ ] **Takvim & Bildirim:** Koç olarak ileri tarihli görüşme planlayın, öğrenci ve veli bildirimini doğrulayın, görüşmeyi iptal edin ve güncel durumun panelde kaldığını kontrol edin.
 - [ ] **Yedek Geçmişi:** Birden fazla yedek oluşturun; son 10 sürümün listelendiğini ve seçili sürümün açık onaydan sonra geri yüklendiğini doğrulayın.
+- [ ] **Geri yükleme tatbikatı:** Yedeği üretim dışı bir Supabase projesine yükleyin; RLS’i, oturum açmayı ve temel koç/öğrenci iş akışlarını doğrulayın. Yedeğin oluşması, geri yüklemenin başarılı olduğunu tek başına kanıtlamaz.
 - [ ] **Audit Log:** Abonelik, veli bağlantısı, görev, görüşme ve deneme değişikliklerinin kurum yöneticisi denetim günlüğünde göründüğünü doğrulayın.
+- [ ] **?r?n geri bildirimi:** `028_product_feedback.sql` uyguland?ktan sonra oturum a?m?? kullan?c?n?n geri bildiriminin `product_feedback` tablosuna kaydedildi?ini, ba?ka kullan?c?n?n okuyamad???n? ve platform y?neticisinin inceleyebildi?ini do?rulay?n; demo geri bildirimi yaln?zca taray?c?da kalmal?d?r.
 - [ ] **E-posta Bildirimi:** Resend üzerinden davet veya sistem e-postasının ulaştığını doğrulayın.

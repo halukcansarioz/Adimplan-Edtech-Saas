@@ -9,7 +9,7 @@
 
 ---
 
-Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coaching workspace, **31 Supabase SQL migrations**, a rate-limited FastAPI analytics backend, an optical exam parser, PWA offline support (`sw.js`), and desktop + 390px mobile Playwright E2E tests.
+Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coaching workspace, **32 Supabase SQL migrations**, a rate-limited FastAPI analytics backend, an optical exam parser, PWA offline support (`sw.js`), and desktop + 390px mobile Playwright E2E tests.
 
 > 🚀 **Live Demo:** **[https://adimplan.vercel.app/](https://adimplan.vercel.app/)**
 
@@ -66,7 +66,7 @@ Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coach
 - **Veli portalı, oturum takvimi ve kalıcı bildirimler:** E-posta ile öğrenci bağlantısı; yalnızca bağlantılı öğrenci verisine RLS kontrollü erişim.
 - **Öğrenme analitiği ve risk göstergeleri:** Görev tamamlanması, son deneme, soru aktivitesi ve konu hakimiyetini birleştiren kurum içi görünüm.
 - **Kalıcı faturalandırma, denetim ve yedek geçmişi:** İmzalı webhook için idempotent Supabase kaydı; son 10 yedeği listeleme ve geri yükleme.
-- **31 Supabase SQL migration dosyası:** `001`–`027` aralığındadır; `010`–`013` öneklerinin her biri iki kez geçtiğinden dosya adları yeniden numaralandırılmamıştır. Tam envanter ve sıralama uyarısı aşağıdadır.
+- **32 Supabase SQL migration dosyası:** `001`–`028` aralığındadır; `010`–`013` öneklerinin her biri iki kez geçtiğinden dosya adları yeniden numaralandırılmamıştır. Tam envanter ve sıralama uyarısı aşağıdadır.
 - **FastAPI Rate-Limited & SHA-256 Önbellekli Backend:** Hız sınırlamalı (rate-limited), SHA-256 önbellekli API uç noktaları ve Optik CSV ayrıştırıcı (`backend/optical_parser.py`).
 - **Playwright Masaüstü + 390px Mobil E2E & Backend CI Testleri:** GitHub Actions üzerinde hem `test` (pytest) hem `frontend-e2e` (masaüstü ve 390px mobil viewport Playwright) test doğrulaması.
 
@@ -76,7 +76,7 @@ Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coach
 
 - **Frontend:** Vanilla HTML5, CSS3, JavaScript (27 Modules, Chart.js, SVG Progress Rings, PWA `sw.js`, Dark/Light Theme Sync)
 - **Backend:** Python 3.11, FastAPI, Uvicorn (Rate Limiting & SHA-256 Response Caching)
-- **Database & Auth:** Supabase (PostgreSQL with Row-Level Security — 27 SQL migration files)
+- **Database & Auth:** Supabase (PostgreSQL with Row-Level Security — 32 SQL migration files)
 - **Testing & CI:** `pytest`, Playwright E2E (Desktop + 390px Mobile), GitHub Actions (`test` & `frontend-e2e`)
 - **Deployment:** Vercel (Frontend) & Render (Backend)
 
@@ -101,7 +101,7 @@ cp .env.example .env
 
 ### 3. Database Migration Inventory
 
-The repository currently contains these 31 SQL migration files:
+The repository currently contains these 32 SQL migration files:
 
 1. `supabase/migrations/001_initial_schema_rls.sql`
 2. `supabase/migrations/002_full_27_modules_rls.sql`
@@ -134,12 +134,15 @@ The repository currently contains these 31 SQL migration files:
 29. `supabase/migrations/025_student_goals_resources.sql`
 30. `supabase/migrations/026_session_ledger.sql`
 31. `supabase/migrations/027_session_ledger_delta_sessions.sql`
- 
+32. `supabase/migrations/028_product_feedback.sql`
+
 **Important:** this is a filename inventory, not a guaranteed execution order. Prefixes `010`, `011`, `012`, and `013` are duplicated, so do not infer a unique migration sequence from the numeric prefixes alone. Before applying SQL to an existing project, compare its migration history and current schema; never blindly rerun production migrations. The migration filenames are intentionally left unchanged to avoid breaking databases that may already have applied them.
 
 **API authentication:** set `APP_ENV=production`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY` on the API server. Production startup fails if either Supabase setting is missing, and protected routes never fall back to demo authorization. Local development defaults to demo mode when Supabase is not configured. The parent e-mail and optical CSV import endpoints require a signed-in Supabase user with an `owner` or `coach` row in `public.memberships`. Create the first tenant and its owner membership in the SQL Editor.
 
 **Product capability setup:** review and apply `021_product_foundation.sql` only after checking the target project's migration history and schema. The signed billing webhook additionally requires `SUPABASE_SERVICE_ROLE_KEY` and `BILLING_WEBHOOK_SECRET` on the backend; the service-role key must never be exposed to the browser. The webhook persists subscription updates and deduplicates provider event IDs, but does not create checkout sessions or charge customers. A coach can link a parent email and schedule sessions from the coach panel's **Veli, Takvim ve Risk** tools. Parents register/sign in with that same verified email at `/parent-portal.html`; RLS limits them to linked students.
+
+Signed-in product feedback requires `028_product_feedback.sql`; review the migration history before applying it. Feedback from demo or unsigned sessions remains local to that browser. Platform administrators can review submitted entries in the Supabase `product_feedback` table.
 
 ### 4. Run the Backend Locally
 

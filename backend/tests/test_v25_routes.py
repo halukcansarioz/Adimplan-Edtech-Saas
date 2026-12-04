@@ -221,33 +221,19 @@ def test_bug_reports_list_requires_auth_when_supabase_configured(monkeypatch):
     assert authed.json()["ok"] is True
 
 
-def test_billing_checkout_session_monthly_yearly_and_invalid(monkeypatch):
+def test_checkout_does_not_claim_a_fake_payment_session(monkeypatch):
     monkeypatch.delenv("SUPABASE_URL", raising=False)
     monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
-    monkeypatch.delenv("STRIPE_SECRET_KEY", raising=False)
-    monkeypatch.delenv("IYZICO_API_KEY", raising=False)
-
-    r_monthly = client.post(
-        "/api/v1/billing/checkout-session",
-        json={"tenant_id": "t-1", "plan_code": "mini", "billing_cycle": "monthly"},
-    )
-    assert r_monthly.status_code == 200
-    body_m = r_monthly.json()
-    assert body_m["ok"] is True
-    assert body_m["amount_try"] == 700
-    assert body_m["currency"] == "TRY"
-    assert body_m["provider"] == "manual_whatsapp"
-    assert body_m["reference"].startswith("AP-PAY-")
-
-    r_yearly = client.post(
-        "/api/v1/billing/checkout-session",
-        json={"tenant_id": "t-1", "plan_code": "orta", "billing_cycle": "yearly"},
-    )
-    assert r_yearly.status_code == 200
-    body_y = r_yearly.json()
-    assert body_y["ok"] is True
-    assert body_y["amount_try"] == 17280
-    assert body_y["billing_cycle"] == "yearly"
+    for provider_key in ("STRIPE_SECRET_KEY", "IYZICO_API_KEY"):
+        monkeypatch.delenv("STRIPE_SECRET_KEY", raising=False)
+        monkeypatch.delenv("IYZICO_API_KEY", raising=False)
+        monkeypatch.setenv(provider_key, "test-key-does-not-enable-an-integration")
+        response = client.post(
+            "/api/v1/billing/checkout-session",
+            json={"tenant_id": "t-1", "plan_code": "mini", "billing_cycle": "monthly"},
+        )
+        assert response.status_code == 501
+        assert "odeme veya abonelik olusturmadi" in response.json()["detail"]
 
     r_invalid = client.post(
         "/api/v1/billing/checkout-session",

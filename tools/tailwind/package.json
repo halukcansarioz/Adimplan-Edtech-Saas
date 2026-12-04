@@ -5,7 +5,11 @@
   "scripts": {
     "build": "node build.mjs && prettier --write \"../../frontend/tw-*.css\"",
     "format": "prettier --write \"../../frontend/*.css\"",
-    "format:check": "prettier --check \"../../frontend/*.css\""
+    "format:check": "prettier --check \"../../frontend/*.css\"",
+    "format:frontend": "prettier --write \"../../frontend/**/*.{html,css,js,json,md}\"",
+    "format:check:frontend": "prettier --check \"../../frontend/**/*.{html,css,js,json,md}\"",
+    "format:docs": "prettier --write \"../../*.md\" \"../../docs/**/*.md\" \"../../backend/**/*.md\" \"../../supabase/**/*.md\"",
+    "format:check:docs": "prettier --check \"../../*.md\" \"../../docs/**/*.md\" \"../../backend/**/*.md\" \"../../supabase/**/*.md\""
   },
   "devDependencies": {
     "prettier": "3.10.1",

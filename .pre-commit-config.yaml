@@ -5,7 +5,7 @@ repos:
       - id: ruff-check
         args: [--fix]
   - repo: https://github.com/rbubley/mirrors-prettier
-    rev: v3.5.3
+    rev: v3.10.1
     hooks:
       - id: prettier
-        types_or: [css, javascript, json, yaml]
+        types_or: [css, html, javascript, json, markdown, yaml]

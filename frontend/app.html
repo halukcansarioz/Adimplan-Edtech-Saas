@@ -4540,6 +4540,8 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
         };
       })();
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./supabase-sync.js"></script>
     <script src="./app-curriculum.js"></script>
     <div
       id="feedbackModal"
@@ -4564,6 +4566,11 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
           onsubmit="submitFeedback(event)"
           style="display: flex; flex-direction: column; gap: 10px"
         >
+          <p class="text-xs text-slate-500">
+            Giriş yapmış ve bağlantısı olan kullanıcıların geri bildirimi ekibe
+            iletilir. Demo/oturumsuz kullanımda veya gönderim başarısız olursa
+            yalnızca bu cihazda saklanır.
+          </p>
           <select id="fbType">
             <option value="Hata Bildirimi">Hata Bildirimi</option>
             <option value="Özellik İsteği">Özellik İsteği</option>
@@ -4574,7 +4581,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
             placeholder="Hata veya özellik isteğinizi yazın..."
             required
           ></textarea
-          ><button type="submit" class="btn-primary">Gönder / Kaydet</button>
+          ><button type="submit" class="btn-primary">Gönder / Cihazda Sakla</button>
           <div
             id="fbStatus"
             style="font-size: 12px; font-weight: 700; color: #16a34a"

@@ -164,24 +164,10 @@ async def create_checkout_session(payload: CheckoutSessionRequest, request: Requ
     plan = next((item for item in PLAN_CATALOG if item.get("id") == plan_code), None)
     if plan is None:
         raise HTTPException(status_code=400, detail="Gecersiz plan secimi")
-    monthly = int(plan["monthly_try"])
-    amount_try = round(monthly * 12 * 0.8) if payload.billing_cycle == "yearly" else monthly
-    if os.getenv("STRIPE_SECRET_KEY", "").strip():
-        provider = "stripe"
-    elif os.getenv("IYZICO_API_KEY", "").strip():
-        provider = "iyzico"
-    else:
-        provider = "manual_whatsapp"
-    reference = f"AP-PAY-{os.urandom(6).hex().upper()}"
-    return {
-        "ok": True,
-        "reference": reference,
-        "plan_code": plan_code,
-        "billing_cycle": payload.billing_cycle,
-        "amount_try": amount_try,
-        "currency": "TRY",
-        "provider": provider,
-    }
+    raise HTTPException(
+        status_code=501,
+        detail="Canli odeme saglayicisi bagli degil; bu istek odeme veya abonelik olusturmadi.",
+    )
 
 @router.get("/messages")
 async def list_messages(

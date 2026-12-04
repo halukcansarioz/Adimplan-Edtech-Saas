@@ -29,3 +29,29 @@ def test_extract_client_ip_prefers_first_forwarded_for():
         client = DummyClient()
 
     assert main._extract_client_ip(DummyReq()) == "203.0.113.42"
+
+
+def test_extract_client_ip_prefers_cloudflare_client_ip():
+    class DummyClient:
+        host = "10.0.0.5"
+
+    class DummyReq:
+        headers = {
+            "cf-connecting-ip": "203.0.113.42",
+            "x-forwarded-for": "198.51.100.99, 10.0.0.5",
+        }
+        client = DummyClient()
+
+    assert main._extract_client_ip(DummyReq()) == "203.0.113.42"
+
+
+def test_production_does_not_trust_unverified_forwarded_for(monkeypatch):
+    class DummyClient:
+        host = "10.0.0.5"
+
+    class DummyReq:
+        headers = {"x-forwarded-for": "198.51.100.99"}
+        client = DummyClient()
+
+    monkeypatch.setattr(main, "_is_production", lambda: True)
+    assert main._extract_client_ip(DummyReq()) == "10.0.0.5"

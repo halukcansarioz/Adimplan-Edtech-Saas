@@ -122,7 +122,7 @@ def test_service_worker_precaches_shared_assets_and_no_unused_admin_module():
     assert "./adimplan-motion.css" in sw_source
     assert "./adimplan-motion.js" in sw_source
     assert "./admin-enterprise.js" not in sw_source
-    assert "adimplan-pwa-v139" in sw_source
+    assert "adimplan-pwa-v140" in sw_source
 
 
 def _minimal_xlsx():
@@ -1941,6 +1941,31 @@ def test_unfinished_messaging_billing_panel_is_not_loaded():
     # Panel sunucuya ulaşmayan mesajı gönderilmiş, alınmayan paketi etkin gösteriyordu.
     for page in Path("frontend").glob("*.html"):
         assert 'src="coach-messaging-billing.js"' not in page.read_text(encoding="utf-8"), page.name
+
+
+def test_demo_product_feedback_is_clearly_saved_locally(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        context = browser.new_context()
+        context.add_init_script(
+            "localStorage.setItem('ivme_user', JSON.stringify({name: 'Test Koç', role: 'Bireysel Koç'}));"
+            "localStorage.setItem('ivme_demo', 'true');"
+        )
+        page = context.new_page()
+        page.goto(f"{frontend_url}/app.html", wait_until="load")
+        page.evaluate("closeOnboardingModal()")
+        result = page.evaluate("""async () => {
+            document.getElementById('fbMsg').value = 'Ders planı geri bildirimi';
+            await submitFeedback({ preventDefault() {} });
+            return {
+                status: document.getElementById('fbStatus').textContent,
+                saved: localStorage.getItem('adimplan_feedback_v1')
+            };
+        }""")
+        assert "yalnızca bu cihazda saklandı" in result["status"], result
+        saved = result["saved"]
+        assert "Ders planı geri bildirimi" in saved
+        browser.close()
 
 
 

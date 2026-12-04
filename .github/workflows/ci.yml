@@ -111,7 +111,21 @@ jobs:
         with:
           node-version: "22"
       - name: Check JavaScript syntax
-        run: node --check frontend/*.js
+        run: |
+          for file in frontend/*.js; do
+            node --check "$file"
+          done
+      - name: Validate JSON files
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for path in Path(".").rglob("*.json"):
+              if {".git", "node_modules"}.intersection(path.parts):
+                  continue
+              json.loads(path.read_text(encoding="utf-8"))
+          PY
   lighthouse:
     runs-on: ubuntu-latest
     steps:

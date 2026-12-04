@@ -264,6 +264,29 @@ async function asAdmin(sql, params = []) {
   try { return { rows: (await db.query(sql, params)).rows }; } catch (e) { return { error: e.message }; }
   finally { await db.exec('reset role'); }
 }
+const feedback = await insert('product_feedback', {
+  user_id: U.studentA, category: 'Genel Görüş', message: 'Haftalık planı kolay buldum', page_path: '/app.html',
+});
+result = await as(U.studentA, 'select id from public.product_feedback where id = $1', [feedback.id]);
+check('geri bildirim: gönderen kendi kaydını görür', result.rows?.length === 1, result);
+result = await as(U.studentA,
+  `insert into public.product_feedback (user_id, category, message) values ($1, 'Genel Görüş', 'x') returning id`,
+  [U.studentA]);
+check('geri bildirim: oturum sahibi kayıt gönderebilir', result.rows?.length === 1, result);
+result = await as(U.studentB, 'select id from public.product_feedback where id = $1', [feedback.id]);
+check('geri bildirim: başka kullanıcı kaydı göremez', result.rows?.length === 0, result);
+result = await as(U.studentB,
+  `insert into public.product_feedback (user_id, category, message) values ($1, 'Genel Görüş', 'x')`, [U.studentA]);
+check('geri bildirim: başka kullanıcı adına kayıt oluşturamaz', Boolean(result.error), result);
+result = await as(U.studentA,
+  `insert into public.product_feedback (user_id, category, message) values ($1, 'Geçersiz', 'x')`, [U.studentA]);
+check('geri bildirim: bilinmeyen kategori kabul edilmez', Boolean(result.error), result);
+result = await asAdmin('select id from public.product_feedback where id = $1', [feedback.id]);
+check('geri bildirim: platform yöneticisi kayıtları inceler', result.rows?.length === 1, result);
+await db.exec('set role anon');
+const anonFeedback = await db.query('select * from public.product_feedback').then(() => null, (e) => e.message);
+await db.exec('reset role');
+check('geri bildirim: anonim kullanıcı okuyamaz', anonFeedback?.includes('permission denied'), anonFeedback);
 for (const fn of ['record_consent(text, timestamptz)', 'create_data_request(text, text)', 'list_data_requests()',
   'resolve_data_request(uuid, text, text)', 'my_consents()', 'my_data_requests()', 'cancel_data_request(uuid)']) {
   const row = await one("select has_function_privilege('anon', $1, 'execute') as allowed", [`public.${fn}`]);
