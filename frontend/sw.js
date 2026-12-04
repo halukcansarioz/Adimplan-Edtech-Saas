@@ -33,6 +33,7 @@ const PRECACHE_URLS = [
   './favicon.svg',
   './program.html',
   './student.html',
+  "./student-hub-plus.js",
   './coach-panel.html',
   './pricing.html',
   './supabase-sync.js',
