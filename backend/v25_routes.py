@@ -88,8 +88,18 @@ def _supabase_auth_configured() -> bool:
     return bool(url and key)
 
 
+def _is_production() -> bool:
+    env = (os.getenv("ENV") or os.getenv("ENVIRONMENT") or "").strip().lower()
+    return env in {"production", "prod"} or bool(os.getenv("RENDER"))
+    
+
 async def _require_staff_if_prod(request: Request, tenant_id: Optional[str]) -> None:
     if not _supabase_auth_configured():
+        if _is_production():
+            raise HTTPException(
+                status_code=503,
+                detail="Yetkilendirme yapilandirmasi eksik",
+            )
         return
     if not (tenant_id or "").strip():
         raise HTTPException(status_code=400, detail="tenant_id zorunludur")
@@ -103,6 +113,11 @@ async def _require_staff_if_prod(request: Request, tenant_id: Optional[str]) -> 
 
 async def _require_staff_any_tenant_if_prod(request: Request) -> None:
     if not _supabase_auth_configured():
+        if _is_production():
+            raise HTTPException(
+               status_code=503,
+               detail="Yetkilendirme yapilandirmasi eksik",
+            )
         return
     auth = (request.headers.get("Authorization") or "").strip()
     if not auth:
