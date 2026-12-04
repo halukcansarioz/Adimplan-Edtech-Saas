@@ -75,19 +75,29 @@ jobs:
           if [ "$status" -ne 0 ]; then
             python - <<'PY'
           import os
+          import re
           import xml.etree.ElementTree as ET
 
           root = ET.parse("frontend-e2e-results.xml").getroot()
           failed = []
           for case in root.iter("testcase"):
-              if case.find("failure") is not None or case.find("error") is not None:
-                  failed.append(f"{case.attrib.get('classname', '')}::{case.attrib.get('name', '')}")
+              problem = case.find("failure")
+              if problem is None:
+                  problem = case.find("error")
+              if problem is not None:
+                  name = f"{case.attrib.get('classname', '')}::{case.attrib.get('name', '')}"
+                  trace = problem.text or ""
+                  line = re.findall(r"tests/test_frontend_e2e.py:(\d+)", trace)
+                  message = (problem.attrib.get("message") or "")[:180]
+                  location = f"test_frontend_e2e.py:{line[-1]}" if line else ""
+                  failed.append((name, location, message))
           if failed:
-              for name in failed:
-                  print(f"::error title=Frontend E2E failure::{name}")
+              for name, location, message in failed:
+                  detail = " | ".join(part for part in (name, location, message) if part)
+                  print(f"::error title=Frontend E2E failure::{detail}")
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
                   summary.write("## Frontend E2E failures\n\n")
-                  summary.writelines(f"- `{name}`\n" for name in failed)
+                  summary.writelines(f"- `{name}` at {location}: {message}\n" for name, location, message in failed)
           PY
           fi
           exit "$status"
