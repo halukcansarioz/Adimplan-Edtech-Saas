@@ -22,6 +22,7 @@ const PRECACHE_URLS = [
   './topics-live.js',
   './week-live.js',
   './goals-live.js',
+  './analysis-live.js',
   './tasks-live.js',
   './exams-live.js',
   './messages-live.js',

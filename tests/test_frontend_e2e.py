@@ -2941,3 +2941,54 @@ def test_coach_manages_real_goals_and_resources(frontend_url):
         section.locator("li", has_text="Paragraf neti").wait_for(state="detached")
         assert errors == []
         browser.close()
+
+
+def test_coach_analysis_report_from_real_records(frontend_url):
+    import copy
+    import datetime
+    today = datetime.date.today()
+    day = lambda n: (today - datetime.timedelta(days=n)).isoformat()
+    db = copy.deepcopy(COACH_DB)
+    db["exam_attempts"] = [
+        {"id": "e1", "tenant_id": "ten", "student_id": "s1", "exam_name": "Deneme 1", "exam_type": "TYT",
+         "exam_date": day(20), "total_net": 40, "created_at": day(20)},
+        {"id": "e2", "tenant_id": "ten", "student_id": "s1", "exam_name": "Deneme 2", "exam_type": "TYT",
+         "exam_date": day(10), "total_net": 60, "created_at": day(10)},
+        {"id": "e3", "tenant_id": "ten", "student_id": "s1", "exam_name": "Deneme 3", "exam_type": "TYT",
+         "exam_date": day(2), "total_net": 50, "created_at": day(2)},
+        {"id": "e4", "tenant_id": "ten", "student_id": "s2", "exam_name": "Bora denemesi", "exam_type": "AYT",
+         "exam_date": day(1), "total_net": 99, "created_at": day(1)},
+    ]
+    db["study_tasks"] = [
+        {"id": "a1", "tenant_id": "ten", "student_id": "s1", "status": "completed", "due_date": day(5)},
+        {"id": "a2", "tenant_id": "ten", "student_id": "s1", "status": "pending", "due_date": day(3)},
+        {"id": "a3", "tenant_id": "ten", "student_id": "s1", "status": "pending", "due_date": day(1)},
+        {"id": "a4", "tenant_id": "ten", "student_id": "s1", "status": "completed", "due_date": day(90)},
+    ]
+    db["student_topic_progress"] = [
+        {"id": "t1", "tenant_id": "ten", "student_id": "s1", "completed": True},
+        {"id": "t2", "tenant_id": "ten", "student_id": "s1", "completed": False}]
+    db["student_goals"] = [{"id": "g1", "tenant_id": "ten", "student_id": "s1", "title": "Net 100",
+                            "current_value": 50, "target_value": 100}]
+    db["student_resources"] = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.click("#liveAnalysis > summary")
+        section = page.locator("#liveAnalysis")
+        section.get_by_text("Deneme sayısı").wait_for()
+        text = section.inner_text()
+        assert "50" in text and "-10 önceki denemeye göre" in text
+        assert "Bora denemesi" not in text
+        assert section.locator("svg[role=img] circle").count() == 3
+        assert "1/3 tamamlandı (%33)" in text  # 30 günden eski görev sayılmaz
+        assert "2 görevin son günü geçmiş" in text
+        assert "Son deneme neti öncekinden 10 düşük" in text
+        assert "Net 100 %50" in text
+        assert "henüz işaretlenmiş" not in text and "1/2 işaretli konu" in text
+        assert "kaynak girilmemiş" in text
+        section.locator("select").select_option("s2")
+        section.locator("li", has_text="Bora denemesi").wait_for()
+        assert "Deneme 1" not in section.inner_text()
+        assert errors == []
+        browser.close()
