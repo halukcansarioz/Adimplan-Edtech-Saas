@@ -170,6 +170,11 @@ COACH_OR_ADMIN_ROLES = {"super_admin", "institution_admin", "coach"}
 
 
 def require_role(request: Request, allowed_roles: Optional[Set[str]] = None) -> str:
+    if _supabase_settings() is None and _is_production():
+        raise HTTPException(
+            status_code=503,
+            detail="Kimlik doğrulama yapılandırması eksik; korumalı işlem kullanılamıyor.",
+        )
     role = (request.headers.get("X-User-Role") or "coach").strip().lower()
     if role not in ALLOWED_ROLES:
         raise HTTPException(status_code=403, detail=f"Invalid or unauthorized role: {role}")
