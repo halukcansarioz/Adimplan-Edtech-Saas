@@ -1,845 +1,487 @@
 (function () {
   "use strict";
 
-  var ROOT_ID = "apCoachHomeDashboard";
   var STYLE_ID = "apCoachHomeDashboardStyle";
+  var ROOT_ID = "apCoachHomeDashboard";
   var WIDGETS_KEY = "adimplan_coach_dash_widgets_v1";
-  var GOALS_KEY = "adimplan_coach_custom_goals_v1";
-  var SESSIONS_KEY = "adimplan_coach_session_notes_v1";
-  var DAILY_NOTES_KEY = "adimplan_coach_daily_notes_v1";
-  var ACTIVITY_KEY = "adimplan_coach_activity_v1";
-  var SVG_NS = "http://www.w3.org/2000/svg";
-
-  var MONTHS_TR = [
-    "Ocak",
-    "Şubat",
-    "Mart",
-    "Nisan",
-    "Mayıs",
-    "Haziran",
-    "Temmuz",
-    "Ağustos",
-    "Eylül",
-    "Ekim",
-    "Kasım",
-    "Aralık",
-  ];
-  var DAYS_TR = ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"];
+  var NOTES_KEY = "adimplan_coach_dash_notes_v1";
+  var ACTIVITY_KEY = "adimplan_coach_dash_activity_v1";
 
   var WIDGET_DEFS = [
+    { id: "today", label: "Bugünkü Seanslar" },
+    { id: "shortcuts", label: "Hızlı Erişim" },
     { id: "calendar", label: "Takvim" },
-    { id: "quickActions", label: "Hızlı İşlemler" },
-    { id: "todaySessions", label: "Bugünkü Seanslar" },
-    { id: "weeklyStars", label: "Haftanın Yıldızları" },
-    { id: "noteBoard", label: "Not Tablosu" },
-    { id: "recentActivity", label: "Son Aktiviteler" },
+    { id: "stars", label: "Haftanın Yıldızları" },
+    { id: "notes", label: "Not Defteri" },
+    { id: "activity", label: "Son Aktiviteler" }
   ];
 
+  var MONTHS_TR = [
+    "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+    "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+  ];
+  var DAYS_SHORT = ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"];
+
   var calDate = new Date();
-  var calYear = calDate.getFullYear();
-  var calMonth = calDate.getMonth();
-  var customizeOpen = false;
-  var selectedNoteDate = toIsoDate(new Date());
-
-  function el(tag, className, text) {
-    var node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined && text !== null) node.textContent = String(text);
-    return node;
-  }
-
-  function svgEl(tag, attrs) {
-    var node = document.createElementNS(SVG_NS, tag);
-    if (attrs) {
-      Object.keys(attrs).forEach(function (k) {
-        node.setAttribute(k, String(attrs[k]));
-      });
-    }
-    return node;
-  }
-
-  function makeIcon(paths, strokeColor) {
-    var svg = svgEl("svg", {
-      width: "18",
-      height: "18",
-      viewBox: "0 0 24 24",
-      fill: "none",
-      stroke: strokeColor || "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true",
-    });
-    paths.forEach(function (d) {
-      svg.appendChild(svgEl("path", { d: d }));
-    });
-    return svg;
-  }
-
-  function pad2(n) {
-    return n < 10 ? "0" + n : String(n);
-  }
-
-  function toIsoDate(d) {
-    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
-  }
-
-  function formatTrDate(d) {
-    return pad2(d.getDate()) + "." + pad2(d.getMonth() + 1) + "." + d.getFullYear();
-  }
-
-  function safeJsonParse(raw, fallback) {
-    if (!raw) return fallback;
-    try {
-      var parsed = JSON.parse(raw);
-      return parsed !== null && parsed !== undefined ? parsed : fallback;
-    } catch (_e) {
-      return fallback;
-    }
-  }
-
-  function readList(key) {
-    try {
-      var val = safeJsonParse(localStorage.getItem(key), []);
-      return Array.isArray(val) ? val : [];
-    } catch (_e) {
-      return [];
-    }
-  }
-
-  function writeList(key, list) {
-    try {
-      localStorage.setItem(key, JSON.stringify(list));
-    } catch (_e) {}
-  }
-
-  function readWidgetPrefs() {
-    var prefs = {};
-    WIDGET_DEFS.forEach(function (w) {
-      prefs[w.id] = true;
-    });
-    try {
-      var saved = safeJsonParse(localStorage.getItem(WIDGETS_KEY), null);
-      if (saved && typeof saved === "object") {
-        WIDGET_DEFS.forEach(function (w) {
-          if (typeof saved[w.id] === "boolean") prefs[w.id] = saved[w.id];
-        });
-      }
-    } catch (_e) {}
-    return prefs;
-  }
-
-  function saveWidgetPrefs(prefs) {
-    try {
-      localStorage.setItem(WIDGETS_KEY, JSON.stringify(prefs));
-    } catch (_e) {}
-  }
+  var customOpen = false;
 
   function isRealAccountActive() {
     return document.documentElement.classList.contains("real-account");
   }
 
-  function resolveCoachName() {
+  function loadJson(key, fb) {
     try {
-      var raw = localStorage.getItem("ivme_user");
-      if (raw) {
-        var u = JSON.parse(raw);
-        if (u && (u.full_name || u.name || u.username || u.email)) {
-          return String(u.full_name || u.name || u.username || u.email).trim();
-        }
-      }
-    } catch (_e) {}
-    if (window.__AP_USER__ && (window.__AP_USER__.full_name || window.__AP_USER__.name)) {
-      return String(window.__AP_USER__.full_name || window.__AP_USER__.name).trim();
+      var raw = window.localStorage.getItem(key);
+      if (!raw) return fb;
+      var parsed = JSON.parse(raw);
+      return parsed == null ? fb : parsed;
+    } catch (_e) {
+      return fb;
     }
-    var domName = document.querySelector("[data-user-name], .ap-sb-user-name");
-    if (domName && domName.textContent && domName.textContent.trim()) {
-      return domName.textContent.trim();
-    }
-    return "Koç";
   }
 
-  function triggerLogout() {
-    var btn = document.querySelector("[data-logout]");
-    if (btn && typeof btn.click === "function") {
-      btn.click();
-      return;
+  function saveJson(key, val) {
+    try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (_e) {}
+  }
+
+  function getWidgets() {
+    var saved = loadJson(WIDGETS_KEY, {});
+    var out = {};
+    WIDGET_DEFS.forEach(function (w) {
+      out[w.id] = saved[w.id] !== false;
+    });
+    return out;
+  }
+
+  function getCoachName() {
+    var prof = loadJson("ap_coach_profile_v1", null);
+    if (prof && prof.name) return String(prof.name);
+    var u = loadJson("ivme_user", null) || loadJson("adimplan_user", null) || {};
+    return String(u.full_name || u.name || "Koç");
+  }
+
+  function getStudents() {
+    var keys = ["ap_coach_students_v1", "adimplan_coach_students", "ap_students_v1"];
+    for (var i = 0; i < keys.length; i++) {
+      var list = loadJson(keys[i], null);
+      if (Array.isArray(list) && list.length > 0) return list;
     }
-    try {
-      localStorage.removeItem("ivme_user");
-      localStorage.removeItem("ivme_token");
-    } catch (_e) {}
-    window.location.reload();
+    return [];
   }
 
-  function logActivity(text) {
-    var items = readList(ACTIVITY_KEY);
-    var now = new Date();
-    items.unshift({
-      id: "act_" + Date.now(),
-      text: String(text || ""),
-      time: pad2(now.getHours()) + ":" + pad2(now.getMinutes()),
-      date: formatTrDate(now),
-    });
-    if (items.length > 30) items = items.slice(0, 30);
-    writeList(ACTIVITY_KEY, items);
+  function getMeetings() {
+    var list = loadJson("ap_coach_meetings_v1", null) || loadJson("adimplan_coach_sessions_v1", []);
+    return Array.isArray(list) ? list : [];
   }
 
-  function computeMetrics() {
-    var goals = readList(GOALS_KEY);
-    var sessions = readList(SESSIONS_KEY);
-    var studentMap = Object.create(null);
-    var pendingCount = 0;
+  function getTasks() {
+    var list = loadJson("ap_coach_tasks_v1", []);
+    return Array.isArray(list) ? list : [];
+  }
 
-    goals.forEach(function (g) {
-      if (!g || typeof g !== "object") return;
-      var sName = String(g.studentName || g.student || g.name || "").trim();
-      var done = Boolean(g.done || g.completed || Number(g.progress) >= 100);
-      if (!done) pendingCount += 1;
-      if (sName) {
-        if (!studentMap[sName]) {
-          studentMap[sName] = { name: sName, total: 0, done: 0 };
-        }
-        studentMap[sName].total += 1;
-        if (done) studentMap[sName].done += 1;
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function formatTrFullDate() {
+    var d = new Date();
+    return d.getDate() + " " + MONTHS_TR[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  function greetingByHour() {
+    var h = new Date().getHours();
+    if (h < 12) return "Günaydın";
+    if (h < 18) return "İyi Günler";
+    return "İyi Akşamlar";
+  }
+
+  function initialsOf(name) {
+    var p = String(name || "K").trim().split(/\s+/).filter(Boolean);
+    if (p.length <= 1) return (p[0] || "K").slice(0, 2).toUpperCase();
+    return (p[0][0] + p[p.length - 1][0]).toUpperCase();
+  }
+
+  function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt !== undefined && txt !== null) n.textContent = String(txt);
+    return n;
+  }
+
+  function clearNode(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+
+  function clickSidebarLabel(label) {
+    var sb = document.getElementById("apRealCoachSidebar");
+    if (!sb) return;
+    var links = sb.querySelectorAll("a.ap-rc-item, button.ap-rc-home");
+    for (var i = 0; i < links.length; i++) {
+      if ((links[i].textContent || "").trim() === label) {
+        links[i].click();
+        return;
       }
-    });
-
-    sessions.forEach(function (s) {
-      if (!s || typeof s !== "object") return;
-      var sName = String(s.studentName || s.student || s.name || "").trim();
-      if (sName && !studentMap[sName]) {
-        studentMap[sName] = { name: sName, total: 0, done: 0 };
-      }
-    });
-
-    var students = Object.keys(studentMap).map(function (k) {
-      return studentMap[k];
-    });
-    var totalStudents = students.length;
-    var activeStudents = 0;
-    var atRiskStudents = 0;
-
-    students.forEach(function (st) {
-      var ratio = st.total > 0 ? st.done / st.total : 0;
-      if (st.done > 0) activeStudents += 1;
-      if (st.total > 0 && ratio < 0.3) atRiskStudents += 1;
-    });
-
-    var pct = totalStudents > 0 ? Math.round((activeStudents / totalStudents) * 100) : 0;
-    return {
-      totalStudents: totalStudents,
-      pendingCount: pendingCount,
-      activeStudents: activeStudents,
-      atRiskStudents: atRiskStudents,
-      pct: pct,
-      students: students,
-    };
+    }
   }
 
   function injectStyles() {
     if (document.getElementById(STYLE_ID)) return;
-    var style = document.createElement("style");
-    style.id = STYLE_ID;
-    style.textContent =
-      "#" + ROOT_ID + "{box-sizing:border-box;width:100%;max-width:100%;overflow-x:hidden;background:#faf9f6;padding:20px;color:#1f2937;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}" +
-      "#" + ROOT_ID + " *{box-sizing:border-box;}" +
-      ".ap-chd-card{background:#ffffff;border:1px solid #eceae2;border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(15,23,42,0.04);min-width:0;max-width:100%;}" +
-      ".ap-chd-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;}" +
-      ".ap-chd-hero-left{display:flex;align-items:center;gap:16px;min-width:0;flex:1 1 260px;}" +
-      ".ap-chd-ring-wrap{position:relative;width:68px;height:68px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}" +
-      ".ap-chd-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}" +
-      ".ap-chd-initial{font-size:18px;font-weight:700;color:#065f46;line-height:1;}" +
-      ".ap-chd-pct{font-size:11px;font-weight:700;color:#059669;margin-top:2px;}" +
-      ".ap-chd-hero-info{min-width:0;flex:1;}" +
-      ".ap-chd-coach-name{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:#111827;word-break:break-word;}" +
-      ".ap-chd-active-line{margin:4px 0 8px;font-size:13px;color:#4b5563;}" +
-      ".ap-chd-bar-track{width:100%;max-width:320px;height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;}" +
-      ".ap-chd-bar-fill{height:100%;background:#10b981;border-radius:999px;transition:width .3s ease;}" +
-      ".ap-chd-hero-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}" +
-      ".ap-chd-date-pill{background:#e0f2fe;color:#0369a1;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;white-space:nowrap;}" +
-      ".ap-chd-logout-btn{background:#fff;border:1px solid #d1d5db;color:#374151;font-size:13px;font-weight:600;padding:7px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;}" +
-      ".ap-chd-logout-btn:hover{background:#f3f4f6;}" +
-      ".ap-chd-metrics-bar{display:flex;align-items:stretch;gap:12px;margin-bottom:16px;flex-wrap:wrap;}" +
-      ".ap-chd-metrics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:1 1 600px;min-width:0;}" +
-      ".ap-chd-metric-card{display:flex;align-items:center;gap:12px;padding:14px 16px;}" +
-      ".ap-chd-metric-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}" +
-      ".ap-chd-m-blue{background:#dbeafe;color:#2563eb;}" +
-      ".ap-chd-m-amber{background:#fef3c7;color:#d97706;}" +
-      ".ap-chd-m-emerald{background:#d1fae5;color:#059669;}" +
-      ".ap-chd-m-red{background:#fee2e2;color:#dc2626;}" +
-      ".ap-chd-metric-label{font-size:11px;font-weight:700;letter-spacing:0.04em;color:#6b7280;}" +
-      ".ap-chd-metric-val{font-size:22px;font-weight:700;color:#111827;line-height:1.2;}" +
-      ".ap-chd-cust-wrap{position:relative;display:flex;align-items:center;}" +
-      ".ap-chd-cust-btn{display:inline-flex;align-items:center;gap:8px;background:#ffffff;border:1px solid #d1d5db;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;color:#374151;cursor:pointer;white-space:nowrap;}" +
-      ".ap-chd-cust-badge{background:#f3f4f6;color:#4b5563;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;}" +
-      ".ap-chd-cust-menu{position:absolute;top:100%;right:0;margin-top:6px;width:230px;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;box-shadow:0 10px 25px rgba(0,0,0,0.1);z-index:50;}" +
-      ".ap-chd-cust-item{display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:13px;color:#1f2937;cursor:pointer;}" +
-      ".ap-chd-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px;}" +
-      ".ap-chd-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}" +
-      ".ap-chd-card-title{margin:0;font-size:15px;font-weight:700;color:#111827;}" +
-      ".ap-chd-pill{background:#f3f4f6;color:#374151;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;}" +
-      ".ap-chd-cal-nav{display:flex;align-items:center;gap:6px;}" +
-      ".ap-chd-cal-btn{background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;width:28px;height:28px;cursor:pointer;font-weight:700;color:#374151;}" +
-      ".ap-chd-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;}" +
-      ".ap-chd-cal-dow{font-size:11px;font-weight:700;color:#6b7280;padding:4px 0;}" +
-      ".ap-chd-cal-day{font-size:12px;padding:6px 0;border-radius:999px;color:#374151;}" +
-      ".ap-chd-cal-today{background:#2563eb;color:#ffffff;font-weight:700;}" +
-      ".ap-chd-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #f3f4f6;}" +
-      ".ap-chd-legend-item{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#4b5563;}" +
-      ".ap-chd-dot{width:8px;height:8px;border-radius:50%;display:inline-block;}" +
-      ".ap-chd-qa-list{display:flex;flex-direction:column;gap:10px;}" +
-      ".ap-chd-qa-btn{width:100%;background:#059669;color:#ffffff;border:none;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:600;cursor:pointer;text-align:left;}" +
-      ".ap-chd-qa-btn:hover{background:#047857;}" +
-      ".ap-chd-empty{font-size:13px;color:#6b7280;margin:8px 0;}" +
-      ".ap-chd-list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none;}" +
-      ".ap-chd-list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:#faf9f6;border:1px solid #eceae2;border-radius:10px;font-size:13px;}" +
-      ".ap-chd-note-form{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}" +
-      ".ap-chd-note-row{display:flex;gap:8px;min-width:0;}" +
-      ".ap-chd-input{width:100%;min-width:0;padding:8px 10px;border:1px solid #d1d5db;border-radius:10px;font-size:13px;background:#fff;color:#111827;}" +
-      ".ap-chd-add-btn{background:#059669;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}" +
-      ".ap-chd-del-btn{background:transparent;border:none;color:#dc2626;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;}" +
-      ".ap-chd-modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999;}" +
-      ".ap-chd-modal{background:#ffffff;border-radius:16px;padding:20px;width:100%;max-width:420px;box-shadow:0 20px 40px rgba(0,0,0,0.2);}" +
-      ".ap-chd-textarea{width:100%;min-height:96px;padding:10px;border:1px solid #d1d5db;border-radius:10px;font-size:13px;resize:vertical;margin:10px 0 14px;}" +
-      ".ap-chd-modal-actions{display:flex;justify-content:flex-end;gap:8px;}" +
-      "@media (max-width:960px){.ap-chd-metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.ap-chd-row{grid-template-columns:1fr;}}" +
-      "@media (max-width:520px){#" + ROOT_ID + "{padding:12px;}.ap-chd-metrics-grid{grid-template-columns:1fr;}.ap-chd-note-row{flex-direction:column;}}";
-    document.head.appendChild(style);
+    var s = document.createElement("style");
+    s.id = STYLE_ID;
+    s.textContent = [
+      "#" + ROOT_ID + "{max-width:1200px;margin:0 auto;padding:22px 20px 64px;color:#1c1917;box-sizing:border-box}",
+      "#" + ROOT_ID + " *{box-sizing:border-box}",
+      ".ap-chd-hero{position:relative;overflow:hidden;border-radius:22px;padding:26px 28px;color:#faf9f6;background:linear-gradient(135deg,#053d2e 0%,#0d7a5f 58%,#0f766e 100%);box-shadow:0 16px 36px rgba(6,78,59,.18);margin-bottom:20px}",
+      ".ap-chd-hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}",
+      ".ap-chd-hero-left{display:flex;align-items:center;gap:18px;min-width:0}",
+      ".ap-chd-ring{position:relative;width:72px;height:72px;flex-shrink:0;display:flex;align-items:center;justify-content:center}",
+      ".ap-chd-ring-init{position:absolute;font-size:1.25rem;font-weight:800;color:#fff}",
+      ".ap-chd-eyebrow{font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a7f3d0;margin-bottom:4px}",
+      ".ap-chd-name{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:1.75rem;font-weight:700;color:#fff;line-height:1.15}",
+      ".ap-chd-meta{margin:6px 0 0;font-size:.9rem;color:#d1fae5}",
+      ".ap-chd-hero-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}",
+      ".ap-chd-pill-date{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;padding:8px 14px;border-radius:999px;font-size:.84rem;font-weight:600}",
+      ".ap-chd-logout{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;padding:8px 14px;border-radius:999px;font-size:.84rem;font-weight:600;cursor:pointer}",
+      ".ap-chd-logout:hover{background:rgba(255,255,255,.22)}",
+      ".ap-chd-cmd-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.16)}",
+      ".ap-chd-cmd{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;font-size:.88rem;font-weight:700;border:none;cursor:pointer;transition:transform .12s ease,background .15s ease}",
+      ".ap-chd-cmd-primary{background:#faf9f6;color:#064e3b}",
+      ".ap-chd-cmd-primary:hover{background:#ecfdf5;transform:translateY(-1px)}",
+      ".ap-chd-cmd-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}",
+      ".ap-chd-cmd-ghost:hover{background:rgba(255,255,255,.24)}",
+      ".ap-chd-kpi-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px;flex-wrap:wrap}",
+      ".ap-chd-sec-title{font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#78716c;margin:0}",
+      ".ap-chd-cust-btn{padding:6px 12px;border-radius:999px;border:1px solid #d6d3d1;background:#fff;color:#44403c;font-size:.8rem;font-weight:600;cursor:pointer}",
+      ".ap-chd-cust-panel{background:#fff;border:1px solid #e7e5e4;border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px}",
+      ".ap-chd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}",
+      ".ap-chd-kpi{background:#fff;border:1px solid #e7e5e4;border-top:3px solid #0d7a5f;border-radius:16px;padding:16px 18px;box-shadow:0 2px 8px rgba(15,23,42,.03);cursor:pointer;transition:transform .12s ease,box-shadow .15s ease;text-align:left}",
+      ".ap-chd-kpi:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,.06)}",
+      ".ap-chd-kpi-amber{border-top-color:#d97706}.ap-chd-kpi-blue{border-top-color:#2563eb}.ap-chd-kpi-rose{border-top-color:#e11d48}",
+      ".ap-chd-kpi-lbl{font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#78716c}",
+      ".ap-chd-kpi-val{font-size:1.85rem;font-weight:800;color:#111827;margin:4px 0 2px;line-height:1.1}",
+      ".ap-chd-kpi-sub{font-size:.78rem;color:#78716c}",
+      ".ap-chd-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}",
+      ".ap-chd-card{background:#fff;border:1px solid #e7e5e4;border-radius:18px;padding:20px;box-shadow:0 2px 10px rgba(15,23,42,.03);margin-bottom:18px}",
+      ".ap-chd-card-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}",
+      ".ap-chd-card-title{margin:0;font-size:1rem;font-weight:800;color:#1c1917}",
+      ".ap-chd-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}",
+      ".ap-chd-sc{background:#faf9f6;border:1px solid #e7e5e4;border-radius:14px;padding:14px;text-align:left;cursor:pointer;transition:border-color .15s ease,background .15s ease}",
+      ".ap-chd-sc:hover{background:#ecfdf5;border-color:#6ee7b7}",
+      ".ap-chd-sc-t{font-size:.88rem;font-weight:700;color:#111827;margin-bottom:3px}",
+      ".ap-chd-sc-d{font-size:.76rem;color:#6b7280;line-height:1.4}",
+      ".ap-chd-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}",
+      ".ap-chd-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.8rem;margin-top:8px}",
+      ".ap-chd-cal-dh{font-weight:700;color:#78716c;padding:4px 0;font-size:.74rem}",
+      ".ap-chd-cal-d{padding:6px 0;border-radius:8px;color:#374151;font-weight:600}",
+      ".ap-chd-cal-d.today{background:#0d7a5f;color:#fff;font-weight:800}",
+      ".ap-chd-in{width:100%;padding:9px 11px;border:1px solid #d6d3d1;border-radius:10px;font-size:.86rem;background:#fff;color:#111827;font-family:inherit}",
+      ".ap-chd-btn-sm{padding:7px 12px;border-radius:9px;border:none;background:#0d7a5f;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer}",
+      ".ap-chd-btn-out{padding:6px 11px;border-radius:9px;border:1px solid #d6d3d1;background:#fff;color:#374151;font-size:.8rem;font-weight:600;cursor:pointer}",
+      ".ap-chd-empty{padding:20px 10px;text-align:center;color:#78716c;font-size:.88rem}",
+      ".ap-chd-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#faf9f6;border:1px solid #f1f5f9;margin-bottom:8px;font-size:.86rem}",
+      "@media(max-width:960px){.ap-chd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ap-chd-layout{grid-template-columns:1fr}.ap-chd-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.ap-chd-g2{grid-template-columns:1fr}}",
+      "@media(max-width:520px){#" + ROOT_ID + "{padding:14px 12px 48px}.ap-chd-hero{padding:20px 16px}.ap-chd-name{font-size:1.38rem}.ap-chd-kpis{grid-template-columns:1fr}.ap-chd-shortcuts{grid-template-columns:1fr}}"
+    ].join("\n");
+    document.head.appendChild(s);
   }
 
-  function scrollToSessionNotes() {
-    var target = document.getElementById("apCoachSessionNotes");
-    if (target && typeof target.scrollIntoView === "function") {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+  function buildRing(initials, pct) {
+    var ns = "http://www.w3.org/2000/svg";
+    var wrap = el("div", "ap-chd-ring");
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("width", "72");
+    svg.setAttribute("height", "72");
+    svg.setAttribute("viewBox", "0 0 72 72");
+    var bg = document.createElementNS(ns, "circle");
+    bg.setAttribute("cx", "36"); bg.setAttribute("cy", "36"); bg.setAttribute("r", "30");
+    bg.setAttribute("fill", "none"); bg.setAttribute("stroke", "rgba(255,255,255,0.2)"); bg.setAttribute("stroke-width", "6");
+    var fg = document.createElementNS(ns, "circle");
+    var circ = 2 * Math.PI * 30;
+    fg.setAttribute("cx", "36"); fg.setAttribute("cy", "36"); fg.setAttribute("r", "30");
+    fg.setAttribute("fill", "none"); fg.setAttribute("stroke", "#6ee7b7"); fg.setAttribute("stroke-width", "6");
+    fg.setAttribute("stroke-linecap", "round");
+    fg.setAttribute("stroke-dasharray", String(circ));
+    fg.setAttribute("stroke-dashoffset", String(circ * (1 - pct / 100)));
+    fg.setAttribute("transform", "rotate(-90 36 36)");
+    svg.appendChild(bg); svg.appendChild(fg);
+    wrap.appendChild(svg);
+    wrap.appendChild(el("span", "ap-chd-ring-init", initials));
+    return wrap;
   }
 
-  function openBulkMessageModal() {
-    var existing = document.getElementById("apChdBulkModal");
-    if (existing) existing.remove();
+  function render() {
+    var root = document.getElementById(ROOT_ID);
+    if (!root || !isRealAccountActive()) return;
+    clearNode(root);
 
-    var backdrop = el("div", "ap-chd-modal-backdrop");
-    backdrop.id = "apChdBulkModal";
+    var name = getCoachName();
+    var students = getStudents();
+    var meetings = getMeetings();
+    var tasks = getTasks();
+    var today = todayIso();
+    var todayMeetings = meetings.filter(function (m) { return m.date === today; });
+    var pendingTasks = tasks.filter(function (t) { return !t.done; });
+    var pct = students.length > 0 ? 100 : 0;
+    var widgets = getWidgets();
 
-    var modal = el("div", "ap-chd-modal");
-    modal.setAttribute("role", "dialog");
-    modal.setAttribute("aria-modal", "true");
+    var hero = el("div", "ap-chd-hero");
+    var hTop = el("div", "ap-chd-hero-top");
+    var hLeft = el("div", "ap-chd-hero-left");
+    hLeft.appendChild(buildRing(initialsOf(name), pct));
+    var hTxt = el("div");
+    hTxt.appendChild(el("div", "ap-chd-eyebrow", "ADIMPLAN KOÇ KOMUTA MERKEZİ"));
+    hTxt.appendChild(el("h1", "ap-chd-name", greetingByHour() + ", " + name));
+    hTxt.appendChild(el("p", "ap-chd-meta", students.length > 0
+      ? (students.length + " kayıtlı öğrenci · Bugün " + todayMeetings.length + " görüşme · " + pendingTasks.length + " bekleyen görev")
+      : "İlk öğrencini ekleyerek haftalık program, deneme analizi ve veli raporlarını hemen başlat."));
+    hLeft.appendChild(hTxt);
 
-    var title = el("h3", "ap-chd-card-title", "Toplu Mesaj Gönder");
-    var textarea = el("textarea", "ap-chd-textarea");
-    textarea.placeholder = "Tüm öğrencilere iletilecek mesajınızı yazın...";
-
-    var actions = el("div", "ap-chd-modal-actions");
-    var cancelBtn = el("button", "ap-chd-logout-btn", "Vazgeç");
-    cancelBtn.type = "button";
-    cancelBtn.addEventListener("click", function () {
-      backdrop.remove();
+    var hRight = el("div", "ap-chd-hero-right");
+    hRight.appendChild(el("span", "ap-chd-pill-date", formatTrFullDate()));
+    var outBtn = el("button", "ap-chd-logout", "Oturumu Kapat");
+    outBtn.type = "button";
+    outBtn.addEventListener("click", function () {
+      var realOut = document.getElementById("logoutBtn") || document.querySelector("[data-action='logout']");
+      if (realOut && realOut !== outBtn) { realOut.click(); return; }
+      try { window.localStorage.removeItem("adimplan_token"); window.localStorage.removeItem("adimplan_user"); } catch (_e) {}
+      window.location.href = "./login.html";
     });
+    hRight.appendChild(outBtn);
+    hTop.appendChild(hLeft); hTop.appendChild(hRight);
+    hero.appendChild(hTop);
 
-    var sendBtn = el("button", "ap-chd-add-btn", "Gönder");
-    sendBtn.type = "button";
-    sendBtn.addEventListener("click", function () {
-      var msg = textarea.value.trim();
-      if (!msg) return;
-      logActivity("Toplu mesaj gönderildi: " + msg.slice(0, 60));
-      backdrop.remove();
-      renderDashboard();
+    var cmdRow = el("div", "ap-chd-cmd-row");
+    var cmdTask = el("button", "ap-chd-cmd ap-chd-cmd-primary", "+ Görev Ekle");
+    cmdTask.type = "button";
+    cmdTask.addEventListener("click", function () {
+      if (window.apCoachModals && window.apCoachModals.openTaskModal) window.apCoachModals.openTaskModal();
+      else clickSidebarLabel("Haftalık Program");
     });
-
-    actions.appendChild(cancelBtn);
-    actions.appendChild(sendBtn);
-    modal.appendChild(title);
-    modal.appendChild(textarea);
-    modal.appendChild(actions);
-    backdrop.appendChild(modal);
-    document.body.appendChild(backdrop);
-    textarea.focus();
-  }
-
-  function buildHeroCard(coachName, metrics) {
-    var card = el("section", "ap-chd-card ap-chd-hero");
-    var left = el("div", "ap-chd-hero-left");
-
-    var ringWrap = el("div", "ap-chd-ring-wrap");
-    var r = 28;
-    var circ = 2 * Math.PI * r;
-    var offset = circ - (metrics.pct / 100) * circ;
-    var ringSvg = svgEl("svg", { width: "68", height: "68", viewBox: "0 0 68 68" });
-    ringSvg.appendChild(
-      svgEl("circle", {
-        cx: "34",
-        cy: "34",
-        r: String(r),
-        fill: "none",
-        stroke: "#e5e7eb",
-        "stroke-width": "6",
-      })
-    );
-    ringSvg.appendChild(
-      svgEl("circle", {
-        cx: "34",
-        cy: "34",
-        r: String(r),
-        fill: "none",
-        stroke: "#10b981",
-        "stroke-width": "6",
-        "stroke-linecap": "round",
-        "stroke-dasharray": String(circ),
-        "stroke-dashoffset": String(offset),
-        transform: "rotate(-90 34 34)",
-      })
-    );
-    var ringCenter = el("div", "ap-chd-ring-center");
-    ringCenter.appendChild(
-      el("span", "ap-chd-initial", coachName.charAt(0).toUpperCase() || "K")
-    );
-    ringCenter.appendChild(el("span", "ap-chd-pct", "%" + metrics.pct));
-    ringWrap.appendChild(ringSvg);
-    ringWrap.appendChild(ringCenter);
-
-    var info = el("div", "ap-chd-hero-info");
-    info.appendChild(el("h2", "ap-chd-coach-name", coachName));
-    info.appendChild(
-      el(
-        "p",
-        "ap-chd-active-line",
-        "Bu hafta " + metrics.activeStudents + " / " + metrics.totalStudents + " öğrencin aktif"
-      )
-    );
-    var barTrack = el("div", "ap-chd-bar-track");
-    var barFill = el("div", "ap-chd-bar-fill");
-    barFill.style.width = metrics.pct + "%";
-    barTrack.appendChild(barFill);
-    info.appendChild(barTrack);
-
-    left.appendChild(ringWrap);
-    left.appendChild(info);
-
-    var right = el("div", "ap-chd-hero-right");
-    right.appendChild(el("span", "ap-chd-date-pill", formatTrDate(new Date())));
-    var logoutBtn = el("button", "ap-chd-logout-btn", "Oturumu Kapat");
-    logoutBtn.type = "button";
-    logoutBtn.addEventListener("click", triggerLogout);
-    right.appendChild(logoutBtn);
-
-    card.appendChild(left);
-    card.appendChild(right);
-    return card;
-  }
-
-  function buildMetricsRow(metrics, prefs) {
-    var bar = el("div", "ap-chd-metrics-bar");
-    var grid = el("div", "ap-chd-metrics-grid");
-
-    var items = [
-      {
-        label: "ÖĞRENCİ",
-        val: metrics.totalStudents,
-        cls: "ap-chd-m-blue",
-        paths: ["M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2", "M9 7a4 4 0 1 0 0.01 0"],
-      },
-      {
-        label: "BEKLEYEN",
-        val: metrics.pendingCount,
-        cls: "ap-chd-m-amber",
-        paths: ["M12 6v6l4 2", "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"],
-      },
-      {
-        label: "AKTİF",
-        val: metrics.activeStudents,
-        cls: "ap-chd-m-emerald",
-        paths: ["M22 11.08V12a10 10 0 1 1-5.93-9.14", "M22 4L12 14.01l-3-3"],
-      },
-      {
-        label: "RİSK ALTINDA",
-        val: metrics.atRiskStudents,
-        cls: "ap-chd-m-red",
-        paths: ["M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z", "M12 9v4", "M12 17h.01"],
-      },
-    ];
-
-    items.forEach(function (it) {
-      var card = el("div", "ap-chd-card ap-chd-metric-card");
-      var iconBox = el("div", "ap-chd-metric-icon " + it.cls);
-      iconBox.appendChild(makeIcon(it.paths));
-      var meta = el("div");
-      meta.appendChild(el("div", "ap-chd-metric-label", it.label));
-      meta.appendChild(el("div", "ap-chd-metric-val", it.val));
-      card.appendChild(iconBox);
-      card.appendChild(meta);
-      grid.appendChild(card);
+    var cmdMeet = el("button", "ap-chd-cmd ap-chd-cmd-ghost", "+ Görüşme Planla");
+    cmdMeet.type = "button";
+    cmdMeet.addEventListener("click", function () {
+      if (window.apCoachModals && window.apCoachModals.openMeetingModal) window.apCoachModals.openMeetingModal();
+      else clickSidebarLabel("Görüşmeler");
     });
+    var cmdStu = el("button", "ap-chd-cmd ap-chd-cmd-ghost", "+ Öğrenci Ekle / Yönet");
+    cmdStu.type = "button";
+    cmdStu.addEventListener("click", function () { clickSidebarLabel("Öğrenciler"); });
+    var cmdRep = el("button", "ap-chd-cmd ap-chd-cmd-ghost", "Haftalık Raporlar");
+    cmdRep.type = "button";
+    cmdRep.addEventListener("click", function () { clickSidebarLabel("Haftalık Raporlar"); });
+    cmdRow.appendChild(cmdTask); cmdRow.appendChild(cmdMeet); cmdRow.appendChild(cmdStu); cmdRow.appendChild(cmdRep);
+    hero.appendChild(cmdRow);
+    root.appendChild(hero);
 
-    var hiddenCount = WIDGET_DEFS.filter(function (w) {
-      return !prefs[w.id];
-    }).length;
-
-    var custWrap = el("div", "ap-chd-cust-wrap");
-    var custBtn = el("button", "ap-chd-cust-btn");
+    var kBar = el("div", "ap-chd-kpi-bar");
+    kBar.appendChild(el("h2", "ap-chd-sec-title", "Genel Durum"));
+    var custBtn = el("button", "ap-chd-cust-btn", customOpen ? "Özelleştirmeyi Kapat" : "Paneli Özelleştir");
     custBtn.type = "button";
-    custBtn.appendChild(el("span", null, "Özelleştir"));
-    custBtn.appendChild(el("span", "ap-chd-cust-badge", hiddenCount + " gizli"));
-    custBtn.addEventListener("click", function () {
-      customizeOpen = !customizeOpen;
-      renderDashboard();
-    });
-    custWrap.appendChild(custBtn);
+    custBtn.addEventListener("click", function () { customOpen = !customOpen; render(); });
+    kBar.appendChild(custBtn);
+    root.appendChild(kBar);
 
-    if (customizeOpen) {
-      var menu = el("div", "ap-chd-cust-menu");
+    if (customOpen) {
+      var cp = el("div", "ap-chd-cust-panel");
       WIDGET_DEFS.forEach(function (w) {
-        var row = el("label", "ap-chd-cust-item");
-        var cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = Boolean(prefs[w.id]);
+        var lb = el("label"); lb.style.cssText = "display:inline-flex;align-items:center;gap:6px;font-size:.84rem;font-weight:600;cursor:pointer";
+        var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = widgets[w.id];
         cb.addEventListener("change", function () {
-          prefs[w.id] = cb.checked;
-          saveWidgetPrefs(prefs);
-          renderDashboard();
+          var next = getWidgets(); next[w.id] = cb.checked; saveJson(WIDGETS_KEY, next); render();
         });
-        row.appendChild(cb);
-        row.appendChild(el("span", null, w.label));
-        menu.appendChild(row);
+        lb.appendChild(cb); lb.appendChild(document.createTextNode(w.label));
+        cp.appendChild(lb);
       });
-      custWrap.appendChild(menu);
+      root.appendChild(cp);
     }
 
-    bar.appendChild(grid);
-    bar.appendChild(custWrap);
-    return bar;
-  }
-
-  function buildCalendarCard() {
-    var card = el("article", "ap-chd-card");
-    var head = el("div", "ap-chd-card-head");
-    head.appendChild(el("h3", "ap-chd-card-title", MONTHS_TR[calMonth] + " " + calYear));
-
-    var nav = el("div", "ap-chd-cal-nav");
-    var prevBtn = el("button", "ap-chd-cal-btn", "<");
-    prevBtn.type = "button";
-    prevBtn.addEventListener("click", function () {
-      calMonth -= 1;
-      if (calMonth < 0) {
-        calMonth = 11;
-        calYear -= 1;
-      }
-      renderDashboard();
+    var kpis = el("div", "ap-chd-kpis");
+    [
+      { cls: "ap-chd-kpi ap-chd-kpi-blue", lbl: "TOPLAM ÖĞRENCİ", val: students.length, sub: "Öğrenciler listesine git →", target: "Öğrenciler" },
+      { cls: "ap-chd-kpi", lbl: "BUGÜNKÜ SEANSLAR", val: todayMeetings.length, sub: "Görüşmeler takvimini aç →", target: "Görüşmeler" },
+      { cls: "ap-chd-kpi ap-chd-kpi-amber", lbl: "BEKLEYEN GÖREVLER", val: pendingTasks.length, sub: "Haftalık programa git →", target: "Haftalık Program" },
+      { cls: "ap-chd-kpi ap-chd-kpi-rose", lbl: "RİSK ALTINDA", val: 0, sub: "Deneme & yanlış analizi →", target: "Yanlış Analizi" }
+    ].forEach(function (k) {
+      var btn = el("button", k.cls);
+      btn.type = "button";
+      btn.appendChild(el("div", "ap-chd-kpi-lbl", k.lbl));
+      btn.appendChild(el("div", "ap-chd-kpi-val", k.val));
+      btn.appendChild(el("div", "ap-chd-kpi-sub", k.sub));
+      btn.addEventListener("click", function () { clickSidebarLabel(k.target); });
+      kpis.appendChild(btn);
     });
-    var nextBtn = el("button", "ap-chd-cal-btn", ">");
-    nextBtn.type = "button";
-    nextBtn.addEventListener("click", function () {
-      calMonth += 1;
-      if (calMonth > 11) {
-        calMonth = 0;
-        calYear += 1;
-      }
-      renderDashboard();
-    });
-    nav.appendChild(prevBtn);
-    nav.appendChild(nextBtn);
-    head.appendChild(nav);
-    card.appendChild(head);
+    root.appendChild(kpis);
 
-    var grid = el("div", "ap-chd-cal-grid");
-    DAYS_TR.forEach(function (d) {
-      grid.appendChild(el("div", "ap-chd-cal-dow", d));
-    });
+    var layout = el("div", "ap-chd-layout");
+    var colL = el("div");
+    var colR = el("div");
 
-    var firstDay = new Date(calYear, calMonth, 1).getDay();
-    var offset = firstDay === 0 ? 6 : firstDay - 1;
-    var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-    var today = new Date();
-
-    for (var i = 0; i < offset; i += 1) {
-      grid.appendChild(el("div", "ap-chd-cal-day", ""));
-    }
-    for (var day = 1; day <= daysInMonth; day += 1) {
-      var isToday =
-        day === today.getDate() &&
-        calMonth === today.getMonth() &&
-        calYear === today.getFullYear();
-      grid.appendChild(
-        el("div", isToday ? "ap-chd-cal-day ap-chd-cal-today" : "ap-chd-cal-day", day)
-      );
-    }
-    card.appendChild(grid);
-
-    var legend = el("div", "ap-chd-legend");
-    var legendItems = [
-      { label: "Görev", color: "#10b981" },
-      { label: "Görüşme", color: "#2563eb" },
-      { label: "Etkinlik", color: "#8b5cf6" },
-      { label: "Sınav", color: "#f59e0b" },
-      { label: "Tatil", color: "#ef4444" },
-    ];
-    legendItems.forEach(function (lg) {
-      var item = el("span", "ap-chd-legend-item");
-      var dot = el("span", "ap-chd-dot");
-      dot.style.backgroundColor = lg.color;
-      item.appendChild(dot);
-      item.appendChild(el("span", null, lg.label));
-      legend.appendChild(item);
-    });
-    card.appendChild(legend);
-    return card;
-  }
-
-  function buildQuickActionsCard() {
-    var card = el("article", "ap-chd-card");
-    var head = el("div", "ap-chd-card-head");
-    head.appendChild(el("h3", "ap-chd-card-title", "Hızlı İşlemler"));
-    card.appendChild(head);
-
-    var list = el("div", "ap-chd-qa-list");
-    var b1 = el("button", "ap-chd-qa-btn", "+ Görüşme oluştur");
-    b1.type = "button";
-    b1.addEventListener("click", function () {
-      logActivity("Görüşme oluşturma alanına gidildi");
-      scrollToSessionNotes();
-    });
-
-    var b2 = el("button", "ap-chd-qa-btn", "+ Toplu mesaj gönder");
-    b2.type = "button";
-    b2.addEventListener("click", openBulkMessageModal);
-
-    var b3 = el("button", "ap-chd-qa-btn", "+ Haftalık rapor hazırla");
-    b3.type = "button";
-    b3.addEventListener("click", function () {
-      logActivity("Haftalık rapor alanına gidildi");
-      scrollToSessionNotes();
-    });
-
-    list.appendChild(b1);
-    list.appendChild(b2);
-    list.appendChild(b3);
-    card.appendChild(list);
-    return card;
-  }
-
-  function buildTodaySessionsCard() {
-    var card = el("article", "ap-chd-card");
-    var head = el("div", "ap-chd-card-head");
-    head.appendChild(el("h3", "ap-chd-card-title", "Bugünkü Seanslar"));
-    card.appendChild(head);
-
-    var todayIso = toIsoDate(new Date());
-    var todayTr = formatTrDate(new Date());
-    var sessions = readList(SESSIONS_KEY).filter(function (s) {
-      if (!s || typeof s !== "object") return false;
-      var d = String(s.date || s.sessionDate || s.createdAt || "");
-      return d.indexOf(todayIso) !== -1 || d.indexOf(todayTr) !== -1;
-    });
-
-    if (sessions.length === 0) {
-      card.appendChild(el("p", "ap-chd-empty", "Bugün planlı seans yok."));
-      return card;
-    }
-
-    var ul = el("ul", "ap-chd-list");
-    sessions.forEach(function (s) {
-      var li = el("li", "ap-chd-list-item");
-      var label = String(s.studentName || s.student || s.title || s.note || "Seans");
-      li.appendChild(el("span", null, label));
-      if (s.time) li.appendChild(el("span", "ap-chd-pill", s.time));
-      ul.appendChild(li);
-    });
-    card.appendChild(ul);
-    return card;
-  }
-
-  function buildWeeklyStarsCard(metrics) {
-    var card = el("article", "ap-chd-card");
-    var head = el("div", "ap-chd-card-head");
-    head.appendChild(el("h3", "ap-chd-card-title", "Haftanın Yıldızları"));
-    head.appendChild(el("span", "ap-chd-pill", "İlk 3"));
-    card.appendChild(head);
-
-    if (!metrics.students.length) {
-      card.appendChild(el("p", "ap-chd-empty", "Henüz öğrenci verisi yok."));
-      return card;
-    }
-
-    var top3 = metrics.students
-      .slice()
-      .sort(function (a, b) {
-        return b.done - a.done || b.total - a.total;
-      })
-      .slice(0, 3);
-
-    var ul = el("ul", "ap-chd-list");
-    top3.forEach(function (st, idx) {
-      var li = el("li", "ap-chd-list-item");
-      li.appendChild(el("span", null, idx + 1 + ". " + st.name));
-      li.appendChild(el("span", "ap-chd-pill", st.done + "/" + st.total));
-      ul.appendChild(li);
-    });
-    card.appendChild(ul);
-    return card;
-  }
-
-  function buildNoteBoardCard() {
-    var notes = readList(DAILY_NOTES_KEY);
-    var card = el("article", "ap-chd-card");
-    var head = el("div", "ap-chd-card-head");
-    head.appendChild(el("h3", "ap-chd-card-title", "Not Tablosu"));
-    head.appendChild(el("span", "ap-chd-pill", notes.length + " not"));
-    card.appendChild(head);
-
-    var form = el("div", "ap-chd-note-form");
-    var dateInput = el("input", "ap-chd-input");
-    dateInput.type = "date";
-    dateInput.value = selectedNoteDate;
-    dateInput.addEventListener("change", function () {
-      selectedNoteDate = dateInput.value || toIsoDate(new Date());
-    });
-
-    var row = el("div", "ap-chd-note-row");
-    var noteInput = el("input", "ap-chd-input");
-    noteInput.type = "text";
-    noteInput.placeholder = "O güne dair bir not...";
-
-    var addBtn = el("button", "ap-chd-add-btn", "Ekle");
-    addBtn.type = "button";
-    addBtn.addEventListener("click", function () {
-      var txt = noteInput.value.trim();
-      if (!txt) return;
-      var list = readList(DAILY_NOTES_KEY);
-      list.unshift({
-        id: "note_" + Date.now(),
-        date: dateInput.value || toIsoDate(new Date()),
-        text: txt,
+    if (widgets.today) {
+      var sCard = el("div", "ap-chd-card");
+      var sHd = el("div", "ap-chd-card-hd");
+      sHd.appendChild(el("h3", "ap-chd-card-title", "Bugünkü Seanslar"));
+      var sAdd = el("button", "ap-chd-btn-out", "+ Seans Ekle"); sAdd.type = "button";
+      sAdd.addEventListener("click", function () {
+        if (window.apCoachModals && window.apCoachModals.openMeetingModal) window.apCoachModals.openMeetingModal();
+        else clickSidebarLabel("Görüşmeler");
       });
-      writeList(DAILY_NOTES_KEY, list);
-      logActivity("Not eklendi: " + txt.slice(0, 40));
-      renderDashboard();
-    });
-
-    row.appendChild(noteInput);
-    row.appendChild(addBtn);
-    form.appendChild(dateInput);
-    form.appendChild(row);
-    card.appendChild(form);
-
-    if (notes.length === 0) {
-      card.appendChild(
-        el("p", "ap-chd-empty", "Henüz not yok. Yukarıdan o güne dair bir not ekle.")
-      );
-      return card;
-    }
-
-    var ul = el("ul", "ap-chd-list");
-    notes.forEach(function (n) {
-      var li = el("li", "ap-chd-list-item");
-      li.appendChild(el("span", null, (n.date ? n.date + " — " : "") + n.text));
-      var delBtn = el("button", "ap-chd-del-btn", "Sil");
-      delBtn.type = "button";
-      delBtn.addEventListener("click", function () {
-        var next = readList(DAILY_NOTES_KEY).filter(function (x) {
-          return x.id !== n.id;
+      sHd.appendChild(sAdd); sCard.appendChild(sHd);
+      if (todayMeetings.length === 0) {
+        sCard.appendChild(el("div", "ap-chd-empty", "Bugün için planlanmış görüşme yok. Yeni bir seans planlayabilirsin."));
+      } else {
+        todayMeetings.forEach(function (m) {
+          var row = el("div", "ap-chd-item");
+          row.appendChild(el("strong", "", (m.start || "—") + " · " + (m.type || "Görüşme")));
+          row.appendChild(el("span", "", m.notes || ""));
+          sCard.appendChild(row);
         });
-        writeList(DAILY_NOTES_KEY, next);
-        renderDashboard();
+      }
+      colL.appendChild(sCard);
+    }
+
+    if (widgets.shortcuts) {
+      var scCard = el("div", "ap-chd-card");
+      scCard.appendChild(el("h3", "ap-chd-card-title", "Çalışma Alanları"));
+      var scGrid = el("div", "ap-chd-shortcuts"); scGrid.style.marginTop = "12px";
+      [
+        ["Haftalık Program", "7 günlük Kanban görev planı", function () { clickSidebarLabel("Haftalık Program"); }],
+        ["Deneme Analitiği", "Öğrenci bazlı net trendleri", function () { clickSidebarLabel("Deneme Analitiği"); }],
+        ["Fotoğraftan Optik", "Cevap anahtarı & ızgara okuma", function () { clickSidebarLabel("Fotoğraftan Optik"); }],
+        ["Ödeme Takibi", "Aylık 4 seanslık öğrenci takibi", function () { clickSidebarLabel("Ödeme Takibi"); }],
+        ["Kaynak Kütüphanem", "Yayınevi ve kitap atamaları", function () { clickSidebarLabel("Kaynak Kütüphanem"); }],
+        ["Sınav Sihirbazı", "Online sınav & yorum/teklifler", function () { if (window.apCoachExt && window.apCoachExt.open) window.apCoachExt.open("exams"); }]
+      ].forEach(function (sc) {
+        var b = el("button", "ap-chd-sc"); b.type = "button";
+        b.appendChild(el("div", "ap-chd-sc-t", sc[0]));
+        b.appendChild(el("div", "ap-chd-sc-d", sc[1]));
+        b.addEventListener("click", sc[2]);
+        scGrid.appendChild(b);
       });
-      li.appendChild(delBtn);
-      ul.appendChild(li);
-    });
-    card.appendChild(ul);
-    return card;
-  }
-
-  function buildRecentActivityCard() {
-    var card = el("article", "ap-chd-card");
-    var head = el("div", "ap-chd-card-head");
-    head.appendChild(el("h3", "ap-chd-card-title", "Son Aktiviteler"));
-    card.appendChild(head);
-
-    var items = readList(ACTIVITY_KEY);
-    if (items.length === 0) {
-      card.appendChild(el("p", "ap-chd-empty", "Henüz aktivite yok."));
-      return card;
+      scCard.appendChild(scGrid);
+      colL.appendChild(scCard);
     }
 
-    var ul = el("ul", "ap-chd-list");
-    items.slice(0, 8).forEach(function (act) {
-      var li = el("li", "ap-chd-list-item");
-      li.appendChild(el("span", null, act.text || ""));
-      if (act.time) li.appendChild(el("span", "ap-chd-pill", act.time));
-      ul.appendChild(li);
-    });
-    card.appendChild(ul);
-    return card;
-  }
-
-  function findMountTarget() {
-    return (
-      document.querySelector("#realAccountPanel .ap-main") ||
-      document.querySelector("#realAccountPanel main") ||
-      document.getElementById("realAccountPanel") ||
-      document.querySelector("main") ||
-      document.body
-    );
-  }
-
-  function renderDashboard() {
-    var existing = document.getElementById(ROOT_ID);
-    if (!isRealAccountActive()) {
-      if (existing) existing.remove();
-      return;
+    if (widgets.stars || widgets.activity) {
+      var subGrid = el("div", "ap-chd-g2");
+      if (widgets.stars) {
+        var stCard = el("div", "ap-chd-card");
+        stCard.appendChild(el("h3", "ap-chd-card-title", "Haftanın Yıldızları"));
+        if (students.length === 0) {
+          stCard.appendChild(el("div", "ap-chd-empty", "Öğrenci eklendiğinde haftalık görev sıralaması burada görünür."));
+        } else {
+          students.slice(0, 3).forEach(function (st, idx) {
+            var r = el("div", "ap-chd-item");
+            r.appendChild(el("strong", "", (idx + 1) + ". " + (st.name || st.full_name || "Öğrenci")));
+            r.appendChild(el("span", "", (st.exam || "YKS").toUpperCase()));
+            stCard.appendChild(r);
+          });
+        }
+        subGrid.appendChild(stCard);
+      }
+      if (widgets.activity) {
+        var acCard = el("div", "ap-chd-card");
+        acCard.appendChild(el("h3", "ap-chd-card-title", "Son Aktiviteler"));
+        var acts = loadJson(ACTIVITY_KEY, []);
+        if (!Array.isArray(acts) || acts.length === 0) {
+          acCard.appendChild(el("div", "ap-chd-empty", "Henüz yeni aktivite kaydı yok."));
+        } else {
+          acts.slice(0, 5).forEach(function (a) {
+            var r = el("div", "ap-chd-item");
+            r.appendChild(el("span", "", String(a.text || a)));
+            acCard.appendChild(r);
+          });
+        }
+        subGrid.appendChild(acCard);
+      }
+      colL.appendChild(subGrid);
     }
 
+    if (widgets.calendar) {
+      var calCard = el("div", "ap-chd-card");
+      var cHd = el("div", "ap-chd-card-hd");
+      cHd.appendChild(el("h3", "ap-chd-card-title", MONTHS_TR[calDate.getMonth()] + " " + calDate.getFullYear()));
+      var nav = el("div"); nav.style.display = "flex"; nav.style.gap = "6px";
+      var prev = el("button", "ap-chd-btn-out", "‹"); prev.type = "button";
+      prev.addEventListener("click", function () { calDate = new Date(calDate.getFullYear(), calDate.getMonth() - 1, 1); render(); });
+      var next = el("button", "ap-chd-btn-out", "›"); next.type = "button";
+      next.addEventListener("click", function () { calDate = new Date(calDate.getFullYear(), calDate.getMonth() + 1, 1); render(); });
+      nav.appendChild(prev); nav.appendChild(next); cHd.appendChild(nav);
+      calCard.appendChild(cHd);
+
+      var cg = el("div", "ap-chd-cal-grid");
+      DAYS_SHORT.forEach(function (ds) { cg.appendChild(el("div", "ap-chd-cal-dh", ds)); });
+      var firstDay = new Date(calDate.getFullYear(), calDate.getMonth(), 1);
+      var offset = (firstDay.getDay() + 6) % 7;
+      for (var o = 0; o < offset; o++) cg.appendChild(el("div", "", ""));
+      var daysInMonth = new Date(calDate.getFullYear(), calDate.getMonth() + 1, 0).getDate();
+      var now = new Date();
+      for (var d = 1; d <= daysInMonth; d++) {
+        var isToday = d === now.getDate() && calDate.getMonth() === now.getMonth() && calDate.getFullYear() === now.getFullYear();
+        cg.appendChild(el("div", "ap-chd-cal-d" + (isToday ? " today" : ""), d));
+      }
+      calCard.appendChild(cg);
+      colR.appendChild(calCard);
+    }
+
+    if (widgets.notes) {
+      var nCard = el("div", "ap-chd-card");
+      nCard.appendChild(el("h3", "ap-chd-card-title", "Koç Not Defteri"));
+      var nRow = el("div"); nRow.style.cssText = "display:flex;gap:8px;margin:12px 0";
+      var nIn = el("input", "ap-chd-in"); nIn.placeholder = "Bugün için hızlı bir not ekle...";
+      var nAdd = el("button", "ap-chd-btn-sm", "Ekle"); nAdd.type = "button";
+      nAdd.addEventListener("click", function () {
+        if (!nIn.value.trim()) return;
+        var list = loadJson(NOTES_KEY, []);
+        list.unshift({ id: "n-" + Date.now(), date: today, text: nIn.value.trim() });
+        saveJson(NOTES_KEY, list); render();
+      });
+      nRow.appendChild(nIn); nRow.appendChild(nAdd); nCard.appendChild(nRow);
+
+      var notes = loadJson(NOTES_KEY, []);
+      if (!Array.isArray(notes) || notes.length === 0) {
+        nCard.appendChild(el("div", "ap-chd-empty", "Henüz not yok."));
+      } else {
+        notes.slice(0, 5).forEach(function (nt) {
+          var r = el("div", "ap-chd-item");
+          r.appendChild(el("span", "", nt.text));
+          var del = el("button", "ap-chd-btn-out", "×"); del.type = "button";
+          del.addEventListener("click", function () {
+            var upd = loadJson(NOTES_KEY, []).filter(function (x) { return x.id !== nt.id; });
+            saveJson(NOTES_KEY, upd); render();
+          });
+          r.appendChild(del); nCard.appendChild(r);
+        });
+      }
+      colR.appendChild(nCard);
+    }
+
+    layout.appendChild(colL);
+    layout.appendChild(colR);
+    root.appendChild(layout);
+  }
+
+  function mount() {
+    if (!isRealAccountActive()) return;
     injectStyles();
-    var target = findMountTarget();
-    if (!target) return;
-
-    var root = existing || el("section");
-    root.id = ROOT_ID;
-    root.setAttribute("aria-label", "Koç Ana Paneli");
-    while (root.firstChild) root.removeChild(root.firstChild);
-
-    var coachName = resolveCoachName();
-    var metrics = computeMetrics();
-    var prefs = readWidgetPrefs();
-
-    root.appendChild(buildHeroCard(coachName, metrics));
-    root.appendChild(buildMetricsRow(metrics, prefs));
-
-    var midRow = el("div", "ap-chd-row");
-    if (prefs.calendar) midRow.appendChild(buildCalendarCard());
-    if (prefs.quickActions) midRow.appendChild(buildQuickActionsCard());
-    if (prefs.todaySessions) midRow.appendChild(buildTodaySessionsCard());
-    if (midRow.childNodes.length > 0) root.appendChild(midRow);
-
-    var botRow = el("div", "ap-chd-row");
-    if (prefs.weeklyStars) botRow.appendChild(buildWeeklyStarsCard(metrics));
-    if (prefs.noteBoard) botRow.appendChild(buildNoteBoardCard());
-    if (prefs.recentActivity) botRow.appendChild(buildRecentActivityCard());
-    if (botRow.childNodes.length > 0) root.appendChild(botRow);
-
-    if (!existing) {
-      target.insertBefore(root, target.firstChild);
+    var root = document.getElementById(ROOT_ID);
+    if (!root) {
+      root = el("section");
+      root.id = ROOT_ID;
+      root.setAttribute("aria-label", "Koç Ana Paneli");
+      var host = document.querySelector("#realAccountPanel .ap-main")
+        || document.querySelector("#realAccountPanel main")
+        || document.querySelector("main")
+        || document.body;
+      host.insertBefore(root, host.firstChild);
     }
+    render();
   }
 
-  function init() {
-    renderDashboard();
-    var obs = new MutationObserver(function () {
-      var hasRoot = Boolean(document.getElementById(ROOT_ID));
-      var active = isRealAccountActive();
-      if (active && !hasRoot) renderDashboard();
-      if (!active && hasRoot) renderDashboard();
-    });
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-      childList: true,
-      subtree: true,
-    });
-  }
+  var obs = new MutationObserver(function () {
+    if (isRealAccountActive()) mount();
+  });
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  window.addEventListener("ap:coach-data-updated", render);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+  else mount();
 })();

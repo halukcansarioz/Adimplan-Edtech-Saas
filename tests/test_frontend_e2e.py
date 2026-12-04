@@ -122,7 +122,7 @@ def test_service_worker_precaches_shared_assets_and_no_unused_admin_module():
     assert "./adimplan-motion.css" in sw_source
     assert "./adimplan-motion.js" in sw_source
     assert "./admin-enterprise.js" not in sw_source
-    assert "adimplan-pwa-v137" in sw_source
+    assert "adimplan-pwa-v138" in sw_source
 
 
 def _minimal_xlsx():
@@ -1105,7 +1105,7 @@ def test_invite_token_leaves_address_bar_and_survives_login(frontend_url):
     [
         ("Dershane Kurumu", "[]", "Dershane Kurumu", "kurum-basvuru.html"),
         ("Dershane Kurumu", "[{role: 'owner'}]", "Dershane Kurumu", "coach-panel.html"),
-        ("Bireysel Koç", "[]", "Bireysel Koç", "app.html"),
+        ("Bireysel Koç", "[]", "Bireysel Koç", "coach-panel.html"),
         ("Bireysel Koç", "[{role: 'student'}]", "Öğrenci", "student.html"),
         ("Öğrenci", "[{role: 'coach'}]", "Koç", "coach-panel.html"),
     ],

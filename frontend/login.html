@@ -976,7 +976,12 @@
             role === "Dershane Kurumu" &&
             !sessionStorage.getItem("adimplan_next")
           )
-            sessionStorage.setItem("adimplan_next", "kurum-basvuru.html");
+            sessionStorage.setItem("adimplan_next", "kurum-basvuru.html"); 
+          else if (
+            (role === "Koç" || role === "Bireysel Koç" || role === "Kurumsal Koç") &&
+            !sessionStorage.getItem("adimplan_next")
+            )
+            sessionStorage.setItem("adimplan_next", "coach-panel.html");
         } catch (e) {}
         saveUserAndGo({
           name: name || "Kullanıcı",
