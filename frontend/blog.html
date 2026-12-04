@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog ve Sınav Rehberleri — AdımPlan</title>
+  <meta name="description" content="YKS ve LGS hazırlık, deneme analizi, günlük soru planlama ve eğitim koçluğu rehberleri.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./adimplan-design-system.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #faf9f6; color: #1f2937; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow-x: hidden; }
+    .ap-top { position: sticky; top: 0; z-index: 40; background: rgba(250,249,246,.94); backdrop-filter: blur(8px); border-bottom: 1px solid #e7e5e4; }
+    .ap-top-in { max-width: 1120px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ap-brand { text-decoration: none; color: #064e3b; font-weight: 800; font-size: 1.05rem; }
+    .ap-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ap-nav a { text-decoration: none; color: #374151; font-size: .9rem; font-weight: 600; padding: 6px 10px; border-radius: 8px; }
+    .ap-nav a:hover { background: #ecfdf5; color: #065f46; }
+    .ap-nav a.cta { background: #0d7a5f; color: #fff; }
+    .ap-wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+    .ap-hero h1 { margin: 0 0 6px; font-size: 1.75rem; font-weight: 800; color: #111827; }
+    .ap-hero p { margin: 0 0 18px; color: #6b7280; font-size: .96rem; line-height: 1.5; }
+    .ap-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .ap-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ap-pill { padding: 8px 14px; border-radius: 999px; border: 1px solid #d6d3d1; background: #fff; color: #374151; font-size: .85rem; font-weight: 600; cursor: pointer; }
+    .ap-pill.on { background: #0d7a5f; border-color: #0d7a5f; color: #fff; }
+    .ap-search { width: 100%; max-width: 280px; padding: 9px 12px; border: 1px solid #d6d3d1; border-radius: 10px; font-size: .9rem; background: #fff; }
+    .ap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .ap-card { background: #fff; border: 1px solid #e7e5e4; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .ap-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #ecfdf5; color: #065f46; font-size: .75rem; font-weight: 700; }
+    .ap-card h2 { margin: 8px 0 6px; font-size: 1.08rem; font-weight: 800; color: #111827; line-height: 1.35; }
+    .ap-card p { margin: 0; color: #4b5563; font-size: .88rem; line-height: 1.55; }
+    .ap-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid #d6d3d1; background: #fff; color: #065f46; font-size: .85rem; font-weight: 700; cursor: pointer; align-self: flex-start; }
+    .ap-modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .ap-modal-bg[hidden] { display: none; }
+    .ap-modal { width: 100%; max-width: 660px; background: #fff; border-radius: 16px; padding: 22px; max-height: 88vh; overflow-y: auto; }
+    @media (max-width: 860px) { .ap-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="ap-top">
+    <div class="ap-top-in">
+      <a class="ap-brand" href="./index.html">AdımPlan</a>
+      <nav class="ap-nav" aria-label="Ana gezinme">
+        <a href="./araclar.html">Ücretsiz Araçlar</a>
+        <a href="./puan-hesapla.html">Puan Hesapla</a>
+        <a href="./pricing.html">Fiyatlar</a>
+        <a class="cta" href="./login.html">Giriş Yap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ap-wrap">
+    <section class="ap-hero">
+      <h1>AdımPlan Blog ve Rehberler</h1>
+      <p>Koçluk teknikleri, YKS–LGS hazırlık stratejileri, deneme analizi ve sürdürülebilir çalışma alışkanlıkları üzerine pratik rehberler.</p>
+    </section>
+
+    <div class="ap-bar">
+      <div class="ap-pills" id="catPills"></div>
+      <input class="ap-search" id="blogSearch" type="search" placeholder="Yazılarda ara...">
+    </div>
+
+    <div class="ap-grid" id="blogGrid"></div>
+  </main>
+
+  <div class="ap-modal-bg" id="articleModal" hidden>
+    <article class="ap-modal">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div>
+          <span class="ap-badge" id="mCat"></span>
+          <h2 id="mTitle" style="margin:8px 0 4px"></h2>
+        </div>
+        <button type="button" class="ap-btn" id="mClose">Kapat</button>
+      </div>
+      <div id="mBody" style="margin-top:12px;line-height:1.65;color:#374151;font-size:.94rem"></div>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      var CATS = ["Tümü", "Koçluk Teknikleri", "Sınav Hazırlık", "Motivasyon", "Eğitim Stratejileri"];
+      var POSTS = [
+        {
+          cat: "Sınav Hazırlık",
+          title: "Deneme Analizi Nasıl Yapılır? Netleri Artıran 4 Adım",
+          excerpt: "Sadece toplam nete bakmak yerine bilgi eksiği, dikkat hatası ve süre kaynaklı kayıpları ayırarak bir sonraki haftanın planını kurun.",
+          body: [
+            "1. Deneme bittikten sonra ilk 24 saat içinde yanlış ve boş soruları üç gruba ayırın: bilgi eksiği, işlem/dikkat hatası ve süre yetmemesi.",
+            "2. Aynı konudan arka arkaya iki denemede yanlış çıkıyorsa o konuyu haftalık programa öncelikli tekrar olarak ekleyin.",
+            "3. Boş bıraktığınız soruları süre baskısı olmadan tekrar çözün; çözebiliyorsanız sorun bilgi değil zaman yönetimidir.",
+            "4. AdımPlan Koç Panelindeki Yanlış Analizi ve Genel Raporlar ekranından son 5 denemenin ders bazlı eğilimini karşılaştırın."
+          ]
+        },
+        {
+          cat: "Eğitim Stratejileri",
+          title: "Günde Kaç Soru Çözmeli? Sınıfa ve Hedefe Göre Dengeli Plan",
+          excerpt: "Yüksek soru sayısı tek başına net artırmaz; konu öğrenme, branş denemesi ve tekrar dengesini kurmanın pratik çerçevesi.",
+          body: [
+            "Konu eksiğinin yoğun olduğu sonbahar döneminde soru sayısını şişirmek yerine konu anlatımı + orta düzey tarama testi dengesi daha verimlidir.",
+            "TYT paragraf ve problem rutini her gün kısa bloklarla (20–30 soru) sabit tutulmalı, ana bloklar zayıf derslere ayrılmalıdır.",
+            "Haftalık toplam çözülen soruyu değil, yanlış defterine işlenip tekrar çözülen soru oranını takip etmek net artışını hızlandırır."
+          ]
+        },
+        {
+          cat: "Sınav Hazırlık",
+          title: "TYT'ye Nasıl Hazırlanılır? İlk 90 Gün Yol Haritası",
+          excerpt: "Türkçe, Temel Matematik, Sosyal ve Fen derslerinde temel konuları sağlamlaştırıp süre yönetimini oturtma rehberi.",
+          body: [
+            "İlk 4 haftada Türkçe paragraf rutini ve Matematik temel kavramlar–problemler hattını sabitleyin.",
+            "Konu takibi çizelgesinde tamamlanan her başlığın ardından 48 saat içinde kısa bir karma test çözün.",
+            "İkinci aydan itibaren haftada bir kez gerçek süre (165 dk) ile genel TYT denemesi uygulayıp ders sırasını test edin."
+          ]
+        },
+        {
+          cat: "Koçluk Teknikleri",
+          title: "Haftalık Koçluk Görüşmesini 30 Dakikada Verimli Yönetme",
+          excerpt: "Geçen haftanın muhasebesi, deneme kırılımı, verilen sözlerin kontrolü ve gelecek haftanın 3 ana hedefi.",
+          body: [
+            "İlk 10 dakikada tamamlanan görev oranına ve öğrencinin zorlandığı derslere odaklanın; yargılayıcı değil çözüm odaklı sorular sorun.",
+            "Sonraki 10 dakikada son denemedeki en çok net kaybettiren 2 konuyu seçip önümüzdeki haftanın programına yerleştirin.",
+            "Son 10 dakikada 2–3 somut aksiyon maddesi belirleyip Görüşmeler ekranındaki 'Verilen Sözler / Aksiyonlar' bölümüne kaydedin."
+          ]
+        },
+        {
+          cat: "Motivasyon",
+          title: "Sınav Sürecinde Sürdürülebilir Çalışma İçin 10 Altın Kural",
+          excerpt: "Kısa süreli yüksek motivasyon yerine uyku, küçük günlük hedefler ve ölçülebilir ilerlemeyle istikrar kurun.",
+          body: [
+            "Her gün aynı saatte masaya oturmak, motivasyon beklemekten çok daha güvenilir bir alışkanlık oluşturur.",
+            "Günlük hedefleri erişilebilir tutun; art arda tamamlanan küçük hedefler özgüveni ve çalışma serisini korur.",
+            "Haftada bir yarım gün planlı dinlenme ayırmak tükenmişliği önler ve yeni haftaya zihinsel tazelikle başlamanızı sağlar."
+          ]
+        },
+        {
+          cat: "Eğitim Stratejileri",
+          title: "Verimli Ders Çalışma Teknikleri: Aktif Hatırlama ve Aralıklı Tekrar",
+          excerpt: "Altını çizerek tekrar okumak yerine kendi cümleleriyle özetleme, bilgi kartları ve 1–3–7 gün tekrar döngüsü.",
+          body: [
+            "Pasif okuma yerine konuyu kapattıktan sonra ana başlıkları boş bir kâğıda yazarak aktif hatırlama yapın.",
+            "Sözel ve kavramsal derslerde (Biyoloji, Tarih, Edebiyat) kısa soru-cevap kartları oluşturup 1., 3. ve 7. günlerde tekrar edin.",
+            "25–50 dakikalık kesintisiz odak bloklarının ardından 5–10 dakika ekrandan uzak kısa molalar verin."
+          ]
+        }
+      ];
+
+      var activeCat = "Tümü";
+      var searchQ = "";
+
+      function renderCats() {
+        var box = document.getElementById("catPills");
+        while (box.firstChild) box.removeChild(box.firstChild);
+        CATS.forEach(function (c) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "ap-pill" + (activeCat === c ? " on" : "");
+          b.textContent = c;
+          b.addEventListener("click", function () { activeCat = c; renderCats(); renderPosts(); });
+          box.appendChild(b);
+        });
+      }
+
+      function openArticle(post) {
+        document.getElementById("mCat").textContent = post.cat;
+        document.getElementById("mTitle").textContent = post.title;
+        var body = document.getElementById("mBody");
+        while (body.firstChild) body.removeChild(body.firstChild);
+        post.body.forEach(function (para) {
+          var p = document.createElement("p");
+          p.textContent = para;
+          body.appendChild(p);
+        });
+        document.getElementById("articleModal").hidden = false;
+      }
+
+      function renderPosts() {
+        var grid = document.getElementById("blogGrid");
+        while (grid.firstChild) grid.removeChild(grid.firstChild);
+        var q = searchQ.trim().toLowerCase();
+        var list = POSTS.filter(function (p) {
+          if (activeCat !== "Tümü" && p.cat !== activeCat) return false;
+          if (q && (p.title + " " + p.excerpt).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        list.forEach(function (post) {
+          var card = document.createElement("article");
+          card.className = "ap-card";
+          var top = document.createElement("div");
+          var badge = document.createElement("span");
+          badge.className = "ap-badge";
+          badge.textContent = post.cat;
+          var h2 = document.createElement("h2");
+          h2.textContent = post.title;
+          var p = document.createElement("p");
+          p.textContent = post.excerpt;
+          top.appendChild(badge); top.appendChild(h2); top.appendChild(p);
+          var btn = document.createElement("button");
+          btn.type = "button"; btn.className = "ap-btn"; btn.textContent = "Yazıyı Oku →";
+          btn.addEventListener("click", function () { openArticle(post); });
+          card.appendChild(top); card.appendChild(btn);
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById("blogSearch").addEventListener("input", function (ev) {
+        searchQ = ev.target.value;
+        renderPosts();
+      });
+      document.getElementById("mClose").addEventListener("click", function () {
+        document.getElementById("articleModal").hidden = true;
+      });
+      renderCats();
+      renderPosts();
+    })();
+  </script>
+</body>
+</html>
