@@ -252,6 +252,21 @@
     </details>
 
     <details
+      id="liveAnalysis"
+      data-mode="coach"
+      class="live-card"
+      style="margin: 0 16px 8px"
+    >
+      <summary>Analiz ve Rapor (gerçek kayıtlar)</summary>
+      <p class="lt-muted">
+        Seçtiğiniz öğrencinin deneme netleri, görev tamamlama, konu, hedef ve
+        kaynak durumu girilen kayıtlardan hesaplanır.
+        <button type="button" data-live-refresh>Yenile</button>
+      </p>
+      <div data-live-body><p class="lt-muted">Yükleniyor...</p></div>
+    </details>
+
+    <details
       id="liveExams"
       data-mode="coach"
       class="no-print live-card"
@@ -2442,6 +2457,7 @@
     <script src="./topics-live.js" defer></script>
     <script src="./week-live.js" defer></script>
     <script src="./goals-live.js" defer></script>
+    <script src="./analysis-live.js" defer></script>
     <script src="./tasks-live.js" defer></script>
     <script src="./exams-live.js" defer></script>
     <script src="./messages-live.js" defer></script>
