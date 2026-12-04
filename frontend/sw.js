@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adimplan-pwa-v128';
+const CACHE_NAME = 'adimplan-pwa-v129';
 const PRECACHE_URLS = [
   './', './index.html',
   './login.html',
@@ -69,7 +69,8 @@ const PRECACHE_URLS = [
   './coach-sidebar-menu.js',
   './coach-home-dashboard.js',
   './coach-views-bundle.js',
-'./coach-views-analytics.js'
+'./coach-views-analytics.js',
+  "./coach-views-ops.js",
 ];
 // "cleanUrls" yayında /app.html -> /app yönlendirir. Yönlendirilmiş bir yanıt
 // sayfa gezinmesine servis edilemediği için önbelleğe temiz bir kopyası yazılır.
