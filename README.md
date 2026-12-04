@@ -206,4 +206,4 @@ Distributed under the **MIT License**. See `LICENSE` for more information.
 ## Güncel Sayfalar ve Migration Özeti
 
 - **Yeni Eklenen Frontend Sayfaları:** `araclar.html`, `blog.html`, `deneme-kronometre.html`, `flashcard.html`, `koc-profili.html`, `puan-hesapla.html`, `sinav-hazirla.html`, `verilerim.html`
-- **Veritabanı Migration:** `026_session_ledger.sql` — Oturum defteri (`session_ledger`) tablosu ve RLS politikaları eklendi.
+- **Veritabanı Migration (024–027 dahil, toplam 30+ migration):** `026_session_ledger.sql`, `027_session_ledger_delta_sessions.sql` – Oturum defteri (`session_ledger`) tablosu, `delta_sessions` kolonu ve RLS politikaları eklendi.

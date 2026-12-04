@@ -45,6 +45,11 @@ def _bearer_token(request: Request) -> Optional[str]:
     return request.headers.get("Authorization", "").partition(" ")[2].strip() or None
 
 
+def _is_production() -> bool:
+    env = (os.getenv("ENV") or os.getenv("ENVIRONMENT") or "").strip().lower()
+    return env in {"production", "prod"} or bool(os.getenv("RENDER"))
+
+
 def _persist_ledger_to_supabase(
     coach_id: str, student_id: str, entries: List["LedgerEntry"], token: Optional[str]
 ) -> None:
@@ -238,16 +243,17 @@ def record_session_ledger(
     total_added = sum(e.delta_sessions for e in payload.entries if e.delta_sessions > 0)
     total_used = sum(-e.delta_sessions for e in payload.entries if e.delta_sessions < 0)
 
+    try:
+        _persist_ledger_to_supabase(coach_id, payload.student_id, payload.entries, _bearer_token(request))
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        if _is_production():
+            raise HTTPException(status_code=502, detail="Seans kaydi veritabanina yazilamadi. Lutfen tekrar deneyin.")
+
     _SESSION_LEDGER_STORE[(user_id, payload.student_id)] = {
         "coach_id": coach_id,
         "total_added": total_added,
         "total_used": total_used,
     }
-
-    try:
-        _persist_ledger_to_supabase(coach_id, payload.student_id, payload.entries, _bearer_token(request))
-    except (urllib.error.URLError, TimeoutError, ValueError):
-        pass
 
     balance = total_added - total_used
     return SessionLedgerResponse(
@@ -273,9 +279,11 @@ def get_session_ledger(
     try:
         record = _fetch_ledger_from_supabase(student_id, _bearer_token(request))
     except (urllib.error.URLError, TimeoutError, ValueError):
+        if _is_production():
+            raise HTTPException(status_code=502, detail="Seans kaydi veritabanindan okunamadi.")
         record = None
 
-    if record is None:
+    if record is None and not _is_production():
         record = _SESSION_LEDGER_STORE.get((user_id, student_id))
 
     if record is None:
