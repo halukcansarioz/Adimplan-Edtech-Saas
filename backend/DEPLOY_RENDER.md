@@ -17,6 +17,10 @@
    - `RESEND_API_KEY`: yalnızca gerçek e-posta gönderilecekse, panelden girin.
    - `RESEND_FROM_EMAIL`: Resend'de doğrulanmış alan adınıza ait gönderen adresi.
      Doğrulanmamış bir alan adından gönderim reddedilir.
+   - `OPENAI_API_KEY`: yanlış defteri fotoğraflarından konu önerisi özelliği için isteğe bağlıdır.
+     Render paneline gizli değişken olarak ekleyin; frontend'e veya depoya koymayın. Boşken
+     AI analiz uç noktası kapalı kalır. İstek görseli AdımPlan API'sinde saklanmaz.
+   - `OPENAI_VISION_MODEL`: isteğe bağlı model seçimi; varsayılan `gpt-4.1-mini`.
    - `ALLOWED_ORIGINS`: ön yüz farklı bir alan adındaysa o adresleri virgülle yazın
      (varsayılan listenin yerine geçer).
 3. Kontrol: `https://<servis-adresi>/health` yanıt vermelidir.
@@ -30,5 +34,9 @@ başlığında (hex veya `sha256=` önekiyle) bekler; olay gövdesi `tenant_id` 
 `event_id`, `plan_code` ve `status` alanlarını içermelidir. Uç nokta abonelik durumunu
 kalıcı kaydeder ve sağlayıcı olay kimliğine göre tekrarları eler; ödeme sağlayıcısına
 özel checkout, imza adaptörü veya müşteri tahsilatı oluşturmaz.
+
+Öğrencilerin kaynaklarını koçlarıyla paylaşabilmesi için hedef Supabase projesinde
+`029_student_resource_owner_access.sql` migration'ını da uygulayın. Bu migration öğrenciye
+yalnızca kendi kaynak kayıtlarında ekleme, güncelleme ve silme izni verir.
 
 Ücretsiz planda servis boşta kalınca uyuyabilir; ilk istek gecikebilir.

@@ -1,10 +1,11 @@
-const CACHE_NAME = "adimplan-pwa-v144";
+const CACHE_NAME = "adimplan-pwa-v145";
 const PRECACHE_URLS = [
   "./student-wrong-notebook.js",
   './', './index.html',
   './login.html',
   './app.html',
   './app-core.js',
+  './weekly-planner.js',
   './app-curriculum.js',
   './app-charts.js',
   './app-home.js',
@@ -36,6 +37,7 @@ const PRECACHE_URLS = [
   './program.html',
   './student.html',
   "./student-hub-plus.js",
+  "./student-resources-share.js",
   './pricing.html',
   './supabase-sync.js',
   './coach-live-hooks.js',

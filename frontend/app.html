@@ -576,7 +576,28 @@
         .card {
           box-shadow: none;
         }
+        body.print-weekly > *:not(#weeklyPrintOnly) {
+          display: none !important;
+        }
+        body.print-weekly #weeklyPrintOnly {
+          display: block !important;
+          color: #0f172a;
+          background: #fff;
+        }
       }
+      #weeklyPrintOnly { display: none; }
+      .weekly-subject-group { margin: 10px 0; }
+      .weekly-subject-group h3 { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+      .weekly-subject-group.selected h3 { color: var(--primary); }
+      .weekly-subject-list { display: flex; flex-wrap: wrap; gap: 6px; }
+      .weekly-subject-chip { border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--text); padding: 5px 8px; font-size: 11px; cursor: pointer; }
+      .weekly-subject-chip:hover { border-color: var(--primary); color: var(--primary); }
+      .weekly-summary-chip { border-radius: 999px; padding: 4px 8px; font-size: 11px; background: var(--primary-soft); color: var(--primary); }
+      .weekly-print-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 8px; }
+      .weekly-print-day { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; min-height: 110px; break-inside: avoid; }
+      .weekly-print-day h2 { margin: 0 0 8px; font-size: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
+      .weekly-print-task { font-size: 10px; line-height: 1.4; margin: 0 0 7px; }
+      .weekly-print-task strong { display: block; font-size: 10px; }
       .book-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -2703,8 +2724,8 @@
                   📅 7 Günlük Tablo
                 </button>
               </div>
-              <button class="no-print" onclick="window.print()">
-                Yazdır / PDF
+              <button class="no-print" type="button" onclick="printWeeklyProgram()">
+                PDF olarak kaydet
               </button>
               <div
                 class="no-print"
@@ -2752,6 +2773,9 @@
                 placeholder="Görev / Konu (örn. Türev 40 Soru)"
                 required
               />
+              <select id="taskSubject" aria-label="Ders">
+                <option value="">Ders seç (isteğe bağlı)</option>
+              </select>
               <select id="taskDay">
                 <option>Pzt</option>
                 <option>Sal</option>
@@ -2764,7 +2788,10 @@
               <select id="taskType" aria-label="Görev Türü">
                 <option value="Konu">Konu</option>
                 <option value="Soru">Soru</option>
+                <option value="Konu Tekrarı">Konu Tekrarı</option>
+                <option value="Kitap Okuma">Kitap Okuma</option>
                 <option value="Deneme">Deneme</option>
+                <option value="Branş Denemesi">Branş Denemesi</option>
                 <option value="Tekrar">Tekrar</option>
                 <option value="Video">Video</option></select
               ><input id="taskMeta" placeholder="Süre / Hedef (örn. 45 dk)" />
@@ -2773,6 +2800,24 @@
             <div id="taskList"></div>
           </div>
           <div>
+            <div class="card no-print" id="weeklyPlannerOverviewCard">
+              <div class="card-head">
+                <h2 class="card-title">Haftalık Ders ve Görev Özeti</h2>
+              </div>
+              <p style="font-size:12px;color:var(--muted);margin:0 0 10px">
+                Ders seçerek göreve ekleyin. Koç, öğrencinin ders ve görev dağılımını buradan izleyebilir.
+              </p>
+              <label for="weeklyTrackSelect" style="font-size:12px;font-weight:700">YKS alanı</label>
+              <select id="weeklyTrackSelect" class="btn-sm" style="width:100%;margin:5px 0 10px" aria-label="YKS alanı">
+                <option value="SAY">Sayısal</option>
+                <option value="EA">Eşit Ağırlık</option>
+                <option value="SOZ">Sözel</option>
+                <option value="DIL">Dil</option>
+              </select>
+              <div id="weeklySubjectGroups"></div>
+              <div id="weeklyTaskTypeSummary" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"></div>
+              <div id="weeklyResourceSummary" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)"></div>
+            </div>
             <div class="card no-print">
               <div class="card-head">
                 <h2 class="card-title">Risk Durumu Yönetimi</h2>
@@ -4321,6 +4366,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
     </div>
 
     <script src="./app-core.js"></script>
+    <script src="./weekly-planner.js"></script>
     <div
       id="cmdPaletteModal"
       class="no-print"

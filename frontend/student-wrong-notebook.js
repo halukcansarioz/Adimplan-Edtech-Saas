@@ -6,10 +6,14 @@
 
   var SUBJECTS = [
     "TYT Türkçe", "TYT Matematik", "TYT Geometri", "TYT Fizik", "TYT Kimya", "TYT Biyoloji",
-    "TYT Tarih", "TYT Coğrafya", "AYT Matematik", "AYT Fizik", "AYT Kimya", "AYT Biyoloji", "AYT Edebiyat"
+    "TYT Tarih", "TYT Coğrafya", "TYT Felsefe", "TYT Din Kültürü ve Ahlak Bilgisi",
+    "AYT Matematik", "AYT Geometri", "AYT Fizik", "AYT Kimya", "AYT Biyoloji",
+    "AYT Türk Dili ve Edebiyatı", "AYT Tarih-1", "AYT Coğrafya-1", "AYT Tarih-2", "AYT Coğrafya-2",
+    "AYT Felsefe Grubu", "AYT Din Kültürü ve Ahlak Bilgisi",
+    "YDT İngilizce", "YDT Almanca", "YDT Fransızca", "YDT Arapça", "YDT Rusça"
   ];
 
-  var state = { filter: "Tümü", photoData: "", photoName: "" };
+  var state = { filter: "Tümü", photoData: "", photoName: "", aiConsent: false, aiSuggestion: null, subject: SUBJECTS[0], topic: "", kind: "Yanlış", note: "" };
 
   function loadJson(k, fb) {
     try { var v = JSON.parse(window.localStorage.getItem(k) || "null"); return v == null ? fb : v; } catch (_e) { return fb; }
@@ -41,6 +45,7 @@
       ".ap-wn-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}" +
       ".ap-wn-in,.ap-wn-sel{width:100%;padding:9px 11px;border:1px solid #d6d3d1;border-radius:10px;font-size:.88rem;background:#fff;color:#111827}" +
       ".ap-wn-btn{padding:9px 14px;border-radius:10px;border:1px solid transparent;font-size:.86rem;font-weight:700;cursor:pointer}" +
+      ".ap-wn-btn:disabled{opacity:.55;cursor:not-allowed}" +
       ".ap-wn-em{background:#0d7a5f;color:#fff}.ap-wn-out{background:#fff;color:#374151;border-color:#d6d3d1}" +
       ".ap-wn-pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}" +
       ".ap-wn-pill{padding:5px 11px;border-radius:999px;border:1px solid #e5e7eb;background:#fff;color:#374151;font-size:.78rem;font-weight:600;cursor:pointer}" +
@@ -52,6 +57,10 @@
   }
 
   function resizePhoto(file, cb) {
+    if (file.size > 12 * 1024 * 1024) {
+      window.alert("Fotoğraf en fazla 12 MB olabilir.");
+      return;
+    }
     var rd = new FileReader();
     rd.onload = function () {
       var img = new Image();
@@ -87,20 +96,81 @@
     var form = el("div", "ap-wn-g3");
     var subSel = el("select", "ap-wn-sel");
     SUBJECTS.forEach(function (s) { var o = document.createElement("option"); o.value = s; o.textContent = s; subSel.appendChild(o); });
-    var topIn = el("input", "ap-wn-in"); topIn.placeholder = "Konu (Örn: Türev, Paragraf)";
+    subSel.value = state.subject;
+    subSel.addEventListener("change", function () { state.subject = subSel.value; });
+    var topIn = el("input", "ap-wn-in"); topIn.placeholder = "Konu (Örn: Türev, Paragraf)"; topIn.value = state.topic;
+    topIn.addEventListener("input", function () { state.topic = topIn.value; });
     var kindSel = el("select", "ap-wn-sel");
     ["Yanlış", "Boş"].forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = k; kindSel.appendChild(o); });
+    kindSel.value = state.kind;
+    kindSel.addEventListener("change", function () { state.kind = kindSel.value; });
 
-    var noteIn = el("input", "ap-wn-in"); noteIn.placeholder = "Neden yanlış yaptım / kısa not";
+    var noteIn = el("input", "ap-wn-in"); noteIn.placeholder = "Neden yanlış yaptım / kısa not"; noteIn.value = state.note;
+    noteIn.addEventListener("input", function () { state.note = noteIn.value; });
     var fileIn = document.createElement("input"); fileIn.type = "file"; fileIn.accept = "image/*"; fileIn.style.display = "none";
     var photoBtn = el("button", "ap-wn-btn ap-wn-out", state.photoName ? ("Fotoğraf: " + state.photoName) : "Soru Fotoğrafı Ekle");
     photoBtn.type = "button";
     photoBtn.addEventListener("click", function () { fileIn.click(); });
     fileIn.addEventListener("change", function () {
       var f = fileIn.files && fileIn.files[0]; if (!f) return;
+      if (f.size > 12 * 1024 * 1024) { window.alert("Fotoğraf en fazla 12 MB olabilir."); fileIn.value = ""; return; }
       state.photoName = f.name;
+      state.aiSuggestion = null;
+      state.aiConsent = false;
       resizePhoto(f, function (url) { state.photoData = url; render(); });
     });
+
+    var privacy = el("div");
+    privacy.style.cssText = "grid-column:1/-1;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px;color:#475569";
+    var consentLabel = document.createElement("label");
+    consentLabel.style.cssText = "display:flex;align-items:flex-start;gap:8px;cursor:pointer";
+    var consent = document.createElement("input"); consent.type = "checkbox"; consent.checked = state.aiConsent;
+    consent.addEventListener("change", function () { state.aiConsent = consent.checked; if (analyzeBtn) analyzeBtn.disabled = !state.photoData || !state.aiConsent; });
+    consentLabel.appendChild(consent);
+    consentLabel.appendChild(el("span", "", "Fotoğrafın konu tahmini için OpenAI yapay zekâ servisine gönderilmesini onaylıyorum. AdımPlan sunucusunda saklanmaz; analiz önerisini kaydetmeden önce kontrol ederim."));
+    privacy.appendChild(consentLabel);
+    privacy.appendChild(el("div", "", "Bir fotoğrafta tek soru kullanın. Yanlış/Boş seçimini siz yapın; AI yalnızca ders ve konu önerir, cevap anahtarı veya tüm deneme kâğıdından toplu sonuç çıkarmaz."));
+    var analyzeBtn = el("button", "ap-wn-btn ap-wn-out", "Fotoğraftan Konu Öner"); analyzeBtn.type = "button";
+    analyzeBtn.disabled = !state.photoData || !state.aiConsent;
+    var aiStatus = el("div", ""); aiStatus.setAttribute("role", "status"); aiStatus.style.cssText = "grid-column:1/-1;font-size:12px;color:#475569";
+    analyzeBtn.addEventListener("click", async function () {
+      if (!state.photoData || !state.aiConsent) return;
+      analyzeBtn.disabled = true; aiStatus.textContent = "Fotoğraf inceleniyor…";
+      try {
+        var config = window.ADIMPLAN_CONFIG || {};
+        var apiBase = typeof window.adimplanApiBase === "function" ? window.adimplanApiBase() : (config.apiUrl || "");
+        if (!apiBase) throw new Error("AI analiz servisi yapılandırılmamış.");
+        var sync = window.AdimplanSync;
+        var client = sync && typeof sync.getClient === "function" ? sync.getClient() : null;
+        var sessionResult = client && client.auth ? await client.auth.getSession() : null;
+        var accessToken = sessionResult && sessionResult.data && sessionResult.data.session && sessionResult.data.session.access_token;
+        if (!accessToken) throw new Error("AI analizi için öğrenci hesabınızla giriş yapın.");
+        var response = await fetch(String(apiBase).replace(/\/$/, "") + "/api/v1/ai/analyze-wrong-question", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + accessToken },
+          body: JSON.stringify({ image_data_url: state.photoData, kind: kindSel.value })
+        });
+        var data = await response.json().catch(function () { return {}; });
+        if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Analiz tamamlanamadı.");
+        state.aiSuggestion = data;
+        if (data.subject) {
+          if (!SUBJECTS.includes(data.subject)) { SUBJECTS.push(data.subject); var option = document.createElement("option"); option.value = data.subject; option.textContent = data.subject; subSel.appendChild(option); }
+          state.subject = data.subject;
+        }
+        if (data.topic) state.topic = data.topic;
+        if (data.summary) state.note = data.summary;
+        render();
+      } catch (error) {
+        aiStatus.textContent = error.message || "Analiz yapılamadı. Ders ve konuyu kendiniz seçebilirsiniz.";
+        analyzeBtn.disabled = !state.photoData || !state.aiConsent;
+      }
+    });
+
+    var suggestion = el("div", "");
+    suggestion.style.cssText = "grid-column:1/-1;font-size:12px;color:#065f46";
+    if (state.aiSuggestion) {
+      suggestion.textContent = "AI önerisi (kontrol edin): " + (state.aiSuggestion.subject || "Ders belirsiz") + " · " + (state.aiSuggestion.topic || "Konu belirsiz") + (state.aiSuggestion.confidence != null ? " · Güven: %" + Math.round(state.aiSuggestion.confidence * 100) : "") + ". Öneriyi düzenleyip Deftere Ekle'ye basarak kaydedin.";
+    }
 
     var addBtn = el("button", "ap-wn-btn ap-wn-em", "+ Deftere Ekle"); addBtn.type = "button";
     addBtn.addEventListener("click", function () {
@@ -116,12 +186,13 @@
         date: todayIso()
       });
       saveJson(KEY, list);
-      state.photoData = ""; state.photoName = "";
+      state.photoData = ""; state.photoName = ""; state.aiSuggestion = null; state.aiConsent = false; state.topic = ""; state.note = "";
       render();
     });
 
     form.appendChild(subSel); form.appendChild(topIn); form.appendChild(kindSel);
     form.appendChild(noteIn); form.appendChild(photoBtn); form.appendChild(addBtn);
+    form.appendChild(privacy); form.appendChild(analyzeBtn); form.appendChild(aiStatus); form.appendChild(suggestion);
     card.appendChild(form); card.appendChild(fileIn);
 
     var counts = {};

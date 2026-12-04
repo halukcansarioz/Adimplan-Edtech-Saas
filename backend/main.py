@@ -207,6 +207,27 @@ def require_role(request: Request, allowed_roles: Optional[Set[str]] = None) -> 
     return role
 
 
+def require_authenticated(request: Request) -> Optional[str]:
+    """Require a valid signed-in user for features available to students and staff."""
+    if _supabase_settings() is None:
+        if _is_production():
+            raise HTTPException(
+                status_code=503,
+                detail="Kimlik doğrulama yapılandırması eksik; korumalı işlem kullanılamıyor.",
+            )
+        require_role(request)
+        return None
+    scheme, _, token = (request.headers.get("Authorization") or "").partition(" ")
+    token = token.strip()
+    if scheme.lower() != "bearer" or not token:
+        raise HTTPException(status_code=401, detail="Bu işlem için hesabınızla giriş yapın.")
+    user = _supabase_get("/auth/v1/user", token)
+    user_id = user.get("id") if isinstance(user, dict) else None
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Oturum geçersiz veya süresi dolmuş. Tekrar giriş yapın.")
+    return user_id
+
+
 # Added after the other middlewares so it wraps them: 429 responses keep their CORS headers.
 DEFAULT_ALLOWED_ORIGINS = (
     "https://adimplan.vercel.app,https://adimplan-edtech-saas.vercel.app,"
@@ -306,6 +327,7 @@ def require_tenant_staff(request: Request, tenant_id: str) -> Optional[str]:
 # Routers read these from app.state so they share the checks above without a circular import.
 app.state.require_staff = require_staff
 app.state.require_tenant_staff = require_tenant_staff
+app.state.require_authenticated = require_authenticated
 
 
 def _make_cache_key(prefix: str, payload: BaseModel) -> str:

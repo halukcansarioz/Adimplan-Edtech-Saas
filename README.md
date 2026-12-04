@@ -76,7 +76,7 @@ Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coach
 
 - **Frontend:** Vanilla HTML5, CSS3, JavaScript (27 Modules, Chart.js, SVG Progress Rings, PWA `sw.js`, Dark/Light Theme Sync)
 - **Backend:** Python 3.11, FastAPI, Uvicorn (Rate Limiting & SHA-256 Response Caching)
-- **Database & Auth:** Supabase (PostgreSQL with Row-Level Security — 32 SQL migration files)
+- **Database & Auth:** Supabase (PostgreSQL with Row-Level Security — 33 SQL migration files)
 - **Testing & CI:** `pytest`, Playwright E2E (Desktop + 390px Mobile), GitHub Actions (`test` & `frontend-e2e`)
 - **Deployment:** Vercel (Frontend) & Render (Backend)
 
@@ -101,7 +101,7 @@ cp .env.example .env
 
 ### 3. Database Migration Inventory
 
-The repository currently contains these 32 SQL migration files:
+The repository currently contains these 33 SQL migration files:
 
 1. `supabase/migrations/001_initial_schema_rls.sql`
 2. `supabase/migrations/002_full_27_modules_rls.sql`
@@ -135,6 +135,7 @@ The repository currently contains these 32 SQL migration files:
 30. `supabase/migrations/026_session_ledger.sql`
 31. `supabase/migrations/027_session_ledger_delta_sessions.sql`
 32. `supabase/migrations/028_product_feedback.sql`
+33. `supabase/migrations/029_student_resource_owner_access.sql`
 
 **Important:** this is a filename inventory, not a guaranteed execution order. Prefixes `010`, `011`, `012`, and `013` are duplicated, so do not infer a unique migration sequence from the numeric prefixes alone. Before applying SQL to an existing project, compare its migration history and current schema; never blindly rerun production migrations. The migration filenames are intentionally left unchanged to avoid breaking databases that may already have applied them.
 

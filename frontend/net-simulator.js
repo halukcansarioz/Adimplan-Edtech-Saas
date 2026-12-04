@@ -34,14 +34,14 @@
     panel.className = "ap-hidden";
     panel.innerHTML =
       '<section class="ap-card">' +
-        '<div class="ap-sec-title"><span>\u00dcniversite &amp; Lise Hedef Net Sim\u00fclat\u00f6r\u00fc</span><span class="ap-rule">Tahmini Hedef Da\u011f\u0131l\u0131m\u0131</span></div>' +
+        '<div class="ap-sec-title"><span>\u00dcniversite &amp; Lise Hedef Net Sim\u00fclat\u00f6r\u00fc</span><span class="ap-rule">\u00d6rnek senaryo</span></div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px">' +
           '<select id="apSimExam" class="ap-input" style="max-width:160px"><option value="yks">YKS (\u00dcniversite)</option><option value="lgs">LGS (Lise)</option></select>' +
           '<select id="apSimPreset" class="ap-input" style="flex:1 1 220px"></select>' +
           '<input id="apSimObp" type="number" min="50" max="100" step="0.5" value="88" class="ap-input" style="width:110px" title="OBP (50-100)">' +
         '</div>' +
         '<div id="apSimResult" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px"></div>' +
-        '<p class="ap-note">Tahmini hedef net da\u011f\u0131l\u0131m\u0131 \u2014 \u00d6SYM/MEB taban puanlar\u0131 ve standart sapma y\u0131la g\u00f6re de\u011fi\u015febilir.</p>' +
+        '<p class="ap-note">Bu ekrandaki b\u00f6l\u00fcm puanlar\u0131 ve netler sabit \u00f6rnek senaryolard\u0131r; Y\u00d6K Atlas verisi veya yerle\u015fme garantisi de\u011fildir. G\u00fcncel program verisini <a href="https://yokatlas.yok.gov.tr/netler.php" target="_blank" rel="noopener noreferrer">Y\u00d6K Atlas Net Sihirbaz\u0131</a> \u00fczerinden kontrol edin.</p>' +
       "</section>";
 
     panelLgs.parentNode.insertBefore(panel, panelLgs.nextSibling);

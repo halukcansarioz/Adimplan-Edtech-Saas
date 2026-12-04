@@ -177,7 +177,7 @@
       title.name = 'res-title';
       title.maxLength = 160;
       title.required = true;
-      var total = field(form, 'Toplam test/ünite', el('input'));
+      var total = field(form, 'Toplam sayfa / test', el('input'));
       total.name = 'res-total';
       total.type = 'number';
       total.min = '1';
