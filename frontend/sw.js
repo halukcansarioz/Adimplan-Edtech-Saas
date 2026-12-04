@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adimplan-pwa-v123';
+const CACHE_NAME = 'adimplan-pwa-v126';
 const PRECACHE_URLS = [
   './', './index.html',
   './login.html',
@@ -48,7 +48,6 @@ const PRECACHE_URLS = [
   './optical-reader.html',
   './site-content.js',
   './super-admin-content.js',
-  './admin-enterprise.js',
   './puan-hesapla.html',
   './super-admin-ops.js',
 './admin-enhancements.js',
@@ -56,13 +55,18 @@ const PRECACHE_URLS = [
 './reset-password.html',
   './optical-reader-enhancements.js',
   './adimplan-design-system.css',
+  './adimplan-motion.css',
+  './adimplan-motion.js',
   './student-tools-plus.js',
   './coach-panel-plus.js',
   './adimplan-announcements.js',
   './davet-enhancements.js',
   './net-simulator.js',
   './sinav-hazirla.html',
-  './koc-profili.html'
+  './koc-profili.html',
+  './deneme-kronometre.html',
+  './flashcard.html',
+  './index-quick-tools.js'
 ];
 // "cleanUrls" yayında /app.html -> /app yönlendirir. Yönlendirilmiş bir yanıt
 // sayfa gezinmesine servis edilemediği için önbelleğe temiz bir kopyası yazılır.
@@ -123,8 +127,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
-  const isStaticAsset = /\.(js|svg|json)$/i.test(url.pathname);
-    if (isStaticAsset) {
+  const isStaticAsset = /\.(svg|png|jpg|jpeg|webp|woff2|ico)$/i.test(url.pathname);
+  if (isStaticAsset) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cachedResponse = await cache.match(event.request);
@@ -144,7 +148,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then(async (networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const copy = await toCacheable(networkResponse.clone());
