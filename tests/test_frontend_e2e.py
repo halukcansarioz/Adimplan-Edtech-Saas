@@ -46,8 +46,20 @@ def _signed_in_page(browser, **kwargs):
 
 
 def _assert_no_overflow(page):
-    ok = page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 2")
-    assert ok, "Horizontal overflow detected"
+    result = page.evaluate("""() => {
+      const width = window.innerWidth + 2;
+      const offenders = Array.from(document.querySelectorAll('body *'))
+        .map((element) => ({ element, right: Math.ceil(element.getBoundingClientRect().right) }))
+        .filter((item) => item.right > width && item.element.getBoundingClientRect().width > 0)
+        .sort((a, b) => b.right - a.right)
+        .slice(0, 4)
+        .map(({ element, right }) => {
+          const classes = typeof element.className === 'string' ? element.className.split(/\\s+/).slice(0, 2).join('.') : '';
+          return `${element.tagName.toLowerCase()}${element.id ? '#' + element.id : ''}${classes ? '.' + classes : ''}→${right}`;
+        }).join(', ');
+      return { ok: document.documentElement.scrollWidth <= width, offenders };
+    }""")
+    assert result["ok"], f"Horizontal overflow detected: {result['offenders']}"
 
 
 @pytest.mark.parametrize("page_name", PAGES)
