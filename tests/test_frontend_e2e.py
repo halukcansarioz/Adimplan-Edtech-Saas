@@ -122,7 +122,7 @@ def test_service_worker_precaches_shared_assets_and_no_unused_admin_module():
     assert "./adimplan-motion.css" in sw_source
     assert "./adimplan-motion.js" in sw_source
     assert "./admin-enterprise.js" not in sw_source
-    assert "adimplan-pwa-v135" in sw_source
+    assert "adimplan-pwa-v136" in sw_source
 
 
 def _minimal_xlsx():
@@ -2848,5 +2848,48 @@ def test_coach_marks_real_topic_progress(frontend_url):
         section.locator("form .lt-primary").click()
         section.get_by_text("Optik (özel)").wait_for()
         assert "0 / 3 konu tamamlandı" in section.inner_text()
+        assert errors == []
+        browser.close()
+
+
+def test_coach_weekly_program_shows_and_adds_real_tasks(frontend_url):
+    import copy
+    import datetime
+    today = datetime.date.today()
+    monday = today - datetime.timedelta(days=today.weekday())
+    db = copy.deepcopy(COACH_DB)
+    db["study_tasks"] = [
+        {"id": "w1", "tenant_id": "ten", "student_id": "s1", "title": "Pazartesi problemleri",
+         "task_type": "Konu", "meta": "", "due_date": monday.isoformat(), "status": "completed"},
+        {"id": "w2", "tenant_id": "ten", "student_id": "s1", "title": "Gelecek hafta",
+         "task_type": "Konu", "meta": "", "due_date": (monday + datetime.timedelta(days=8)).isoformat(),
+         "status": "pending"},
+        {"id": "w3", "tenant_id": "ten", "student_id": "s2", "title": "Bora görevi",
+         "task_type": "Konu", "meta": "", "due_date": monday.isoformat(), "status": "pending"},
+    ]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.click("#liveWeek > summary")
+        section = page.locator("#liveWeek")
+        cell = section.locator(f'[data-day="{monday.isoformat()}"]')
+        cell.wait_for()
+        assert "1/1 tamam" in cell.inner_text()
+        assert "Gelecek hafta" not in section.inner_text()
+        cell.click()
+        assert "Pazartesi problemleri" in section.inner_text()
+        assert "Bora görevi" not in section.inner_text()
+        section.locator('[name="quick"]').fill("  Paragraf 20 soru ")
+        section.get_by_role("button", name="Ekle").click()
+        section.get_by_text("Paragraf 20 soru").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.table === 'study_tasks' && c.op === 'insert')")
+        assert sent[0]["payload"]["due_date"] == monday.isoformat()
+        assert sent[0]["payload"]["student_id"] == "s1" and sent[0]["payload"]["title"] == "Paragraf 20 soru"
+        # Sonraki haftaya geçince o haftanın görevi gelir
+        section.get_by_role("button", name="Sonraki hafta").click()
+        next_cell = section.locator(f'[data-day="{(monday + datetime.timedelta(days=7)).isoformat()}"]')
+        next_cell.wait_for()
+        section.locator(f'[data-day="{(monday + datetime.timedelta(days=8)).isoformat()}"]').click()
+        section.get_by_text("Gelecek hafta").wait_for()
         assert errors == []
         browser.close()
