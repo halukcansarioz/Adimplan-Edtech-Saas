@@ -14,13 +14,38 @@ router_only.include_router(v25.router)
 client = TestClient(router_only)
 
 
-def test_unauthenticated_v25_routes_are_not_served():
+def test_unauthenticated_v25_routes_are_not_served(monkeypatch):
     live = TestClient(main.app)
-    assert live.get("/api/v1/messages", params={"tenant_id": "t1"}).status_code == 404
-    assert live.post("/api/v1/messages", json={}).status_code == 404
-    assert live.patch("/api/v1/messages/x/read").status_code == 404
-    assert live.post("/api/v1/billing/upgrade-request", json={}).status_code == 404
-
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "test-anon-key")
+    assert live.get("/api/v1/messages", params={"tenant_id": "t1"}).status_code == 401
+    assert (
+        live.post(
+            "/api/v1/messages",
+            json={
+                "tenant_id": "t1",
+                "student_id": "s1",
+                "sender_role": "coach",
+                "sender_name": "Koc",
+                "body": "Merhaba",
+            },
+        ).status_code
+        == 401
+    )
+    assert live.patch("/api/v1/messages/x/read", params={"tenant_id": "t1"}).status_code == 401
+    assert (
+        live.post(
+            "/api/v1/billing/upgrade-request",
+            json={"tenant_id": "t1", "requested_plan": "mini"},
+        ).status_code
+        == 401
+    )
+    
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_ANON_KEY", raising=False)
+    monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
+    monkeypatch.setenv("ENV", "production")
+    assert live.get("/api/v1/messages", params={"tenant_id": "t1"}).status_code == 503
 
 def test_billing_plans():
     resp = client.get("/api/v1/billing/plans")
