@@ -207,6 +207,21 @@
     </details>
 
     <details
+      id="liveTopics"
+      data-mode="coach"
+      class="no-print live-card"
+      style="margin: 0 16px 8px"
+    >
+      <summary>Konu Takibi (gerçek kayıtlar)</summary>
+      <p class="lt-muted">
+        Öğrencinin hangi konuları bitirdiğini işaretleyin. Hesabı olmayan
+        öğrenciler için de çalışır.
+        <button type="button" data-live-refresh>Yenile</button>
+      </p>
+      <div data-live-body><p class="lt-muted">Yükleniyor...</p></div>
+    </details>
+
+    <details
       id="liveExams"
       data-mode="coach"
       class="no-print live-card"
@@ -2394,6 +2409,7 @@
     <script src="./coach-live-hooks.js" defer></script>
     <script src="./live-common.js" defer></script>
     <script src="./students-live.js" defer></script>
+    <script src="./topics-live.js" defer></script>
     <script src="./tasks-live.js" defer></script>
     <script src="./exams-live.js" defer></script>
     <script src="./messages-live.js" defer></script>

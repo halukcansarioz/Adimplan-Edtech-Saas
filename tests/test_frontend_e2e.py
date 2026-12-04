@@ -122,7 +122,7 @@ def test_service_worker_precaches_shared_assets_and_no_unused_admin_module():
     assert "./adimplan-motion.css" in sw_source
     assert "./adimplan-motion.js" in sw_source
     assert "./admin-enterprise.js" not in sw_source
-    assert "adimplan-pwa-v134" in sw_source
+    assert "adimplan-pwa-v135" in sw_source
 
 
 def _minimal_xlsx():
@@ -1393,7 +1393,7 @@ window.__db = __DB__;
 window.__fail = null;
 window.supabase = {createClient: () => {
   const from = (table) => {
-    const q = {op: 'select', filters: [], payload: null};
+    const q = {op: 'select', filters: [], payload: null, conflict: null};
     const run = () => {
       window.__calls.push({table, op: q.op, payload: q.payload, filters: q.filters});
       if (window.__fail && window.__fail.table === table && window.__fail.op === q.op) return window.__fail.response;
@@ -1405,6 +1405,13 @@ window.supabase = {createClient: () => {
         const created = Object.assign({id: 'new-' + rows.length, status: 'pending', user_id: null}, q.payload);
         rows.unshift(created);
         return {data: [Object.assign({}, created)], error: null};
+      }
+      if (q.op === 'upsert') {
+        const keys = q.conflict.split(',');
+        let row = rows.find((r) => keys.every((k) => r[k] === q.payload[k]));
+        if (row) Object.assign(row, q.payload);
+        else { row = Object.assign({id: 'new-' + rows.length}, q.payload); rows.unshift(row); }
+        return {data: [Object.assign({}, row)], error: null};
       }
       const found = rows.filter(match);
       if (q.op === 'update') found.forEach((r) => Object.assign(r, q.payload));
@@ -1419,6 +1426,7 @@ window.supabase = {createClient: () => {
       in: (k, v) => { q.filters.push(['in', k, v]); return api; },
       insert: (p) => { q.op = 'insert'; q.payload = p; return api; },
       update: (p) => { q.op = 'update'; q.payload = p; return api; },
+      upsert: (p, o) => { q.op = 'upsert'; q.payload = p; q.conflict = o.onConflict; return api; },
       delete: () => { q.op = 'delete'; return api; },
       then: (resolve, reject) => Promise.resolve(run()).then(resolve, reject),
     };
@@ -2806,5 +2814,39 @@ def test_coach_adds_and_edits_real_students(frontend_url):
         updates = page.evaluate("window.__calls.filter(c => c.table === 'students' && c.op === 'update')")
         assert updates[0]["payload"]["goal"] == "Mühendislik"
         assert ["eq", "tenant_id", "ten"] in updates[0]["filters"]
+        assert errors == []
+        browser.close()
+
+
+def test_coach_marks_real_topic_progress(frontend_url):
+    import copy
+    db = copy.deepcopy(COACH_DB)
+    db["exam_subjects"] = [{"name": "Matematik", "exam_type": "TYT", "exam_topics": [
+        {"name": "Temel Kavramlar", "order_index": 1}, {"name": "Problemler", "order_index": 2}]}]
+    db["student_topic_progress"] = [{"id": "p1", "tenant_id": "ten", "student_id": "s1", "exam_code": "TYT",
+                                     "subject": "Matematik", "topic": "Problemler", "completed": True,
+                                     "is_custom": False}]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.click("#liveTopics > summary")
+        section = page.locator("#liveTopics")
+        section.locator('input[data-topic="Temel Kavramlar"]').wait_for()
+        assert "1 / 2 konu tamamlandı" in section.inner_text()
+        assert section.locator('input[data-topic="Problemler"]').is_checked()
+        section.locator('input[data-topic="Temel Kavramlar"]').check()
+        section.get_by_text("2 / 2 konu tamamlandı").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.table === 'student_topic_progress' && c.op === 'upsert')")
+        assert sent[0]["payload"]["student_id"] == "s1" and sent[0]["payload"]["tenant_id"] == "ten"
+        assert sent[0]["payload"]["completed"] is True
+        # Hesabı olmayan öğrenciye geçiş: kayıtlar o öğrenciye göre gelir
+        section.locator("select").first.select_option("s2")
+        section.get_by_text("0 / 2 konu tamamlandı").wait_for()
+        # Özel konu ekleme
+        section.locator('form input >> nth=0').fill("Fizik")
+        section.locator('form input >> nth=1').fill("Optik")
+        section.locator("form .lt-primary").click()
+        section.get_by_text("Optik (özel)").wait_for()
+        assert "0 / 3 konu tamamlandı" in section.inner_text()
         assert errors == []
         browser.close()
