@@ -1105,7 +1105,7 @@ def test_invite_token_leaves_address_bar_and_survives_login(frontend_url):
     [
         ("Dershane Kurumu", "[]", "Dershane Kurumu", "kurum-basvuru.html"),
         ("Dershane Kurumu", "[{role: 'owner'}]", "Dershane Kurumu", "coach-panel.html"),
-        ("Bireysel Koç", "[]", "Bireysel Koç", "app.html"),
+        ("Bireysel Koç", "[]", "Bireysel Koç", "coach-panel.html"),
         ("Bireysel Koç", "[{role: 'student'}]", "Öğrenci", "student.html"),
         ("Öğrenci", "[{role: 'coach'}]", "Koç", "coach-panel.html"),
     ],
