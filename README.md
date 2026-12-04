@@ -201,3 +201,9 @@ Adimplan-Edtech-Saas/
 ## 📄 License
 
 Distributed under the **MIT License**. See `LICENSE` for more information.
+---
+
+## Güncel Sayfalar ve Migration Özeti
+
+- **Yeni Eklenen Frontend Sayfaları:** `araclar.html`, `blog.html`, `deneme-kronometre.html`, `flashcard.html`, `koc-profili.html`, `puan-hesapla.html`, `sinav-hazirla.html`, `verilerim.html`
+- **Veritabanı Migration:** `026_session_ledger.sql` — Oturum defteri (`session_ledger`) tablosu ve RLS politikaları eklendi.
