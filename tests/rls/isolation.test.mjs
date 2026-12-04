@@ -135,6 +135,8 @@ await seed('billing_events', {
 });
 await seed('parent_student_links', { ...t, student_id: record, parent_email: 'parent@t.com' });
 await seed('student_topic_progress', { ...t, student_id: record, subject: 'Matematik', topic: 'Seed konu' });
+await seed('student_goals', { ...t, student_id: record, title: 'Seed hedef', target_value: 100 });
+await seed('student_resources', { ...t, student_id: record, title: 'Seed kitap', total_units: 10 });
 await seed('notifications', {
   ...t, recipient_user_id: U.studentA, student_id: record,
   notification_type: 'task_assigned', title: 'Görev atandı', dedupe_key: 'seed-task-assigned',
@@ -666,6 +668,32 @@ result = await as(mother, 'select id from public.student_topic_progress');
 check('konu takibi: veli göremez', result.rows?.length === 0, result);
 result = await as(U.ownerA, 'insert into public.student_topic_progress(tenant_id, student_id, subject, topic) values ($1, $2, $3, $4)', [A, tpOwn, 'Mat', 'Konu1']);
 check('konu takibi: aynı konu iki kez eklenemez', Boolean(result.error), result);
+
+// 025: hedefler ve kaynaklar.
+const gRow = (await insert('student_goals', { tenant_id: A, student_id: tpOwn, title: 'Net 80', target_value: 80 })).id;
+const rRow = (await insert('student_resources', { tenant_id: A, student_id: tpOwn, title: 'Kitap', total_units: 20 })).id;
+for (const table of ['student_goals', 'student_resources']) {
+  result = await as(U.ownerA, `select id from public.${table}`);
+  check(`${table}: personel okur`, result.rows?.length >= 2, result);
+  result = await as(U.studentA, `select id from public.${table}`);
+  check(`${table}: öğrenci yalnızca kendi satırlarını okur`, result.rows?.length === 2, result);
+  result = await as(U.studentA, `delete from public.${table}`);
+  check(`${table}: öğrenci silemez`, !result.error && result.affected === 0, result);
+  result = await as(mother, `select id from public.${table}`);
+  check(`${table}: veli göremez`, result.rows?.length === 0, result);
+  result = await as(U.ownerB, `select id from public.${table}`);
+  check(`${table}: başka kurum göremez`, result.rows?.length === 0, result);
+}
+result = await as(U.studentA, 'update public.student_goals set current_value = 80 where id = $1', [gRow]);
+check('student_goals: öğrenci güncelleyemez', !result.error && result.affected === 0, result);
+result = await as(U.ownerA, 'update public.student_resources set done_units = 21 where id = $1', [rRow]);
+check('student_resources: tamamlanan toplamı aşamaz', Boolean(result.error), result);
+result = await as(U.ownerA, 'update public.student_resources set done_units = 20 where id = $1', [rRow]);
+check('student_resources: personel güncelleyebilir', result.affected === 1, result);
+result = await as(U.ownerA, 'insert into public.student_goals(tenant_id, student_id, title, target_value) values ($1, $2, $3, 0)', [A, tpOwn, 'Sıfır hedef']);
+check('student_goals: sıfır hedef reddedilir', Boolean(result.error), result);
+result = await as(U.ownerB, 'insert into public.student_goals(tenant_id, student_id, title, target_value) values ($1, $2, $3, 5)', [B, tpOwn, 'Çapraz']);
+check('student_goals: başka kurum öğrencisine eklenemez', Boolean(result.error), result);
 
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);
