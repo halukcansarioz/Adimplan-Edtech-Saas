@@ -9,7 +9,7 @@
 
 ---
 
-Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coaching workspace, **27 Supabase SQL migrations**, a rate-limited FastAPI analytics backend, an optical exam parser, PWA offline support (`sw.js`), and desktop + 390px mobile Playwright E2E tests.
+Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coaching workspace, **31 Supabase SQL migrations**, a rate-limited FastAPI analytics backend, an optical exam parser, PWA offline support (`sw.js`), and desktop + 390px mobile Playwright E2E tests.
 
 > 🚀 **Live Demo:** **[https://adimplan.vercel.app/](https://adimplan.vercel.app/)**
 
