@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ücretsiz Sınav Araçları — AdımPlan</title>
+  <meta name="description" content="Üyelik gerektirmeyen ücretsiz YKS ve LGS araçları: 2027 geri sayım, LGS puan hesaplama, OBP çevirici, kaç net gerekir hesaplayıcı ve tercih listesi hazırlayıcı.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./adimplan-design-system.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #faf9f6; color: #1f2937; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow-x: hidden; }
+    .ap-top { position: sticky; top: 0; z-index: 40; background: rgba(250,249,246,.94); backdrop-filter: blur(8px); border-bottom: 1px solid #e7e5e4; }
+    .ap-top-in { max-width: 1120px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ap-brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #064e3b; font-weight: 800; font-size: 1.05rem; }
+    .ap-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ap-nav a { text-decoration: none; color: #374151; font-size: .9rem; font-weight: 600; padding: 6px 10px; border-radius: 8px; }
+    .ap-nav a:hover { background: #ecfdf5; color: #065f46; }
+    .ap-nav a.cta { background: #0d7a5f; color: #fff; }
+    .ap-wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+    .ap-hero { margin-bottom: 20px; }
+    .ap-hero h1 { margin: 0 0 6px; font-size: 1.75rem; font-weight: 800; color: #111827; letter-spacing: -.02em; }
+    .ap-hero p { margin: 0; color: #6b7280; font-size: .96rem; line-height: 1.5; }
+    .ap-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .ap-tab { padding: 9px 14px; border-radius: 999px; border: 1px solid #d6d3d1; background: #fff; color: #374151; font-size: .88rem; font-weight: 600; cursor: pointer; }
+    .ap-tab.on { background: #0d7a5f; border-color: #0d7a5f; color: #fff; }
+    .ap-card { background: #fff; border: 1px solid #e7e5e4; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.04); }
+    .ap-card h2 { margin: 0 0 10px; font-size: 1.2rem; font-weight: 800; color: #111827; }
+    .ap-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .ap-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .ap-g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .ap-kpi { background: #faf9f6; border: 1px solid #e7e5e4; border-radius: 14px; padding: 14px; }
+    .ap-kpi-lbl { font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #6b7280; }
+    .ap-kpi-val { font-size: 1.45rem; font-weight: 800; color: #065f46; margin-top: 4px; }
+    .ap-in, .ap-sel { width: 100%; padding: 9px 11px; border: 1px solid #d6d3d1; border-radius: 10px; font-size: .9rem; background: #fff; color: #111827; font-family: inherit; }
+    .ap-lbl { display: block; font-size: .82rem; font-weight: 700; color: #374151; margin-bottom: 5px; }
+    .ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 10px; border: 1px solid transparent; font-size: .88rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .ap-btn-em { background: #0d7a5f; color: #fff; }
+    .ap-btn-out { background: #fff; color: #374151; border-color: #d6d3d1; }
+    .ap-twrap { width: 100%; overflow-x: auto; }
+    .ap-tbl { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .ap-tbl th, .ap-tbl td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #f1f5f9; }
+    .ap-tbl th { font-size: .76rem; text-transform: uppercase; color: #6b7280; }
+    .ap-muted { color: #6b7280; font-size: .86rem; line-height: 1.5; }
+    .ap-panel[hidden] { display: none; }
+    @media (max-width: 768px) {
+      .ap-g2, .ap-g3, .ap-g4 { grid-template-columns: 1fr; }
+      .ap-hero h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ap-top">
+    <div class="ap-top-in">
+      <a class="ap-brand" href="./index.html">AdımPlan</a>
+      <nav class="ap-nav" aria-label="Ana gezinme">
+        <a href="./puan-hesapla.html">YKS Puan Hesapla</a>
+        <a href="./blog.html">Blog</a>
+        <a href="./pricing.html">Fiyatlar</a>
+        <a class="cta" href="./login.html">Giriş Yap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ap-wrap">
+    <section class="ap-hero">
+      <h1>Ücretsiz YKS &amp; LGS Araçları</h1>
+      <p>Üyelik gerektirmeden sınav geri sayımını takip et, LGS puanını ve OBP katkını hesapla, hedef bölüm için gereken net farkını gör ve tercih listeni hazırla.</p>
+    </section>
+
+    <div class="ap-tabs" id="toolTabs" role="tablist">
+      <button type="button" class="ap-tab on" data-tab="countdown" role="tab" aria-selected="true">2027 Geri Sayım</button>
+      <button type="button" class="ap-tab" data-tab="lgs" role="tab" aria-selected="false">LGS Puan Hesapla</button>
+      <button type="button" class="ap-tab" data-tab="obp" role="tab" aria-selected="false">OBP &amp; 5'lik Çevirici</button>
+      <button type="button" class="ap-tab" data-tab="net" role="tab" aria-selected="false">Kaç Net Gerekir?</button>
+      <button type="button" class="ap-tab" data-tab="pref" role="tab" aria-selected="false">Tercih Listesi</button>
+    </div>
+
+    <section class="ap-panel" id="panel-countdown">
+      <div class="ap-g4" id="countdownGrid"></div>
+      <div class="ap-card" style="margin-top:16px">
+        <h2>2027 Tahmini Sınav Takvimi</h2>
+        <div class="ap-twrap">
+          <table class="ap-tbl">
+            <thead><tr><th>Sınav</th><th>Tarih</th><th>Saat</th><th>Süre</th></tr></thead>
+            <tbody>
+              <tr><td>LGS 2027</td><td>6 Haziran 2027</td><td>09:30</td><td>75 + 80 dk</td></tr>
+              <tr><td>TYT 2027</td><td>19 Haziran 2027</td><td>10:15</td><td>165 dk</td></tr>
+              <tr><td>AYT 2027</td><td>20 Haziran 2027</td><td>10:15</td><td>180 dk</td></tr>
+              <tr><td>YDT 2027</td><td>20 Haziran 2027</td><td>15:45</td><td>120 dk</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ap-muted" style="margin-top:10px">Not: Resmî ÖSYM ve MEB takvimleri açıklandığında tarihler güncellenir.</p>
+      </div>
+    </section>
+
+    <section class="ap-panel" id="panel-lgs" hidden>
+      <div class="ap-card">
+        <h2>LGS Puan &amp; Yüzdelik Dilim Hesaplama</h2>
+        <p class="ap-muted">3 yanlış 1 doğruyu götürür. Her dersin doğru ve yanlış sayısını girerek tahmini LGS puanını gör.</p>
+        <div class="ap-twrap" style="margin-top:12px">
+          <table class="ap-tbl">
+            <thead><tr><th>Ders</th><th>Soru</th><th>Doğru</th><th>Yanlış</th><th>Net</th></tr></thead>
+            <tbody id="lgsRows"></tbody>
+          </table>
+        </div>
+        <div class="ap-g3" style="margin-top:16px">
+          <div class="ap-kpi"><div class="ap-kpi-lbl">Toplam Net</div><div class="ap-kpi-val" id="lgsTotalNet">0.00</div></div>
+          <div class="ap-kpi"><div class="ap-kpi-lbl">Tahmini LGS Puanı</div><div class="ap-kpi-val" id="lgsScore">194.75</div></div>
+          <div class="ap-kpi"><div class="ap-kpi-lbl">Tahmini Yüzdelik</div><div class="ap-kpi-val" id="lgsPct">%50+</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ap-panel" id="panel-obp" hidden>
+      <div class="ap-g2">
+        <div class="ap-card">
+          <h2>OBP Katkı Hesaplama</h2>
+          <label class="ap-lbl" for="obpInput">Diploma Notu (50–100)</label>
+          <input class="ap-in" id="obpInput" type="number" min="50" max="100" step="0.1" value="85">
+          <div class="ap-g2" style="margin-top:14px">
+            <div class="ap-kpi"><div class="ap-kpi-lbl">OBP (×5)</div><div class="ap-kpi-val" id="obpRaw">425.0</div></div>
+            <div class="ap-kpi"><div class="ap-kpi-lbl">Normal Katkı (×0,12)</div><div class="ap-kpi-val" id="obpNormal">+51.00</div></div>
+          </div>
+          <div class="ap-kpi" style="margin-top:12px">
+            <div class="ap-kpi-lbl">Kırık OBP (Önceki yıl yerleşti · ×0,06)</div>
+            <div class="ap-kpi-val" id="obpHalf">+25.50</div>
+          </div>
+        </div>
+        <div class="ap-card">
+          <h2>5'lik Sistemden 100'lüğe Çevirici</h2>
+          <label class="ap-lbl" for="fiveInput">5'lik Not Ortalaması (1.00 – 5.00)</label>
+          <input class="ap-in" id="fiveInput" type="number" min="1" max="5" step="0.01" value="4.25">
+          <div class="ap-kpi" style="margin-top:14px">
+            <div class="ap-kpi-lbl">100'lük Karşılığı (YÖK Tablosu)</div>
+            <div class="ap-kpi-val" id="fiveOut">82.50</div>
+          </div>
+          <p class="ap-muted" style="margin-top:10px">4 yıl ortalamasını biliyorsan doğrudan sol kutuya yazabilirsin. Detaylı TYT/AYT puanı için <a href="./puan-hesapla.html">YKS Puan Hesapla</a> aracına geçebilirsin.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ap-panel" id="panel-net" hidden>
+      <div class="ap-card">
+        <h2>Hedef Bölüm İçin Kaç Net Gerekir?</h2>
+        <div class="ap-g2" style="margin-bottom:14px">
+          <div>
+            <label class="ap-lbl" for="targetProg">Hedef Bölüm</label>
+            <select class="ap-sel" id="targetProg"></select>
+          </div>
+          <div>
+            <label class="ap-lbl" for="myTyt">Mevcut TYT Toplam Netin</label>
+            <input class="ap-in" id="myTyt" type="number" min="0" max="120" step="0.25" value="75">
+          </div>
+        </div>
+        <div class="ap-g2" style="margin-bottom:14px">
+          <div>
+            <label class="ap-lbl" for="myAyt">Mevcut AYT Toplam Netin</label>
+            <input class="ap-in" id="myAyt" type="number" min="0" max="80" step="0.25" value="45">
+          </div>
+          <div class="ap-kpi">
+            <div class="ap-kpi-lbl">Hedef Durumu</div>
+            <div class="ap-kpi-val" id="netGapOut">—</div>
+          </div>
+        </div>
+        <p class="ap-muted" id="netGapDetail"></p>
+      </div>
+    </section>
+
+    <section class="ap-panel" id="panel-pref" hidden>
+      <div class="ap-card">
+        <h2>Tercih Listesi Hazırlayıcı (YKS 24'lük / LGS 10'luk)</h2>
+        <div class="ap-g3" style="margin-bottom:12px">
+          <input class="ap-in" id="prefUni" type="text" placeholder="Üniversite / Lise adı">
+          <input class="ap-in" id="prefDept" type="text" placeholder="Bölüm / Tür (Örn: Bilgisayar Müh.)">
+          <button type="button" class="ap-btn ap-btn-em" id="prefAddBtn">+ Listeye Ekle</button>
+        </div>
+        <div id="prefList"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="ap-btn ap-btn-out" id="prefCopyBtn">Listeyi Panoya Kopyala</button>
+          <button type="button" class="ap-btn ap-btn-out" id="prefClearBtn">Listeyi Temizle</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var tabs = document.querySelectorAll("#toolTabs .ap-tab");
+      var panels = document.querySelectorAll(".ap-panel");
+      tabs.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.getAttribute("data-tab");
+          tabs.forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle("on", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          panels.forEach(function (p) { p.hidden = p.id !== "panel-" + target; });
+        });
+      });
+
+      var EXAMS = [
+        { name: "LGS 2027", iso: "2027-06-06T09:30:00+03:00" },
+        { name: "TYT 2027", iso: "2027-06-19T10:15:00+03:00" },
+        { name: "AYT 2027", iso: "2027-06-20T10:15:00+03:00" },
+        { name: "YDT 2027", iso: "2027-06-20T15:45:00+03:00" }
+      ];
+      function renderCountdowns() {
+        var grid = document.getElementById("countdownGrid");
+        while (grid.firstChild) grid.removeChild(grid.firstChild);
+        var now = Date.now();
+        EXAMS.forEach(function (ex) {
+          var diff = Math.max(0, new Date(ex.iso).getTime() - now);
+          var days = Math.floor(diff / 86400000);
+          var hrs = Math.floor((diff % 86400000) / 3600000);
+          var mins = Math.floor((diff % 3600000) / 60000);
+          var card = document.createElement("div");
+          card.className = "ap-kpi";
+          var l = document.createElement("div");
+          l.className = "ap-kpi-lbl";
+          l.textContent = ex.name;
+          var v = document.createElement("div");
+          v.className = "ap-kpi-val";
+          v.textContent = days + "g " + hrs + "s " + mins + "dk";
+          card.appendChild(l);
+          card.appendChild(v);
+          grid.appendChild(card);
+        });
+      }
+      renderCountdowns();
+      window.setInterval(renderCountdowns, 30000);
+
+      var LGS = [
+        { id: "tur", name: "Türkçe", max: 20, w: 4.35 },
+        { id: "mat", name: "Matematik", max: 20, w: 4.25 },
+        { id: "fen", name: "Fen Bilimleri", max: 20, w: 4.12 },
+        { id: "ink", name: "T.C. İnkılap Tarihi", max: 10, w: 1.66 },
+        { id: "din", name: "Din Kültürü", max: 10, w: 1.89 },
+        { id: "ing", name: "Yabancı Dil", max: 10, w: 1.50 }
+      ];
+      var lgsBody = document.getElementById("lgsRows");
+      var lgsInputs = {};
+      function recalcLgs() {
+        var totalNet = 0;
+        var score = 194.75;
+        LGS.forEach(function (d) {
+          var c = Math.max(0, Math.min(d.max, parseInt(lgsInputs[d.id].c.value, 10) || 0));
+          var y = Math.max(0, Math.min(d.max - c, parseInt(lgsInputs[d.id].y.value, 10) || 0));
+          var net = Math.max(0, c - y / 3);
+          totalNet += net;
+          score += net * d.w;
+          lgsInputs[d.id].netEl.textContent = net.toFixed(2);
+        });
+        score = Math.min(500, score);
+        document.getElementById("lgsTotalNet").textContent = totalNet.toFixed(2);
+        document.getElementById("lgsScore").textContent = score.toFixed(2);
+        var pct = score >= 475 ? "%0.5 – %1.5" : (score >= 440 ? "%2 – %5" : (score >= 400 ? "%6 – %12" : (score >= 350 ? "%15 – %25" : "%30+")));
+        document.getElementById("lgsPct").textContent = pct;
+      }
+      LGS.forEach(function (d) {
+        var tr = document.createElement("tr");
+        var td1 = document.createElement("td"); td1.textContent = d.name;
+        var td2 = document.createElement("td"); td2.textContent = String(d.max);
+        var td3 = document.createElement("td");
+        var ic = document.createElement("input"); ic.type = "number"; ic.min = "0"; ic.max = String(d.max); ic.value = "0"; ic.className = "ap-in"; ic.style.maxWidth = "80px";
+        td3.appendChild(ic);
+        var td4 = document.createElement("td");
+        var iy = document.createElement("input"); iy.type = "number"; iy.min = "0"; iy.max = String(d.max); iy.value = "0"; iy.className = "ap-in"; iy.style.maxWidth = "80px";
+        td4.appendChild(iy);
+        var td5 = document.createElement("td"); td5.textContent = "0.00";
+        lgsInputs[d.id] = { c: ic, y: iy, netEl: td5 };
+        ic.addEventListener("input", recalcLgs);
+        iy.addEventListener("input", recalcLgs);
+        tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5);
+        lgsBody.appendChild(tr);
+      });
+
+      var obpIn = document.getElementById("obpInput");
+      var fiveIn = document.getElementById("fiveInput");
+      function recalcObp() {
+        var v = Math.max(50, Math.min(100, parseFloat(obpIn.value) || 50));
+        var raw = v * 5;
+        document.getElementById("obpRaw").textContent = raw.toFixed(1);
+        document.getElementById("obpNormal").textContent = "+" + (raw * 0.12).toFixed(2);
+        document.getElementById("obpHalf").textContent = "+" + (raw * 0.06).toFixed(2);
+      }
+      function recalcFive() {
+        var f = Math.max(1, Math.min(5, parseFloat(fiveIn.value) || 1));
+        var out = 25 + (f - 1) * 18.75;
+        document.getElementById("fiveOut").textContent = out.toFixed(2);
+      }
+      obpIn.addEventListener("input", recalcObp);
+      fiveIn.addEventListener("input", recalcFive);
+      recalcObp(); recalcFive();
+
+      var TARGETS = [
+        { name: "Tıp (Devlet Referans)", tyt: 102, ayt: 69 },
+        { name: "Diş Hekimliği (Devlet Referans)", tyt: 96, ayt: 63 },
+        { name: "Bilgisayar Mühendisliği (İlk 25 bin)", tyt: 98, ayt: 65 },
+        { name: "Hukuk (Devlet Referans · EA)", tyt: 88, ayt: 56 },
+        { name: "Psikoloji (Devlet Referans · EA)", tyt: 82, ayt: 50 },
+        { name: "Türkçe Öğretmenliği (SÖZ)", tyt: 76, ayt: 54 }
+      ];
+      var tSel = document.getElementById("targetProg");
+      TARGETS.forEach(function (t, i) {
+        var o = document.createElement("option");
+        o.value = String(i);
+        o.textContent = t.name + " (TYT ~" + t.tyt + " / AYT ~" + t.ayt + ")";
+        tSel.appendChild(o);
+      });
+      function recalcGap() {
+        var t = TARGETS[parseInt(tSel.value, 10) || 0];
+        var mt = parseFloat(document.getElementById("myTyt").value) || 0;
+        var ma = parseFloat(document.getElementById("myAyt").value) || 0;
+        var dt = Math.round((mt - t.tyt) * 100) / 100;
+        var da = Math.round((ma - t.ayt) * 100) / 100;
+        var ok = dt >= 0 && da >= 0;
+        document.getElementById("netGapOut").textContent = ok ? "Hedefe Ulaşıyor" : "Gelişim Gerekli";
+        document.getElementById("netGapDetail").textContent =
+          "Referans hedef: TYT " + t.tyt + " net, AYT " + t.ayt + " net · Farkın: TYT " + (dt >= 0 ? "+" : "") + dt + " net, AYT " + (da >= 0 ? "+" : "") + da + " net.";
+      }
+      tSel.addEventListener("change", recalcGap);
+      document.getElementById("myTyt").addEventListener("input", recalcGap);
+      document.getElementById("myAyt").addEventListener("input", recalcGap);
+      recalcGap();
+
+      var PREF_KEY = "ap_public_pref_list_v1";
+      function loadPrefs() {
+        try { return JSON.parse(window.localStorage.getItem(PREF_KEY) || "[]") || []; } catch (_e) { return []; }
+      }
+      function savePrefs(arr) {
+        try { window.localStorage.setItem(PREF_KEY, JSON.stringify(arr)); } catch (_e) {}
+      }
+      function renderPrefs() {
+        var list = loadPrefs();
+        var box = document.getElementById("prefList");
+        while (box.firstChild) box.removeChild(box.firstChild);
+        if (list.length === 0) {
+          var p = document.createElement("p");
+          p.className = "ap-muted";
+          p.textContent = "Henüz tercih eklenmedi. Yukarıdan okul/üniversite ve bölüm ekleyerek 24'lük listeni oluştur.";
+          box.appendChild(p);
+          return;
+        }
+        list.forEach(function (item, idx) {
+          var row = document.createElement("div");
+          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border:1px solid #e7e5e4;border-radius:10px;margin-bottom:8px;background:#faf9f6";
+          var txt = document.createElement("span");
+          txt.textContent = (idx + 1) + ". " + item.uni + " — " + item.dept;
+          var rm = document.createElement("button");
+          rm.type = "button"; rm.className = "ap-btn ap-btn-out"; rm.textContent = "Sil";
+          rm.addEventListener("click", function () {
+            var next = loadPrefs(); next.splice(idx, 1); savePrefs(next); renderPrefs();
+          });
+          row.appendChild(txt); row.appendChild(rm); box.appendChild(row);
+        });
+      }
+      document.getElementById("prefAddBtn").addEventListener("click", function () {
+        var u = document.getElementById("prefUni").value.trim();
+        var d = document.getElementById("prefDept").value.trim();
+        if (!u || !d) return;
+        var next = loadPrefs();
+        if (next.length >= 24) return;
+        next.push({ uni: u, dept: d });
+        savePrefs(next);
+        document.getElementById("prefUni").value = "";
+        document.getElementById("prefDept").value = "";
+        renderPrefs();
+      });
+      document.getElementById("prefCopyBtn").addEventListener("click", function () {
+        var text = loadPrefs().map(function (x, i) { return (i + 1) + ". " + x.uni + " — " + x.dept; }).join("\n");
+        if (text && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+      });
+      document.getElementById("prefClearBtn").addEventListener("click", function () {
+        savePrefs([]); renderPrefs();
+      });
+      renderPrefs();
+    })();
+  </script>
+</body>
+</html>

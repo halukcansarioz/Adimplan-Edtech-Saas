@@ -1,5 +1,6 @@
-const CACHE_NAME = 'adimplan-pwa-v126';
+const CACHE_NAME = "adimplan-pwa-v134";
 const PRECACHE_URLS = [
+  "./coach-exam-and-offers.js",
   './', './index.html',
   './login.html',
   './app.html',
@@ -66,7 +67,15 @@ const PRECACHE_URLS = [
   './koc-profili.html',
   './deneme-kronometre.html',
   './flashcard.html',
-  './index-quick-tools.js'
+  './index-quick-tools.js',
+  './coach-sidebar-menu.js',
+  './coach-home-dashboard.js',
+  './coach-views-bundle.js',
+'./coach-views-analytics.js',
+  "./coach-views-ops.js",
+  "./coach-views-modals.js",
+  "./araclar.html",
+  "./blog.html",
 ];
 // "cleanUrls" yayında /app.html -> /app yönlendirir. Yönlendirilmiş bir yanıt
 // sayfa gezinmesine servis edilemediği için önbelleğe temiz bir kopyası yazılır.
