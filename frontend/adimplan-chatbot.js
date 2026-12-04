@@ -167,13 +167,13 @@
     if (q.indexOf('nas\u0131l') !== -1 || q.indexOf('ba\u015Fla') !== -1 || q.indexOf('kay\u0131t') !== -1 || q.indexOf('giri\u015F') !== -1) {
       return {
         text: 'Hemen hesap olu\u015Fturarak veya mevcut hesab\u0131n\u0131zla giri\u015F yaparak dakikalarda ko\u00E7luk s\u00FCre\u00E7lerinizi y\u00F6netmeye ba\u015Flayabilirsiniz.',
-        links: [{ label: 'Giri\u015F / Kay\u0131t', href: 'login.html' }, { label: 'Ko\u00E7 Paneli', href: 'coach-panel.html' }]
+        links: [{ label: 'Giri\u015F / Kay\u0131t', href: 'login.html' }, { label: 'Ko\u00E7 Uygulamas\u0131', href: 'app.html' }]
       };
     }
     if (q.indexOf('yks') !== -1 || q.indexOf('lgs') !== -1 || q.indexOf('kpss') !== -1 || q.indexOf('panel') !== -1 || q.indexOf('\u00F6zellik') !== -1 || q.indexOf('ko\u00E7') !== -1 || q.indexOf('\u00F6\u011Frenci') !== -1) {
       return {
         text: 'YKS, LGS ve KPSS i\u00E7in haftal\u0131k ders program\u0131, soru/deneme net takibi, ko\u00E7 paneli ve \u00F6\u011Frenci uygulamas\u0131 tek platformda sunulur.',
-        links: [{ label: 'Ko\u00E7 Paneli', href: 'coach-panel.html' }, { label: '\u00D6\u011Frenci Paneli', href: 'app.html' }]
+        links: [{ label: 'Ko\u00E7 Uygulamas\u0131', href: 'app.html' }, { label: '\u00D6\u011Frenci Paneli', href: 'student.html' }]
       };
     }
     if (q.indexOf('veli') !== -1 || q.indexOf('rapor') !== -1 || q.indexOf('optik') !== -1) {

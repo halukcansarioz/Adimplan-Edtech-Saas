@@ -2,6 +2,7 @@
   "use strict";
 
   function initCoachLiveHooks() {
+    if (window.__adimplanCoachLiveEnabled === false) return;
     if (!document.body || document.getElementById("adimplan-live-api-bar")) {
       return;
     }

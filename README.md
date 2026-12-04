@@ -37,7 +37,7 @@ Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coach
 | **Admin Console** | `/admin.html` | Multi-tenant institutional management, coach handover, and analytics |
 | **Super Admin / CMS Console** | `/super-admin.html` | Super admin / CMS console (Süper yönetici / CMS konsolu) |
 | **Weekly Program** | `/program.html` | Weekly study program & schedule (Haftalık Program) |
-| **Coach Panel** | `/coach-panel.html` | Coach management & student tracking panel (Koç Paneli) |
+| **Coach Workspace** | `/app.html` | Unified main application for coaches and students |
 | **Student Panel** | `/student.html` | Student dashboard & progress tracking (Öğrenci Paneli) |
 | **Pricing** | `/pricing.html` | Subscription plans & pricing (Fiyatlandırma) |
 | **Parent Report** | `/parent-report.html` | Shareable weekly parent report (Paylaşılabilir Haftalık Veli Raporu) |

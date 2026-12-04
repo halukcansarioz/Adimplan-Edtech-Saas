@@ -65,7 +65,12 @@
         });
         if (user) {
           ls.removeItem("ivme_invite_only");
-          if (ls.getItem("ivme_demo") === "true") isolateDemo();
+          if (ls.getItem("ivme_demo") === "true") {
+            document.documentElement.classList.add("demo-account");
+            isolateDemo();
+          } else {
+            document.documentElement.classList.add("real-account");
+          }
           return;
         }
         if (h.indexOf("#veli=") === 0) return;
@@ -2011,7 +2016,7 @@
           <div class="sidebar-profile-avatar" id="sidebarProfileAvatar">K</div>
           <div class="sidebar-profile-info">
             <div class="sidebar-profile-name" id="sidebarProfileName">
-              Koç Paneli
+              Ana Uygulama
             </div>
             <div class="sidebar-profile-role" id="sidebarProfileRole">Koç</div>
           </div>
@@ -2080,20 +2085,17 @@
         "
       >
         <strong>Örnek veri:</strong> Hazır gelen öğrenciler, görevler, netler ve
-        raporlar gerçek değildir; örnek raporları velilere göndermeyin. Bu
-        ekrandaki öğrenci, görev ve netler koç ve öğrenci panellerindeki
-        veritabanı kayıtlarıyla bağlantılı değildir. Gerçek kayıtlar için
-        <a
-          href="./coach-panel.html"
-          style="font-weight: 700; text-decoration: underline"
-          >Koç paneli</a
-        >
-        veya
-        <a
-          href="./student.html"
-          style="font-weight: 700; text-decoration: underline"
-          >Öğrenci paneli</a
-        >ni kullanın.
+        raporlar gerçek değildir; örnek raporları velilere göndermeyin. Gerçek
+        <span id="liveDataHint">
+          Gerçek kurum kayıtlarına
+          <a
+            href="#tab-5"
+            onclick="switchTab(5); return false;"
+            style="font-weight: 700; text-decoration: underline"
+            >Canlı Kayıtlar</a
+          >
+          bölümünden ulaşın.
+        </span>
       </p>
       <div
         id="trialExpiredBanner"
@@ -5107,6 +5109,17 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
     </style>
     <script src="./app-reports.js"></script>
     <script src="./app-lazy-vendors.js" defer></script>
+    <script src="./coach-live-panel.js"></script>
+    <script src="./live-common.js"></script>
+    <script src="./coach-live-hooks.js"></script>
+    <script src="./students-live.js"></script>
+    <script src="./topics-live.js"></script>
+    <script src="./week-live.js"></script>
+    <script src="./goals-live.js"></script>
+    <script src="./analysis-live.js"></script>
+    <script src="./tasks-live.js"></script>
+    <script src="./exams-live.js"></script>
+    <script src="./messages-live.js"></script>
     <script src="coach-modules.js?v=6"></script>
     <script src="./adimplan-error-handler.js"></script>
   </body>

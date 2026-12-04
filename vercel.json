@@ -1,6 +1,10 @@
 {
   "outputDirectory": "frontend",
   "cleanUrls": false,
+  "redirects": [
+    { "source": "/coach-panel.html", "destination": "/app.html", "permanent": true },
+    { "source": "/coach-panel", "destination": "/app.html", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

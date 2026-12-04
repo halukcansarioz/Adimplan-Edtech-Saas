@@ -35,10 +35,10 @@
     },
     {
       id: 'coach',
-      title: 'Ko\u00e7 Paneli',
+      title: 'Ana Uygulama',
       group: 'Gezinti',
-      keywords: 'koc paneli egitmen coach',
-      run: function () { go('/coach-panel.html'); }
+      keywords: 'ana uygulama koc egitmen coach',
+      run: function () { go('/app.html'); }
     },
     {
       id: 'student',

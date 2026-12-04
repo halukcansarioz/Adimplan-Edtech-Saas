@@ -538,7 +538,7 @@
               title="Gece / Gündüz Modu"
             >
               🌙 / ☀️</button
-            ><a class="btn" href="./coach-panel.html">Koç Paneli</a
+            ><a class="btn" href="./app.html">Ana Uygulama</a
             ><a class="btn" href="./index.html">Ana Sayfa</a
             ><a class="btn" href="./super-admin.html">⚡ Süper Admin</a
             ><button class="btn btn-danger" onclick="logoutAdmin()">
@@ -1667,7 +1667,7 @@
             p_payload: getState(),
           });
           st.textContent =
-            "Buluta yedeklendi. Çalışma alanı anahtarını Koç Panelindeki Bulut Bağlantısı bölümünden kopyalayın.";
+            "Buluta yedeklendi. Çalışma alanı anahtarını ana uygulamadaki Bulut Bağlantısı bölümünden kopyalayın.";
         } catch (e) {
           st.textContent = "Push hatası: " + cloudMessage(e);
         }
@@ -1678,7 +1678,7 @@
           const ws = localStorage.getItem("ivme_workspace_key") || "";
           if (ws.length < 24) {
             st.textContent =
-              "Önce Koç Panelindeki Bulut Bağlantısı bölümünden Çalışma Alanı anahtarını girip çekin ya da bu cihazdan yedekleyin.";
+              "Önce ana uygulamadaki Bulut Bağlantısı bölümünden Çalışma Alanı anahtarını girip çekin ya da bu cihazdan yedekleyin.";
             return;
           }
           const d = await AdminAuth.rpc("owner", "pull_workspace_snapshot", {

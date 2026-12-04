@@ -18,7 +18,6 @@
         sessionStorage.removeItem("adimplan_next");
         return [
           "student.html",
-          "coach-panel.html",
           "program.html",
           "kurum-basvuru.html",
           "davet.html",
@@ -969,7 +968,7 @@
             )
               sessionStorage.setItem(
                 "adimplan_next",
-                member.role === "student" ? "student.html" : "coach-panel.html",
+                member.role === "student" ? "student.html" : "app.html",
               );
           } else if (
             m.data &&
@@ -981,7 +980,7 @@
             (role === "Koç" || role === "Bireysel Koç" || role === "Kurumsal Koç") &&
             !sessionStorage.getItem("adimplan_next")
             )
-            sessionStorage.setItem("adimplan_next", "coach-panel.html");
+            sessionStorage.setItem("adimplan_next", "app.html");
         } catch (e) {}
         saveUserAndGo({
           name: name || "Kullanıcı",

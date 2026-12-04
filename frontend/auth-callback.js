@@ -14,7 +14,7 @@ sessionStorage.setItem('adimplan_next',requestedPage);
 window.nextPage=function(){
 var next=sessionStorage.getItem('adimplan_next');
 sessionStorage.removeItem('adimplan_next');
-return ['student.html','coach-panel.html','program.html','kurum-basvuru.html','davet.html','verilerim.html','parent-portal.html'].indexOf(next)>-1?'./'+next:'./app.html';
+return ['student.html','program.html','kurum-basvuru.html','davet.html','verilerim.html','parent-portal.html'].indexOf(next)>-1?'./'+next:'./app.html';
 };
 var roleSelects=['regRole','completeRole'].map(function(id){return document.getElementById(id);}).filter(Boolean);
 roleSelects.forEach(function(select){

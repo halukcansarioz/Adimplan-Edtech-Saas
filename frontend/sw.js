@@ -1,7 +1,5 @@
-const CACHE_NAME = "adimplan-pwa-v141";
+const CACHE_NAME = "adimplan-pwa-v142";
 const PRECACHE_URLS = [
-  "./coach-exam-and-offers.js",
-  "./coach-weekly-toolbox.js",
   "./student-wrong-notebook.js",
   './', './index.html',
   './login.html',
@@ -12,6 +10,7 @@ const PRECACHE_URLS = [
   './app-home.js',
   './app-session.js',
   './app-reports.js',
+  './coach-live-panel.js',
   './admin.html',
   './manifest.json',
   './super-admin.html',
@@ -37,7 +36,6 @@ const PRECACHE_URLS = [
   './program.html',
   './student.html',
   "./student-hub-plus.js",
-  './coach-panel.html',
   './pricing.html',
   './supabase-sync.js',
   './coach-live-hooks.js',
@@ -47,7 +45,6 @@ const PRECACHE_URLS = [
   './parent-report.html',
   './parent-portal.html',
   './parent-portal.js',
-  './tw-coach-panel.css',
   './tw-optical-reader.css',
   './tw-parent-report.css',
   './tw-pricing.css',
@@ -66,7 +63,6 @@ const PRECACHE_URLS = [
   './adimplan-motion.css',
   './adimplan-motion.js',
   './student-tools-plus.js',
-  './coach-panel-plus.js',
   './adimplan-announcements.js',
   './davet-enhancements.js',
   './net-simulator.js',
@@ -75,12 +71,6 @@ const PRECACHE_URLS = [
   './deneme-kronometre.html',
   './flashcard.html',
   './index-quick-tools.js',
-  './coach-sidebar-menu.js',
-  './coach-home-dashboard.js',
-  './coach-views-bundle.js',
-'./coach-views-analytics.js',
-  "./coach-views-ops.js",
-  "./coach-views-modals.js",
   "./araclar.html",
   "./blog.html",
 ];

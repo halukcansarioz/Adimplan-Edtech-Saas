@@ -91,7 +91,7 @@ Render Web Service panelindeki **Environment > Environment Variables** bölümü
 ## 4. Canlı Smoke Test Listesi
 
 - [ ] **Giriş & Kayıt:** Öğrenci ve koç hesaplarıyla giriş/çıkış işlemlerinin çalıştığını doğrulayın.
-- [ ] **Koç Paneli (`coach-panel.html`):** Sayfa sonunda v31 analitik sekmesinin yüklendiğini, Deneme Karşılaştırma SVG grafiğinin çizildiğini, Veli WhatsApp mesajının oluşturulduğunu ve Toplu PDF Karne yazdırma önizlemesinin açıldığını test edin.
+- [ ] **Ana uygulama (`app.html`):** Koç hesabıyla girişte İşletme & Kurum > Canlı Öğrenci Yönetimi bölümünün açıldığını; bağlı öğrencilerin, görevlerin, deneme netlerinin ve mesajların Supabase üzerinden yüklendiğini doğrulayın. `/coach-panel.html` adresi ana uygulamaya yönlenmelidir.
 - [ ] **Öğrenci Paneli (`app.html`):** Haftalık görevlerin görüntülendiğini ve mobil (`390px`) görünümde yatay taşma olmadığını doğrulayın.
 - [ ] **Mesajlaşma & Yoklama:** Koç-öğrenci mesaj gönderimi ve yoklama kaydının Supabase'e yazıldığını kontrol edin.
 - [ ] **Ödeme & Webhook:** Canlı ödeme sağlayıcısı entegrasyonu henüz etkin değildir. Webhook imzası `BILLING_WEBHOOK_SECRET` ile doğrulanmadıkça abonelik durumu kaydedilmez; bunu ödeme alınmış gibi kullanıcıya göstermeyin.
