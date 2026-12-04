@@ -2947,7 +2947,10 @@ def test_coach_analysis_report_from_real_records(frontend_url):
     import copy
     import datetime
     today = datetime.date.today()
-    day = lambda n: (today - datetime.timedelta(days=n)).isoformat()
+
+    def day(n):
+        return (today - datetime.timedelta(days=n)).isoformat()
+
     db = copy.deepcopy(COACH_DB)
     db["exam_attempts"] = [
         {"id": "e1", "tenant_id": "ten", "student_id": "s1", "exam_name": "Deneme 1", "exam_type": "TYT",
