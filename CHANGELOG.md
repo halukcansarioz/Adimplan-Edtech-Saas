@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: gerçek hedefler ve kaynaklar]
+- Koç paneline "Hedefler ve Kaynaklar (gerçek kayıtlar)" bölümü eklendi: öğrenci bazında hedef (şu an/hedef değer, ilerleme çubuğu) ve kaynak (kitap/test, tamamlanan/toplam) ekleme, güncelleme, silme. Hesabı olmayan öğrencilerde de çalışır.
+- **Veritabanı:** yeni `025_student_goals_resources.sql` (`student_goals`, `student_resources`; RLS: personel yazar, öğrenci yalnızca kendi satırını okur, veli ve başka kurum göremez). Canlı veritabanına onayla uygulanır. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v137`.
+
 ## [Yeni: gerçek haftalık program]
 - Koç paneline "Haftalık / Günlük Program (gerçek kayıtlar)" bölümü eklendi: öğrenci seçimi, 7 günlük hafta ızgarası (tamamlanma sayısı), hafta ileri/geri, gün ayrıntısı ve o güne hızlı görev ekleme. Mevcut `study_tasks` tablosu ve RLS kullanılır; veritabanı değişikliği yok. Testi eklendi. PWA `adimplan-pwa-v136`.
 

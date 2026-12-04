@@ -122,7 +122,7 @@ def test_service_worker_precaches_shared_assets_and_no_unused_admin_module():
     assert "./adimplan-motion.css" in sw_source
     assert "./adimplan-motion.js" in sw_source
     assert "./admin-enterprise.js" not in sw_source
-    assert "adimplan-pwa-v136" in sw_source
+    assert "adimplan-pwa-v137" in sw_source
 
 
 def _minimal_xlsx():
@@ -2891,5 +2891,53 @@ def test_coach_weekly_program_shows_and_adds_real_tasks(frontend_url):
         next_cell.wait_for()
         section.locator(f'[data-day="{(monday + datetime.timedelta(days=8)).isoformat()}"]').click()
         section.get_by_text("Gelecek hafta").wait_for()
+        assert errors == []
+        browser.close()
+
+
+def test_coach_manages_real_goals_and_resources(frontend_url):
+    import copy
+    db = copy.deepcopy(COACH_DB)
+    db["student_goals"] = [{"id": "g1", "tenant_id": "ten", "student_id": "s1", "title": "TYT Mat neti",
+                            "exam_code": "", "current_value": 10, "target_value": 40, "due_date": None},
+                           {"id": "g2", "tenant_id": "ten", "student_id": "s2", "title": "Bora hedefi",
+                            "exam_code": "", "current_value": 1, "target_value": 2, "due_date": None}]
+    db["student_resources"] = [{"id": "r1", "tenant_id": "ten", "student_id": "s1", "title": "Problemler Kitabı",
+                                "total_units": 20, "done_units": 5}]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.on("dialog", lambda d: d.accept())
+        page.click("#liveGoals > summary")
+        section = page.locator("#liveGoals")
+        section.locator("li", has_text="TYT Mat neti").wait_for()
+        assert "%25" in section.locator("li", has_text="TYT Mat neti").inner_text()
+        assert "Bora hedefi" not in section.inner_text()
+        assert "5 / 20 tamamlandı (%25)" in section.inner_text()
+        # Hedef ekle
+        section.locator('[name="goal-title"]').fill(" Paragraf neti ")
+        section.locator('[name="goal-target"]').fill("30")
+        section.get_by_role("button", name="Hedef ekle").click()
+        section.locator("li", has_text="Paragraf neti").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.table === 'student_goals' && c.op === 'insert')")
+        assert sent[0]["payload"]["title"] == "Paragraf neti" and sent[0]["payload"]["target_value"] == 30
+        assert sent[0]["payload"]["student_id"] == "s1" and sent[0]["payload"]["tenant_id"] == "ten"
+        # Hedef güncelle
+        row = section.locator("li", has_text="TYT Mat neti")
+        row.locator("input").fill("20")
+        row.get_by_role("button", name="Güncelle").click()
+        section.locator("li", has_text="%50").wait_for()
+        # Kaynak: toplamı aşan değer reddedilir, istek gitmez
+        res = section.locator("li", has_text="Problemler Kitabı")
+        res.locator("input").fill("25")
+        res.get_by_role("button", name="Güncelle").click()
+        assert "0 ile 20 arasında" in section.inner_text()
+        assert page.evaluate("window.__calls.filter(c => c.table === 'student_resources' && c.op === 'update').length") == 0
+        res.locator("input").fill("10")
+        res.get_by_role("button", name="Güncelle").click()
+        section.locator("li", has_text="10 / 20 tamamlandı").wait_for()
+        # Silme
+        section.locator("li", has_text="Paragraf neti").get_by_role("button", name="Sil").click()
+        section.locator("li", has_text="Paragraf neti").wait_for(state="detached")
         assert errors == []
         browser.close()
