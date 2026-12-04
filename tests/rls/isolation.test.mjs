@@ -134,6 +134,7 @@ await seed('billing_events', {
   ...t, provider: 'test', provider_event_id: 'seed-event', event_type: 'test', payload_sha256: 'a'.repeat(64),
 });
 await seed('parent_student_links', { ...t, student_id: record, parent_email: 'parent@t.com' });
+await seed('student_topic_progress', { ...t, student_id: record, subject: 'Matematik', topic: 'Seed konu' });
 await seed('notifications', {
   ...t, recipient_user_id: U.studentA, student_id: record,
   notification_type: 'task_assigned', title: 'Görev atandı', dedupe_key: 'seed-task-assigned',
@@ -638,6 +639,33 @@ check('veli özeti: ilgisiz kullanıcıya boş döner',
   (await as(outsider, 'select * from public.parent_learning_summary()')).rows?.length === 0);
 check('veli özeti: anonim çalıştıramaz', !(await one(
   "select has_function_privilege('anon', p.oid, 'execute') as ok from pg_proc p where proname = 'parent_learning_summary'"))?.ok);
+
+// 024: konu takibi. Yazma yalnızca personel; öğrenci kendi satırını okur; veli ve başka kurum göremez.
+const tpOwn = (await one('select id from public.students where user_id = $1', [U.studentA])).id;
+const tpPeer = (await insert('students', { tenant_id: A, full_name: 'peerA-konu' })).id;
+const tpRow = (await insert('student_topic_progress', { tenant_id: A, student_id: tpOwn, subject: 'Mat', topic: 'Konu1', completed: true })).id;
+await insert('student_topic_progress', { tenant_id: A, student_id: tpPeer, subject: 'Mat', topic: 'Konu1' });
+result = await as(U.ownerA, 'select id from public.student_topic_progress');
+check('konu takibi: personel kurumun satırlarını görür', result.rows?.length === 3, result);
+result = await as(U.ownerA, 'insert into public.student_topic_progress(tenant_id, student_id, subject, topic) values ($1, $2, $3, $4)', [A, tpOwn, 'Fiz', 'Optik']);
+check('konu takibi: personel ekleyebilir', !result.error, result);
+result = await as(U.ownerA, 'update public.student_topic_progress set completed = false where id = $1', [tpRow]);
+check('konu takibi: personel güncelleyebilir', result.affected === 1, result);
+result = await as(U.studentA, 'select student_id from public.student_topic_progress');
+check('konu takibi: öğrenci yalnızca kendi satırlarını okur',
+  result.rows?.length === 3 && result.rows.every((r) => r.student_id === tpOwn), result);
+result = await as(U.studentA, 'update public.student_topic_progress set completed = true where id = $1', [tpRow]);
+check('konu takibi: öğrenci yazamaz', !result.error && result.affected === 0, result);
+result = await as(U.studentA, 'insert into public.student_topic_progress(tenant_id, student_id, subject, topic) values ($1, $2, $3, $4)', [A, tpOwn, 'Kim', 'X']);
+check('konu takibi: öğrenci ekleyemez', Boolean(result.error), result);
+result = await as(U.ownerB, 'select id from public.student_topic_progress');
+check('konu takibi: başka kurum göremez', result.rows?.length === 0, result);
+result = await as(U.ownerB, 'insert into public.student_topic_progress(tenant_id, student_id, subject, topic) values ($1, $2, $3, $4)', [B, tpOwn, 'Mat', 'Z']);
+check('konu takibi: başka kurum öğrencisine kayıt eklenemez', Boolean(result.error), result);
+result = await as(mother, 'select id from public.student_topic_progress');
+check('konu takibi: veli göremez', result.rows?.length === 0, result);
+result = await as(U.ownerA, 'insert into public.student_topic_progress(tenant_id, student_id, subject, topic) values ($1, $2, $3, $4)', [A, tpOwn, 'Mat', 'Konu1']);
+check('konu takibi: aynı konu iki kez eklenemez', Boolean(result.error), result);
 
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);

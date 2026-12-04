@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: gerçek konu takibi]
+- Koç paneline "Konu Takibi (gerçek kayıtlar)" bölümü eklendi: öğrenci seçip konu tamamlama işaretleme, Tümü/Tamamlanan/Tamamlanmayan süzgeci, özel konu ekleme. Hesabı olmayan öğrencilerde de çalışır.
+- **Veritabanı:** yeni `024_student_topic_progress.sql` (tablo `student_topic_progress`, RLS: personel yazar, öğrenci yalnızca kendi satırını okur, veli ve başka kurum göremez). Canlı veritabanına onayla uygulanır. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v135`.
+
 ## [Yeni: gerçek öğrenci listesi]
 - Koç paneline "Öğrenciler (gerçek kayıtlar)" bölümü eklendi: öğrenci ekleme (ad, hedef) ve düzenleme, hesap bağlı/yok durumu. Mevcut `students` tablosu ve RLS kullanılır; veritabanı değişikliği yok. Testler eklendi. PWA `adimplan-pwa-v123`.
 
