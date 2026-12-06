@@ -3,7 +3,7 @@
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
 ## [Yeni: plan kontenjanı veritabanında]
-- Öğrenci kontenjanı artık veritabanında zorlanır (`033_enforce_student_quota.sql`, `students` üzerinde ekleme öncesi tetikleyici): kurumun `subscriptions` kaydı ve `student_limit` değeri varsa, arşivde olmayan öğrenci sayısı limite ulaşınca yeni öğrenci eklenemez; panel "Planınızın öğrenci kontenjanı doldu..." mesajı gösterir. **Kaydı olmayan (deneme) kurumlar sınırlanmaz**; bugün hiçbir kurumun davranışı değişmez. service_role sınırlanmaz. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v151`.
+- Öğrenci kontenjanı artık veritabanında zorlanır (`033_enforce_student_quota.sql`, `students` üzerinde ekleme öncesi tetikleyici): kurumun `subscriptions` kaydı ve `student_limit` değeri varsa, arşivde olmayan öğrenci sayısı limite ulaşınca yeni öğrenci eklenemez; panel "Planınızın öğrenci kontenjanı doldu..." mesajı gösterir. **Kaydı olmayan (deneme) kurumlar sınırlanmaz**; bugün hiçbir kurumun davranışı değişmez. service_role sınırlanmaz. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v153`.
 
 ## [Yeni: gerçek yanlış analizi]
 - Koç paneline "Yanlış Analizi (gerçek kayıtlar)" bölümü eklendi: öğrenci için konu bazlı çözülen/yanlış/boş soru girişi; genel hata oranı, hata oranına göre zayıf konular, derse göre özet, kayıt silme. Yalnızca girilen kayıtlar kullanılır; 10'dan az soruda oran güvenilmez uyarısı verilir.
@@ -15,6 +15,10 @@ Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürü
 ## [Yeni: çözüm sayfaları ve WhatsApp düğmesi]
 - 5 yeni çözüm sayfası eklendi (öğrenci takip sistemi, eğitim koçu yazılımı, koçluk programı, dershane otomasyonu, veli takip sistemi); yalnızca var olan özellikleri anlatır. Site haritasına ve ana sayfa alt bölümüne bağlandı.
 - Sağ altta sabit WhatsApp düğmesi (`whatsapp-fab.js`): numara süper admin "Site İçeriği"nden yönetilir. PWA `adimplan-pwa-v146`.
+
+## [Yeni: öğrenci kişisel notu ve ekstra çalışma]
+- Öğrenci paneline "Kişisel Notum" (en çok 2000 karakter; koç, kurum yöneticisi ve veli dahil kimse okuyamaz) ve "Ekstra Çalışmalarım" (koç ödevi dışındaki ders/kitap/konu/soru/süre kaydı) eklendi. Koç "Analiz ve Rapor" kartında yalnızca ekstra çalışma özetini görür.
+- **Veritabanı:** yeni `032_student_private_note_extra_work.sql` (`student_private_notes`: yalnızca öğrencinin kendisi; `student_extra_work`: öğrenci yazar, personel okur). Canlıya onayla uygulanır. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v152`.
 
 ## [Yeni: gerçek analiz ve rapor]
 - Koç paneline "Analiz ve Rapor (gerçek kayıtlar)" bölümü eklendi: öğrenci seçimi, deneme analitiği (sayı, ortalama, en yüksek, son net ve değişim, net grafiği, sınav türüne göre ortalama), son 30 gün görev tamamlama, konu/hedef/kaynak özeti, veriye dayalı uyarılar ve yazdır/PDF. Salt okunur; mevcut tablolar ve RLS kullanılır, veritabanı değişikliği yok. Yanlış analizi için gerekli konu bazlı yanlış verisi henüz girilmediğinden eklenmedi. Testi eklendi. PWA `adimplan-pwa-v138`.
