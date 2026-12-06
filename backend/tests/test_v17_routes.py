@@ -1,8 +1,10 @@
 import io
 import json
 
-import pytest
-from fastapi import HTTPException
+import importlib
+
+pytest = importlib.import_module("pytest")
+import fastapi
 from fastapi.testclient import TestClient
 
 try:
@@ -258,7 +260,7 @@ def _fake_supabase(monkeypatch):
 
     def fake_get(path, token):
         if token not in users:
-            raise HTTPException(status_code=401, detail="invalid token")
+            raise fastapi.HTTPException(status_code=401, detail="invalid token")
         if path == "/auth/v1/user":
             return {"id": users[token]}
         return [{"role": "coach"}] if token in STAFF else []

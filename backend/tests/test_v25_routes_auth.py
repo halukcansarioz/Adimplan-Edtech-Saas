@@ -1,6 +1,6 @@
 import v25_routes
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 
 def _build_app(require_staff=None, require_tenant_staff=None) -> FastAPI:

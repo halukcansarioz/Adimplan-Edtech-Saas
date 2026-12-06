@@ -1,4 +1,6 @@
-import pytest
+from importlib import import_module
+
+pytest = import_module("pytest")
 
 
 @pytest.fixture(autouse=True)

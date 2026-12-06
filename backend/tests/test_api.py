@@ -2,8 +2,8 @@ import json
 import sys
 from pathlib import Path
 
-import pytest
-from fastapi.testclient import TestClient
+import pytest  # type: ignore[import-not-found]
+from fastapi.testclient import TestClient  # type: ignore[import-not-found]
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
