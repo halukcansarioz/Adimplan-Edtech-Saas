@@ -3024,3 +3024,44 @@ def test_coach_analysis_report_from_real_records(frontend_url):
         assert "Deneme 1" not in section.inner_text()
         assert errors == []
         browser.close()
+
+
+def test_student_keeps_private_note_and_logs_extra_work(frontend_url):
+    db = {
+        "students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}],
+        "student_private_notes": [{"id": "n1", "tenant_id": "ten", "student_id": "s1", "body": "Eski notum"}],
+        "student_extra_work": [{"id": "x1", "tenant_id": "ten", "student_id": "s1", "work_date": "2026-12-01",
+                                "subject": "Fizik", "book": "", "topic": "", "question_count": 20, "minutes": 30}],
+    }
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci")
+        note = page.locator("#liveNote")
+        area = note.locator('[name="private-note"]')
+        area.wait_for()
+        assert area.input_value() == "Eski notum"
+        assert "kimse okuyamaz" in note.inner_text()
+        area.fill("Yeni gizli notum")
+        note.get_by_role("button", name="Kaydet").click()
+        note.get_by_text("Kaydedildi.").wait_for()
+        saved = page.evaluate("window.__calls.filter(c => c.table === 'student_private_notes' && c.op === 'upsert')")
+        assert saved[0]["payload"]["body"] == "Yeni gizli notum"
+        assert saved[0]["payload"]["student_id"] == "s1" and saved[0]["payload"]["tenant_id"] == "ten"
+
+        extra = page.locator("#liveExtra")
+        extra.get_by_text("Toplam 1 kayıt: 20 soru, 30 dakika.").wait_for()
+        extra.locator('[name="extra-subject"]').fill("Matematik")
+        extra.get_by_role("button", name="Çalışmayı ekle").click()
+        assert "en az biri" in extra.inner_text()
+        assert page.evaluate("window.__calls.filter(c => c.table === 'student_extra_work' && c.op === 'insert').length") == 0
+        extra.locator('[name="extra-questions"]').fill("40")
+        extra.locator('[name="extra-minutes"]').fill("50")
+        extra.get_by_role("button", name="Çalışmayı ekle").click()
+        extra.get_by_text("Toplam 2 kayıt: 60 soru, 80 dakika.").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.table === 'student_extra_work' && c.op === 'insert')")
+        assert sent[0]["payload"]["question_count"] == 40 and sent[0]["payload"]["student_id"] == "s1"
+        page.on("dialog", lambda d: d.accept())
+        extra.locator("li", has_text="Fizik").get_by_role("button", name="Sil").click()
+        extra.get_by_text("Toplam 1 kayıt: 40 soru, 50 dakika.").wait_for()
+        assert errors == []
+        browser.close()
