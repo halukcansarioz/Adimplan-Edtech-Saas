@@ -59,6 +59,9 @@
   // Sunucu hata metni gösterilmez; yalnızca anlaşılır Türkçe karşılığı.
   function message(error, feature) {
     if (error && error.own) return error.message;
+    if (error && String(error.message || '').indexOf('student_quota_exceeded') > -1) {
+      return 'Planınızın öğrenci kontenjanı doldu. Planınızı yükseltin ya da kullanmadığınız bir öğrenciyi arşivleyin.';
+    }
     if (error && error.code === '42501') {
       return 'Bu işlem için yetkiniz yok veya ' + feature + ' özelliği henüz etkinleştirilmedi.';
     }
