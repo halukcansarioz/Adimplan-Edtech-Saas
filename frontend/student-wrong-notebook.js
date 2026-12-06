@@ -9,7 +9,7 @@
     "TYT Tarih", "TYT Coğrafya", "AYT Matematik", "AYT Fizik", "AYT Kimya", "AYT Biyoloji", "AYT Edebiyat"
   ];
 
-  var state = { filter: "Tümü", photoData: "", photoName: "" };
+  var state = { filter: "Tümü", photoData: "", photoName: "", aiConsent: false };
 
   function loadJson(k, fb) {
     try { var v = JSON.parse(window.localStorage.getItem(k) || "null"); return v == null ? fb : v; } catch (_e) { return fb; }
@@ -188,6 +188,15 @@
       b.addEventListener("click", function () { state.filter = f; render(); });
       pills.appendChild(b);
     });
+    var consentLbl = el("label");
+    consentLbl.style.cssText = "display:flex;align-items:center;gap:8px;font-size:.82rem;color:#374151;margin:8px 0";
+    var consentCb = document.createElement("input");
+    consentCb.type = "checkbox";
+    consentCb.checked = state.aiConsent;
+    consentCb.addEventListener("change", function () { state.aiConsent = consentCb.checked; render(); });
+    consentLbl.appendChild(consentCb);
+    consentLbl.appendChild(document.createTextNode("Fotoğrafın konu tahmini için OpenAI yapay zekâ servisine gönderilmesini onaylıyorum"));
+    card.appendChild(consentLbl);
     card.appendChild(pills);
 
     var filtered = items.filter(function (x) {
@@ -220,6 +229,7 @@
         var acts = el("div", "ap-wn-pills");
         var anBtn = el("button", "ap-wn-btn ap-wn-out", "Konu Analiz Et");
         anBtn.type = "button";
+        anBtn.disabled = !state.aiConsent;
         anBtn.addEventListener("click", function () { analyzeItem(it, anBtn); });
         var tog = el("button", "ap-wn-btn ap-wn-out", it.solved ? "Tekrar İşaretle" : "Çözüldü İşaretle");
         tog.type = "button";
