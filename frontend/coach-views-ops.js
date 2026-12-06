@@ -566,7 +566,18 @@
       var r = cur[id] || { remaining: 0, lastAction: "" };
       var nv = Math.max(0, (Number(r.remaining) || 0) + delta);
       cur[id] = { remaining: nv, lastAction: lbl + " (" + fmtDate(todayIso()) + ")" };
-      saveJson(KEYS.payments, cur); showToast(lbl + " · Kalan: " + nv); render();
+      saveJson(KEYS.payments, cur); showToast(lbl + " · Kalan: " + nv); render(); 
+      try {
+        var tok = window.localStorage.getItem("adimplan_token") || window.localStorage.getItem("sb_access_token") || "";
+        var base = (window.ADIMPLAN_CONFIG && window.ADIMPLAN_CONFIG.API_BASE) ? String(window.ADIMPLAN_CONFIG.API_BASE).replace(/\/$/, "") : "";
+        if (tok && window.fetch) {
+          window.fetch(base + "/api/v1/sessions/ledger", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tok },
+            body: JSON.stringify({ coach_id: "self", student_id: String(id), entries: [{ delta_sessions: delta, reason: lbl }] })
+            }).catch(function () {});
+        }
+        } catch (_e) {}
     }
 
     var h = el("div", "ap-ops-head");
