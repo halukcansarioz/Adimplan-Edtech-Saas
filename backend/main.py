@@ -54,6 +54,12 @@ except ImportError:
     from v25_routes import router as v25_router
 
 app.include_router(v25_router)
+try:
+    from backend.v26_routes import router as v26_router
+except ImportError:
+    from v26_routes import router as v26_router
+
+app.include_router(v26_router)
 SENTRY_DSN = os.getenv("SENTRY_DSN")
 if SENTRY_DSN:
     try:

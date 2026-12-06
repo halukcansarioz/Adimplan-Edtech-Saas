@@ -57,7 +57,7 @@ def _persist_ledger_to_supabase(
     headers = _supabase_rest_headers(token)
     if not supabase_url or not headers or not entries:
         return
-    rows = [
+    modern_rows = [
         {
             "coach_id": coach_id,
             "student_id": student_id,
@@ -66,13 +66,38 @@ def _persist_ledger_to_supabase(
         }
         for entry in entries
     ]
-    req = urllib.request.Request(
+    modern_req = urllib.request.Request(
         f"{supabase_url}/rest/v1/session_ledger",
-        data=json.dumps(rows).encode("utf-8"),
+        data=json.dumps(modern_rows).encode("utf-8"),
         headers={**headers, "Prefer": "return=minimal"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=5):
+    try:
+        with urllib.request.urlopen(modern_req, timeout=5):
+            return
+    except urllib.error.HTTPError as exc:
+        # Migration 026 predates delta_sessions. Retry once with the legacy
+        # schema; migration 027 is not required for POST compatibility.
+        if exc.code not in {400, 404, 422}:
+            raise
+
+    legacy_rows = [
+        {
+            "coach_id": coach_id,
+            "student_id": student_id,
+            "delta": entry.delta_sessions,
+            "reason": entry.reason,
+            "balance_after": 0,
+        }
+        for entry in entries
+    ]
+    legacy_req = urllib.request.Request(
+        f"{supabase_url}/rest/v1/session_ledger",
+        data=json.dumps(legacy_rows).encode("utf-8"),
+        headers={**headers, "Prefer": "return=minimal"},
+        method="POST",
+    )
+    with urllib.request.urlopen(legacy_req, timeout=5):
         pass
 
 
@@ -82,14 +107,24 @@ def _fetch_ledger_from_supabase(student_id: str, token: Optional[str]) -> Option
     if not supabase_url or not headers:
         return None
     encoded_id = urllib.parse.quote(student_id, safe="")
-    url = f"{supabase_url}/rest/v1/session_ledger?student_id=eq.{encoded_id}&select=coach_id,delta_sessions"
-    req = urllib.request.Request(url, headers=headers, method="GET")
-    with urllib.request.urlopen(req, timeout=5) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    amount_column = "delta_sessions"
+    try:
+        url = f"{supabase_url}/rest/v1/session_ledger?student_id=eq.{encoded_id}&select=coach_id,{amount_column}"
+        req = urllib.request.Request(url, headers=headers, method="GET")
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        if exc.code not in {400, 404, 422}:
+            raise
+        amount_column = "delta"
+        url = f"{supabase_url}/rest/v1/session_ledger?student_id=eq.{encoded_id}&select=coach_id,{amount_column}"
+        req = urllib.request.Request(url, headers=headers, method="GET")
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
     if not isinstance(data, list) or not data:
         return None
-    total_added = sum(int(row["delta_sessions"]) for row in data if int(row["delta_sessions"]) > 0)
-    total_used = sum(-int(row["delta_sessions"]) for row in data if int(row["delta_sessions"]) < 0)
+    total_added = sum(int(row[amount_column]) for row in data if int(row[amount_column]) > 0)
+    total_used = sum(-int(row[amount_column]) for row in data if int(row[amount_column]) < 0)
     coach_id = str(data[-1].get("coach_id", "system"))
     return {"coach_id": coach_id, "total_added": total_added, "total_used": total_used}
 
@@ -249,18 +284,27 @@ def record_session_ledger(
         if _is_production():
             raise HTTPException(status_code=502, detail="Seans kaydi veritabanina yazilamadi. Lutfen tekrar deneyin.")
 
-    _SESSION_LEDGER_STORE[(user_id, payload.student_id)] = {
+    ledger_key = (user_id, payload.student_id)
+    previous = _SESSION_LEDGER_STORE.get(ledger_key)
+    if previous is None:
+        cumulative_added = total_added
+        cumulative_used = total_used
+    else:
+        cumulative_added = int(previous["total_added"]) + total_added
+        cumulative_used = int(previous["total_used"]) + total_used
+
+    _SESSION_LEDGER_STORE[ledger_key] = {
         "coach_id": coach_id,
-        "total_added": total_added,
-        "total_used": total_used,
+        "total_added": cumulative_added,
+        "total_used": cumulative_used,
     }
 
-    balance = total_added - total_used
+    balance = cumulative_added - cumulative_used
     return SessionLedgerResponse(
         coach_id=coach_id,
         student_id=payload.student_id,
-        total_added=total_added,
-        total_used=total_used,
+        total_added=cumulative_added,
+        total_used=cumulative_used,
         remaining_balance=balance,
         status=_compute_ledger_status(balance),
     )

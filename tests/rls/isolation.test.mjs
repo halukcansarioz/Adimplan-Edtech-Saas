@@ -137,6 +137,8 @@ await seed('parent_student_links', { ...t, student_id: record, parent_email: 'pa
 await seed('student_topic_progress', { ...t, student_id: record, subject: 'Matematik', topic: 'Seed konu' });
 await seed('student_goals', { ...t, student_id: record, title: 'Seed hedef', target_value: 100 });
 await seed('student_resources', { ...t, student_id: record, title: 'Seed kitap', total_units: 10 });
+await seed('student_wrong_entries', { ...t, student_id: record, subject: 'Mat', topic: 'Seed', solved_count: 10, wrong_count: 2 });
+
 await seed('student_private_notes', { ...t, student_id: record, body: 'gizli not' });
 await seed('student_extra_work', { ...t, student_id: record, subject: 'Mat', question_count: 10 });
 await seed('notifications', {
@@ -734,6 +736,33 @@ result = await as(U.ownerA, 'insert into public.student_goals(tenant_id, student
 check('student_goals: sıfır hedef reddedilir', Boolean(result.error), result);
 result = await as(U.ownerB, 'insert into public.student_goals(tenant_id, student_id, title, target_value) values ($1, $2, $3, 5)', [B, tpOwn, 'Çapraz']);
 check('student_goals: başka kurum öğrencisine eklenemez', Boolean(result.error), result);
+
+// 031: yanlış kayıtları.
+const wRow = (await insert('student_wrong_entries', { tenant_id: A, student_id: tpOwn, subject: 'Mat', topic: 'Problemler', solved_count: 20, wrong_count: 5, blank_count: 2 })).id;
+result = await as(U.ownerA, 'select id from public.student_wrong_entries');
+check('yanlış kayıtları: personel okur', result.rows?.length >= 2, result);
+result = await as(U.studentA, 'select id from public.student_wrong_entries');
+check('yanlış kayıtları: öğrenci yalnızca kendi satırlarını okur', result.rows?.length === 2, result);
+result = await as(U.studentA, 'delete from public.student_wrong_entries');
+check('yanlış kayıtları: öğrenci silemez', !result.error && result.affected === 0, result);
+result = await as(mother, 'select id from public.student_wrong_entries');
+check('yanlış kayıtları: veli göremez', result.rows?.length === 0, result);
+result = await as(U.ownerB, 'select id from public.student_wrong_entries');
+check('yanlış kayıtları: başka kurum göremez', result.rows?.length === 0, result);
+result = await as(U.ownerA, 'update public.student_wrong_entries set wrong_count = 19, blank_count = 5 where id = $1', [wRow]);
+check('yanlış kayıtları: yanlış+boş çözülenden büyük olamaz', Boolean(result.error), result);
+result = await as(U.ownerA, 'insert into public.student_wrong_entries(tenant_id, student_id, subject, topic, solved_count) values ($1, $2, $3, $4, 0)', [A, tpOwn, 'Mat', 'Sıfır']);
+check('yanlış kayıtları: sıfır çözülen reddedilir', Boolean(result.error), result);
+result = await as(U.ownerB, 'insert into public.student_wrong_entries(tenant_id, student_id, subject, topic, solved_count) values ($1, $2, $3, $4, 5)', [B, tpOwn, 'Mat', 'Çapraz']);
+check('yanlış kayıtları: başka kurum öğrencisine eklenemez', Boolean(result.error), result);
+// 030: öğrenci arşivi yalnızca personel tarafından yapılır.
+const arch = (await insert('students', { tenant_id: A, full_name: 'arsiv-testi' })).id;
+result = await as(U.ownerA, 'update public.students set archived_at = now() where id = $1', [arch]);
+check('arşiv: personel arşive alabilir', result.affected === 1, result);
+result = await as(U.ownerB, 'update public.students set archived_at = null where id = $1', [arch]);
+check('arşiv: başka kurum çıkaramaz', !result.error && result.affected === 0, result);
+result = await as(U.studentA, 'update public.students set archived_at = now() where id = $1', [tpOwn]);
+check('arşiv: öğrenci kendini arşivleyemez', Boolean(result.error) || result.affected === 0, result);
 
 // 032: kişisel not yalnızca öğrencinin; ekstra çalışmayı öğrenci yazar, personel okur.
 const noteOwn = await as(U.studentA, 'select body from public.student_private_notes');

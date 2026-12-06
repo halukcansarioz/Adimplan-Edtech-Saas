@@ -17,7 +17,10 @@
   async function show() {
     var ctx = await live.coachContext('öğrenci listesi');
     body.textContent = '';
-    var students = ctx.students.slice();
+    var COLS = 'id,user_id,full_name,goal,archived_at';
+    var students = unwrap(await ctx.sb.from('students').select(COLS)
+      .eq('tenant_id', ctx.tenant).order('full_name').limit(1000));
+    var showArchived = false;
 
     var form = el('form', '', 'lt-form');
     var name = field(form, 'Ad Soyad', el('input'));
@@ -43,15 +46,42 @@
       status.className = 'lt-muted' + (isError ? ' lt-error' : '');
     }
 
+    var toggleLabel = el('label', '');
+    var toggle = el('input');
+    toggle.type = 'checkbox';
+    toggle.name = 'show-archived';
+    toggleLabel.appendChild(toggle);
+    toggleLabel.appendChild(document.createTextNode(' Arşivdekileri göster'));
+    toggle.addEventListener('change', function () { showArchived = toggle.checked; render(); });
+    body.insertBefore(toggleLabel, list);
+
+    async function setArchived(student, archived) {
+      var stamp = new Date().toISOString();
+      try {
+        var rows = unwrap(await ctx.sb.from('students')
+          .update({ archived_at: archived ? stamp : null, updated_at: stamp })
+          .eq('id', student.id).eq('tenant_id', ctx.tenant).select(COLS));
+        if (!rows.length) throw live.own('Kayıt güncellenemedi. Sayfayı yenileyip tekrar deneyin.');
+        student.archived_at = rows[0].archived_at;
+        say(archived ? 'Öğrenci arşive alındı; diğer bölümlerdeki seçim listelerinden çıkar.' : 'Öğrenci arşivden çıkarıldı.');
+        render();
+      } catch (error) {
+        say('Güncellenemedi. ' + message(error, 'öğrenci'), true);
+      }
+    }
+
     function render() {
-      summary.textContent = students.length
-        ? students.length + ' öğrenci. Hesabı olmayan öğrenciye görev verebilirsiniz; öğrenci kendi panelini görmek için davet bağlantısıyla hesap açmalıdır.'
-        : 'Henüz öğrenci eklemediniz.';
+      var active = students.filter(function (s) { return !s.archived_at; });
+      var archivedCount = students.length - active.length;
+      summary.textContent = active.length
+        ? active.length + ' öğrenci' + (archivedCount ? ' (+' + archivedCount + ' arşivde)' : '') +
+          '. Hesabı olmayan öğrenciye görev verebilirsiniz; öğrenci kendi panelini görmek için davet bağlantısıyla hesap açmalıdır.'
+        : (archivedCount ? 'Aktif öğrenci yok (' + archivedCount + ' arşivde).' : 'Henüz öğrenci eklemediniz.');
       list.textContent = '';
-      students.forEach(function (student) {
+      students.filter(function (s) { return showArchived || !s.archived_at; }).forEach(function (student) {
         var item = el('li');
         var info = el('div');
-        info.appendChild(el('div', student.full_name, 'lt-title'));
+        info.appendChild(el('div', student.full_name + (student.archived_at ? ' (arşivde)' : ''), 'lt-title'));
         var meta = [];
         if (student.goal) meta.push('Hedef: ' + student.goal);
         meta.push(student.user_id ? 'Hesabı bağlı' : 'Hesabı yok');
@@ -59,8 +89,15 @@
         var edit = el('button', 'Düzenle');
         edit.type = 'button';
         edit.addEventListener('click', function () { editRow(item, student); });
+        var archive = el('button', student.archived_at ? 'Arşivden çıkar' : 'Arşivle');
+        archive.type = 'button';
+        archive.addEventListener('click', function () {
+          if (!student.archived_at && !window.confirm('"' + student.full_name + '" arşive alınsın mı? Kayıtları silinmez.')) return;
+          setArchived(student, !student.archived_at);
+        });
         item.appendChild(info);
         item.appendChild(edit);
+        item.appendChild(archive);
         list.appendChild(item);
       });
     }
@@ -95,7 +132,7 @@
         try {
           var rows = unwrap(await ctx.sb.from('students')
             .update({ full_name: fullName, goal: g.value.trim(), updated_at: new Date().toISOString() })
-            .eq('id', student.id).eq('tenant_id', ctx.tenant).select('id,user_id,full_name,goal'));
+            .eq('id', student.id).eq('tenant_id', ctx.tenant).select(COLS));
           if (!rows.length) throw live.own('Kayıt güncellenemedi. Sayfayı yenileyip tekrar deneyin.');
           student.full_name = rows[0].full_name;
           student.goal = rows[0].goal;
@@ -118,7 +155,7 @@
       try {
         var rows = unwrap(await ctx.sb.from('students')
           .insert({ tenant_id: ctx.tenant, full_name: fullName, goal: goal.value.trim() })
-          .select('id,user_id,full_name,goal'));
+          .select(COLS));
         students.push(rows[0]);
         students.sort(function (a, b) { return a.full_name.localeCompare(b.full_name, 'tr'); });
         name.value = '';

@@ -1,0 +1,37 @@
+// Sağ altta sabit WhatsApp destek düğmesi. Numara site-content.js'ten (süper admin) gelir;
+// okunamazsa oradaki varsayılan kullanılır. Yalnızca wa.me bağlantısı açar.
+(function () {
+  'use strict';
+  if (document.getElementById('apWhatsappFab')) return;
+  var link = document.createElement('a');
+  link.id = 'apWhatsappFab';
+  link.className = 'ap-wa-fab no-print';
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.setAttribute('aria-label', 'WhatsApp ile yaz');
+  link.textContent = 'WhatsApp';
+
+  var style = document.createElement('style');
+  style.textContent = '.ap-wa-fab{position:fixed;right:16px;bottom:16px;z-index:60;background:#128c7e;color:#fff;' +
+    'font:700 .9rem system-ui,sans-serif;text-decoration:none;padding:12px 16px;border-radius:999px;' +
+    'box-shadow:0 4px 14px rgba(0,0,0,.25)}.ap-wa-fab:hover,.ap-wa-fab:focus-visible{background:#0b6b60}' +
+    '@media print{.ap-wa-fab{display:none!important}}';
+
+  function apply() {
+    var phone = window.AdimplanSite && window.AdimplanSite.whatsapp;
+    if (!/^[1-9][0-9]{9,14}$/.test(phone || '')) { link.hidden = true; return; }
+    link.hidden = false;
+    link.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Merhaba, AdımPlan hakkında bilgi almak istiyorum.');
+  }
+
+  function mount() {
+    document.head.appendChild(style);
+    document.body.appendChild(link);
+    apply();
+    window.addEventListener('adimplan-site-content', apply);
+    if (window.AdimplanSite && window.AdimplanSite.ready && window.AdimplanSite.ready.then) {
+      window.AdimplanSite.ready.then(apply, apply);
+    }
+  }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount, { once: true });
+})();

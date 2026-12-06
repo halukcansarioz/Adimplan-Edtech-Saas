@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YKS &amp; LGS Tercih Robotu — AdımPlan</title>
+  <meta name="description" content="YKS 24'lük ve LGS 10'luk tercih listesi oluşturma, başarı sırası ve şehir filtreleme aracı.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./adimplan-design-system.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #faf9f6; color: #1f2937; overflow-x: hidden; }
+    .ap-top { position: sticky; top: 0; z-index: 40; background: rgba(250,249,246,.95); backdrop-filter: blur(8px); border-bottom: 1px solid #e7e5e4; }
+    .ap-top-in { max-width: 1120px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ap-brand { text-decoration: none; color: #064e3b; font-weight: 800; font-size: 1.05rem; }
+    .ap-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ap-nav a { text-decoration: none; color: #374151; font-size: .88rem; font-weight: 600; padding: 6px 10px; border-radius: 8px; }
+    .ap-nav a.cta { background: #0d7a5f; color: #fff; }
+    .ap-wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+    .ap-card { background: #fff; border: 1px solid #e7e5e4; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .ap-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .ap-g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .ap-in, .ap-sel { width: 100%; padding: 9px 11px; border: 1px solid #d6d3d1; border-radius: 10px; font-size: .88rem; background: #fff; color: #111827; }
+    .ap-btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 14px; border-radius: 10px; border: 1px solid transparent; font-size: .86rem; font-weight: 700; cursor: pointer; }
+    .ap-btn-em { background: #0d7a5f; color: #fff; }
+    .ap-btn-out { background: #fff; color: #374151; border-color: #d6d3d1; }
+    @media (max-width: 768px) { .ap-g2, .ap-g4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="ap-top">
+    <div class="ap-top-in">
+      <a class="ap-brand" href="./index.html">AdımPlan</a>
+      <nav class="ap-nav" aria-label="Ana gezinme">
+        <a href="./araclar.html">Ücretsiz Araçlar</a>
+        <a href="./kac-net.html">Kaç Net Gerekir?</a>
+        <a href="./puan-hesapla.html">Puan Hesapla</a>
+        <a class="cta" href="./login.html">Giriş Yap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ap-wrap">
+    <h1>YKS &amp; LGS Tercih Robotu</h1>
+    <p style="color:#6b7280;margin-bottom:18px">Sıralamana ve şehrine göre referans programları filtrele, sağdaki tercih listene tek tıkla ekle ve panoya kopyala.</p>
+
+    <div class="ap-card">
+      <div class="ap-g4">
+        <select class="ap-sel" id="examMode">
+          <option value="YKS">YKS (24 Tercih)</option>
+          <option value="LGS">LGS (10 Tercih)</option>
+        </select>
+        <select class="ap-sel" id="fieldFilter">
+          <option value="ALL">Tüm Alanlar</option>
+          <option value="SAY">SAY</option>
+          <option value="EA">EA</option>
+          <option value="SOZ">SÖZ</option>
+          <option value="LGS">LGS</option>
+        </select>
+        <input class="ap-in" id="citySearch" type="search" placeholder="Şehir veya okul/bölüm ara...">
+        <input class="ap-in" id="rankInput" type="number" min="1" placeholder="Başarı sıran (Örn: 35000)">
+      </div>
+    </div>
+
+    <div class="ap-g2">
+      <div class="ap-card">
+        <h2>Uygun Referans Programlar</h2>
+        <div id="progResults"></div>
+      </div>
+      <div class="ap-card">
+        <h2>Tercih Listem (<span id="prefCount">0</span>)</h2>
+        <div id="myPrefs"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button type="button" class="ap-btn ap-btn-em" id="copyListBtn">Listeyi Kopyala</button>
+          <button type="button" class="ap-btn ap-btn-out" id="clearListBtn">Temizle</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var STORAGE = "ap_tercih_robotu_v1";
+      var PROGRAMS = [
+        { mode: "YKS", field: "SAY", city: "İstanbul", school: "İstanbul Teknik Üni.", dept: "Bilgisayar Mühendisliği", rank: 4500 },
+        { mode: "YKS", field: "SAY", city: "Ankara", school: "Hacettepe Üni.", dept: "Tıp Fakültesi", rank: 2200 },
+        { mode: "YKS", field: "SAY", city: "Kocaeli", school: "Kocaeli Üni.", dept: "Yazılım Mühendisliği", rank: 48000 },
+        { mode: "YKS", field: "EA", city: "İstanbul", school: "İstanbul Üni.", dept: "Hukuk Fakültesi", rank: 14000 },
+        { mode: "YKS", field: "EA", city: "Ankara", school: "Ankara Üni.", dept: "Psikoloji", rank: 32000 },
+        { mode: "YKS", field: "SOZ", city: "İzmir", school: "Ege Üni.", dept: "Türkçe Öğretmenliği", rank: 24000 },
+        { mode: "LGS", field: "LGS", city: "İstanbul", school: "İstanbul Erkek Lisesi", dept: "Anadolu / Hazırlık", rank: 100 },
+        { mode: "LGS", field: "LGS", city: "Ankara", school: "Ankara Fen Lisesi", dept: "Fen Lisesi", rank: 250 },
+        { mode: "LGS", field: "LGS", city: "Kocaeli", school: "Kocaeli Fen Lisesi", dept: "Fen Lisesi", rank: 2800 }
+      ];
+
+      function loadPrefs() {
+        try { return JSON.parse(window.localStorage.getItem(STORAGE) || "[]") || []; } catch (_e) { return []; }
+      }
+      function savePrefs(arr) {
+        try { window.localStorage.setItem(STORAGE, JSON.stringify(arr)); } catch (_e) {}
+      }
+
+      function renderResults() {
+        var mode = document.getElementById("examMode").value;
+        var field = document.getElementById("fieldFilter").value;
+        var q = document.getElementById("citySearch").value.trim().toLowerCase();
+        var myRank = parseInt(document.getElementById("rankInput").value, 10) || 0;
+        var box = document.getElementById("progResults");
+        while (box.firstChild) box.removeChild(box.firstChild);
+
+        PROGRAMS.filter(function (p) {
+          if (p.mode !== mode) return false;
+          if (field !== "ALL" && p.field !== field) return false;
+          if (q && (p.city + " " + p.school + " " + p.dept).toLowerCase().indexOf(q) === -1) return false;
+          if (myRank > 0 && p.rank < myRank * 0.5) return false;
+          return true;
+        }).forEach(function (p) {
+          var row = document.createElement("div");
+          row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border:1px solid #e7e5e4;border-radius:10px;margin-bottom:8px;background:#faf9f6";
+          var info = document.createElement("div");
+          var strong = document.createElement("strong");
+          strong.textContent = p.school + " — " + p.dept;
+          var sub = document.createElement("div");
+          sub.style.cssText = "font-size:.8rem;color:#6b7280";
+          sub.textContent = p.city + " · " + p.field + " · Ref. Sıra: ~" + p.rank;
+          info.appendChild(strong); info.appendChild(sub);
+
+          var add = document.createElement("button");
+          add.type = "button"; add.className = "ap-btn ap-btn-em"; add.textContent = "+ Ekle";
+          add.addEventListener("click", function () {
+            var limit = mode === "LGS" ? 10 : 24;
+            var cur = loadPrefs();
+            if (cur.length >= limit) return;
+            cur.push({ school: p.school, dept: p.dept, city: p.city });
+            savePrefs(cur); renderPrefs();
+          });
+          row.appendChild(info); row.appendChild(add); box.appendChild(row);
+        });
+      }
+
+      function renderPrefs() {
+        var cur = loadPrefs();
+        document.getElementById("prefCount").textContent = String(cur.length);
+        var box = document.getElementById("myPrefs");
+        while (box.firstChild) box.removeChild(box.firstChild);
+        if (cur.length === 0) {
+          var em = document.createElement("p");
+          em.style.color = "#6b7280";
+          em.textContent = "Henüz tercih eklenmedi.";
+          box.appendChild(em);
+          return;
+        }
+        cur.forEach(function (item, idx) {
+          var row = document.createElement("div");
+          row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e7e5e4;border-radius:10px;margin-bottom:6px;background:#faf9f6";
+          var txt = document.createElement("span");
+          txt.textContent = (idx + 1) + ". " + item.school + " — " + item.dept + " (" + item.city + ")";
+          var rm = document.createElement("button");
+          rm.type = "button"; rm.className = "ap-btn ap-btn-out"; rm.textContent = "Sil";
+          rm.addEventListener("click", function () {
+            var next = loadPrefs(); next.splice(idx, 1); savePrefs(next); renderPrefs();
+          });
+          row.appendChild(txt); row.appendChild(rm); box.appendChild(row);
+        });
+      }
+
+      ["examMode", "fieldFilter", "citySearch", "rankInput"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", renderResults);
+        document.getElementById(id).addEventListener("change", renderResults);
+      });
+      document.getElementById("copyListBtn").addEventListener("click", function () {
+        var txt = loadPrefs().map(function (x, i) { return (i + 1) + ". " + x.school + " — " + x.dept; }).join("\n");
+        if (txt && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
+      });
+      document.getElementById("clearListBtn").addEventListener("click", function () { savePrefs([]); renderPrefs(); });
+      renderResults(); renderPrefs();
+    })();
+  </script>
+  <script src="./adimplan-shell.js" defer></script>
+</body>
+</html>
