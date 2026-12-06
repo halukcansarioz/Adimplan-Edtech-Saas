@@ -3172,3 +3172,22 @@ def test_whatsapp_button_links_to_the_cms_number(frontend_url):
         assert href.startswith("https://wa.me/") and "?text=" in href
         assert link.get_attribute("rel") == "noopener noreferrer"
         browser.close()
+
+
+def test_full_student_quota_shows_a_clear_message(frontend_url):
+    import copy
+    db = copy.deepcopy(COACH_DB)
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.click("#liveStudents > summary")
+        section = page.locator("#liveStudents")
+        section.locator("li", has_text="Ayla").wait_for()
+        page.evaluate("window.__fail = {table: 'students', op: 'insert', response: "
+                      "{data: null, error: {code: 'P0001', message: 'student_quota_exceeded'}}}")
+        page.fill('#liveStudents [name="name"]', "Yeni Öğrenci")
+        page.click("#liveStudents form >> .lt-primary")
+        section.get_by_text("kontenjanı doldu").wait_for()
+        assert "arşivleyin" in section.inner_text()
+        assert "student_quota_exceeded" not in section.inner_text()
+        browser.close()

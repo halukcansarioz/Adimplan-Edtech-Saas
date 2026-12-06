@@ -2,6 +2,9 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: plan kontenjanı veritabanında]
+- Öğrenci kontenjanı artık veritabanında zorlanır (`033_enforce_student_quota.sql`, `students` üzerinde ekleme öncesi tetikleyici): kurumun `subscriptions` kaydı ve `student_limit` değeri varsa, arşivde olmayan öğrenci sayısı limite ulaşınca yeni öğrenci eklenemez; panel "Planınızın öğrenci kontenjanı doldu..." mesajı gösterir. **Kaydı olmayan (deneme) kurumlar sınırlanmaz**; bugün hiçbir kurumun davranışı değişmez. service_role sınırlanmaz. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v151`.
+
 ## [Yeni: gerçek yanlış analizi]
 - Koç paneline "Yanlış Analizi (gerçek kayıtlar)" bölümü eklendi: öğrenci için konu bazlı çözülen/yanlış/boş soru girişi; genel hata oranı, hata oranına göre zayıf konular, derse göre özet, kayıt silme. Yalnızca girilen kayıtlar kullanılır; 10'dan az soruda oran güvenilmez uyarısı verilir.
 - **Veritabanı:** yeni `031_student_wrong_entries.sql` (RLS: personel yazar, öğrenci yalnızca kendi satırını okur, veli ve başka kurum göremez). Canlıya onayla uygulanır. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v148`.

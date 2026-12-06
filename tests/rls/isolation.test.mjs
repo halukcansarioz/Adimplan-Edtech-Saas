@@ -759,5 +759,38 @@ check('arşiv: başka kurum çıkaramaz', !result.error && result.affected === 0
 result = await as(U.studentA, 'update public.students set archived_at = now() where id = $1', [tpOwn]);
 check('arşiv: öğrenci kendini arşivleyemez', Boolean(result.error) || result.affected === 0, result);
 
+// 033: plan kontenjanı veritabanında zorlanır; kaydı olmayan kurum sınırlanmaz.
+const quotaTenant = (await insert('tenants', { name: 'Q', slug: 'q' })).id;
+const quotaOwner = user('d0');
+await db.query('insert into auth.users(id, email) values ($1, $2)', [quotaOwner, 'quota@t.com']);
+await insert('profiles', { id: quotaOwner, full_name: 'quotaOwner' });
+await insert('memberships', { tenant_id: quotaTenant, user_id: quotaOwner, role: 'owner' });
+const addStudent = (name) => as(quotaOwner, 'insert into public.students(tenant_id, full_name) values ($1, $2)', [quotaTenant, name]);
+for (const n of ['q1', 'q2', 'q3']) {
+  result = await addStudent(n);
+  check('kontenjan: kaydı olmayan kurum sınırlanmaz', !result.error, result);
+}
+await insert('subscriptions', { tenant_id: quotaTenant, plan_code: 'baslangic', student_limit: 4, status: 'active' });
+result = await addStudent('q4');
+check('kontenjan: limitin altında eklenir', !result.error, result);
+result = await addStudent('q5');
+check('kontenjan: limit dolunca eklenemez', result.error?.includes('student_quota_exceeded'), result);
+await db.query('update public.subscriptions set student_limit = 5 where tenant_id = $1', [quotaTenant]);
+result = await addStudent('q5');
+check('kontenjan: limit artınca eklenir', !result.error, result);
+const hasArchive = (await one("select count(*)::int as n from information_schema.columns where table_schema = 'public' and table_name = 'students' and column_name = 'archived_at'")).n === 1;
+if (hasArchive) {
+  await db.query("update public.students set archived_at = now() where tenant_id = $1 and full_name = 'q1'", [quotaTenant]);
+  result = await addStudent('q6');
+  check('kontenjan: arşivdeki öğrenci sayılmaz', !result.error, result);
+}
+result = await as(quotaOwner, 'select public.enforce_student_quota()');
+check('kontenjan: tetikleyici işlevi doğrudan çağrılamaz', Boolean(result.error), result);
+await db.query("select set_config('request.jwt.claims', '{\"role\":\"service_role\"}', false)");
+await db.query('update public.subscriptions set student_limit = 1 where tenant_id = $1', [quotaTenant]);
+result = await db.query('insert into public.students(tenant_id, full_name) values ($1, $2) returning id', [quotaTenant, 'sunucu']).then(() => 'ok', (e) => e.message);
+check('kontenjan: service_role sınırlanmaz', result === 'ok', result);
+await db.query("select set_config('request.jwt.claims', '', false)");
+
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);
