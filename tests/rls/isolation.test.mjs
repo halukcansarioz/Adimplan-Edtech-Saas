@@ -750,6 +750,14 @@ result = await as(U.ownerA, 'insert into public.student_wrong_entries(tenant_id,
 check('yanlış kayıtları: sıfır çözülen reddedilir', Boolean(result.error), result);
 result = await as(U.ownerB, 'insert into public.student_wrong_entries(tenant_id, student_id, subject, topic, solved_count) values ($1, $2, $3, $4, 5)', [B, tpOwn, 'Mat', 'Çapraz']);
 check('yanlış kayıtları: başka kurum öğrencisine eklenemez', Boolean(result.error), result);
+// 030: öğrenci arşivi yalnızca personel tarafından yapılır.
+const arch = (await insert('students', { tenant_id: A, full_name: 'arsiv-testi' })).id;
+result = await as(U.ownerA, 'update public.students set archived_at = now() where id = $1', [arch]);
+check('arşiv: personel arşive alabilir', result.affected === 1, result);
+result = await as(U.ownerB, 'update public.students set archived_at = null where id = $1', [arch]);
+check('arşiv: başka kurum çıkaramaz', !result.error && result.affected === 0, result);
+result = await as(U.studentA, 'update public.students set archived_at = now() where id = $1', [tpOwn]);
+check('arşiv: öğrenci kendini arşivleyemez', Boolean(result.error) || result.affected === 0, result);
 
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);
