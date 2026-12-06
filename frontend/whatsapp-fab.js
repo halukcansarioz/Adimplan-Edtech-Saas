@@ -24,10 +24,21 @@
     link.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Merhaba, AdımPlan hakkında bilgi almak istiyorum.');
   }
 
+  // Sohbet/yukarı çık düğmeleri (adimplan-chatbot.js) sağ altta durur; üst üste binmemesi için
+  // WhatsApp düğmesi onların hemen üstüne yerleşir. Bu düğmeler geç eklenebildiği için birkaç kez bakılır.
+  function place() {
+    var stack = document.querySelector('.ap-fab-wrap');
+    var lift = stack ? Math.ceil(stack.getBoundingClientRect().height) + 12 : 0;
+    link.style.bottom = (16 + lift) + 'px';
+  }
+
   function mount() {
     document.head.appendChild(style);
     document.body.appendChild(link);
     apply();
+    place();
+    [400, 1200, 3000].forEach(function (ms) { setTimeout(place, ms); });
+    window.addEventListener('resize', place);
     window.addEventListener('adimplan-site-content', apply);
     if (window.AdimplanSite && window.AdimplanSite.ready && window.AdimplanSite.ready.then) {
       window.AdimplanSite.ready.then(apply, apply);
