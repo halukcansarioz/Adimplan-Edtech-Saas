@@ -1,9 +1,7 @@
+import importlib
 import io
 import json
 
-import importlib
-
-pytest = importlib.import_module("pytest")
 import fastapi
 from fastapi.testclient import TestClient
 
@@ -13,6 +11,8 @@ try:
 except ImportError:
     from backend import main
     from backend import v17_routes as v17
+
+pytest = importlib.import_module("pytest")
 
 app = main.app
 
