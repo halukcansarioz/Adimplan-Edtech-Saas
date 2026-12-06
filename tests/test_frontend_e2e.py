@@ -1412,13 +1412,14 @@ window.supabase = {createClient: () => {
       window.__calls.push({table, op: q.op, payload: q.payload, filters: q.filters});
       if (window.__fail && window.__fail.table === table && window.__fail.op === q.op) return window.__fail.response;
       const match = (r) => q.filters.every(([kind, key, value]) =>
-        kind === 'eq' ? r[key] === value : kind === 'gte' ? r[key] >= value :
+        kind === 'eq' ? r[key] === value : kind === 'is' ? (r[key] ?? null) === value : kind === 'gte' ? r[key] >= value :
         kind === 'lte' ? r[key] <= value : value.includes(r[key]));
       const rows = window.__db[table] = window.__db[table] || [];
       if (q.op === 'insert') {
-        const created = Object.assign({id: 'new-' + rows.length, status: 'pending', user_id: null}, q.payload);
-        rows.unshift(created);
-        return {data: [Object.assign({}, created)], error: null};
+        const list = (Array.isArray(q.payload) ? q.payload : [q.payload]).map((item, i) =>
+          Object.assign({id: 'new-' + (rows.length + i), status: 'pending', user_id: null, archived_at: null}, item));
+        rows.unshift(...list);
+        return {data: list.map((r) => Object.assign({}, r)), error: null};
       }
       if (q.op === 'upsert') {
         const keys = q.conflict.split(',');
@@ -1437,6 +1438,7 @@ window.supabase = {createClient: () => {
       gte: (k, v) => { q.filters.push(['gte', k, v]); return api; },
       lte: (k, v) => { q.filters.push(['lte', k, v]); return api; },
       eq: (k, v) => { q.filters.push(['eq', k, v]); return api; },
+      is: (k, v) => { q.filters.push(['is', k, v]); return api; },
       in: (k, v) => { q.filters.push(['in', k, v]); return api; },
       insert: (p) => { q.op = 'insert'; q.payload = p; return api; },
       update: (p) => { q.op = 'update'; q.payload = p; return api; },
@@ -3022,5 +3024,66 @@ def test_coach_analysis_report_from_real_records(frontend_url):
         section.locator("select").select_option("s2")
         section.locator("li", has_text="Bora denemesi").wait_for()
         assert "Deneme 1" not in section.inner_text()
+        assert errors == []
+        browser.close()
+
+
+def test_coach_bulk_assigns_tasks_with_template_and_quick_dates(frontend_url):
+    import copy
+    db = copy.deepcopy(COACH_DB)
+    db["study_tasks"] = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.on("dialog", lambda d: d.accept())
+        page.click("#liveTasks > summary")
+        section = page.locator("#liveTasks")
+        section.locator('[name="template"]').wait_for()
+        section.locator('[name="template"]').select_option(label="Paragraf 20 soru")
+        assert section.locator('[name="title"]').input_value() == "Paragraf 20 soru"
+        assert section.locator('[name="type"]').input_value() == "Soru Çözümü"
+        section.locator('[name="repeat"]').select_option("weekdays")
+        section.locator('[name="everyone"]').check()
+        section.get_by_role("button", name="Görevi ata").click()
+        section.get_by_text("10 görev kaydedildi.").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.table === 'study_tasks' && c.op === 'insert')")
+        rows = sent[0]["payload"]
+        assert len(rows) == 10  # 2 öğrenci x 5 hafta içi günü
+        assert {r["student_id"] for r in rows} == {"s1", "s2"}
+        import datetime
+        days = {r["due_date"] for r in rows}
+        assert len(days) == 5 and all(datetime.date.fromisoformat(d).weekday() < 5 for d in days)
+        assert all(r["tenant_id"] == "ten" and r["title"] == "Paragraf 20 soru" for r in rows)
+        assert errors == []
+        browser.close()
+
+
+def test_coach_archives_and_restores_a_student(frontend_url):
+    import copy
+    db = copy.deepcopy(COACH_DB)
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.on("dialog", lambda d: d.accept())
+        page.click("#liveStudents > summary")
+        section = page.locator("#liveStudents")
+        section.locator("li", has_text="Bora").get_by_role("button", name="Arşivle").click()
+        section.get_by_text("arşive alındı").wait_for()
+        assert section.locator("li", has_text="Bora").count() == 0
+        updates = page.evaluate("window.__calls.filter(c => c.table === 'students' && c.op === 'update')")
+        assert updates[0]["payload"]["archived_at"] and ["eq", "tenant_id", "ten"] in updates[0]["filters"]
+        section.locator('[name="show-archived"]').check()
+        row = section.locator("li", has_text="Bora")
+        assert "(arşivde)" in row.inner_text()
+        row.get_by_role("button", name="Arşivden çıkar").click()
+        section.get_by_text("arşivden çıkarıldı").wait_for()
+        assert page.evaluate("window.__db.students.find(s => s.id === 's2').archived_at") is None
+        # Arşivdeki öğrenci diğer bölümlerin seçim listesinde görünmez
+        page.evaluate("window.__db.students.find(s => s.id === 's2').archived_at = '2026-12-01T00:00:00Z'")
+        page.locator("#liveTasks > summary").click()
+        page.locator("#liveTasks").locator("[data-live-refresh]").click()
+        page.locator('#liveTasks [name="student"]').wait_for()
+        options = page.locator('#liveTasks [name="student"] option').all_inner_texts()
+        assert all("Bora" not in o for o in options) and any("Ayla" in o for o in options)
         assert errors == []
         browser.close()

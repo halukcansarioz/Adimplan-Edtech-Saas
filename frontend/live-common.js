@@ -98,7 +98,7 @@
     if (!member.length) throw own('Hesabınız bir kuruma koç veya sahip olarak bağlı değil.');
     ctx.tenant = member[0].tenant_id;
     ctx.students = unwrap(await ctx.sb.from('students').select('id,user_id,full_name')
-      .eq('tenant_id', ctx.tenant).order('full_name').limit(1000));
+      .eq('tenant_id', ctx.tenant).is('archived_at', null).order('full_name').limit(1000));
     return ctx;
   }
 

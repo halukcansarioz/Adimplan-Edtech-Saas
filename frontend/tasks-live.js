@@ -15,6 +15,41 @@
   var el = live.el, note = live.note, own = live.own, unwrap = live.unwrap,
     connect = live.connect, coachContext = live.coachContext, field = live.field, message = live.message;
 
+  var TEMPLATES = [
+    ['Paragraf 20 soru', 'Soru Çözümü'],
+    ['Problem 30 soru', 'Soru Çözümü'],
+    ['Konu tekrarı', 'Tekrar'],
+    ['Deneme çöz', 'Deneme'],
+    ['Yanlış defterini gözden geçir', 'Tekrar']
+  ];
+  var MAX_ROWS = 200;
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function isoDay(date) {
+    return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
+  }
+  // mode: single (seçili tarih ya da tarihsiz), tomorrow, weekdays (5 hafta içi günü), seven (7 gün üst üste).
+  // Başlangıç: Son gün alanındaki tarih, yoksa yarın.
+  function taskDates(mode, picked) {
+    var start = picked ? new Date(picked + 'T00:00:00') : new Date();
+    if (!picked) start.setDate(start.getDate() + 1);
+    if (mode === 'single') return [picked || null];
+    if (mode === 'tomorrow') {
+      var t = new Date();
+      t.setDate(t.getDate() + 1);
+      return [isoDay(t)];
+    }
+    var out = [];
+    var d = new Date(start);
+    var guard = 0;
+    while (out.length < (mode === 'weekdays' ? 5 : 7) && guard++ < 30) {
+      var wd = d.getDay();
+      if (mode !== 'weekdays' || (wd !== 0 && wd !== 6)) out.push(isoDay(d));
+      d.setDate(d.getDate() + 1);
+    }
+    return out;
+  }
+
   function describe(task) {
     var parts = [task.task_type];
     if (task.due_date) parts.push('Son gün: ' + live.trDate(task.due_date));
@@ -147,6 +182,36 @@
     var meta = field(form, 'Not (isteğe bağlı)', el('input'));
     meta.name = 'meta';
     meta.maxLength = 500;
+    var template = field(form, 'Hazır görev (isteğe bağlı)', el('select'));
+    template.name = 'template';
+    template.appendChild(el('option', 'Seçin'));
+    TEMPLATES.forEach(function (t, i) {
+      var option = el('option', t[0]);
+      option.value = String(i);
+      template.appendChild(option);
+    });
+    template.addEventListener('change', function () {
+      var chosen = TEMPLATES[Number(template.value)];
+      if (!chosen) return;
+      title.value = chosen[0];
+      type.value = chosen[1];
+    });
+    var repeat = field(form, 'Hızlı tarih', el('select'));
+    repeat.name = 'repeat';
+    [['single', 'Yalnızca Son gün alanındaki tarih'], ['tomorrow', 'Yarın'],
+      ['weekdays', 'Hafta içi 5 gün (Son gün alanından ya da yarından başlar)'],
+      ['seven', '7 gün üst üste (Son gün alanından ya da yarından başlar)']].forEach(function (pair) {
+      var option = el('option', pair[1]);
+      option.value = pair[0];
+      repeat.appendChild(option);
+    });
+    var everyoneLabel = el('label', '');
+    var everyone = el('input');
+    everyone.type = 'checkbox';
+    everyone.name = 'everyone';
+    everyoneLabel.appendChild(everyone);
+    everyoneLabel.appendChild(document.createTextNode(' Listedeki tüm öğrencilere ata'));
+    form.appendChild(everyoneLabel);
     var submit = el('button', 'Görevi ata', 'lt-primary');
     submit.type = 'submit';
     form.appendChild(submit);
@@ -216,20 +281,36 @@
       event.preventDefault();
       var text = title.value.trim();
       if (!text) { say('Görev metni boş olamaz.', true); return; }
+      var days = taskDates(repeat.value, due.value);
+      var targets = everyone.checked ? students.map(function (s) { return s.id; }) : [selected];
+      if (days.length * targets.length > MAX_ROWS) {
+        say('Tek seferde en fazla ' + MAX_ROWS + ' görev oluşturulabilir.', true);
+        return;
+      }
+      if (days.length * targets.length > 1 &&
+          !window.confirm(targets.length + ' öğrenciye ' + days.length + ' günlük görev (' + days.length * targets.length + ' kayıt) oluşturulsun mu?')) {
+        return;
+      }
       submit.disabled = true;
       say('Kaydediliyor...');
       try {
-        unwrap(await ctx.sb.from('study_tasks').insert({
-          tenant_id: tenant,
-          student_id: selected,
-          title: text,
-          task_type: type.value,
-          due_date: due.value || null,
-          meta: meta.value.trim()
-        }));
+        var rows = [];
+        targets.forEach(function (id) {
+          days.forEach(function (day) {
+            rows.push({
+              tenant_id: tenant,
+              student_id: id,
+              title: text,
+              task_type: type.value,
+              due_date: day,
+              meta: meta.value.trim()
+            });
+          });
+        });
+        unwrap(await ctx.sb.from('study_tasks').insert(rows.length === 1 ? rows[0] : rows));
         title.value = '';
         meta.value = '';
-        say('Görev kaydedildi.');
+        say(rows.length > 1 ? rows.length + ' görev kaydedildi.' : 'Görev kaydedildi.');
         await loadTasks();
       } catch (error) {
         say('Kaydedilemedi. ' + message(error, 'görev'), true);
