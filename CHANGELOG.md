@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: gerçek yanlış analizi]
+- Koç paneline "Yanlış Analizi (gerçek kayıtlar)" bölümü eklendi: öğrenci için konu bazlı çözülen/yanlış/boş soru girişi; genel hata oranı, hata oranına göre zayıf konular, derse göre özet, kayıt silme. Yalnızca girilen kayıtlar kullanılır; 10'dan az soruda oran güvenilmez uyarısı verilir.
+- **Veritabanı:** yeni `031_student_wrong_entries.sql` (RLS: personel yazar, öğrenci yalnızca kendi satırını okur, veli ve başka kurum göremez). Canlıya onayla uygulanır. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v148`.
+
 ## [Yeni: gerçek analiz ve rapor]
 - Koç paneline "Analiz ve Rapor (gerçek kayıtlar)" bölümü eklendi: öğrenci seçimi, deneme analitiği (sayı, ortalama, en yüksek, son net ve değişim, net grafiği, sınav türüne göre ortalama), son 30 gün görev tamamlama, konu/hedef/kaynak özeti, veriye dayalı uyarılar ve yazdır/PDF. Salt okunur; mevcut tablolar ve RLS kullanılır, veritabanı değişikliği yok. Yanlış analizi için gerekli konu bazlı yanlış verisi henüz girilmediğinden eklenmedi. Testi eklendi. PWA `adimplan-pwa-v138`.
 
