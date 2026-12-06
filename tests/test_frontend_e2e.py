@@ -3076,35 +3076,35 @@ def test_coach_enters_wrong_records_and_sees_weak_topics(frontend_url):
         assert "Problemler" not in section.inner_text()
         assert errors == []
         browser.close()
-        
-    def test_coach_bulk_assigns_tasks_with_template_and_quick_dates(frontend_url):
-        import copy
-       db = copy.deepcopy(COACH_DB)
-        db["study_tasks"] = []
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
-            page.on("dialog", lambda d: d.accept())
-            page.click("#liveTasks > summary")
-            section = page.locator("#liveTasks")
-            section.locator('[name="template"]').wait_for()
-            section.locator('[name="template"]').select_option(label="Paragraf 20 soru")
-            assert section.locator('[name="title"]').input_value() == "Paragraf 20 soru"
-            assert section.locator('[name="type"]').input_value() == "Soru Çözümü"
-            section.locator('[name="repeat"]').select_option("weekdays")
-            section.locator('[name="everyone"]').check()
-            section.get_by_role("button", name="Görevi ata").click()
-            section.get_by_text("10 görev kaydedildi.").wait_for()
-            sent = page.evaluate("window.__calls.filter(c => c.table === 'study_tasks' && c.op === 'insert')")
-            rows = sent[0]["payload"]
-            assert len(rows) == 10  # 2 öğrenci x 5 hafta içi günü
-            assert {r["student_id"] for r in rows} == {"s1", "s2"}
-            import datetime
-            days = {r["due_date"] for r in rows}
-            assert len(days) == 5 and all(datetime.date.fromisoformat(d).weekday() < 5 for d in days)
-            assert all(r["tenant_id"] == "ten" and r["title"] == "Paragraf 20 soru" for r in rows)
-            assert errors == []
-            browser.close()
+    
+def test_coach_bulk_assigns_tasks_with_template_and_quick_dates(frontend_url):
+    import copy
+   db = copy.deepcopy(COACH_DB)
+    db["study_tasks"] = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.on("dialog", lambda d: d.accept())
+        page.click("#liveTasks > summary")
+        section = page.locator("#liveTasks")
+        section.locator('[name="template"]').wait_for()
+        section.locator('[name="template"]').select_option(label="Paragraf 20 soru")
+        assert section.locator('[name="title"]').input_value() == "Paragraf 20 soru"
+        assert section.locator('[name="type"]').input_value() == "Soru Çözümü"
+        section.locator('[name="repeat"]').select_option("weekdays")
+        section.locator('[name="everyone"]').check()
+        section.get_by_role("button", name="Görevi ata").click()
+        section.get_by_text("10 görev kaydedildi.").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.table === 'study_tasks' && c.op === 'insert')")
+        rows = sent[0]["payload"]
+        assert len(rows) == 10  # 2 öğrenci x 5 hafta içi günü
+        assert {r["student_id"] for r in rows} == {"s1", "s2"}
+        import datetime
+        days = {r["due_date"] for r in rows}
+        assert len(days) == 5 and all(datetime.date.fromisoformat(d).weekday() < 5 for d in days)
+        assert all(r["tenant_id"] == "ten" and r["title"] == "Paragraf 20 soru" for r in rows)
+        assert errors == []
+        browser.close()
 
 
 def test_coach_archives_and_restores_a_student(frontend_url):
@@ -3136,39 +3136,39 @@ def test_coach_archives_and_restores_a_student(frontend_url):
         assert all("Bora" not in o for o in options) and any("Ayla" in o for o in options)
         assert errors == []
 SOLUTION_PAGES = ["ogrenci-takip-sistemi", "egitim-kocu-yazilimi", "kocluk-programi",
-                  "dershane-otomasyonu", "veli-takip-sistemi"]
+              "dershane-otomasyonu", "veli-takip-sistemi"]
 
 
 @pytest.mark.parametrize("slug", SOLUTION_PAGES)
 def test_solution_pages_are_complete_and_honest(frontend_url, slug):
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": 390, "height": 800})
-        page.goto(f"{frontend_url}/{slug}.html", wait_until="load")
-        assert page.locator("h1").count() == 1
-        assert page.title().endswith("AdımPlan")
-        assert page.locator('link[rel="canonical"]').get_attribute("href").endswith(f"/{slug}.html")
-        assert page.locator('a[href="./login.html#kayit"]').count() >= 1
-        assert page.locator("footer a").count() >= 5
-        _assert_no_overflow(page)
-        text = page.inner_text("body")
-        # Olmayan özellikler vaat edilmez; yapay zekâ yalnızca "yoktur" diye anılır.
-        for banned in ["indirim", "%20", "otomatik program üretir", "kredi kartı çek"]:
-            assert banned not in text.lower(), banned
-        browser.close()
-    sitemap = (FRONTEND_DIR / "sitemap.xml").read_text(encoding="utf-8")
-    assert f"/{slug}.html" in sitemap
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page(viewport={"width": 390, "height": 800})
+    page.goto(f"{frontend_url}/{slug}.html", wait_until="load")
+    assert page.locator("h1").count() == 1
+    assert page.title().endswith("AdımPlan")
+    assert page.locator('link[rel="canonical"]').get_attribute("href").endswith(f"/{slug}.html")
+    assert page.locator('a[href="./login.html#kayit"]').count() >= 1
+    assert page.locator("footer a").count() >= 5
+    _assert_no_overflow(page)
+    text = page.inner_text("body")
+    # Olmayan özellikler vaat edilmez; yapay zekâ yalnızca "yoktur" diye anılır.
+    for banned in ["indirim", "%20", "otomatik program üretir", "kredi kartı çek"]:
+        assert banned not in text.lower(), banned
+    browser.close()
+sitemap = (FRONTEND_DIR / "sitemap.xml").read_text(encoding="utf-8")
+assert f"/{slug}.html" in sitemap
 
 
 def test_whatsapp_button_links_to_the_cms_number(frontend_url):
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        context = browser.new_context(service_workers="block")
-        page = context.new_page()
-        page.goto(f"{frontend_url}/pricing.html", wait_until="load")
-        link = page.locator("#apWhatsappFab")
-        link.wait_for()
-        href = link.get_attribute("href")
-        assert href.startswith("https://wa.me/") and "?text=" in href
-        assert link.get_attribute("rel") == "noopener noreferrer"
-        browser.close()
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    context = browser.new_context(service_workers="block")
+    page = context.new_page()
+    page.goto(f"{frontend_url}/pricing.html", wait_until="load")
+    link = page.locator("#apWhatsappFab")
+    link.wait_for()
+    href = link.get_attribute("href")
+    assert href.startswith("https://wa.me/") and "?text=" in href
+    assert link.get_attribute("rel") == "noopener noreferrer"
+    browser.close()
