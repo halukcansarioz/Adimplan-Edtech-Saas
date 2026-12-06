@@ -136,7 +136,7 @@
       ".ap-chd-ring{position:relative;width:72px;height:72px;flex-shrink:0;display:flex;align-items:center;justify-content:center}",
       ".ap-chd-ring-init{position:absolute;font-size:1.25rem;font-weight:800;color:#fff}",
       ".ap-chd-eyebrow{font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a7f3d0;margin-bottom:4px}",
-      ".ap-chd-name{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:1.75rem;font-weight:700;color:#fff;line-height:1.15}",
+      ".ap-chd-name{margin:0;font-family:var(--ap-font-sans,'Plus Jakarta Sans',system-ui,sans-serif);font-size:1.75rem;font-weight:700;color:#fff;line-height:1.15}",
       ".ap-chd-meta{margin:6px 0 0;font-size:.9rem;color:#d1fae5}",
       ".ap-chd-hero-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}",
       ".ap-chd-pill-date{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;padding:8px 14px;border-radius:999px;font-size:.84rem;font-weight:600}",
