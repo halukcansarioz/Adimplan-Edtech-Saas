@@ -205,7 +205,7 @@
       option.value = pair[0];
       repeat.appendChild(option);
     });
-    var everyoneLabel = el('label', '');
+    var everyoneLabel = el('label', '', 'lt-inline');
     var everyone = el('input');
     everyone.type = 'checkbox';
     everyone.name = 'everyone';
