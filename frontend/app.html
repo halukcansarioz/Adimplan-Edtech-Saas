@@ -2002,6 +2002,42 @@ header.topbar select#studentSelect option { color: #111827; background: #ffffff;
   flex-shrink: 0;
 }
 .sidebar-top-logout:hover { background: #ffe4e6; }
+header.topbar .top-controls > *,
+   header.topbar #trialBadge,
+header.topbar #riskBadge,
+header.topbar #sessionUserBadge,
+header.topbar #inviteLinkBtn,
+header.topbar a[href="./admin.html"],
+header.topbar #toolsMenuBtn,
+header.topbar #i18nLangToggle {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+}
+header.topbar button[onclick="openStudentModal()"] {
+  background: #faf9f6 !important;
+  color: #064e3b !important;
+  border-color: #faf9f6 !important;
+  font-weight: 700 !important;
+}
+header.topbar .top-controls {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
     </style>
     <link rel="stylesheet" href="adimplan-motion.css" />
     <link rel="stylesheet" href="adimplan-design-system.css" />

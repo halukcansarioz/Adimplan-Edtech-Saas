@@ -1,26 +1,26 @@
 /* AdimPlan shared UI foundation */
 :root {
-  --ap-brand: #4f46e5;
-  --ap-brand-hover: #4338ca;
-  --ap-brand-soft: #eef2ff;
+  --ap-brand: #0d7a5f;
+  --ap-brand-hover: #065f46;
+  --ap-brand-soft: #ecfdf5;
   --ap-accent: #0891b2;
   --ap-forest: #0b2524;
   --ap-success: #047857;
   --ap-warn: #b45309;
   --ap-danger: #b91c1c;
-  --ap-bg: #f5f7fb;
+  --ap-bg: #faf9f6;
   --ap-surface: #ffffff;
-  --ap-surface-2: #f1f4fa;
-  --ap-ink: #172033;
-  --ap-muted: #647089;
-  --ap-border: #e3e8f1;
+  --ap-surface-2: #f5f5f4;
+  --ap-ink: #1f2937;
+  --ap-muted: #6b7280;
+  --ap-border: #e7e5e4;
   --ap-radius-sm: 9px;
   --ap-radius-md: 13px;
   --ap-radius-lg: 18px;
   --ap-radius-xl: 24px;
   --ap-shadow-sm: 0 2px 8px rgba(23, 32, 51, 0.045);
   --ap-shadow-md: 0 18px 38px -20px rgba(23, 32, 51, 0.24);
-  --ap-shadow-brand: 0 12px 26px -12px rgba(79, 70, 229, 0.4);
+  --ap-shadow-brand: 0 12px 26px -12px rgba(13, 122, 95, 0.35);
   --ap-font-sans: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --ap-font-serif: Georgia, "Times New Roman", serif;
   --ap-font-display: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
@@ -203,4 +203,39 @@ body.dark textarea:focus-visible {
   .table tbody tr {
     transition: none;
   }
+}
+
+/* Unified Typography & Size Scale */
+body {
+  font-family: var(--ap-font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  background-color: var(--ap-bg);
+  }
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--ap-font-sans);
+}
+
+h1 {
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
