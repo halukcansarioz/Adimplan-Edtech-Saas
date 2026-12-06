@@ -1,3 +1,6 @@
+import io
+import json
+
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
@@ -37,6 +40,16 @@ def test_suggest_plan_empty_topics_returns_422():
         "daily_hours": 2.0,
     }
     response = client.post("/api/v1/ai/suggest-plan", json=payload)
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("daily_hours", [0, -1, 16.01, None])
+def test_suggest_plan_rejects_invalid_daily_hours(daily_hours):
+    response = client.post("/api/v1/ai/suggest-plan", json={
+        "student_id": "stu-hours",
+        "weak_topics": ["Matematik"],
+        "daily_hours": daily_hours,
+    })
     assert response.status_code == 422
 
 
@@ -132,8 +145,35 @@ def test_sessions_ledger_active_and_depleted():
     }
     res_depleted = client.post("/api/v1/sessions/ledger", json=depleted_payload)
     assert res_depleted.status_code == 200
-    assert res_depleted.json()["remaining_balance"] == 0
-    assert res_depleted.json()["status"] == "depleted"
+    assert res_depleted.json()["remaining_balance"] == 5
+    assert res_depleted.json()["status"] == "active"
+
+def test_sessions_ledger_overdrawn_status():
+    payload = {
+        "coach_id": "coach-overdrawn",
+        "student_id": "stu-overdrawn",
+        "entries": [
+            {"delta_sessions": 2, "reason": "Paket"},
+            {"delta_sessions": -5, "reason": "Seans"},
+        ],
+    }
+    response = client.post("/api/v1/sessions/ledger", json=payload)
+    assert response.status_code == 200
+    assert response.json()["remaining_balance"] == -3
+    assert response.json()["status"] == "overdrawn"
+
+
+def test_sessions_ledger_empty_entries_is_depleted():
+    payload = {
+        "coach_id": "coach-empty",
+        "student_id": "stu-empty",
+        "entries": [],
+    }
+    response = client.post("/api/v1/sessions/ledger", json=payload)
+    assert response.status_code == 200
+    assert response.json()["remaining_balance"] == 0
+    assert response.json()["status"] == "depleted"
+
 
 def test_get_student_session_ledger():
     response = client.get("/api/v1/sessions/ledger/stu-42")
@@ -272,6 +312,130 @@ def test_ledger_uses_caller_session_and_is_isolated(monkeypatch):
     assert other["remaining_balance"] == 0 and other["coach_id"] == "system"
     assert [r.get_header("Authorization") for r in sent] == ["Bearer token-a", "Bearer token-a", "Bearer token-b"]
     assert all(r.get_header("Apikey") == "test-anon-key" for r in sent)
+
+
+def test_demo_ledger_accumulates_multiple_posts(monkeypatch):
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_ANON_KEY", raising=False)
+
+    first = client.post("/api/v1/sessions/ledger", json={
+        "coach_id": "coach-a",
+        "student_id": "stu-accumulate",
+        "entries": [{"delta_sessions": 5, "reason": "Paket"}],
+    })
+    second = client.post("/api/v1/sessions/ledger", json={
+        "coach_id": "coach-a",
+        "student_id": "stu-accumulate",
+        "entries": [{"delta_sessions": -2, "reason": "Seans"}],
+    })
+    fetched = client.get("/api/v1/sessions/ledger/stu-accumulate")
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert fetched.status_code == 200
+    assert fetched.json()["total_added"] == 5
+    assert fetched.json()["total_used"] == 2
+    assert fetched.json()["remaining_balance"] == 3
+    assert fetched.json()["status"] == "active"
+
+
+def test_production_ledger_write_failure_returns_502(monkeypatch):
+    _fake_supabase(monkeypatch)
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setattr(v17.urllib.request, "urlopen", _offline)
+
+    response = client.post(
+        "/api/v1/sessions/ledger",
+        json={
+            "coach_id": "someone-else",
+            "student_id": "stu-prod",
+            "entries": [{"delta_sessions": 3, "reason": "Paket"}],
+        },
+        headers=_bearer("token-a"),
+    )
+    assert response.status_code == 502
+    assert "veritabanina" in response.json()["detail"]
+
+
+def test_modern_supabase_ledger_is_read_successfully(monkeypatch):
+    _fake_supabase(monkeypatch)
+
+    class FakeResponse(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            self.close()
+
+    def fake_urlopen(req, timeout=None):
+        if req.get_method() == "POST":
+            return FakeResponse(b"")
+        return FakeResponse(json.dumps([
+            {"coach_id": "user-a", "delta_sessions": 8},
+            {"coach_id": "user-a", "delta_sessions": -3},
+        ]).encode("utf-8"))
+
+    monkeypatch.setattr(v17.urllib.request, "urlopen", fake_urlopen)
+    posted = client.post(
+        "/api/v1/sessions/ledger",
+        json={
+            "coach_id": "someone-else",
+            "student_id": "stu-modern",
+            "entries": [
+                {"delta_sessions": 8, "reason": "Paket"},
+                {"delta_sessions": -3, "reason": "Seans"},
+            ],
+        },
+        headers=_bearer("token-a"),
+    )
+    fetched = client.get("/api/v1/sessions/ledger/stu-modern", headers=_bearer("token-a"))
+
+    assert posted.status_code == 200
+    assert fetched.status_code == 200
+    assert fetched.json()["total_added"] == 8
+    assert fetched.json()["total_used"] == 3
+    assert fetched.json()["remaining_balance"] == 5
+    assert fetched.json()["status"] == "active"
+
+
+def test_ledger_supports_legacy_delta_schema(monkeypatch):
+    _fake_supabase(monkeypatch)
+    sent = []
+
+    class FakeResponse(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            self.close()
+
+    def record(req, timeout=None):
+        body = json.loads(req.data.decode("utf-8")) if req.data else None
+        sent.append(req)
+        if body is not None:
+            if "delta_sessions" in body[0]:
+                raise v17.urllib.error.HTTPError(req.full_url, 400, "missing delta_sessions", None, None)
+            return FakeResponse(b"")
+        if "delta_sessions" in req.full_url:
+            raise v17.urllib.error.HTTPError(req.full_url, 400, "missing delta_sessions", None, None)
+        return FakeResponse(json.dumps([
+            {"coach_id": "user-a", "delta": 6},
+            {"coach_id": "user-a", "delta": -2},
+        ]).encode("utf-8"))
+
+    monkeypatch.setattr(v17.urllib.request, "urlopen", record)
+    body = {"coach_id": "someone-else", "student_id": "stu-legacy", "entries": [
+        {"delta_sessions": 6, "reason": "Paket"},
+        {"delta_sessions": -2, "reason": "Tamamlandi"},
+    ]}
+    posted = client.post("/api/v1/sessions/ledger", json=body, headers=_bearer("token-a"))
+    assert posted.status_code == 200
+    assert posted.json()["remaining_balance"] == 4
+
+    fetched = client.get("/api/v1/sessions/ledger/stu-legacy", headers=_bearer("token-a"))
+    assert fetched.status_code == 200
+    assert fetched.json()["remaining_balance"] == 4
+    assert any('"delta"' in (r.data.decode("utf-8") if r.data else "") for r in sent)
 
 
 def test_dispatch_approved_reports_cron_secret(monkeypatch):
