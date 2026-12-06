@@ -168,6 +168,10 @@
       lines.push('Kaynaklar: ' + (data.resources.length ? data.resources.map(function (r) {
         return r.title + ' %' + pct(r.done_units, r.total_units);
       }).join(', ') : 'kaynak girilmemiş'));
+      var extraQ = data.extra.reduce(function (a, r) { return a + Number(r.question_count); }, 0);
+      var extraM = data.extra.reduce(function (a, r) { return a + Number(r.minutes); }, 0);
+      lines.push('Son 30 gün ekstra çalışma (öğrencinin kendi kaydı): ' + (data.extra.length
+        ? data.extra.length + ' kayıt, ' + extraQ + ' soru, ' + extraM + ' dakika' : 'kayıt yok'));
       var list = el('ul');
       lines.forEach(function (t) { list.appendChild(el('li', t)); });
       out.appendChild(list);
@@ -200,11 +204,14 @@
         fetchRows('study_tasks', 'id,status,due_date', function (q) { return q.gte('due_date', from); }),
         fetchRows('student_topic_progress', 'id,completed'),
         fetchRows('student_goals', 'id,title,current_value,target_value'),
-        fetchRows('student_resources', 'id,title,total_units,done_units')
+        fetchRows('student_resources', 'id,title,total_units,done_units'),
+        // Ekstra çalışma tablosu yoksa ya da okunamazsa rapor yine açılır.
+        fetchRows('student_extra_work', 'id,question_count,minutes', function (q) { return q.gte('work_date', from); })
+          .catch(function () { return []; })
       ]);
       if (current !== request) return;
       status.textContent = '';
-      render({ exams: results[0], tasks: results[1], topics: results[2], goals: results[3], resources: results[4] });
+      render({ exams: results[0], tasks: results[1], topics: results[2], goals: results[3], resources: results[4], extra: results[5] });
     }
 
     who.addEventListener('change', function () {

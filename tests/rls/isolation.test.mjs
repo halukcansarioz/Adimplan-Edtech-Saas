@@ -138,6 +138,9 @@ await seed('student_topic_progress', { ...t, student_id: record, subject: 'Matem
 await seed('student_goals', { ...t, student_id: record, title: 'Seed hedef', target_value: 100 });
 await seed('student_resources', { ...t, student_id: record, title: 'Seed kitap', total_units: 10 });
 await seed('student_wrong_entries', { ...t, student_id: record, subject: 'Mat', topic: 'Seed', solved_count: 10, wrong_count: 2 });
+
+await seed('student_private_notes', { ...t, student_id: record, body: 'gizli not' });
+await seed('student_extra_work', { ...t, student_id: record, subject: 'Mat', question_count: 10 });
 await seed('notifications', {
   ...t, recipient_user_id: U.studentA, student_id: record,
   notification_type: 'task_assigned', title: 'Görev atandı', dedupe_key: 'seed-task-assigned',
@@ -156,12 +159,14 @@ const tables = (await db.query(`select c.relname as name from pg_class c
 
 // Yalnızca RPC üzerinden erişilen tablolar; personel de doğrudan göremez.
 const rpcOnly = ['invitations', 'organization_requests', 'billing_events'];
+// Yalnızca öğrencinin kendisinin okuyabildiği tablolar; kurum personeli bile okuyamaz.
+const staffBlind = ['student_private_notes'];
 
 for (const table of tables) {
   const count = `select count(*)::int as n from public.${table} where tenant_id = $1`;
   const total = (await one(count, [A])).n;
   check(`${table}: test verisi var`, total > 0);
-  if (!rpcOnly.includes(table)) {
+  if (!rpcOnly.includes(table) && !staffBlind.includes(table)) {
     const staff = await as(U.ownerA, count, [A]);
     check(`${table}: kendi kurum sahibi görür`, staff.rows?.[0].n === total, staff);
   }
@@ -758,6 +763,41 @@ result = await as(U.ownerB, 'update public.students set archived_at = null where
 check('arşiv: başka kurum çıkaramaz', !result.error && result.affected === 0, result);
 result = await as(U.studentA, 'update public.students set archived_at = now() where id = $1', [tpOwn]);
 check('arşiv: öğrenci kendini arşivleyemez', Boolean(result.error) || result.affected === 0, result);
+
+// 032: kişisel not yalnızca öğrencinin; ekstra çalışmayı öğrenci yazar, personel okur.
+const noteOwn = await as(U.studentA, 'select body from public.student_private_notes');
+check('kişisel not: öğrenci kendi notunu okur', noteOwn.rows?.length === 1 && noteOwn.rows[0].body === 'gizli not', noteOwn);
+for (const who of ['ownerA', 'coachA', 'peerA', 'ownerB']) {
+  result = await as(U[who], 'select body from public.student_private_notes');
+  check(`kişisel not: ${who} okuyamaz`, result.rows?.length === 0, result);
+  result = await as(U[who], "update public.student_private_notes set body = 'ele geçirildi'");
+  check(`kişisel not: ${who} değiştiremez`, !result.error && result.affected === 0, result);
+}
+result = await as(mother, 'select body from public.student_private_notes');
+check('kişisel not: veli okuyamaz', result.rows?.length === 0, result);
+result = await as(U.studentA, "update public.student_private_notes set body = 'yeni' where student_id = $1", [tpOwn]);
+check('kişisel not: öğrenci günceller', result.affected === 1, result);
+result = await as(U.studentA, "update public.student_private_notes set body = $1 where student_id = $2", ['x'.repeat(2001), tpOwn]);
+check('kişisel not: 2000 karakterden uzun reddedilir', Boolean(result.error), result);
+result = await as(U.studentA, "insert into public.student_private_notes(tenant_id, student_id, body) values ($1, $2, 'baskasi')", [A, tpPeer]);
+check('kişisel not: öğrenci başkası adına not yazamaz', Boolean(result.error), result);
+
+result = await as(U.studentA, "insert into public.student_extra_work(tenant_id, student_id, subject, question_count) values ($1, $2, 'Fiz', 30)", [A, tpOwn]);
+check('ekstra çalışma: öğrenci kendi kaydını ekler', !result.error, result);
+result = await as(U.studentA, "insert into public.student_extra_work(tenant_id, student_id, subject, question_count) values ($1, $2, 'Fiz', 30)", [A, tpPeer]);
+check('ekstra çalışma: öğrenci başkası adına ekleyemez', Boolean(result.error), result);
+result = await as(U.studentA, "insert into public.student_extra_work(tenant_id, student_id, subject) values ($1, $2, 'Boş')", [A, tpOwn]);
+check('ekstra çalışma: soru ve süre ikisi de sıfır reddedilir', Boolean(result.error), result);
+result = await as(U.ownerA, 'select id from public.student_extra_work');
+check('ekstra çalışma: personel okur', result.rows?.length >= 2, result);
+result = await as(U.ownerA, "update public.student_extra_work set subject = 'degisti'");
+check('ekstra çalışma: personel değiştiremez', !result.error && result.affected === 0, result);
+result = await as(U.peerA, 'select id from public.student_extra_work');
+check('ekstra çalışma: başka öğrenci göremez', result.rows?.length === 0, result);
+result = await as(mother, 'select id from public.student_extra_work');
+check('ekstra çalışma: veli göremez', result.rows?.length === 0, result);
+result = await as(U.ownerB, 'select id from public.student_extra_work');
+check('ekstra çalışma: başka kurum göremez', result.rows?.length === 0, result);
 
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);
