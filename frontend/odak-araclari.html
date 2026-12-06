@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1 Dk Nefes, Ruh Hali &amp; Hızlı Okuma (RSVP) — AdımPlan</title>
+  <meta name="description" content="Sınav öncesi 1 dakikalık nefes egzersizi, günlük ruh hali kaydı ve TYT paragraf hızını artıran RSVP hızlı okuma aracı.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./adimplan-design-system.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #faf9f6; color: #1f2937; overflow-x: hidden; }
+    .ap-top { position: sticky; top: 0; z-index: 40; background: rgba(250,249,246,.95); backdrop-filter: blur(8px); border-bottom: 1px solid #e7e5e4; }
+    .ap-top-in { max-width: 1120px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ap-brand { text-decoration: none; color: #064e3b; font-weight: 800; font-size: 1.05rem; }
+    .ap-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ap-nav a { text-decoration: none; color: #374151; font-size: .88rem; font-weight: 600; padding: 6px 10px; border-radius: 8px; }
+    .ap-nav a.cta { background: #0d7a5f; color: #fff; }
+    .ap-wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+    .ap-card { background: #fff; border: 1px solid #e7e5e4; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .ap-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .ap-btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 15px; border-radius: 10px; border: 1px solid transparent; font-size: .88rem; font-weight: 700; cursor: pointer; }
+    .ap-btn-em { background: #0d7a5f; color: #fff; }
+    .ap-btn-out { background: #fff; color: #374151; border-color: #d6d3d1; }
+    .ap-breath-box { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 12px; background: linear-gradient(135deg, #053d2e 0%, #0d7a5f 100%); border-radius: 16px; color: #fff; text-align: center; }
+    .ap-ring { width: 126px; height: 126px; border-radius: 50%; border: 4px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 800; transition: transform 1.2s ease; }
+    .ap-rsvp-stage { min-height: 110px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: #0b1120; color: #faf9f6; font-size: 1.75rem; font-weight: 800; letter-spacing: .01em; margin: 12px 0; padding: 14px; text-align: center; }
+    .ap-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .ap-pill { padding: 7px 12px; border-radius: 999px; border: 1px solid #d6d3d1; background: #fff; color: #374151; font-size: .82rem; font-weight: 600; cursor: pointer; }
+    .ap-pill.on { background: #0d7a5f; border-color: #0d7a5f; color: #fff; }
+    .ap-in, .ap-ta { width: 100%; padding: 9px 11px; border: 1px solid #d6d3d1; border-radius: 10px; font-size: .9rem; background: #fff; color: #111827; }
+    @media (max-width: 768px) { .ap-g2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="ap-top">
+    <div class="ap-top-in">
+      <a class="ap-brand" href="./index.html">AdımPlan</a>
+      <nav class="ap-nav" aria-label="Ana gezinme">
+        <a href="./student.html">Öğrenci Paneli</a>
+        <a href="./araclar.html">Ücretsiz Araçlar</a>
+        <a href="./deneme-kronometre.html">Kronometre</a>
+        <a class="cta" href="./login.html">Giriş Yap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ap-wrap">
+    <h1>Odak, Nefes &amp; Hızlı Okuma (RSVP)</h1>
+    <p style="color:#6b7280;margin-bottom:18px">Çalışma veya deneme öncesi 1 dakikalık nefes egzersizi yap, ruh halini kaydet ve TYT paragraf hızını RSVP okuyucu ile artır.</p>
+
+    <div class="ap-g2">
+      <section class="ap-card">
+        <h2>1 Dakika Nefes (4–4–6 Döngüsü)</h2>
+        <div class="ap-breath-box">
+          <div class="ap-ring" id="breathRing">Hazır</div>
+          <div id="breathTimer" style="margin-top:12px;font-size:1.35rem;font-weight:800">01:00</div>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <button type="button" class="ap-btn ap-btn-out" id="breathStartBtn">Başlat</button>
+            <button type="button" class="ap-btn ap-btn-out" id="breathResetBtn">Sıfırla</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="ap-card">
+        <h2>Günlük Ruh Hali &amp; Enerji</h2>
+        <div class="ap-pills" id="moodPills"></div>
+        <input class="ap-in" id="moodNote" type="text" placeholder="Kısa odak notun (Örn: Bugün 2 deneme çözeceğim)">
+        <button type="button" class="ap-btn ap-btn-em" id="moodSaveBtn" style="margin-top:10px">Ruh Halini Kaydet</button>
+        <div id="moodLog" style="margin-top:12px;font-size:.85rem;color:#4b5563"></div>
+      </section>
+    </div>
+
+    <section class="ap-card">
+      <h2>Hızlı Okuma (RSVP) — TYT Paragraf Antrenmanı</h2>
+      <textarea class="ap-ta" id="rsvpText" rows="3">Düzenli paragraf çözümü, okuma hızını artırmanın yanında dikkat dağınıklığını azaltır. Her gün aynı saatte yirmi dakikalık odak bloklarıyla çalışmak uzun vadede kalıcı net artışı sağlar.</textarea>
+      <div class="ap-rsvp-stage" id="rsvpStage">Başlatmak için Başlat'a bas</div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <label for="rsvpWpm" style="font-size:.86rem;font-weight:700">Hız (<span id="wpmVal">260</span> kelime/dk):</label>
+        <input id="rsvpWpm" type="range" min="150" max="600" step="20" value="260">
+        <button type="button" class="ap-btn ap-btn-em" id="rsvpStartBtn">Başlat</button>
+        <button type="button" class="ap-btn ap-btn-out" id="rsvpStopBtn">Durdur</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var secs = 60;
+      var breathTimer = null;
+      function updateBreathUi() {
+        var m = String(Math.floor(secs / 60)).padStart(2, "0");
+        var s = String(secs % 60).padStart(2, "0");
+        document.getElementById("breathTimer").textContent = m + ":" + s;
+        var ring = document.getElementById("breathRing");
+        var phase = (60 - secs) % 14;
+        if (secs === 60 && !breathTimer) {
+          ring.textContent = "Hazır";
+          ring.style.transform = "scale(1)";
+        } else if (phase < 4) {
+          ring.textContent = "Nefes Al";
+          ring.style.transform = "scale(1.16)";
+        } else if (phase < 8) {
+          ring.textContent = "Tut";
+          ring.style.transform = "scale(1.16)";
+        } else {
+          ring.textContent = "Yavaşça Ver";
+          ring.style.transform = "scale(0.95)";
+        }
+      }
+      document.getElementById("breathStartBtn").addEventListener("click", function () {
+        if (breathTimer) return;
+        breathTimer = window.setInterval(function () {
+          if (secs <= 1) {
+            window.clearInterval(breathTimer);
+            breathTimer = null;
+            secs = 0;
+            updateBreathUi();
+            document.getElementById("breathRing").textContent = "Tamamlandı";
+            return;
+          }
+          secs -= 1;
+          updateBreathUi();
+        }, 1000);
+        updateBreathUi();
+      });
+      document.getElementById("breathResetBtn").addEventListener("click", function () {
+        if (breathTimer) { window.clearInterval(breathTimer); breathTimer = null; }
+        secs = 60;
+        updateBreathUi();
+      });
+
+      var MOOD_KEY = "ap_stu_mood_log_v1";
+      var MOODS = ["Odaklı", "Sakin", "Yüksek Enerji", "Yorgun", "Kaygılı"];
+      var selectedMood = MOODS[0];
+      function loadMoods() {
+        try { return JSON.parse(window.localStorage.getItem(MOOD_KEY) || "[]") || []; } catch (_e) { return []; }
+      }
+      function renderMoods() {
+        var box = document.getElementById("moodPills");
+        while (box.firstChild) box.removeChild(box.firstChild);
+        MOODS.forEach(function (m) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "ap-pill" + (selectedMood === m ? " on" : "");
+          b.textContent = m;
+          b.addEventListener("click", function () { selectedMood = m; renderMoods(); });
+          box.appendChild(b);
+        });
+        var logBox = document.getElementById("moodLog");
+        while (logBox.firstChild) logBox.removeChild(logBox.firstChild);
+        loadMoods().slice(0, 4).forEach(function (entry) {
+          var p = document.createElement("div");
+          p.textContent = entry.date + " · " + entry.mood + (entry.note ? " — " + entry.note : "");
+          logBox.appendChild(p);
+        });
+      }
+      document.getElementById("moodSaveBtn").addEventListener("click", function () {
+        var arr = loadMoods();
+        var d = new Date();
+        var ds = String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0");
+        arr.unshift({ date: ds, mood: selectedMood, note: document.getElementById("moodNote").value.trim() });
+        try { window.localStorage.setItem(MOOD_KEY, JSON.stringify(arr.slice(0, 20))); } catch (_e) {}
+        document.getElementById("moodNote").value = "";
+        renderMoods();
+      });
+      renderMoods();
+
+      var rsvpTimer = null;
+      var rsvpIdx = 0;
+      var words = [];
+      var wpmInput = document.getElementById("rsvpWpm");
+      wpmInput.addEventListener("input", function () {
+        document.getElementById("wpmVal").textContent = wpmInput.value;
+      });
+      function stopRsvp() {
+        if (rsvpTimer) { window.clearInterval(rsvpTimer); rsvpTimer = null; }
+      }
+      document.getElementById("rsvpStartBtn").addEventListener("click", function () {
+        stopRsvp();
+        words = document.getElementById("rsvpText").value.trim().split(/\s+/).filter(Boolean);
+        if (words.length === 0) return;
+        rsvpIdx = 0;
+        var ms = Math.max(80, Math.round(60000 / (parseInt(wpmInput.value, 10) || 260)));
+        document.getElementById("rsvpStage").textContent = words[0];
+        rsvpTimer = window.setInterval(function () {
+          rsvpIdx += 1;
+          if (rsvpIdx >= words.length) {
+            stopRsvp();
+            document.getElementById("rsvpStage").textContent = "Okuma Tamamlandı";
+            return;
+          }
+          document.getElementById("rsvpStage").textContent = words[rsvpIdx];
+        }, ms);
+      });
+      document.getElementById("rsvpStopBtn").addEventListener("click", stopRsvp);
+    })();
+  </script>
+  <script src="./adimplan-shell.js" defer></script>
+</body>
+</html>
