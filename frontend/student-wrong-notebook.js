@@ -197,7 +197,7 @@
     consentLbl.appendChild(consentCb);
     consentLbl.appendChild(document.createTextNode("Fotoğrafın konu tahmini için OpenAI yapay zekâ servisine gönderilmesini onaylıyorum"));
     card.appendChild(consentLbl);
-    card.appendChild(el("div", "", "Öneriyi düzenleyip Deftere Ekle'ye basarak kaydedin."));
+    card.appendChild(el("div", "", "Bir fotoğrafta tek soru kullanın. Öneriyi düzenleyip Deftere Ekle'ye basarak kaydedin."));
     card.appendChild(pills);
 
     var filtered = items.filter(function (x) {
