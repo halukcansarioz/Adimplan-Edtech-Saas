@@ -2,6 +2,9 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: gerçek yanlış analizi]
+- Koç paneline "Yanlış Analizi (gerçek kayıtlar)" bölümü eklendi: öğrenci için konu bazlı çözülen/yanlış/boş soru girişi; genel hata oranı, hata oranına göre zayıf konular, derse göre özet, kayıt silme. Yalnızca girilen kayıtlar kullanılır; 10'dan az soruda oran güvenilmez uyarısı verilir.
+- **Veritabanı:** yeni `031_student_wrong_entries.sql` (RLS: personel yazar, öğrenci yalnızca kendi satırını okur, veli ve başka kurum göremez). Canlıya onayla uygulanır. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v148`.
 ## [Yeni: koç iş akışı]
 - **Toplu görev atama:** görev formuna hazır görev şablonları, hızlı tarih (yarın, hafta içi 5 gün, 7 gün üst üste) ve "listedeki tüm öğrencilere ata" eklendi; tek seferde en fazla 200 kayıt, onay sorulur.
 - **Öğrenci arşivleme:** "Öğrenciler" kartında Arşivle / Arşivden çıkar; arşivdeki öğrenci diğer bölümlerin seçim listelerinden çıkar, kayıtları silinmez. **Veritabanı:** `030_student_archive.sql` (`students.archived_at`). Migration, bu sürümden ÖNCE canlıya uygulanmalıdır. PWA `adimplan-pwa-v147`.

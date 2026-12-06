@@ -3028,6 +3028,55 @@ def test_coach_analysis_report_from_real_records(frontend_url):
         browser.close()
 
 
+def test_coach_enters_wrong_records_and_sees_weak_topics(frontend_url):
+    import copy
+    db = copy.deepcopy(COACH_DB)
+    db["exam_subjects"] = [{"name": "Matematik", "exam_type": "TYT", "exam_topics": []}]
+    db["student_wrong_entries"] = [
+        {"id": "w1", "tenant_id": "ten", "student_id": "s1", "entry_date": "2026-12-01", "subject": "Matematik",
+         "topic": "Problemler", "solved_count": 20, "wrong_count": 10, "blank_count": 0},
+        {"id": "w2", "tenant_id": "ten", "student_id": "s1", "entry_date": "2026-12-02", "subject": "Matematik",
+         "topic": "Fonksiyonlar", "solved_count": 20, "wrong_count": 2, "blank_count": 0},
+        {"id": "w3", "tenant_id": "ten", "student_id": "s2", "entry_date": "2026-12-02", "subject": "Fizik",
+         "topic": "Bora konusu", "solved_count": 10, "wrong_count": 9, "blank_count": 0}]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.on("dialog", lambda d: d.accept())
+        page.click("#liveWrong > summary")
+        section = page.locator("#liveWrong")
+        section.get_by_role("heading", name="Zayıf konular").wait_for()
+        text = section.inner_text()
+        assert "Toplam: 40 soru, 12 yanlış, 0 boş. Genel hata oranı %30." in text
+        assert "Bora konusu" not in text
+        weak = section.locator("ol li")
+        assert "Problemler: %50 hata" in weak.nth(0).inner_text()
+        assert "Fonksiyonlar: %10 hata" in weak.nth(1).inner_text()
+        # Geçersiz sayılar reddedilir, istek gitmez
+        section.locator('[name="subject"]').fill("Matematik")
+        section.locator('[name="topic"]').fill("Türev")
+        section.locator('[name="solved"]').fill("10")
+        section.locator('[name="wrong"]').fill("8")
+        section.locator('[name="blank"]').fill("5")
+        section.get_by_role("button", name="Kaydı ekle").click()
+        assert "aşamaz" in section.inner_text()
+        assert page.evaluate("window.__calls.filter(c => c.table === 'student_wrong_entries' && c.op === 'insert').length") == 0
+        section.locator('[name="blank"]').fill("0")
+        section.get_by_role("button", name="Kaydı ekle").click()
+        section.locator("ol li", has_text="Türev").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.table === 'student_wrong_entries' && c.op === 'insert')")
+        assert sent[0]["payload"]["student_id"] == "s1" and sent[0]["payload"]["wrong_count"] == 8
+        assert sent[0]["payload"]["tenant_id"] == "ten" and sent[0]["payload"]["solved_count"] == 10
+        # Silme
+        section.locator("ul li", has_text="Fonksiyonlar").get_by_role("button", name="Sil").click()
+        section.locator("ul li", has_text="Fonksiyonlar").wait_for(state="detached")
+        # Öğrenci değişince kendi kayıtları
+        section.locator("select").first.select_option("s2")
+        section.locator("ol li", has_text="Bora konusu").wait_for()
+        assert "Problemler" not in section.inner_text()
+        assert errors == []
+        browser.close()
+    
 def test_coach_bulk_assigns_tasks_with_template_and_quick_dates(frontend_url):
     import copy
     db = copy.deepcopy(COACH_DB)
