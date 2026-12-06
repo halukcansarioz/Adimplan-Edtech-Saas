@@ -731,5 +731,14 @@ check('student_goals: sıfır hedef reddedilir', Boolean(result.error), result);
 result = await as(U.ownerB, 'insert into public.student_goals(tenant_id, student_id, title, target_value) values ($1, $2, $3, 5)', [B, tpOwn, 'Çapraz']);
 check('student_goals: başka kurum öğrencisine eklenemez', Boolean(result.error), result);
 
+// 030: öğrenci arşivi yalnızca personel tarafından yapılır.
+const arch = (await insert('students', { tenant_id: A, full_name: 'arsiv-testi' })).id;
+result = await as(U.ownerA, 'update public.students set archived_at = now() where id = $1', [arch]);
+check('arşiv: personel arşive alabilir', result.affected === 1, result);
+result = await as(U.ownerB, 'update public.students set archived_at = null where id = $1', [arch]);
+check('arşiv: başka kurum çıkaramaz', !result.error && result.affected === 0, result);
+result = await as(U.studentA, 'update public.students set archived_at = now() where id = $1', [tpOwn]);
+check('arşiv: öğrenci kendini arşivleyemez', Boolean(result.error) || result.affected === 0, result);
+
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);

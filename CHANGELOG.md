@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: koç iş akışı]
+- **Toplu görev atama:** görev formuna hazır görev şablonları, hızlı tarih (yarın, hafta içi 5 gün, 7 gün üst üste) ve "listedeki tüm öğrencilere ata" eklendi; tek seferde en fazla 200 kayıt, onay sorulur.
+- **Öğrenci arşivleme:** "Öğrenciler" kartında Arşivle / Arşivden çıkar; arşivdeki öğrenci diğer bölümlerin seçim listelerinden çıkar, kayıtları silinmez. **Veritabanı:** `030_student_archive.sql` (`students.archived_at`). Migration, bu sürümden ÖNCE canlıya uygulanmalıdır. PWA `adimplan-pwa-v147`.
+- Şifre üretici eklenmedi: koçun öğrenci hesabı oluşturması sunucu yönetici anahtarı gerektirir; öğrenci bunun yerine davet bağlantısıyla kendi hesabını açar.
 ## [Yeni: çözüm sayfaları ve WhatsApp düğmesi]
 - 5 yeni çözüm sayfası eklendi (öğrenci takip sistemi, eğitim koçu yazılımı, koçluk programı, dershane otomasyonu, veli takip sistemi); yalnızca var olan özellikleri anlatır. Site haritasına ve ana sayfa alt bölümüne bağlandı.
 - Sağ altta sabit WhatsApp düğmesi (`whatsapp-fab.js`): numara süper admin "Site İçeriği"nden yönetilir. PWA `adimplan-pwa-v146`.
