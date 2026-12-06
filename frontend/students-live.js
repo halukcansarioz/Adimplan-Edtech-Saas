@@ -46,7 +46,7 @@
       status.className = 'lt-muted' + (isError ? ' lt-error' : '');
     }
 
-    var toggleLabel = el('label', '');
+    var toggleLabel = el('label', '', 'lt-inline');
     var toggle = el('input');
     toggle.type = 'checkbox';
     toggle.name = 'show-archived';
