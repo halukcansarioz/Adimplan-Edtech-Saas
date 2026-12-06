@@ -8,6 +8,11 @@
     { label: 'PDF Sınav Hazırla', href: './sinav-hazirla.html' },
     { label: 'Optik Okuyucu', href: './optical-reader.html' },
     { label: 'Koç Profili & Teklifler', href: './koc-profili.html' },
+    { label: 'Ücretsiz Araçlar (LGS / OBP)', href: './araclar.html' },
+    { label: 'Kaç Net Gerekir?', href: './kac-net.html' },
+    { label: 'YKS / LGS Tercih Robotu', href: './tercih-robotu.html' },
+    { label: 'Nefes & Hızlı Okuma (RSVP)', href: './odak-araclari.html' },
+    { label: 'Blog & Sınav Rehberleri', href: './blog.html' },
   ];
 
   function injectStyles() {
