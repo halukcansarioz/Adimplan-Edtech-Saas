@@ -11,7 +11,7 @@ const front = fileURLToPath(new URL('../../frontend/', import.meta.url));
 const tailwindCli = here + 'node_modules/tailwindcss/lib/cli.js';
 const sans = { sans: ['Inter', 'sans-serif'] };
 const pages = {
-  'coach-panel': { scripts: ['coach-live-hooks.js', 'supabase-sync.js', 'panel-gate.js'] },
+  'coach-panel': { scripts: ['coach-live-hooks.js', 'coach-panel-plus.js', 'supabase-sync.js', 'panel-gate.js'] },
   'optical-reader': {},
   'parent-report': {},
   pricing: {},
