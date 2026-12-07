@@ -6,7 +6,7 @@ Bu rehber, AdımPlan EdTech SaaS platformunun canlı ortama alınması için izl
 
 ## 1. Supabase SQL Editor Göçleri ve RLS Doğrulama
 
-Depodaki `supabase/migrations/` dizininde **32 SQL dosyası** vardır. Önekler `001`–`028` aralığındadır; `010`, `011`, `012` ve `013` öneklerinin her biri iki dosyada kullanılmıştır. Bu nedenle aşağıdaki liste yalnızca envanterdir; sayısal öneke bakarak çalıştırma sırası varsaymayın.
+Depodaki `supabase/migrations/` dizininde **33 SQL dosyası** vardır. Önekler `001`–`028` aralığındadır; `010`, `011`, `012` ve `013` öneklerinin her biri iki dosyada kullanılmıştır. Bu nedenle aşağıdaki liste yalnızca envanterdir; sayısal öneke bakarak çalıştırma sırası varsaymayın.
 
 Önce Supabase projenizin uygulanmış migration geçmişini ve mevcut şemasını kontrol edin. Üretim veritabanında migration'ları körlemesine yeniden çalıştırmayın. Dosya adları, daha önce uygulanmış olabilecek veritabanı kayıtlarını bozmamak için değiştirilmemiştir.
 
