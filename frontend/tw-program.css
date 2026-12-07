@@ -1353,6 +1353,9 @@ video {
   .md\:p-6 {
     padding: 1.5rem;
   }
+  .md\:pr-8 {
+    padding-right: 2rem;
+  }
 }
 @media (min-width: 1024px) {
   .lg\:grid-cols-7 {
