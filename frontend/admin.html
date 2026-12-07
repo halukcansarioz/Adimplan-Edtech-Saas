@@ -381,7 +381,7 @@
         --bd: #1f2937;
       }
       html.dark .topbar,
-      html.dark .btn,
+      html.dark .btn:not(.btn-primary):not(.btn-danger):not(.btn-ok), body.dark .btn:not(.btn-primary):not(.btn-danger):not(.btn-ok),
       html.dark input,
       html.dark select,
       html.dark .plan,
@@ -414,7 +414,7 @@
         background: #1e293b !important;
         color: var(--tx);
       }
-    </style>
+    html.dark .pill-wn, body.dark .pill-wn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); } html:not(.dark) body:not(.dark) header.topbar #ap-lang-switch, html:not(.dark) body:not(.dark) #ap-lang-switch { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; } html:not(.dark) body:not(.dark) header.topbar #ap-lang-switch:hover, html:not(.dark) body:not(.dark) #ap-lang-switch:hover { background: #e2e8f0; border-color: #94a3b8; } #ap-bug-report-footer { display: none !important; } </style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="adimplan-motion.css" />
     <link rel="stylesheet" href="adimplan-design-system.css" />
