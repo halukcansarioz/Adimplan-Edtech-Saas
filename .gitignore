@@ -13,3 +13,4 @@ htmlcov/
 playwright-report/
 test-results/
 *.log
+.vscode/
