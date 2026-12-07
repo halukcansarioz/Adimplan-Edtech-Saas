@@ -1,11 +1,11 @@
+import importlib
 import io
 import json
 
-import importlib
-
-pytest = importlib.import_module("pytest")
 import fastapi
 from fastapi.testclient import TestClient
+
+pytest = importlib.import_module("pytest")
 
 try:
     import main
