@@ -13,18 +13,10 @@
     />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-      function nextPage() {
+      function defaultPageForRole(r){if(r==="Öğrenci"||r==="student")return "./student.html";if(r==="admin")return "./admin.html";return "./app.html";} function isNextCompatibleWithRole(t,r){if(!t)return false;if(["davet.html","verilerim.html"].indexOf(t)>-1)return true;if(r==="Öğrenci"||r==="student")return["student.html","program.html"].indexOf(t)>-1;if(r==="Dershane Kurumu"||r==="Kurumsal")return["app.html","admin.html","kurum-basvuru.html"].indexOf(t)>-1;if(r==="Koç"||r==="Bireysel Koç"||r==="Kurumsal Koç")return t==="app.html";if(r==="admin")return["admin.html","app.html"].indexOf(t)>-1;return false;} function nextPage(role) {
         var n = sessionStorage.getItem("adimplan_next");
         sessionStorage.removeItem("adimplan_next");
-        return [
-          "student.html",
-          "program.html",
-          "kurum-basvuru.html",
-          "davet.html",
-          "verilerim.html",
-        ].indexOf(n) > -1
-          ? "./" + n
-          : "./app.html";
+        var effectiveRole=role;if(!effectiveRole){try{effectiveRole=(JSON.parse(localStorage.getItem("ivme_user")||"{}").role)||"";}catch(e){}}var allowed=["student.html","program.html","kurum-basvuru.html","davet.html","verilerim.html","app.html","admin.html"];if(n&&allowed.indexOf(n)>-1&&isNextCompatibleWithRole(n,effectiveRole)){return "./"+n;}return defaultPageForRole(effectiveRole);
       }
     </script>
     <script src="./config.js" onerror="void 0"></script>
@@ -933,7 +925,7 @@
         syncAppRole(user);
         localStorage.removeItem("ivme_demo");
         localStorage.setItem("ivme_user", JSON.stringify({ name: (user && user.name) || "", role: (user && user.role) || "Öğrenci", demo: Boolean(user && user.demo) }));
-        location.href = nextPage();
+        location.href = nextPage(user && user.role);
       }
       /* Onay metni değişince sürümü artırın. */ var CONSENT_VERSION =
         "taslak-2026-11";
@@ -969,24 +961,7 @@
           if (member) {
             if (member.role === "student") role = "Öğrenci";
             else if (role === "Öğrenci") role = "Koç";
-            /* Kuruma bağlı hesap kendi paneline gider; bekleyen yönlendirme önceliklidir. */ if (
-              !sessionStorage.getItem("adimplan_next")
-            )
-              sessionStorage.setItem(
-                "adimplan_next",
-                member.role === "student" ? "student.html" : "app.html",
-              );
-          } else if (
-            m.data &&
-            role === "Dershane Kurumu" &&
-            !sessionStorage.getItem("adimplan_next")
-          )
-            sessionStorage.setItem("adimplan_next", "kurum-basvuru.html"); 
-          else if (
-            (role === "Koç" || role === "Bireysel Koç" || role === "Kurumsal Koç") &&
-            !sessionStorage.getItem("adimplan_next")
-            )
-            sessionStorage.setItem("adimplan_next", "app.html");
+            /* Kuruma bağlı hesap kendi paneline gider; bekleyen yönlendirme önceliklidir. */ var _nx = sessionStorage.getItem("adimplan_next"); if (!_nx || !isNextCompatibleWithRole(_nx, role)) sessionStorage.setItem("adimplan_next", member.role === "student" ? "student.html" : "app.html"); } else if (m.data && role === "Dershane Kurumu") { var _nxK = sessionStorage.getItem("adimplan_next"); if (!_nxK || !isNextCompatibleWithRole(_nxK, role)) sessionStorage.setItem("adimplan_next", "kurum-basvuru.html"); } else if (role === "Koç" || role === "Bireysel Koç" || role === "Kurumsal Koç") { var _nxC = sessionStorage.getItem("adimplan_next"); if (!_nxC || !isNextCompatibleWithRole(_nxC, role)) sessionStorage.setItem("adimplan_next", "app.html"); } else if (role === "Öğrenci") { var _nxO = sessionStorage.getItem("adimplan_next"); if (!_nxO || !isNextCompatibleWithRole(_nxO, role)) sessionStorage.setItem("adimplan_next", "student.html");
         } catch (e) {}
         saveUserAndGo({
           id: userId,
@@ -1328,7 +1303,7 @@
             demo: true,
           }),
         );
-        location.href = nextPage();
+        location.href = nextPage("Bireysel Koç");
       });
     })();
   </script>
@@ -1346,7 +1321,7 @@
             b.style.color = "#475569";
             b.style.borderColor = "#E2E8F0";
           });
-          btn.classList.add("active");
+          sessionStorage.removeItem("adimplan_next"); btn.classList.add("active");
           btn.style.background = "#4f46e5";
           btn.style.color = "#fff";
           btn.style.borderColor = "#4f46e5";
