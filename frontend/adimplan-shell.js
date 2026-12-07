@@ -9,6 +9,7 @@
     s.textContent = [
       "html, body { background-color: #faf9f6; color: #1f2937; overflow-x: hidden; }",
       "html.dark, body.dark { background-color: #0b1120; color: #f1f5f9; }",
+     "body { padding-bottom: 80px; }",
       ".card, .ap-card, .panel, .box, .stat-card, .kpi-card { border-radius: 16px !important; border-color: #e7e5e4; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.14s ease; }",
       ".card:hover, .ap-card:hover, .stat-card:hover { box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07); }",
       "button, .btn, .ap-btn, input[type='submit'] { border-radius: 10px; font-weight: 600; transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease; }",
