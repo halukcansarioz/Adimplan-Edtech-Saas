@@ -29,12 +29,7 @@
         class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"
       >
         <div class="flex items-center gap-3">
-          <a
-            href="./index.html"
-            class="text-xl font-extrabold tracking-tight text-indigo-600"
-            >AdımPlan</a
-          >
-          <a href="./index.html" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font-weight:800;"><span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#4f46e5;color:#fff;font-size:12px;">AP</span><span>AdımPlan</span></a>
+                <a href="./index.html" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font-weight:800;"><span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#4f46e5;color:#fff;font-size:12px;">AP</span><span>AdımPlan</span></a>
           <span class="text-slate-300">|</span>
           <h1 class="text-sm sm:text-base font-semibold text-slate-700">
             Optik Okuyucu &amp; Anlık Puanlama
@@ -114,12 +109,7 @@
               class="block text-xs font-semibold text-slate-600 uppercase tracking-wide"
               >Cevap Anahtarı .CSV Yükle</label
             >
-            <input
-              id="keyCsvInput"
-              type="file"
-              accept=".csv"
-              class="block w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
-            />
+         <div class="flex flex-wrap items-center gap-3"><label for="keyCsvInput" class="cursor-pointer inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">CSV Dosyası Seç</label><span id="keyCsvFileName" class="text-sm text-slate-500">Dosya seçilmedi</span><input id="keyCsvInput" type="file" accept=".csv" class="hidden" /></div>
           </div>
         </div>
 
@@ -679,7 +669,7 @@
         document
           .getElementById("keyCsvInput")
           .addEventListener("change", function (e) {
-            const file = e.target.files && e.target.files[0];
+            const file = e.target.files && e.target.files[0]; const fileNameEl = document.getElementById("keyCsvFileName"); if (fileNameEl) fileNameEl.textContent = file ? file.name : "Dosya seçilmedi";
             if (!file) return;
             file.text().then(function (text) {
               const lines = text.split(/\r?\n/).filter(function (l) {
