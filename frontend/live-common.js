@@ -5,7 +5,7 @@
 
   var style = document.createElement('style');
   style.textContent =
-    '.live-card{border:1px solid #c7d2fe;border-radius:16px;background:#fff;padding:14px 16px;color:#0f172a;font-size:14px}' +
+    '.live-card{border:1px solid #c7d2fe;border-radius:18px;background:#fff;padding:18px 20px;color:#0f172a;font-size:14px;box-shadow:0 1px 2px rgba(15,23,42,.05)}' +
     '.live-card summary{cursor:pointer;font-weight:800}' +
     '.live-card h2{margin:0;font-size:16px;font-weight:800}' +
     '.live-card .lt-muted{color:#475569;font-size:13px;margin:8px 0}' +

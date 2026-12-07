@@ -17,7 +17,7 @@ const pages = {
   pricing: {},
   program: { scripts: ['supabase-sync.js', 'panel-gate.js'], extend: { fontFamily: sans } },
   student: {
-    scripts: ['student-live-hooks.js', 'supabase-sync.js', 'panel-gate.js'],
+    scripts: ['student-live-hooks.js', 'student-tools-plus.js', 'student-hub-plus.js', 'student-wrong-notebook.js', 'student-resources-share.js', 'supabase-sync.js', 'panel-gate.js'],
     extend: {
       fontFamily: sans,
       colors: { brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' } },
