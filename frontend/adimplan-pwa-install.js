@@ -35,6 +35,10 @@
     if (existing && existing.parentNode) {
       existing.parentNode.removeChild(existing);
     }
+    if (document.body && document.body.dataset && document.body.dataset.pwaPrevPb !== undefined) {
+      document.body.style.paddingBottom = document.body.dataset.pwaPrevPb;
+      delete document.body.dataset.pwaPrevPb;
+    }
   }
 
   function getLabel() {
@@ -63,7 +67,7 @@
     bar.setAttribute('aria-label', getLabel());
     Object.assign(bar.style, {
       position: 'fixed',
-      bottom: '74px',
+      bottom: '16px',
       maxWidth: 'calc(100vw - 32px)',
       left: '50%',
       transform: 'translateX(-50%)',
@@ -141,6 +145,12 @@
     bar.appendChild(installBtn);
     bar.appendChild(closeBtn);
     document.body.appendChild(bar);
+    if (document.body.dataset && document.body.dataset.pwaPrevPb === undefined) {
+      document.body.dataset.pwaPrevPb = document.body.style.paddingBottom || '';
+    }
+    if ((parseFloat(window.getComputedStyle(document.body).paddingBottom) || 0) < 64) {
+      document.body.style.paddingBottom = '64px';
+    }
   }
 
   window.addEventListener('beforeinstallprompt', function (event) {
