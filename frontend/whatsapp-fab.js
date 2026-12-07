@@ -2,6 +2,17 @@
 // okunamazsa oradaki varsayılan kullanılır. Yalnızca wa.me bağlantısı açar.
 (function () {
   'use strict';
+  function hasChatbotWidget() {
+    return Boolean(window.__adimplanChatbotMounted || document.querySelector('.ap-fab-wrap'));
+  }
+  function removeExistingFab() {
+    var existing = document.getElementById('apWhatsappFab');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+  }
+  if (hasChatbotWidget()) {
+    removeExistingFab();
+    return;
+  }
   if (document.getElementById('apWhatsappFab')) return;
   var link = document.createElement('a');
   link.id = 'apWhatsappFab';
@@ -18,6 +29,10 @@
     '@media print{.ap-wa-fab{display:none!important}}';
 
   function apply() {
+    if (hasChatbotWidget()) {
+      removeExistingFab();
+      return;
+    }
     var phone = window.AdimplanSite && window.AdimplanSite.whatsapp;
     if (!/^[1-9][0-9]{9,14}$/.test(phone || '')) { link.hidden = true; return; }
     link.hidden = false;
@@ -27,12 +42,21 @@
   // Sohbet/yukarı çık düğmeleri (adimplan-chatbot.js) sağ altta durur; üst üste binmemesi için
   // WhatsApp düğmesi onların hemen üstüne yerleşir. Bu düğmeler geç eklenebildiği için birkaç kez bakılır.
   function place() {
+    if (hasChatbotWidget()) {
+      removeExistingFab();
+      if (style.parentNode) style.parentNode.removeChild(style);
+      return;
+    }
     var stack = document.querySelector('.ap-fab-wrap');
     var lift = stack ? Math.ceil(stack.getBoundingClientRect().height) + 12 : 0;
     link.style.bottom = (16 + lift) + 'px';
   }
 
   function mount() {
+    if (hasChatbotWidget()) {
+      removeExistingFab();
+      return;
+    }
     document.head.appendChild(style);
     document.body.appendChild(link);
     apply();
