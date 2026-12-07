@@ -932,7 +932,7 @@
         localStorage.removeItem("ivme_last_active");
         syncAppRole(user);
         localStorage.removeItem("ivme_demo");
-        localStorage.setItem("ivme_user", JSON.stringify(user));
+        localStorage.setItem("ivme_user", JSON.stringify({ role: (user && user.role) || "Öğrenci", demo: Boolean(user && user.demo) }));
         location.href = nextPage();
       }
       /* Onay metni değişince sürümü artırın. */ var CONSENT_VERSION =
