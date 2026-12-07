@@ -148,7 +148,7 @@
     if (path.indexOf('program') === -1) return;
     if (document.getElementById('ap-v3-ai-schedule-card')) return;
 
-    var mainEl = document.querySelector('main') || document.body;
+    var mainEl = document.querySelector('main') || document.querySelector('.container') || document.body;
     if (!mainEl) return;
 
     var card = el('section', cardStyle());

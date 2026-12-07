@@ -44,7 +44,7 @@
         var meta = document.createElement("p");
         meta.className = "lt-muted";
         meta.textContent = section.title === "Görüşmeler"
-          ? new Date(item.scheduled_at).toLocaleString("tr-TR") + " · " + item.duration_minutes + " dk · " + item.status
+          ? new Date(item.scheduled_at).toLocaleString("tr-TR") + " · " + item.duration_minutes + " dk · " + ({ scheduled: "Planlandı", completed: "Tamamlandı", cancelled: "İptal Edildi" }[item.status] || item.status)
           : (item.body || new Date(item.created_at).toLocaleString("tr-TR"));
         details.appendChild(title);
         details.appendChild(meta);

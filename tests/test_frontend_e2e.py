@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlparse
 
 import pytest
-from playwright.sync_api import sync_playwright  # type: ignore[import-not-found]
+from playwright.sync_api import sync_playwright
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 PAGES = sorted(page.name for page in (FRONTEND_DIR).glob("*.html"))

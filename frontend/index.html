@@ -672,13 +672,16 @@
         color: var(--ink);
         z-index: 3;
       }
+      section[id] {
+        scroll-margin-top: 84px;
+      }
       .float-badge-1 {
-        top: 18px;
-        right: -12px;
+        top: -18px;
+        right: 10px;
       }
       .float-badge-2 {
-        top: -16px;
-        left: -12px;
+        top: -18px;
+        left: 10px;
         animation-delay: 1.5s;
       }
       .sec-split {
@@ -848,8 +851,8 @@
       }
       .float-badge-3 {
         position: absolute;
-        bottom: -16px;
-        right: -16px;
+        bottom: -18px;
+        right: 10px;
         animation: floatBadge 5.5s ease-in-out infinite 1.2s;
       }
       @media (max-width: 768px) {
@@ -3065,19 +3068,19 @@
         });
         renderFeatures();
         var corp = [
-          "Çoklu Şube Yönetimi",
-          "Merkezi Müfredat Kontrolü",
-          "Koç Performans İzleme",
-          "Kurumsal Marka Alanı",
-          "Toplu Öğrenci Aktarımı",
-          "Dönemsel Başarı Raporları",
-          "Kurum İçi Duyuru Panosu",
-          "Sınıf & Grup Segmentasyonu",
-          "Yönetici Denetim Kaydı",
-          "Özel Onboarding Desteği",
+          { t: "Çoklu Şube Yönetimi", d: "Tüm şubelerinizi ve kampüs ekiplerinizi tek merkezden yönetin." },
+          { t: "Merkezi Müfredat Kontrolü", d: "Sınav müfredatını ve haftalık konu akışını kurum genelinde standartlaştırın." },
+          { t: "Koç Performans İzleme", d: "Koçların haftalık görüşme, görev ve öğrenci takip metriklerini görün." },
+          { t: "Kurumsal Marka Alanı", d: "Kurum logonuz ve renklerinizle markalı öğrenci ve veli deneyimi sunun." },
+          { t: "Toplu Öğrenci Aktarımı", d: "CSV ve Excel dosyalarıyla yüzlerce öğrenciyi saniyeler içinde aktarın." },
+          { t: "Dönemsel Başarı Raporları", d: "Kurum geneli net artışı ve hedef tamamlama trendlerini dışa aktarın." },
+          { t: "Kurum İçi Duyuru Panosu", d: "Deneme tarihlerini ve önemli duyuruları tüm panellere anında iletin." },
+          { t: "Sınıf & Grup Segmentasyonu", d: "Sınav türü, sınıf veya şube bazında hedef ve program grupları oluşturun." },
+          { t: "Yönetici Denetim Kaydı", d: "Kritik sistem ve kullanıcı değişikliklerini tarihçesiyle takip edin." },
+          { t: "Özel Onboarding Desteği", d: "Kurulum, veri aktarımı ve ekip eğitimi süreçlerinde birebir destek alın." },
         ];
         var cg = document.getElementById("corporate-grid");
-        corp.forEach(function (title, i) {
+        corp.forEach(function (item, i) {
           var c = el("div", "card");
           c.appendChild(
             el(
@@ -3086,14 +3089,8 @@
               "Kurumsal " + (i + 1 < 10 ? "0" + (i + 1) : i + 1),
             ),
           );
-          c.appendChild(el("h3", null, title));
-          c.appendChild(
-            el(
-              "p",
-              null,
-              "Kurum ölçeğinde kesintisiz eğitim yönetimi ve raporlama.",
-            ),
-          );
+          c.appendChild(el("h3", null, item.t));
+          c.appendChild(el("p", null, item.d));
           cg.appendChild(c);
         });
         var sols = [

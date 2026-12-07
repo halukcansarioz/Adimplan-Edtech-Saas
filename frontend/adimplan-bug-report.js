@@ -209,7 +209,7 @@
         '#' + FAB_ID + ':hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(220,38,38,0.45);}' +
         '#' + FAB_ID + ':active{transform:translateY(0);}' +
         '@media (max-width:480px){#' + FAB_ID + '{width:44px;height:44px;padding:0;left:18px;bottom:18px;}#' + FAB_ID + ' .ap-bug-fab-label{display:none;}}' +
-        '@media (min-width:1024px){#appSidebar ~ #' + FAB_ID + '{left:266px;}html.ap-real-sidebar-ready #' + FAB_ID + '{left:300px;}}' +
+        '@media (min-width:1024px){#appSidebar ~ #' + FAB_ID + '{left:266px;}#sidebar ~ #' + FAB_ID + ',#realSidebar ~ #' + FAB_ID + '{left:284px;}html.ap-real-sidebar-ready #' + FAB_ID + '{left:300px;}}' +
         '@media (max-width:1023px){#appSidebar.open ~ #' + FAB_ID + ',#apRealCoachSidebar.is-open ~ #' + FAB_ID + '{display:none;}}';
       (document.head || document.body).appendChild(style);
     }

@@ -63,7 +63,8 @@
     bar.setAttribute('aria-label', getLabel());
     Object.assign(bar.style, {
       position: 'fixed',
-      bottom: '16px',
+      bottom: '74px',
+      maxWidth: 'calc(100vw - 32px)',
       left: '50%',
       transform: 'translateX(-50%)',
       zIndex: '9999',

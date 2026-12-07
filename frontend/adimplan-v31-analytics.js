@@ -5,7 +5,7 @@
 
   function init() {
     if (document.getElementById('adimplan-v31-root')) return;
-    var target = document.querySelector('main') || document.body;
+    var target = document.querySelector('main') || document.querySelector('.container') || document.body;
     if (!target) return;
 
     var styleEl = document.createElement('style');

@@ -112,7 +112,7 @@ body:has(#appSidebar) .sidebar-profile-avatar {
 }
 
 body:has(#appSidebar) .container {
-  padding: 14px 22px 30px;
+  padding: 14px 22px 96px;
 }
 
 body:has(#appSidebar) .topbar {
@@ -176,8 +176,8 @@ body:has(#appSidebar) .tab-btn:hover {
 }
 
 body:has(#appSidebar) .tab-btn.active {
-  background: #4f46e5;
-  color: #fff;
+  background: #4f46e5 !important;
+  color: #fff !important;
   box-shadow: 0 5px 12px rgba(79, 70, 229, 0.2);
 }
 

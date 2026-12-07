@@ -38,7 +38,11 @@
     apply();
     place();
     [400, 1200, 3000].forEach(function (ms) { setTimeout(place, ms); });
-    window.addEventListener('resize', place);
+    window.addEventListener('resize', place, { passive: true });
+    window.addEventListener('scroll', place, { passive: true });
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
+    }
     window.addEventListener('adimplan-site-content', apply);
     if (window.AdimplanSite && window.AdimplanSite.ready && window.AdimplanSite.ready.then) {
       window.AdimplanSite.ready.then(apply, apply);

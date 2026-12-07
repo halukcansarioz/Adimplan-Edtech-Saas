@@ -5,7 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <script src="./panel-gate.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Adimplan — Haftalık Program</title>
+    <title>AdımPlan — Haftalık Program</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -132,7 +132,7 @@
                 </svg>
               </div>
               <div class="sidebar-label leading-tight">
-                <div class="font-bold text-slate-900 text-base">Adimplan</div>
+                <div class="font-bold text-slate-900 text-base">AdımPlan</div>
                 <div
                   class="text-[10px] font-bold tracking-widest text-slate-400"
                 >
@@ -269,7 +269,7 @@
           </div>
         </div>
       </aside>
-      <main class="flex-1 flex flex-col min-w-0 p-4 md:p-6 gap-4">
+      <main class="flex-1 flex flex-col min-w-0 p-4 md:p-6 md:pr-8 gap-4" style="padding-right:24px;">
         <p
           class="real-note"
           role="note"
@@ -2025,7 +2025,7 @@
         const st = STUDENTS.find((s) => s.id === state.studentId);
         const weeks = getVisibleDates();
         let html =
-          '<div class="mb-3 flex items-center justify-between border-b border-slate-300 pb-2"><div><h2 class="text-lg font-extrabold text-slate-900">Adimplan Haftalık Çalışma Programı</h2><div class="text-xs text-slate-600">Öğrenci: <strong>' +
+          '<div class="mb-3 flex items-center justify-between border-b border-slate-300 pb-2"><div><h2 class="text-lg font-extrabold text-slate-900">AdımPlan Haftalık Çalışma Programı</h2><div class="text-xs text-slate-600">Öğrenci: <strong>' +
           escapeHtml(st.name) +
           " (" +
           escapeHtml(st.exam) +

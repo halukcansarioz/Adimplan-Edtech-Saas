@@ -434,7 +434,7 @@
       <aside class="brand-panel">
         <div class="brand-top">
           <a href="./index.html" class="brand-logo"
-            ><span class="brand-icon">İA</span><span>AdımPlan Akademi</span></a
+            ><span class="brand-icon">AP</span><span>AdımPlan Akademi</span></a
           ><a href="./index.html" class="back-link">&larr; Ana Sayfaya Dön</a>
         </div>
         <div class="brand-copy">
@@ -829,6 +829,10 @@
       function setTab(mode) {
         var ff = document.getElementById("forgotForm");
         if (ff) ff.classList.add("hidden");
+        var tabsEl = document.querySelector(".tabs");
+        if (tabsEl) tabsEl.classList.remove("hidden");
+        var rp = document.getElementById("loginRolePills");
+        if (rp) rp.style.display = mode === "login" ? "grid" : "none";
         clearAlert();
         var isReg = mode === "register";
         tabLogin.classList.toggle("active", !isReg);
@@ -1162,6 +1166,10 @@
           loginForm.classList.add("hidden");
           registerForm.classList.add("hidden");
           forgotForm.classList.remove("hidden");
+          var tabsEl = document.querySelector(".tabs");
+          if (tabsEl) tabsEl.classList.add("hidden");
+          var rp = document.getElementById("loginRolePills");
+          if (rp) rp.style.display = "none";
           document.getElementById("forgotEmail").value =
             document.getElementById("loginEmail").value;
         });

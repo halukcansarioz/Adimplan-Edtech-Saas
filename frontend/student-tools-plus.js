@@ -211,8 +211,8 @@
       return '<button type="button" data-action="set-mood" data-mood="' + m.key + '" class="' + cls + '">' + m.emoji + ' ' + escapeHtml(m.label) + '</button>';
     }).join('');
     var avatarImgHtml = savedAvatar
-      ? '<img src="' + escapeHtml(savedAvatar) + '" alt="Öğrenci profil fotoğrafı" class="w-11 h-11 rounded-full object-cover border border-slate-300">'
-      : '<img src="data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#e2e8f0"/><circle cx="100" cy="78" r="34" fill="#94a3b8"/><path d="M40 176c8-34 32-52 60-52s52 18 60 52" fill="#94a3b8"/></svg>') + '" alt="Öğrenci profil fotoğrafı" class="w-11 h-11 rounded-full object-cover border border-slate-300">';
+      ? '<img src="' + escapeHtml(savedAvatar) + '" alt="Öğrenci profil fotoğrafı" style="width:44px;height:44px;min-width:44px;flex-shrink:0;" class="w-11 h-11 rounded-full object-cover border border-slate-300">'
+      : '<img src="data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 200 200"><rect width="200" height="200" fill="#e2e8f0"/><circle cx="100" cy="78" r="34" fill="#94a3b8"/><path d="M40 176c8-34 32-52 60-52s52 18 60 52" fill="#94a3b8"/></svg>') + '" alt="Öğrenci profil fotoğrafı" style="width:44px;height:44px;min-width:44px;flex-shrink:0;" class="w-11 h-11 rounded-full object-cover border border-slate-300">';
     var avatarHtml =
       '<div class="flex items-center gap-2 shrink-0">' +
       '<button type="button" data-action="pick-avatar" title="Profil fotoğrafı yükle" class="relative rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500">' +
@@ -274,7 +274,7 @@
           '</div>' +
           '<div class="flex flex-wrap items-center gap-2">' +
             '<button type="button" data-action="add-q" data-amount="10" class="rounded-lg bg-[#0d7a5f] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#095c47]">+10 Soru</button>' +
-            '<button type="button" data-action="add-q" data-amount="25" class="rounded-lg bg-[#ecfdf5] px-3 py-1.5 text-xs font-semibold text-[#0d7a5f] hover:bg-[#d1fae5]">+25 Soru</button>' +
+            '<button type="button" data-action="add-q" data-amount="25" style="background:#ecfdf5;color:#0d7a5f;border:1px solid #a7f3d0;" class="rounded-lg bg-[#ecfdf5] px-3 py-1.5 text-xs font-semibold text-[#0d7a5f] hover:bg-[#d1fae5]">+25 Soru</button>' +
             '<label class="ml-auto flex items-center gap-1 text-[11px] text-slate-600">' +
               '<span>Hedef:</span>' +
               '<input type="number" min="10" max="1000" step="5" data-field="daily-goal" value="' + state.dailyGoal + '" class="w-16 rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-800" />' +

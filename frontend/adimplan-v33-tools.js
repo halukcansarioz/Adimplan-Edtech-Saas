@@ -11,7 +11,7 @@
   }
 
   function mountToMain(node) {
-    var target = document.querySelector('main') || document.body;
+    var target = document.querySelector('main') || document.querySelector('.container') || document.body;
     if (target) target.appendChild(node);
   }
 
