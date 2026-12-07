@@ -99,6 +99,9 @@ def analyze_wrong_question(payload: WrongQuestionAnalyzeRequest, request: Reques
 def queue_parent_whatsapp(payload: ParentWhatsAppQueueRequest, request: Request) -> Dict[str, Any]:
     """Queue a parent summary message for WhatsApp Business Cloud API when configured."""
     staff_id = _require_staff(request)
+    digits = "".join(ch for ch in payload.parent_phone if ch.isdigit())
+    if not digits:
+        raise HTTPException(status_code=422, detail="Gecerli bir telefon numarasi girin")
     wa_token = os.getenv("WHATSAPP_CLOUD_TOKEN", "").strip()
     wa_phone_id = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "").strip()
     if not wa_token or not wa_phone_id:
@@ -155,7 +158,9 @@ async def iyzico_webhook(request: Request) -> Dict[str, Any]:
         event = json.loads(raw_body.decode("utf-8"))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail="Gecersiz JSON") from exc
-
+    if not isinstance(event, dict):
+        raise HTTPException(status_code=400, detail="Gecersiz webhook JSON nesnesi")
+        
     return {
         "ok": True,
         "received_event": str(event.get("iyziEventType") or "unknown"),
