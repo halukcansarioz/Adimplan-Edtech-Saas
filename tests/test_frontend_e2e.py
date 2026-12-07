@@ -3171,7 +3171,7 @@ def test_whatsapp_button_links_to_the_cms_number(frontend_url):
         browser = p.chromium.launch()
         context = browser.new_context(service_workers="block")
         page = context.new_page()
-        page.goto(f"{frontend_url}/pricing.html", wait_until="load")
+        page.goto(f"{frontend_url}/ogrenci-takip-sistemi.html", wait_until="load")
         link = page.locator("#apWhatsappFab")
         link.wait_for()
         href = link.get_attribute("href")
