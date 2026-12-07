@@ -664,10 +664,10 @@
         align-items: center;
         gap: 10px;
         font-size: 13px;
-        font-weight: 600;
-      }
+        font-weight: 600; max-width: 100%; box-sizing: border-box;
+      } .announce-bar > span:first-child { flex-shrink: 0; white-space: nowrap; }
       .announce-track {
-        flex: 1;
+        flex: 1; min-width: 0;
         overflow: hidden;
         white-space: nowrap;
       }
@@ -2002,7 +2002,7 @@ header.topbar select#studentSelect option { color: #111827; background: #ffffff;
   flex-shrink: 0;
 }
 .sidebar-top-logout:hover { background: #ffe4e6; }
-header.topbar .top-controls > *,
+header.topbar .top-controls > *:not(input[type="file"]):not(.tools-menu-wrap):not(.role-switch),
    header.topbar #trialBadge,
 header.topbar #riskBadge,
 header.topbar #sessionUserBadge,
@@ -2025,7 +2025,7 @@ header.topbar #i18nLangToggle {
   display: inline-flex !important;
   align-items: center !important;
   white-space: nowrap !important;
-}
+} header.topbar input[type="file"], header.topbar #backupFileInput { display: none !important; } header.topbar .top-controls > .tools-menu-wrap { padding: 0 !important; border: none !important; background: transparent !important; height: auto !important; min-height: 0 !important; } header.topbar .top-controls > .role-switch { padding: 3px !important; gap: 2px; background: rgba(255, 255, 255, 0.14) !important; border: 1px solid rgba(255, 255, 255, 0.24) !important; border-radius: 10px !important; height: 36px !important; min-height: 36px !important; display: inline-flex !important; align-items: center !important; } header.topbar .role-switch .role-btn { color: rgba(255, 255, 255, 0.92) !important; background: transparent !important; border: none !important; padding: 5px 10px !important; border-radius: 7px !important; font-size: 12px !important; font-weight: 600 !important; cursor: pointer; } header.topbar .role-switch .role-btn.active { background: #ffffff !important; color: #064e3b !important; font-weight: 700 !important; }
 header.topbar button[onclick="openStudentModal()"] {
   background: #faf9f6 !important;
   color: #064e3b !important;
