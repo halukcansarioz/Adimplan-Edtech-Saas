@@ -210,6 +210,18 @@ var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "B
     dashboard.hidden = false;
     var nav = document.getElementById("parentNav");
     if (nav) nav.hidden = false;
+    if (nav && !nav.dataset.bound) {
+      nav.dataset.bound = "1";
+      var navLinks = nav.querySelectorAll("a");
+      navLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          navLinks.forEach(function (item) {
+            item.classList.remove("on", "active");
+          });
+          link.classList.add("on", "active");
+        });
+      });
+    }
     statusBox.hidden = true;
   }
 
