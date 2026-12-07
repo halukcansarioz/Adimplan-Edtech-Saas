@@ -88,6 +88,7 @@
         font-size: 0.85rem;
         color: #4f46e5;
       }
+    .nav-links { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; } .nav-links .back { margin-top: 0; display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; color: #4f46e5; font-size: 0.85rem; font-weight: 600; text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; } .nav-links .back:hover { background: #eef2ff; border-color: #c7d2fe; } .nav-links .back.hidden { display: none; }
     </style>
     <link rel="stylesheet" href="adimplan-design-system.css" />
     <link rel="stylesheet" href="adimplan-motion.css" />
@@ -109,12 +110,13 @@
         <button class="btn" id="send" type="submit">Başvur</button>
       </form>
       <p id="message" role="alert"></p>
-      <a id="inviteLink" class="back hidden" href="./davet.html"
+      <div class="nav-links">
+        <a id="inviteLink" class="back hidden" href="./davet.html"
         >Koç veya öğrenci davet et</a
       >
       <a class="back" href="./verilerim.html">Verilerim ve silme talebi</a>
       <a class="back" href="./app.html">Panele git</a>
-      <a class="back" href="./index.html">Ana sayfaya dön</a>
+      <a class="back" href="./index.html">Ana sayfaya dön</a></div>
     </main>
     <script src="./config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
