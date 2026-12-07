@@ -20,6 +20,7 @@
   --ap-radius-xl: 24px;
   --ap-shadow-sm: 0 2px 8px rgba(23, 32, 51, 0.045);
   --ap-shadow-md: 0 18px 38px -20px rgba(23, 32, 51, 0.24);
+  --ap-shadow-hover: 0 14px 32px -6px rgba(15, 23, 42, 0.1);
   --ap-shadow-brand: 0 12px 26px -12px rgba(13, 122, 95, 0.35);
   --ap-font-sans: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --ap-font-serif: Georgia, "Times New Roman", serif;
@@ -38,6 +39,7 @@ body.dark {
   --ap-brand-soft: rgba(99, 102, 241, 0.16);
   --ap-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
   --ap-shadow-md: 0 12px 28px -8px rgba(0, 0, 0, 0.48);
+  --ap-shadow-hover: 0 16px 36px -6px rgba(2, 6, 23, 0.55);
 }
 
 html {
@@ -249,9 +251,7 @@ h3 {
 .stat-card,
 .kpi-card {
   border-color: rgba(15, 23, 42, 0.08);
-  box-shadow: 
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 8px 24px -4px rgba(15, 23, 42, 0.06);
+  box-shadow:  var(--ap-shadow-sm), var(--ap-shadow-md);
   transition:
     box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -267,9 +267,7 @@ h3 {
 .stat-card:hover,
 .kpi-card:hover {
   border-color: rgba(13, 122, 95, 0.22);
-  box-shadow:
-    0 2px 6px rgba(15, 23, 42, 0.05),
-    0 14px 32px -6px rgba(15, 23, 42, 0.1);
+  box-shadow: var(--ap-shadow-sm), var(--ap-shadow-hover);
 }
 
 html.dark .card,
@@ -289,9 +287,7 @@ body.dark .panel,
 body.dark .stat-card,
 body.dark .kpi-card {
   border-color: rgba(148, 163, 184, 0.16);
-  box-shadow:
-    0 1px 2px rgba(2, 6, 23, 0.32),
-    0 10px 28px -4px rgba(2, 6, 23, 0.45);
+  box-shadow: var(--ap-shadow-sm), var(--ap-shadow-md);
 }
 
 html.dark .card:hover,
@@ -311,9 +307,7 @@ body.dark .panel:hover,
 body.dark .stat-card:hover,
 body.dark .kpi-card:hover {
   border-color: rgba(52, 211, 153, 0.28);
-  box-shadow:
-    0 4px 10px rgba(2, 6, 23, 0.4),
-    0 16px 36px -6px rgba(2, 6, 23, 0.55);
+  box-shadow: var(--ap-shadow-sm), var(--ap-shadow-hover);
 }
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
@@ -337,9 +331,7 @@ textarea:focus-visible {
   box-shadow: 0 0 0 3px rgba(13, 122, 95, 0.14);
 }
 
-button,
-.btn,
-.ap-btn {
+button,.btn, .ap-btn {
   transition:
     background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
@@ -354,35 +346,29 @@ button:active:not(:disabled),
   transform: scale(0.985);
 }
 
-table,
-.table {
+table, .table {
   font-variant-numeric: tabular-nums;
 }
 
-table thead th,
-.table thead th {
+table thead th, .table thead th {
   background-color: var(--ap-surface-2, #f5f5f4);
 }
 
-table thead th:first-child,
-.table thead th:first-child {
+table thead th:first-child, .table thead th:first-child {
   border-top-left-radius: 10px;
   border-bottom-left-radius: 10px;
 }
 
-table thead th:last-child,
-.table thead th:last-child {
+table thead th:last-child, .table thead th:last-child {
   border-top-right-radius: 10px;
   border-bottom-right-radius: 10px;
 }
 
-table tbody tr,
-.table tbody tr {
+table tbody tr, .table tbody tr {
   transition: background-color 0.16s ease;
 }
 
-table tbody tr:hover,
-.table tbody tr:hover {
+table tbody tr:hover, .table tbody tr:hover {
   background-color: rgba(13, 122, 95, 0.03);
 }
 
@@ -414,9 +400,7 @@ table tbody tr:hover,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
