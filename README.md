@@ -219,5 +219,7 @@ Distributed under the **MIT License**. See `LICENSE` for more information.
 
 ## Güncel Sayfalar ve Migration Özeti
 
-- **Yeni Eklenen Frontend Sayfaları:** `araclar.html`, `blog.html`, `deneme-kronometre.html`, `flashcard.html`, `koc-profili.html`, `puan-hesapla.html`, `sinav-hazirla.html`, `verilerim.html`
+- **Yeni Eklenen Frontend Sayfaları:** `araclar.html`, `blog.html`, `deneme-kronometre.html`, `flashcard.html`, `koc-profili.html`, `puan-hesapla.html`, `sinav-hazirla.html`, `verilerim.html`, `kac-net.html`, `tercih-robotu.html`, `odak-araclari.html`
 - **Veritabanı Migration (024–027 dahil, toplam 30+ migration):** `026_session_ledger.sql`, `027_session_ledger_delta_sessions.sql` – Oturum defteri (`session_ledger`) tablosu, `delta_sessions` kolonu ve RLS politikaları eklendi.
+- **Ortak Kabuk (Shell):** `adimplan-shell.js` — Ortak navigasyon ve arayüz kabuğu eklendi.
+- **Backend v26 Rotaları (`v26_routes.py`):** `Gemini Vision`, `WhatsApp Cloud API`, `iyzico HMAC-SHA256` entegrasyonları eklendi.

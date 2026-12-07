@@ -5,6 +5,8 @@ import json
 import fastapi
 from fastapi.testclient import TestClient
 
+pytest = importlib.import_module("pytest")
+
 try:
     import main
     import v17_routes as v17
