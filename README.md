@@ -37,7 +37,6 @@ Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coach
 | **Admin Console** | `/admin.html` | Multi-tenant institutional management, coach handover, and analytics |
 | **Super Admin / CMS Console** | `/super-admin.html` | Super admin / CMS console (Süper yönetici / CMS konsolu) |
 | **Weekly Program** | `/program.html` | Weekly study program & schedule (Haftalık Program) |
-| **Coach Workspace** | `/app.html` | Unified main application for coaches and students |
 | **Student Panel** | `/student.html` | Student dashboard & progress tracking (Öğrenci Paneli) |
 | **Pricing** | `/pricing.html` | Subscription plans & pricing (Fiyatlandırma) |
 | **Parent Report** | `/parent-report.html` | Shareable weekly parent report (Paylaşılabilir Haftalık Veli Raporu) |
@@ -66,7 +65,7 @@ Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coach
 - **Veli portalı, oturum takvimi ve kalıcı bildirimler:** E-posta ile öğrenci bağlantısı; yalnızca bağlantılı öğrenci verisine RLS kontrollü erişim.
 - **Öğrenme analitiği ve risk göstergeleri:** Görev tamamlanması, son deneme, soru aktivitesi ve konu hakimiyetini birleştiren kurum içi görünüm.
 - **Kalıcı faturalandırma, denetim ve yedek geçmişi:** İmzalı webhook için idempotent Supabase kaydı; son 10 yedeği listeleme ve geri yükleme.
-- **32 Supabase SQL migration dosyası:** `001`–`028` aralığındadır; `010`–`013` öneklerinin her biri iki kez geçtiğinden dosya adları yeniden numaralandırılmamıştır. Tam envanter ve sıralama uyarısı aşağıdadır.
+- **33 Supabase SQL migration dosyası:** `001`–`028` aralığındadır; `010`–`013` öneklerinin her biri iki kez geçtiğinden dosya adları yeniden numaralandırılmamıştır. Tam envanter ve sıralama uyarısı aşağıdadır.
 - **FastAPI Rate-Limited & SHA-256 Önbellekli Backend:** Hız sınırlamalı (rate-limited), SHA-256 önbellekli API uç noktaları ve Optik CSV ayrıştırıcı (`backend/optical_parser.py`).
 - **Playwright Masaüstü + 390px Mobil E2E & Backend CI Testleri:** GitHub Actions üzerinde hem `test` (pytest) hem `frontend-e2e` (masaüstü ve 390px mobil viewport Playwright) test doğrulaması.
 
@@ -184,7 +183,11 @@ Adimplan-Edtech-Saas/
 ├── backend/
 │   ├── main.py                      # FastAPI app (rate-limited & SHA-256 cached)
 │   ├── optical_parser.py            # Optical exam CSV parser
+│   ├── v23_routes.py          # v23 API routes
+│   ├── v25_routes.py          # v25 API routes
+│   ├── v26_routes.py          # v26 API routes
 │   └── requirements.txt
+├── docs/                      # Project documentation
 ├── frontend/
 │   ├── index.html                   # Landing page (/)
 │   ├── login.html                   # Auth page (/login.html)
@@ -198,6 +201,9 @@ Adimplan-Edtech-Saas/
 │   ├── 004_security_hardening.sql   # RLS and cloud sync security fixes
 │   └── 005_role_based_access.sql    # Role-based access (owner/coach/student)
 ├── tests/                           # pytest & Playwright E2E test suites
+├── tools/tailwind/            # Tailwind CSS build tooling
+├── docker-compose.yml         # Local Docker Compose setup
+├── pyproject.toml             # Python project & pytest configuration
 ├── .env.example
 ├── render.yaml
 ├── vercel.json
