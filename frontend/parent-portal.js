@@ -33,7 +33,9 @@
     metric.appendChild(node("strong", value));
     parent.appendChild(metric);
   }
-
+var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "Bekliyor", in_progress: "Devam ediyor", scheduled: "Planlandı", cancelled: "İptal edildi", canceled: "İptal edildi" };
+  function formatStatus(status) { if (!status) return "Belirtilmedi"; var key = String(status).trim().toLowerCase(); return STATUS_LABELS[key] || status; }
+  
   function renderStudents(students, analytics, tasks) {
     var target = document.getElementById("students");
     target.textContent = "";
@@ -77,7 +79,7 @@
           var row = node("li");
           var info = node("div");
           info.appendChild(node("div", task.title, "item-title"));
-          info.appendChild(node("div", (task.due_date || "Tarih belirlenmedi") + " · " + task.status, "item-meta"));
+          info.appendChild(node("div", (task.due_date || "Tarih belirlenmedi") + " · " + formatStatus(task.status), "item-meta"));
           row.appendChild(info);
           list.appendChild(row);
         });
@@ -101,7 +103,7 @@
       var info = node("div");
       info.appendChild(node("div", session.title || "Koçluk görüşmesi", "item-title"));
       info.appendChild(node("div", (names[session.student_id] || "Öğrenci") + " · " +
-        new Date(session.scheduled_at).toLocaleString("tr-TR") + " · " + session.duration_minutes + " dk · " + session.status, "item-meta"));
+        new Date(session.scheduled_at).toLocaleString("tr-TR") + " · " + session.duration_minutes + " dk · " + formatStatus(session.status), "item-meta"));
       row.appendChild(info);
       list.appendChild(row);
     });
@@ -166,7 +168,8 @@
         showMessage("Oturum kapatılamadı. Tekrar deneyin.", true);
         return;
       }
-      window.location.replace("./login.html?next=parent-portal.html");
+      try { window.sessionStorage.removeItem("adimplan_next"); window.localStorage.removeItem("adimplan_next"); } catch (_e) {}
+      window.location.replace("./login.html");
     });
 
     var email = String(session.user.email || "").trim().toLowerCase();
