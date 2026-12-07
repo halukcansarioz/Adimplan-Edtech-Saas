@@ -19,6 +19,29 @@
       html:not(.real-account) [data-real-only] {
         display: none !important;
       }
+      html body{overflow-x:clip !important}
+      .rs-side{display:none;flex-direction:column;gap:18px;width:100%;background:#fff;border-bottom:1px solid #e2e8f0;padding:16px}
+      .rs-side.rs-open{display:flex}
+      @media (min-width:1024px){.rs-side{display:flex;width:17rem;flex:none;min-height:100vh;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow-y:auto;border-bottom:0;border-right:1px solid #e2e8f0}}
+      .rs-side{padding-bottom:88px}
+      @media (min-width:1024px){html.real-account .rs-dup{display:none}}
+      .rs-brand{display:flex;align-items:center;gap:10px;padding:0 4px}
+      .rs-logo{width:36px;height:36px;border-radius:12px;background:#4f46e5;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+      .rs-brand b{display:block;color:#0f172a;line-height:1.2}
+      .rs-brand small{color:#64748b;font-size:12px}
+      .rs-group{display:flex;flex-direction:column;gap:2px}
+      .rs-title{padding:0 8px 4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8}
+      .rs-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;color:#334155;font-size:14px;font-weight:600;text-decoration:none;background:none;border:0;cursor:pointer;text-align:left;width:100%}
+      .rs-link:hover{background:#f1f5f9}
+      .rs-link.rs-active{background:#eef2ff;color:#4338ca}
+      .rs-link.rs-out{color:#e11d48}
+      .rs-link:focus-visible{outline:2px solid #4f46e5;outline-offset:1px}
+      .live-card{scroll-margin-top:72px}
+      html[data-theme="dark"] .rs-side{background:#0f172a;border-color:#1e293b}
+      html[data-theme="dark"] .rs-brand b{color:#f1f5f9}
+      html[data-theme="dark"] .rs-link{color:#cbd5e1}
+      html[data-theme="dark"] .rs-link:hover{background:#1e293b}
+      html[data-theme="dark"] .rs-link.rs-active{background:#312e81;color:#e0e7ff}
       body {
         font-family: "Inter", sans-serif;
         background: #f8fafc;
@@ -75,13 +98,45 @@
         <span>Adimplan</span>
       </div>
       <button
-        data-sample
+        type="button"
         onclick="toggleMobileNav()"
+        aria-controls="realSidebar"
         class="px-3 py-1.5 rounded-lg border text-sm font-medium"
       >
         Menü
       </button>
     </header>
+
+    <aside id="realSidebar" class="rs-side" data-real-only aria-label="Öğrenci menüsü">
+      <div class="rs-brand">
+        <span class="rs-logo" aria-hidden="true">A</span>
+        <span><b>Adimplan</b><small>Öğrenci Paneli</small></span>
+      </div>
+      <nav class="rs-group" aria-label="Panelim">
+        <div class="rs-title">Panelim</div>
+        <a class="rs-link" data-rs-anchor href="#liveNotifications"><span aria-hidden="true">📅</span>Takvim ve Bildirimler</a>
+        <a class="rs-link" data-rs-anchor href="#liveTasks"><span aria-hidden="true">✅</span>Görevlerim</a>
+        <a class="rs-link" data-rs-anchor href="#liveExams"><span aria-hidden="true">📈</span>Deneme Netlerim</a>
+        <a class="rs-link" data-rs-anchor href="#liveMessages"><span aria-hidden="true">💬</span>Koçumla Mesajlar</a>
+        <a class="rs-link" data-rs-anchor href="#liveExtra"><span aria-hidden="true">📚</span>Ekstra Çalışma</a>
+        <a class="rs-link" data-rs-anchor href="#liveNote"><span aria-hidden="true">📝</span>Kişisel Notum</a>
+      </nav>
+      <nav class="rs-group" aria-label="Araçlar">
+        <div class="rs-title">Araçlar</div>
+        <a class="rs-link" href="./program.html"><span aria-hidden="true">🗓️</span>Program</a>
+        <a class="rs-link" href="./kac-net.html"><span aria-hidden="true">🧮</span>Kaç Net</a>
+        <a class="rs-link" href="./puan-hesapla.html"><span aria-hidden="true">🎯</span>Puan Hesapla</a>
+        <a class="rs-link" href="./deneme-kronometre.html"><span aria-hidden="true">⏱️</span>Kronometre</a>
+        <a class="rs-link" href="./flashcard.html"><span aria-hidden="true">🃏</span>Flashcard</a>
+        <a class="rs-link" href="./odak-araclari.html"><span aria-hidden="true">🧘</span>Odak Araçları</a>
+      </nav>
+      <nav class="rs-group" aria-label="Hesap">
+        <div class="rs-title">Hesap</div>
+        <a class="rs-link" href="./app.html"><span aria-hidden="true">🏠</span>Ana uygulama</a>
+        <a class="rs-link" href="./verilerim.html"><span aria-hidden="true">🔒</span>Verilerim</a>
+        <button type="button" class="rs-link rs-out" data-logout><span aria-hidden="true">🚪</span>Çıkış yap</button>
+      </nav>
+    </aside>
 
     <aside
       id="sidebar"
@@ -304,18 +359,18 @@
         </h1>
         <a
           href="./app.html"
-          class="text-xs font-semibold text-indigo-700 hover:underline"
+          class="rs-dup text-xs font-semibold text-indigo-700 hover:underline"
           >Ana uygulama</a
         >
         <a
           href="./verilerim.html"
-          class="text-xs font-semibold text-indigo-700 hover:underline"
+          class="rs-dup text-xs font-semibold text-indigo-700 hover:underline"
           >Verilerim</a
         >
         <button
           type="button"
           data-logout
-          class="text-xs font-semibold text-rose-600 hover:underline"
+          class="rs-dup text-xs font-semibold text-rose-600 hover:underline"
         >
           Çıkış yap
         </button>
@@ -2185,7 +2240,37 @@
 
       function toggleMobileNav() {
         document.getElementById("sidebar").classList.toggle("hidden");
+        document.getElementById("realSidebar").classList.toggle("rs-open");
       }
+      (function () {
+        var links = [].slice.call(document.querySelectorAll("[data-rs-anchor]"));
+        function mark(id) {
+          links.forEach(function (a) {
+            var on = a.getAttribute("href") === "#" + id;
+            a.classList.toggle("rs-active", on);
+            if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+          });
+        }
+        links.forEach(function (a) {
+          a.addEventListener("click", function (e) {
+            var t = document.querySelector(a.getAttribute("href"));
+            if (!t) return;
+            e.preventDefault();
+            t.scrollIntoView({ behavior: "smooth", block: "start" });
+            mark(t.id);
+            document.getElementById("realSidebar").classList.remove("rs-open");
+          });
+        });
+        if ("IntersectionObserver" in window) {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) { if (en.isIntersecting) mark(en.target.id); });
+          }, { rootMargin: "-20% 0px -65% 0px" });
+          links.forEach(function (a) {
+            var t = document.querySelector(a.getAttribute("href"));
+            if (t) io.observe(t);
+          });
+        }
+      })();
 
       function switchSection(section, subtab) {
         document
