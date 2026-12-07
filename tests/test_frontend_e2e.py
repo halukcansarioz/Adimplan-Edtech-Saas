@@ -3230,3 +3230,34 @@ def test_full_student_quota_shows_a_clear_message(frontend_url):
         assert "arşivleyin" in section.inner_text()
         assert "student_quota_exceeded" not in section.inner_text()
         browser.close()
+
+
+def test_real_student_has_a_left_menu_that_works_on_desktop_and_phone(frontend_url):
+    db = {"students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}]}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci",
+                                   {"width": 1280, "height": 800})
+        side = page.locator("#realSidebar")
+        side.wait_for()
+        assert side.is_visible() and not page.locator("#sidebar").is_visible()
+        for name in ["Görevlerim", "Deneme Netlerim", "Koçumla Mesajlar", "Kişisel Notum", "Program", "Çıkış yap"]:
+            assert side.locator("a, button", has_text=name).first.is_visible(), name
+        side.locator("a", has_text="Kişisel Notum").click()
+        page.wait_for_function("scrollY > 200")
+        # kaydırınca menü yerinde kalır (yapışkan)
+        assert page.evaluate("document.getElementById('realSidebar').getBoundingClientRect().y") == 0
+        assert errors == []
+        page.close()
+
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci",
+                                   {"width": 390, "height": 800})
+        page.locator("#liveTasks").wait_for()
+        assert not page.locator("#realSidebar").is_visible()
+        page.get_by_role("button", name="Menü").click()
+        assert page.locator("#realSidebar").is_visible()
+        page.locator("#realSidebar a", has_text="Görevlerim").click()
+        assert not page.locator("#realSidebar").is_visible()
+        assert page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") == 0
+        assert errors == []
+        browser.close()
