@@ -13,10 +13,10 @@
     />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-      function defaultPageForRole(r){if(r==="Öğrenci"||r==="student")return "./student.html";if(r==="admin")return "./admin.html";return "./app.html";} function isNextCompatibleWithRole(t,r){if(!t)return false;if(["davet.html","verilerim.html"].indexOf(t)>-1)return true;if(r==="Öğrenci"||r==="student")return["student.html","program.html"].indexOf(t)>-1;if(r==="Dershane Kurumu"||r==="Kurumsal")return["app.html","admin.html","kurum-basvuru.html"].indexOf(t)>-1;if(r==="Koç"||r==="Bireysel Koç"||r==="Kurumsal Koç")return t==="app.html";if(r==="admin")return["admin.html","app.html"].indexOf(t)>-1;return false;} function nextPage(role) {
+      function defaultPageForRole(r){if(r==="Öğrenci"||r==="student")return "./student.html";if(r==="Veli"||r==="parent")return "./parent-portal.html";if(r==="admin")return "./admin.html";return "./app.html";} function isNextCompatibleWithRole(t,r){if(!t)return false;if(["davet.html","verilerim.html"].indexOf(t)>-1)return true;if(r==="Öğrenci"||r==="student")return["student.html","program.html"].indexOf(t)>-1;if(r==="Dershane Kurumu"||r==="Kurumsal")return["app.html","admin.html","kurum-basvuru.html"].indexOf(t)>-1;if(r==="Koç"||r==="Bireysel Koç"||r==="Kurumsal Koç")return t==="app.html";if(r==="Veli"||r==="parent")return t==="parent-portal.html";if(r==="admin")return["admin.html","app.html"].indexOf(t)>-1;return false;} function nextPage(role) {
         var n = sessionStorage.getItem("adimplan_next");
         sessionStorage.removeItem("adimplan_next");
-        var effectiveRole=role;if(!effectiveRole){try{effectiveRole=(JSON.parse(localStorage.getItem("ivme_user")||"{}").role)||"";}catch(e){}}var allowed=["student.html","program.html","kurum-basvuru.html","davet.html","verilerim.html","app.html","admin.html"];if(n&&allowed.indexOf(n)>-1&&isNextCompatibleWithRole(n,effectiveRole)){return "./"+n;}return defaultPageForRole(effectiveRole);
+        var effectiveRole=role;if(!effectiveRole){try{effectiveRole=(JSON.parse(localStorage.getItem("ivme_user")||"{}").role)||"";}catch(e){}}var allowed=["student.html","program.html","kurum-basvuru.html","davet.html","verilerim.html","parent-portal.html","app.html","admin.html"];if(n&&allowed.indexOf(n)>-1&&isNextCompatibleWithRole(n,effectiveRole)){return "./"+n;}return defaultPageForRole(effectiveRole);
       }
     </script>
     <script src="./config.js" onerror="void 0"></script>
@@ -950,7 +950,7 @@
             : "Bireysel Koç";
       }
       async function enterWithSupabase(userId, name, rawRole, email) {
-        var role = normalizeRole(rawRole);
+        var _pendingNext = sessionStorage.getItem("adimplan_next"); var role = normalizeRole(rawRole); if (_pendingNext === "parent-portal.html" && (!rawRole || rawRole === "Veli" || rawRole === "parent" || role === "Bireysel Koç")) { role = "Veli"; }
         /* Üyelik kaydı varsa panel rolü ondan gelir; kayıt formunda seçilen rol yalnızca üyeliği olmayanlar için geçerlidir. Kuruma bağlı olmayan dershane hesabı başvuruya gider; bekleyen yönlendirme (ör. davet) önceliklidir. */ try {
           var m = await sb
             .from("memberships")
