@@ -205,6 +205,8 @@
     renderSessions(sessions, students);
     renderNotifications(notificationRows, sb);
     dashboard.hidden = false;
+    var nav = document.getElementById("parentNav");
+    if (nav) nav.hidden = false;
     statusBox.hidden = true;
   }
 

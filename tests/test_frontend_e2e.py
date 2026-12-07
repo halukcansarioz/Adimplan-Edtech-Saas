@@ -2615,6 +2615,12 @@ def test_parent_portal_shows_summary_without_risk(frontend_url, vp_name, viewpor
                 assert expected in text, expected
             for hidden in ("Gelişim göstergesi", "Yakın takip", "Dengeli"):
                 assert hidden not in text, hidden
+            nav = page.locator("#parentNav")
+            assert nav.is_visible()
+            for label, target in (("Öğrencim", "#students"), ("Görüşmeler", "#sessionsCard"),
+                                  ("Bildirimler", "#notificationsCard")):
+                assert nav.get_by_role("link", name=label).get_attribute("href") == target
+                assert page.locator(target).count() == 1
             _assert_no_overflow(page)
             assert errors == []
 
