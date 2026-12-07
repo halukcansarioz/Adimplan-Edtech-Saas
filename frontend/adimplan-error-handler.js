@@ -45,6 +45,7 @@
       const label =
         control.getAttribute("placeholder") ||
         control.getAttribute("name") ||
+        (control.type === "search" ? "Arama" : "") ||
         control.id ||
         "Form alanı";
       control.setAttribute("aria-label", label);

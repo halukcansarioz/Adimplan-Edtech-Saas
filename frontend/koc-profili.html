@@ -424,7 +424,7 @@
             <div id="kpPrevFee" style="font-size:13px;font-weight:700;color:var(--kp-emerald-dark);margin-bottom:8px;">Ücret notu belirtilmedi</div>
             <p id="kpPrevBio" style="margin:0 0 12px;font-size:13px;line-height:1.45;color:var(--kp-text);">Biyografi henüz eklenmedi.</p>
             <div id="kpPrevReviewSummary" style="font-size:12px;color:var(--kp-muted);margin-bottom:12px;">Henüz yayında yorum yok</div>
-            <a id="kpPrevWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="kp-btn kp-btn-primary" style="width:100%;">WhatsApp ile İletişime Geç</a>
+            <a id="kpPrevWaBtn" href="javascript:void(0)" aria-disabled="true" target="_blank" rel="noopener noreferrer" class="kp-btn kp-btn-primary" style="width:100%;pointer-events:none;opacity:.55;">WhatsApp ile İletişime Geç</a>
           </div>
         </div>
       </div>
@@ -630,10 +630,12 @@
         var phone = sanitizePhone(profileData.whatsapp);
         if (phone) {
           waBtn.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Merhaba, koçluk profiliniz üzerinden ulaşıyorum.');
+          waBtn.removeAttribute('aria-disabled');
           waBtn.style.opacity = '1';
           waBtn.style.pointerEvents = 'auto';
         } else {
-          waBtn.href = '#';
+          waBtn.href = 'javascript:void(0)';
+          waBtn.setAttribute('aria-disabled', 'true');
           waBtn.style.opacity = '0.55';
           waBtn.style.pointerEvents = 'none';
         }

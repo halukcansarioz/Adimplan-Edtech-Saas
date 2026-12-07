@@ -392,11 +392,13 @@
             lbl.appendChild(el("span", "ap-max", sub.max + " Soru"));
             var inD = el("input", "ap-input");
             inD.type = "number";
+            inD.setAttribute("aria-label", sub.name + " doğru sayısı");
             inD.min = "0";
             inD.max = String(sub.max);
             inD.placeholder = "Do\u011fru";
             var inY = el("input", "ap-input");
             inY.type = "number";
+            inY.setAttribute("aria-label", sub.name + " yanlış sayısı");
             inY.min = "0";
             inY.max = String(sub.max);
             inY.placeholder = "Yanl\u0131\u015f";
@@ -549,6 +551,7 @@
         );
         var obpIn = el("input", "ap-input");
         obpIn.type = "number";
+        obpIn.setAttribute("aria-label", "Ortaöğretim Başarı Puanı");
         obpIn.min = "50";
         obpIn.max = "100";
         obpIn.step = "0.1";

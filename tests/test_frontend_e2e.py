@@ -13,7 +13,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
-PAGES = ["index.html", "login.html", "app.html", "admin.html", "pricing.html", "parent-portal.html"]
+PAGES = sorted(page.name for page in (FRONTEND_DIR).glob("*.html"))
 VIEWPORTS = [
     ("desktop", {"width": 1440, "height": 900}),
     ("mobile", {"width": 390, "height": 844}),

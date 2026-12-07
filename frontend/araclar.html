@@ -172,8 +172,8 @@
       <div class="ap-card">
         <h2>Tercih Listesi Hazırlayıcı (YKS 24'lük / LGS 10'luk)</h2>
         <div class="ap-g3" style="margin-bottom:12px">
-          <input class="ap-in" id="prefUni" type="text" placeholder="Üniversite / Lise adı">
-          <input class="ap-in" id="prefDept" type="text" placeholder="Bölüm / Tür (Örn: Bilgisayar Müh.)">
+          <input class="ap-in" id="prefUni" type="text" placeholder="Üniversite / Lise adı" aria-label="Üniversite veya lise adı">
+          <input class="ap-in" id="prefDept" type="text" placeholder="Bölüm / Tür (Örn: Bilgisayar Müh.)" aria-label="Bölüm veya tür">
           <button type="button" class="ap-btn ap-btn-em" id="prefAddBtn">+ Listeye Ekle</button>
         </div>
         <div id="prefList"></div>
@@ -265,10 +265,10 @@
         var td1 = document.createElement("td"); td1.textContent = d.name;
         var td2 = document.createElement("td"); td2.textContent = String(d.max);
         var td3 = document.createElement("td");
-        var ic = document.createElement("input"); ic.type = "number"; ic.min = "0"; ic.max = String(d.max); ic.value = "0"; ic.className = "ap-in"; ic.style.maxWidth = "80px";
+        var ic = document.createElement("input"); ic.type = "number"; ic.min = "0"; ic.max = String(d.max); ic.value = "0"; ic.className = "ap-in"; ic.style.maxWidth = "80px"; ic.setAttribute("aria-label", d.name + " doğru sayısı");
         td3.appendChild(ic);
         var td4 = document.createElement("td");
-        var iy = document.createElement("input"); iy.type = "number"; iy.min = "0"; iy.max = String(d.max); iy.value = "0"; iy.className = "ap-in"; iy.style.maxWidth = "80px";
+        var iy = document.createElement("input"); iy.type = "number"; iy.min = "0"; iy.max = String(d.max); iy.value = "0"; iy.className = "ap-in"; iy.style.maxWidth = "80px"; iy.setAttribute("aria-label", d.name + " yanlış sayısı");
         td4.appendChild(iy);
         var td5 = document.createElement("td"); td5.textContent = "0.00";
         lgsInputs[d.id] = { c: ic, y: iy, netEl: td5 };
