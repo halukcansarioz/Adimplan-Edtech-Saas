@@ -235,10 +235,7 @@
       var style = document.createElement('style');
       style.id = FAB_STYLE_ID;
       style.textContent =
-        '#' + FAB_ID + '{position:fixed;left:18px;bottom:18px;z-index:40;max-width:calc(100vw - 36px);box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 14px;border:none;border-radius:9999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#ffffff;font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:600;line-height:1;box-shadow:0 4px 14px rgba(220,38,38,0.35);cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease;}' +
-        '#' + FAB_ID + ':hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(220,38,38,0.45);}' +
-        '#' + FAB_ID + ':active{transform:translateY(0);}' +
-        '@media (max-width:480px){#' + FAB_ID + '{width:44px;height:44px;padding:0;left:18px;bottom:18px;}#' + FAB_ID + ' .ap-bug-fab-label{display:none;}}' +
+ '#' + FAB_ID + '{position:fixed;left:16px;bottom:16px;z-index:40;max-width:calc(100vw - 32px);box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 12px;border:1px solid rgba(255,255,255,0.16);border-radius:9999px;background:rgba(15,23,42,0.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;font-size:12px;font-weight:500;line-height:1;box-shadow:0 4px 12px rgba(15,23,42,0.18);cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease,background 0.15s ease,border-color 0.15s ease;}' + '#' + FAB_ID + ':hover{transform:translateY(-1px);background:rgba(15,23,42,0.92);border-color:rgba(129,140,248,0.45);box-shadow:0 6px 16px rgba(15,23,42,0.28);}' + '#' + FAB_ID + ':active{transform:translateY(0);}' + '@media (max-width:480px){#' + FAB_ID + '{width:36px;height:36px;padding:0;left:16px;bottom:16px;}#' + FAB_ID + ' .ap-bug-fab-label{display:none;}}' +
         '@media (min-width:1024px){#appSidebar ~ #' + FAB_ID + '{left:266px;}#sidebar ~ #' + FAB_ID + ',#realSidebar ~ #' + FAB_ID + '{left:284px;}html.ap-real-sidebar-ready #' + FAB_ID + '{left:300px;}}' +
         '@media (max-width:1023px){#appSidebar.open ~ #' + FAB_ID + ',#apRealCoachSidebar.is-open ~ #' + FAB_ID + '{display:none;}}';
       (document.head || document.body).appendChild(style);
