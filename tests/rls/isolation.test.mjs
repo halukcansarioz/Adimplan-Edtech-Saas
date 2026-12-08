@@ -840,5 +840,24 @@ result = await db.query('insert into public.students(tenant_id, full_name) value
 check('kontenjan: service_role sınırlanmaz', result === 'ok', result);
 await db.query("select set_config('request.jwt.claims', '', false)");
 
+// Sayfa sayacı: kimlik saklamaz, sadece platform yöneticisi okur.
+{
+  const viewer = user(41);
+  await db.query("insert into auth.users(id, email) values ($1, 'pv@example.com') on conflict do nothing", [viewer]);
+  let r = await as(viewer, "select public.record_page_view('/student.html', 'student')");
+  check('sayaç: oturumlu kullanıcı sayabilir', !r.error, r);
+  r = await as(viewer, "select public.record_page_view('/student.html', 'student')");
+  r = await as(viewer, "select public.record_page_view('/../etc;drop', 'student')");
+  check('sayaç: geçersiz yol sessizce yok sayılır', !r.error, r);
+  const total = await one("select coalesce(sum(views),0)::int as n from public.page_view_counts where path = '/student.html'");
+  check('sayaç: iki görüntüleme toplanır', total.n === 2, total);
+  const bad = await one("select count(*)::int as n from public.page_view_counts where path like '%drop%'");
+  check('sayaç: geçersiz yol kaydedilmez', bad.n === 0, bad);
+  r = await as(viewer, 'select * from public.page_view_counts');
+  check('sayaç: sıradan kullanıcı sayıları okuyamaz', !r.error && r.rows.length === 0, r);
+  r = await as(viewer, "insert into public.page_view_counts(path, role, views) values ('/x', 'student', 999)");
+  check('sayaç: doğrudan yazılamaz', Boolean(r.error), r);
+}
+
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);
