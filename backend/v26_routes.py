@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import inspect
 import json
 import os
 import urllib.error
@@ -26,6 +27,26 @@ def _require_staff(request: Request) -> Optional[str]:
     return checker(request)
 
 
+async def _require_tenant_staff(request: Request, tenant_id: str) -> Optional[str]:
+    if not tenant_id.strip():
+        raise HTTPException(status_code=400, detail="tenant_id zorunludur")
+    configured = bool(
+        os.getenv("SUPABASE_URL", "").strip()
+        and (os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY") or "").strip()
+    )
+    if not configured:
+        if _is_production():
+            raise HTTPException(status_code=503, detail="Yetkilendirme servisi hazir degil")
+        return None
+    checker = getattr(request.app.state, "require_tenant_staff", None)
+    if not callable(checker):
+        raise HTTPException(status_code=503, detail="Yetkilendirme denetimi yapilandirilmamis")
+    result = checker(request, tenant_id)
+    if inspect.isawaitable(result):
+        result = await result
+    return result
+
+
 class WrongQuestionAnalyzeRequest(BaseModel):
     subject: str = Field(default="", max_length=80)
     image_base64: str = Field(default="", max_length=2_500_000)
@@ -33,8 +54,9 @@ class WrongQuestionAnalyzeRequest(BaseModel):
 
 
 class ParentWhatsAppQueueRequest(BaseModel):
+    tenant_id: str = Field(..., min_length=1, max_length=80)
     student_id: str = Field(..., min_length=1, max_length=80)
-    parent_phone: str = Field(..., min_length=7, max_length=32)
+    parent_phone: str = Field(..., min_length=7, max_length=32, pattern=r"^[+0-9(). -]+$")
     summary_text: str = Field(..., min_length=1, max_length=1500)
 
 
@@ -96,9 +118,9 @@ def analyze_wrong_question(payload: WrongQuestionAnalyzeRequest, request: Reques
 
 
 @router.post("/whatsapp/parent-queue")
-def queue_parent_whatsapp(payload: ParentWhatsAppQueueRequest, request: Request) -> Dict[str, Any]:
+async def queue_parent_whatsapp(payload: ParentWhatsAppQueueRequest, request: Request) -> Dict[str, Any]:
     """Queue a parent summary message for WhatsApp Business Cloud API when configured."""
-    staff_id = _require_staff(request)
+    staff_id = await _require_tenant_staff(request, payload.tenant_id.strip())
     wa_token = os.getenv("WHATSAPP_CLOUD_TOKEN", "").strip()
     wa_phone_id = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "").strip()
     if not wa_token or not wa_phone_id:
@@ -112,6 +134,8 @@ def queue_parent_whatsapp(payload: ParentWhatsAppQueueRequest, request: Request)
         }
 
     digits = "".join(ch for ch in payload.parent_phone if ch.isdigit())
+    if not 7 <= len(digits) <= 15:
+        raise HTTPException(status_code=400, detail="Gecerli bir telefon numarasi girin")
     body = json.dumps(
         {
             "messaging_product": "whatsapp",
