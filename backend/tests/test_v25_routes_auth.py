@@ -3,12 +3,14 @@ from fastapi import FastAPI, HTTPException, Request
 from starlette.testclient import TestClient
 
 
-def _build_app(require_staff=None, require_tenant_staff=None) -> FastAPI:
+def _build_app(require_staff=None, require_tenant_staff=None, require_platform_admin=None) -> FastAPI:
     app = FastAPI()
     if require_staff is not None:
         app.state.require_staff = require_staff
     if require_tenant_staff is not None:
         app.state.require_tenant_staff = require_tenant_staff
+    if require_platform_admin is not None:
+        app.state.require_platform_admin = require_platform_admin
     app.include_router(v25_routes.router)
     return app
 
@@ -39,14 +41,14 @@ def test_missing_checker_fails_closed_when_supabase_configured(monkeypatch):
     assert resp.status_code == 503
 
 
-def test_bug_reports_require_staff_checker_not_just_header(monkeypatch):
+def test_bug_reports_require_platform_admin_checker(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
     monkeypatch.setenv("SUPABASE_ANON_KEY", "anon-key")
 
-    def reject_staff(request: Request):
+    def reject_platform_admin(request: Request):
         raise HTTPException(status_code=401, detail="Gecersiz token")
 
-    client = TestClient(_build_app(require_staff=reject_staff))
+    client = TestClient(_build_app(require_platform_admin=reject_platform_admin))
     resp = client.get("/api/v1/bug-reports", headers={"Authorization": "Bearer fake-token"})
     assert resp.status_code == 401
 

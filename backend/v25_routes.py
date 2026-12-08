@@ -6,7 +6,7 @@ from typing import Any, Literal, Optional
 
 import httpx
 from fastapi import APIRouter, HTTPException, Query, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/v1", tags=["v25-messaging-billing"])
 
@@ -111,25 +111,21 @@ async def _require_staff_if_prod(request: Request, tenant_id: Optional[str]) -> 
         await result
 
 
-async def _require_staff_any_tenant_if_prod(request: Request) -> None:
+async def _require_platform_admin(request: Request) -> None:
     if not _supabase_auth_configured():
         if _is_production():
             raise HTTPException(
-               status_code=503,
-               detail="Yetkilendirme yapilandirmasi eksik",
+                status_code=503,
+                detail="Yetkilendirme yapilandirmasi eksik",
             )
         return
-    auth = (request.headers.get("Authorization") or "").strip()
-    if not auth:
-        raise HTTPException(status_code=401, detail="Yetkilendirme gerekli")
-
-    checker = getattr(request.app.state, "require_staff", None)
+    checker = getattr(request.app.state, "require_platform_admin", None)
     if not callable(checker):
         raise HTTPException(status_code=503, detail="Yetkilendirme denetimi yapilandirilmamis")
     result = checker(request)
     if inspect.isawaitable(result):
         await result
-        
+
 
 @router.get("/billing/plans")
 def get_billing_plans() -> dict[str, Any]:
@@ -294,11 +290,11 @@ _MEMORY_BUG_REPORTS: list[dict[str, Any]] = []
 
 
 class BugReportCreate(BaseModel):
-    category: Optional[str] = "general"
-    description: Optional[str] = ""
-    page_path: Optional[str] = ""
-    viewport: Optional[str] = ""
-    contact: Optional[str] = None
+    category: Optional[str] = Field(default="general", max_length=40)
+    description: Optional[str] = Field(default="", min_length=1, max_length=5_000)
+    page_path: Optional[str] = Field(default="", max_length=500)
+    viewport: Optional[str] = Field(default="", max_length=100)
+    contact: Optional[str] = Field(default=None, max_length=254)
 
 
 @router.post("/bug-reports")
@@ -334,7 +330,7 @@ _VALID_BUG_STATUSES = {"open", "in_progress", "resolved"}
 
 @router.get("/bug-reports")
 async def list_bug_reports(request: Request) -> dict[str, Any]:
-    await _require_staff_any_tenant_if_prod(request)
+    await _require_platform_admin(request)
     return {"ok": True, "reports": list(reversed(_MEMORY_BUG_REPORTS))}
 
 
@@ -344,7 +340,7 @@ async def update_bug_report_status(
     payload: BugReportStatusUpdate,
     request: Request,
 ) -> dict[str, Any]:
-    await _require_staff_any_tenant_if_prod(request)
+    await _require_platform_admin(request)
     new_status = (payload.status or "").strip()
     if new_status not in _VALID_BUG_STATUSES:
         raise HTTPException(status_code=400, detail="Gecersiz durum")

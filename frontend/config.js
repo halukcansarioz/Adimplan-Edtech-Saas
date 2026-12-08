@@ -20,3 +20,32 @@ window.adimplanApiBase = function () {
   } catch (e) {}
   return String(base).trim().replace(/\/+$/, '');
 };
+
+window.adimplanGetAccessToken = async function () {
+  try {
+    var cfg = window.ADIMPLAN_CONFIG || {};
+    var sb = window.__adimplanAuthClient;
+    if (!sb && window.supabase && typeof window.supabase.createClient === 'function') {
+      sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+      window.__adimplanAuthClient = sb;
+    }
+    if (sb && sb.auth && typeof sb.auth.getSession === 'function') {
+      var result = await sb.auth.getSession();
+      var token = result && result.data && result.data.session &&
+        result.data.session.access_token;
+      if (token) return token;
+    }
+  } catch (e) {}
+
+  try {
+    var keys = Object.keys(localStorage).filter(function (key) {
+      return /^sb-.+-auth-token$/.test(key);
+    });
+    for (var i = 0; i < keys.length; i += 1) {
+      var parsed = JSON.parse(localStorage.getItem(keys[i]) || 'null');
+      var token = parsed && (parsed.access_token || (parsed.currentSession && parsed.currentSession.access_token));
+      if (token) return token;
+    }
+  } catch (e) {}
+  return '';
+};

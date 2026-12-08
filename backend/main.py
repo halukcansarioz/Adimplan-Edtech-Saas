@@ -15,7 +15,7 @@ from typing import Dict, List, Literal, Optional, Set
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 try:
     from optical_parser import parse_optical_csv
@@ -310,6 +310,29 @@ def require_staff(request: Request) -> Optional[str]:
     return user_id
 
 
+def require_platform_admin(request: Request) -> Optional[str]:
+    """Allow only platform administrators to access cross-tenant operations."""
+    if _supabase_settings() is None:
+        if _is_production():
+            raise HTTPException(
+                status_code=503,
+                detail="Kimlik doğrulama yapılandırması eksik; korumalı işlem kullanılamıyor.",
+            )
+        return require_role(request, {"super_admin"})
+
+    scheme, _, token = (request.headers.get("Authorization") or "").partition(" ")
+    token = token.strip()
+    if scheme.lower() != "bearer" or not token:
+        raise HTTPException(status_code=401, detail="Bu işlem için giriş yapmalısınız.")
+    user = _supabase_get("/auth/v1/user", token)
+    if not isinstance(user, dict) or not user.get("id"):
+        raise HTTPException(status_code=401, detail="Oturum geçersiz veya süresi dolmuş.")
+    app_metadata = user.get("app_metadata")
+    if not isinstance(app_metadata, dict) or app_metadata.get("platform_admin") is not True:
+        raise HTTPException(status_code=403, detail="Bu işlem yalnızca platform yöneticilerine açıktır.")
+    return user["id"]
+
+
 def require_tenant_staff(request: Request, tenant_id: str) -> Optional[str]:
     """Like require_staff, but the caller must be owner or coach of this tenant."""
     user_id = require_staff(request)
@@ -334,6 +357,7 @@ def require_tenant_staff(request: Request, tenant_id: str) -> Optional[str]:
 app.state.require_staff = require_staff
 app.state.require_tenant_staff = require_tenant_staff
 app.state.require_authenticated = require_authenticated
+app.state.require_platform_admin = require_platform_admin
 
 
 def _make_cache_key(prefix: str, payload: BaseModel) -> str:
@@ -439,6 +463,12 @@ class ParentReportRequest(BaseModel):
     study_streak: int = Field(..., ge=0, le=3_650)
     mood: str = Field(default="normal", min_length=1, max_length=30)
     weak_topics: List[str] = Field(default_factory=list, max_length=50)
+
+    @model_validator(mode="after")
+    def validate_task_counts(self):
+        if self.completed_tasks > self.total_tasks:
+            raise ValueError("completed_tasks cannot exceed total_tasks")
+        return self
 
 
 @app.post("/api/parent-report")

@@ -22,11 +22,15 @@
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
   function apiBase() {
-    if (window.ADIMPLAN_CONFIG && window.ADIMPLAN_CONFIG.API_BASE) return String(window.ADIMPLAN_CONFIG.API_BASE).replace(/\/$/, "");
+    if (typeof window.adimplanApiBase === "function") return window.adimplanApiBase();
+    if (window.ADIMPLAN_CONFIG && window.ADIMPLAN_CONFIG.apiUrl) return String(window.ADIMPLAN_CONFIG.apiUrl).replace(/\/$/, "");
     return "";
   }
-  function authToken() {
-    try { return window.localStorage.getItem("adimplan_token") || window.localStorage.getItem("sb_access_token") || ""; } catch (_e) { return ""; }
+  async function authToken() {
+    if (typeof window.adimplanGetAccessToken === "function") {
+      return window.adimplanGetAccessToken();
+    }
+    return "";
   }
   function el(tag, cls, txt) {
     var n = document.createElement(tag);
@@ -77,9 +81,9 @@
     rd.readAsDataURL(file);
   }
 
-  function analyzeItem(item, btn) {
+  async function analyzeItem(item, btn) {
     var base = apiBase();
-    var token = authToken();
+    var token = await authToken();
     btn.disabled = true;
     btn.textContent = "Analiz ediliyor...";
     var headers = { "Content-Type": "application/json" };

@@ -45,6 +45,20 @@ def test_analyze_exam_empty_topics():
     assert response.status_code == 400
 
 
+def test_parent_report_rejects_completed_tasks_above_total():
+    response = client.post(
+        "/api/parent-report",
+        json={
+            "student_name": "Ali",
+            "completed_tasks": 11,
+            "total_tasks": 10,
+            "last_net": 50,
+            "focus_minutes": 180,
+        },
+    )
+    assert response.status_code == 422
+
+
 def test_request_models_reject_oversized_values():
     oversized_exam = client.post(
         "/api/analyze-exam",
@@ -298,6 +312,30 @@ def test_auth_rejects_user_without_staff_membership(monkeypatch):
     _use_supabase(monkeypatch, [])
     res = client.post("/api/notify/parent-email", headers={"Authorization": "Bearer good"}, json=EMAIL_BODY)
     assert res.status_code == 403
+
+
+def test_bug_report_admin_routes_require_platform_admin(monkeypatch):
+    import main
+    import v25_routes
+
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "anon")
+
+    def fake_get(path, token):
+        assert path == "/auth/v1/user"
+        return {
+            "id": "user-1",
+            "app_metadata": {"platform_admin": token == "admin-token"},
+        }
+
+    monkeypatch.setattr(main, "_supabase_get", fake_get)
+    v25_routes._MEMORY_BUG_REPORTS.clear()
+
+    coach = client.get("/api/v1/bug-reports", headers={"Authorization": "Bearer coach-token"})
+    assert coach.status_code == 403
+
+    admin = client.get("/api/v1/bug-reports", headers={"Authorization": "Bearer admin-token"})
+    assert admin.status_code == 200
 
 
 def test_auth_allows_coach(monkeypatch):

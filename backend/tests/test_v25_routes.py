@@ -203,22 +203,27 @@ def test_bug_reports_list_and_patch_status(monkeypatch):
 
 def test_bug_reports_list_requires_auth_when_supabase_configured(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
-    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "test-service-key")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "test-anon-key")
     v25._MEMORY_BUG_REPORTS.clear()
     app = FastAPI()
-    app.state.require_staff = lambda request: "staff-user"
+
+    def reject_admin(request):
+        raise main.HTTPException(status_code=401, detail="Gecersiz token")
+
+    app.state.require_platform_admin = reject_admin
     app.include_router(v25.router)
     local_client = TestClient(app)
     
     unauth = local_client.get("/api/v1/bug-reports")
     assert unauth.status_code == 401
 
-    authed = local_client.get(
+
+def test_bug_report_fields_are_bounded():
+    oversized = client.post(
         "/api/v1/bug-reports",
-        headers={"Authorization": "Bearer test-token"},
+        json={"description": "x" * 5_001},
     )
-    assert authed.status_code == 200
-    assert authed.json()["ok"] is True
+    assert oversized.status_code == 422
 
 
 def test_checkout_does_not_claim_a_fake_payment_session(monkeypatch):
