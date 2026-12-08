@@ -930,7 +930,7 @@
 
       function setImagePreview(dataUrl) {
         if (!dataUrl) { clearImagePreview(); return; } pendingImageDataUrl = dataUrl;
-        imagePreviewImg.src = dataUrl; imagePreviewImg.hidden = false;
+        imagePreviewImg.setAttribute('src', dataUrl); imagePreviewImg.hidden = false;
         imagePreviewWrap.classList.add('visible');
       }
 

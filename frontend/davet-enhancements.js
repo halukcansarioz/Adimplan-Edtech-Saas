@@ -50,7 +50,7 @@
       wrap.style.display = "flex";
       var text = "Ad\u0131mPlan davet ba\u011flant\u0131n\u0131z haz\u0131r: " + url;
       waBtn.href = "https://wa.me/?text=" + encodeURIComponent(text);
-      qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=" + encodeURIComponent(url); qrImg.hidden = false; qrImg.style.display = "block";
+      qrImg.setAttribute("src", "https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=" + encodeURIComponent(url)); qrImg.hidden = false; qrImg.style.display = "block";
     }
 
     var obs = new MutationObserver(sync);
