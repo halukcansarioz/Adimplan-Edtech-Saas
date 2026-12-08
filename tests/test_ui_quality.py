@@ -123,3 +123,41 @@ def test_screen_rating_hidden_in_demo_mode(frontend_url):
         page.wait_for_timeout(1500)
         assert page.locator("#ap-screen-rating").count() == 0
         browser.close()
+
+
+def test_sus_survey_scores_and_saves(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(
+            browser, frontend_url, "student.html", STUDENT_DB, "Öğrenci", {"width": 1280, "height": 800}
+        )
+        page.locator("#ap-sus-open").wait_for(timeout=8000)
+        assert page.evaluate("AdimplanSus.score([5,1,5,1,5,1,5,1,5,1])") == 100
+        assert page.evaluate("AdimplanSus.score([3,3,3,3,3,3,3,3,3,3])") == 50
+        page.locator("#ap-sus-open").click()
+        modal = page.locator("#ap-sus-modal")
+        modal.locator("button[type=submit]").click()
+        assert "10 sorunun hepsini" in modal.inner_text()
+        for i in range(10):
+            modal.locator(f"input[name=sus{i}][value='{5 if i % 2 == 0 else 1}']").check()
+        modal.locator("button[type=submit]").click()
+        page.wait_for_function("document.getElementById('ap-sus-modal')?.innerText.includes('Teşekkürler')")
+        sent = page.evaluate("window.__calls.filter(c => c.op === 'insert' && c.table === 'product_feedback')")
+        assert sent and sent[-1]["payload"]["message"].startswith("SUS: 100/100")
+        assert errors == []
+        browser.close()
+
+
+def test_page_view_counter_sends_only_path_and_role(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, _ = _tasks_page(
+            browser, frontend_url, "student.html", STUDENT_DB, "Öğrenci", {"width": 1280, "height": 800}
+        )
+        page.wait_for_function(
+            "window.__calls.some(c => c.op === 'rpc' && c.name === 'record_page_view')", timeout=8000
+        )
+        calls = page.evaluate("window.__calls.filter(c => c.op === 'rpc' && c.name === 'record_page_view')")
+        assert len(calls) == 1
+        assert calls[0]["args"] == {"p_path": "/student.html", "p_role": "student"}
+        browser.close()

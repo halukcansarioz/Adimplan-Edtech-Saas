@@ -391,6 +391,9 @@ video {
   margin-left: auto;
   margin-right: auto;
 }
+.mb-5 {
+  margin-bottom: 1.25rem;
+}
 .mt-0\.5 {
   margin-top: 0.125rem;
 }
@@ -750,6 +753,9 @@ video {
 }
 .leading-relaxed {
   line-height: 1.625;
+}
+.leading-snug {
+  line-height: 1.375;
 }
 .tracking-tight {
   letter-spacing: -0.025em;

@@ -1448,7 +1448,7 @@ window.supabase = {createClient: () => {
     };
     return api;
   };
-  return {from, rpc: async () => ({data: null, error: null}),
+  return {from, rpc: async (name, args) => { window.__calls.push({op: 'rpc', name, args}); return {data: null, error: null}; },
     auth: {getSession: async () => ({data: {session: {user: {id: 'me'}, access_token: 't'}}}),
       onAuthStateChange: () => ({data: {subscription: {unsubscribe() {}}}})}};
 }};
