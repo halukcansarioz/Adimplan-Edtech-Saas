@@ -234,7 +234,7 @@
 
     var goalsHtml = '';
     if (!state.goals.length) {
-      goalsHtml = '<p class="text-xs text-slate-500">Henüz kişisel hedef eklenmedi. Yukarıdan yeni bir hedef ekleyebilirsin.</p>';
+      goalsHtml = '<li class="text-xs text-slate-600 list-none">Henüz kişisel hedef eklenmedi. Yukarıdan yeni bir hedef ekleyebilirsin.</li>';
     } else {
       goalsHtml = state.goals.map(function (g) {
         return (

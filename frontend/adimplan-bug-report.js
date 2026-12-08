@@ -212,7 +212,7 @@
     bar.style.pointerEvents = 'none';
     var label = document.createElement('span');
     label.textContent = 'Bir hata mı gördünüz?';
-    label.style.cssText = 'font-size:13px;color:#64748b;';
+    label.style.cssText = 'font-size:13px;color:#475569;background:#f1f5f9;padding:4px 10px;border-radius:999px;';
 
     var btn = document.createElement('button');
     btn.type = 'button';

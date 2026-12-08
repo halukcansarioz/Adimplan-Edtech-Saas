@@ -1,0 +1,125 @@
+"""Arayüz kalite kontrolleri: erişilebilirlik (axe), yerleşim kuralları ve ekran puanı.
+
+Görüntü karşılaştırması (baseline PNG) bilerek kullanılmaz: yazı tipleri ortama göre farklı çizildiği için
+sürekli yanlış alarm verir. Bunun yerine her ortamda aynı sonucu veren kurallar denetlenir.
+Yerelde çalıştırmak için: pip install pytest playwright axe-playwright-python
+"""
+
+import pytest
+import test_frontend_e2e as _e2e
+from playwright.sync_api import sync_playwright
+
+COACH_DB = _e2e.COACH_DB
+_tasks_page = _e2e._tasks_page
+frontend_url = _e2e.frontend_url  # pytest fixture, yeniden kullanilir
+axe_mod = pytest.importorskip("axe_playwright_python.sync_playwright")
+
+STUDENT_DB = {"students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}]}
+CASES = [
+    ("coach-panel.html", "Bireysel Koç", COACH_DB),
+    ("student.html", "Öğrenci", STUDENT_DB),
+    ("app.html", "Öğrenci", STUDENT_DB),
+    ("pricing.html", "Öğrenci", STUDENT_DB),
+    ("login.html", "Öğrenci", STUDENT_DB),
+    ("parent-portal.html", "Veli", STUDENT_DB),
+]
+PHONE = {"width": 390, "height": 800}
+
+
+@pytest.mark.parametrize("page_name,role,db", CASES)
+def test_no_serious_accessibility_violations(frontend_url, page_name, role, db):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, page_name, db, role, PHONE)
+        page.wait_for_timeout(3000)
+        violations = axe_mod.Axe().run(page).response["violations"]
+        bad = [
+            (v["id"], [n["target"] for n in v["nodes"][:3]])
+            for v in violations
+            if v["impact"] in ("critical", "serious")
+        ]
+        assert bad == []
+        browser.close()
+
+
+@pytest.mark.parametrize("page_name,role,db", CASES)
+@pytest.mark.parametrize("viewport", [PHONE, {"width": 1280, "height": 800}])
+def test_layout_has_no_horizontal_overflow_and_labelled_controls(frontend_url, page_name, role, db, viewport):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, page_name, db, role, viewport)
+        page.wait_for_timeout(1500)
+        overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        assert overflow <= 1
+        unnamed = page.evaluate(
+            """() => Array.from(document.querySelectorAll('button, a[href]')).filter(el => {
+              const r = el.getBoundingClientRect();
+              if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') return false;
+              return !(el.textContent || el.getAttribute('aria-label') || el.getAttribute('title') || '').trim()
+                && !el.querySelector('img[alt]:not([alt=""]), svg title');
+            }).map(el => el.outerHTML.slice(0, 80))"""
+        )
+        assert unnamed == []
+        assert errors == []
+        browser.close()
+
+
+def test_floating_buttons_do_not_overlap_on_phone(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, _ = _tasks_page(browser, frontend_url, "coach-panel.html", COACH_DB, "Bireysel Koç", PHONE)
+        page.wait_for_timeout(2000)
+        overlaps = page.evaluate(
+            """() => {
+              const fixed = Array.from(document.querySelectorAll('button, a')).filter(el => {
+                const cs = getComputedStyle(el);
+                const r = el.getBoundingClientRect();
+                return cs.position === 'fixed' && r.width > 0 && r.height > 0 && cs.visibility !== 'hidden';
+              }).map(el => el.getBoundingClientRect());
+              let n = 0;
+              for (let i = 0; i < fixed.length; i++) for (let j = i + 1; j < fixed.length; j++) {
+                const a = fixed[i], b = fixed[j];
+                if (a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2) n++;
+              }
+              return n;
+            }"""
+        )
+        assert overlaps == 0
+        browser.close()
+
+
+def test_screen_rating_is_saved_once_per_day(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(
+            browser, frontend_url, "student.html", STUDENT_DB, "Öğrenci", {"width": 1280, "height": 800}
+        )
+        box = page.locator("#ap-screen-rating")
+        box.wait_for(timeout=8000)
+        assert "Bu ekran işinize yaradı mı?" in box.inner_text()
+        box.locator("button[data-score='4']").click()
+        page.wait_for_function(
+            "document.querySelector('#ap-screen-rating [role=status]').innerText.includes('Teşekkürler')"
+        )
+        sent = page.evaluate("window.__calls.filter(c => c.op === 'insert' && c.table === 'product_feedback')")
+        assert len(sent) == 1
+        assert sent[0]["payload"]["category"] == "Genel Görüş"
+        assert sent[0]["payload"]["message"] == "Puan: 4/5"
+        page.reload(wait_until="load")
+        page.wait_for_timeout(2500)
+        assert page.locator("#ap-screen-rating").count() == 0
+        assert errors == []
+        browser.close()
+
+
+def test_screen_rating_hidden_in_demo_mode(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, _ = _tasks_page(
+            browser, frontend_url, "student.html", STUDENT_DB, "Öğrenci", {"width": 1280, "height": 800}
+        )
+        page.evaluate("localStorage.setItem('ivme_demo','true')")
+        page.evaluate("document.getElementById('ap-screen-rating')?.remove(); AdimplanScreenRating.init()")
+        page.wait_for_timeout(1500)
+        assert page.locator("#ap-screen-rating").count() == 0
+        browser.close()
