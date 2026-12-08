@@ -433,7 +433,11 @@
         .kpis {
           grid-template-columns: 1fr;
         }
-      }
+      } /* dark theme */
+      html.dark, body { background: #0b1120 !important; color: #e2e8f0 !important; }
+      .sidebar { min-height: 100vh; align-self: stretch; } table th, table thead th { background: #1e293b !important; color: #cbd5e1 !important; border-color: #334155 !important; } table td { color: #e2e8f0 !important; border-color: #1e293b !important; }
+      .card, .ap-card, .kpi, #tab-health .card, #tab-audit .card, #tab-broadcast .card, #tab-tools .card { background: #111827 !important; border: 1px solid #1f2937 !important; color: #f1f5f9 !important; } h1, h2, h3, h4, .card h2, .card h3, .ap-card h2, .ap-card h3, .kpi .val, .kpi-value { color: #f1f5f9 !important; } #tab-health, #tab-audit, #tab-broadcast, #tab-tools { color: #e2e8f0 !important; } #tab-health label, #tab-audit label, #tab-broadcast label, #tab-tools label { color: #cbd5e1 !important; } #tab-health input, #tab-health select, #tab-health textarea, #tab-audit input, #tab-audit select, #tab-broadcast input, #tab-broadcast select, #tab-broadcast textarea, #tab-tools input, #tab-tools select, #tab-tools textarea { background: #0f172a !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; border-radius: 8px; padding: 8px 10px; } button:not(.nav-btn):not(.tab-btn) { background: #4f46e5; color: #f1f5f9; border: 1px solid #6366f1; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; } button:not(.nav-btn):not(.tab-btn):hover { background: #4338ca; } #tab-broadcast .row, #tab-broadcast form, #tab-broadcast .form-row, #tab-broadcast .checks { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; } #tab-broadcast input[type="checkbox"] { width: auto; accent-color: #6366f1; }
+      #tab-tools input[type="file"], input[type="file"] { background: #0f172a !important; color: #cbd5e1 !important; border: 1px dashed #334155 !important; border-radius: 8px; padding: 8px; font-size: 13px; } input[type="file"]::file-selector-button { background: #1e293b; color: #f1f5f9; border: 1px solid #475569; border-radius: 6px; padding: 6px 12px; margin-right: 10px; font-weight: 600; cursor: pointer; } input[type="file"]::file-selector-button:hover { background: #334155; }
     </style>
     <link
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap"
