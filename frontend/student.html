@@ -2261,6 +2261,7 @@
             document.getElementById("realSidebar").classList.remove("rs-open");
           });
         });
+        if (links.length) mark(links[0].getAttribute("href").slice(1));
         if ("IntersectionObserver" in window) {
           var io = new IntersectionObserver(function (entries) {
             entries.forEach(function (en) { if (en.isIntersecting) mark(en.target.id); });

@@ -21,7 +21,8 @@
     '.live-card li{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-start;border-top:1px solid #e2e8f0;padding:10px 0}' +
     '.live-card li>div,.live-card li>label{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}' +
     '.live-card li>input:not([type=checkbox]){width:96px;flex:none}' +
-    '.live-card label.lt-inline{flex-direction:row;align-items:center;flex:1 1 100%;font-size:13px;font-weight:600}' +
+    '.live-card label.lt-inline{display:flex;gap:8px;flex-direction:row;align-items:center;flex:1 1 100%;font-size:13px;font-weight:600}' +
+    '.live-card label.lt-inline input[type=checkbox]{margin:0}' +
     '.live-card li.lt-done .lt-title{text-decoration:line-through;color:#64748b}' +
     '.live-card .lt-title{font-weight:700}' +
     '.live-card input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none}' +
