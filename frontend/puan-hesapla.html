@@ -283,7 +283,7 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="adimplan-design-system.css" />
+    <link rel="stylesheet" href="adimplan-design-system.css" /> <style>.ap-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:10px}.ap-back{white-space:nowrap;flex-shrink:0}#ap-lang-switch{display:inline-flex;align-items:center;flex-shrink:0;white-space:nowrap;margin:0!important}@media(max-width:520px){.ap-cta{white-space:nowrap;font-size:12px;padding:7px 10px}}.ap-tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;max-width:780px;margin:0 auto 22px}.ap-tab{white-space:nowrap}.ap-obp-wrap{display:inline-flex;flex-direction:column;gap:4px}.ap-obp-label{font-size:11px;font-weight:700;color:#475569;letter-spacing:.04em;text-transform:uppercase;line-height:1}#panel-sim .ap-note a{color:#0d7a5f;font-weight:700;text-decoration:underline;text-underline-offset:2px}#panel-sim .ap-note a:hover{color:#0a5f4a}#ap-bug-report-footer{display:none!important}</style>
   </head>
   <body>
     <header class="ap-header">
@@ -770,6 +770,6 @@
   <script src="./net-simulator.js" defer></script>
     <script src="./site-content.js" defer></script>
   <script src="./whatsapp-fab.js" defer></script>
-  <script src="./adimplan-shell.js" defer></script>
+  <script src="./adimplan-shell.js" defer></script> <script>document.addEventListener("DOMContentLoaded",function(){var o=document.getElementById("apSimObp");if(!o||o.closest(".ap-obp-wrap"))return;var w=document.createElement("div");w.className="ap-obp-wrap";var l=document.createElement("label");l.className="ap-obp-label";l.setAttribute("for","apSimObp");l.textContent="OBP";o.parentNode.insertBefore(w,o);w.appendChild(l);w.appendChild(o);var e=document.getElementById("apSimExam");if(e){var s=function(){w.style.display=e.value==="lgs"?"none":"inline-flex";};s();e.addEventListener("change",s);}});</script>
 </body>
 </html>

@@ -21,7 +21,7 @@
         min-height: 100vh;
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: center; flex-direction: column; gap: 16px;
         padding: 16px;
         line-height: 1.5;
       }
@@ -153,12 +153,12 @@
         background: #f8fafc;
       }
       .nav-links {
-        display: flex;
+        display: flex; justify-content: center; flex-wrap: wrap;
         gap: 16px;
         margin-top: 18px;
       }
       .nav-links .back {
-        margin-top: 0;
+        margin-top: 0; display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 10px; background: #eef4f3; border: 1px solid #bcd1ce; color: #0b5d56; font-weight: 600; text-decoration: none;
       }
     </style>
     <link rel="stylesheet" href="adimplan-design-system.css" />
@@ -227,10 +227,11 @@
         <h2>Taleplerim</h2>
         <ul id="requests"></ul>
       </div>
-      <a class="back" href="./index.html">Ana sayfaya dön</a>
-      <a class="back" href="./app.html" style="margin-left: 16px"
+     <div class="nav-links">
+       <a class="back" href="./index.html">Ana sayfaya dön</a>
+      <a class="back" href="./app.html"
         >Panele dön</a
-      >
+      ></div>
     </main>
     <script src="./support-contact.js"></script>
     <script src="./config.js"></script>

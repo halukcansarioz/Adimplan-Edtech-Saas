@@ -571,27 +571,17 @@ body:has(.auth-card) .auth-card {
     animation-iteration-count: 1 !important;
   }
 }
-
-html:not(.dark):not([data-theme="dark"])
-  body:not(.dark):not([data-theme="dark"])
-  #appSidebar
-  .sidebar-nav-item {
+html:not(.dark, [data-theme="dark"]) #appSidebar .sidebar-nav-item {
   background: transparent;
   color: #1e293b;
 }
 
-html:not(.dark):not([data-theme="dark"])
-  body:not(.dark):not([data-theme="dark"])
-  #appSidebar
-  .sidebar-nav-item:hover {
+html:not(.dark, [data-theme="dark"]) #appSidebar .sidebar-nav-item:hover {
   background: #f8fafc;
   color: #0f172a;
 }
 
-html:not(.dark):not([data-theme="dark"])
-  body:not(.dark):not([data-theme="dark"])
-  #appSidebar
-  .sidebar-nav-item.active {
+html:not(.dark, [data-theme="dark"]) #appSidebar .sidebar-nav-item.active {
   background: #eef2ff;
   color: #3730a3;
   box-shadow: inset 3px 0 #4f46e5;
