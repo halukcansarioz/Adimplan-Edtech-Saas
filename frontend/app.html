@@ -810,7 +810,7 @@
         background: var(--bg);
         color: var(--ink);
       }
-      [data-theme="dark"] .topbar,
+      [data-theme="dark"] .top-controls,
       [data-theme="dark"] .card,
       [data-theme="dark"] .modal-box,
       [data-theme="dark"] .tab-bar {
@@ -1949,6 +1949,10 @@
         font-size: 12px;
       }
       header.topbar {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: space-between !important;
+      align-items: center !important;
        background: linear-gradient(135deg, #053d2e 0%, #0d7a5f 100%) !important;
   color: #faf9f6 !important;
        border-bottom: 1px solid rgba(255,255,255,0.14) !important;
@@ -1963,12 +1967,27 @@ header.topbar .brand .logo { background: rgba(255,255,255,0.18) !important; colo
 header.topbar .top-controls { gap: 8px !important; flex-wrap: wrap !important; }
 header.topbar select#studentSelect,
 header.topbar .top-controls > button,
+    header.topbar .top-controls #ap-lang-switch,
 header.topbar .top-controls > .tools-menu-wrap > button {
   background: rgba(255,255,255,0.14) !important;
   color: #ffffff !important;
   border: 1px solid rgba(255,255,255,0.24) !important;
   border-radius: 10px !important;
+      height: 34px !important;
+      min-height: 34px !important;
+      padding: 0 11px !important;
+      font-size: 12.5px !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+      box-sizing: border-box !important;
+      margin: 0 !important;
 }
+    header.topbar .brand { display: flex !important; align-items: center !important; gap: 10px !important; flex-shrink: 0 !important; }
+    header.topbar .top-controls { display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; flex-wrap: wrap !important; flex: 1 1 auto !important; }
+    header.topbar .top-controls > .tools-menu-wrap { display: inline-flex !important; align-items: center !important; }
+    header.topbar .top-controls > button,
+    header.topbar .top-controls > .tools-menu-wrap > button,
+    header.topbar .top-controls #ap-lang-switch { display: inline-flex !important; align-items: center !important; justify-content: center !important; }
 header.topbar select#studentSelect option { color: #111827; background: #ffffff; }
 .sidebar-profile-top {
   margin: 8px 12px 10px;
