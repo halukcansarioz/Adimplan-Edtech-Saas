@@ -34,7 +34,7 @@
     qrImg.alt = "Davet QR Kodu";
     qrImg.width = 120;
     qrImg.height = 120;
-    qrImg.style.cssText = "display:block;border-radius:6px";
+    qrImg.hidden = true; qrImg.style.cssText = "display:none;border-radius:6px";
     qrBox.appendChild(qrImg);
 
     wrap.appendChild(actions);
@@ -44,13 +44,13 @@
     function sync() {
       var url = (inviteInput.value || "").trim();
       if (!url) {
-        wrap.style.display = "none";
+        wrap.style.display = "none"; qrImg.hidden = true; qrImg.style.display = "none"; qrImg.removeAttribute("src");
         return;
       }
       wrap.style.display = "flex";
       var text = "Ad\u0131mPlan davet ba\u011flant\u0131n\u0131z haz\u0131r: " + url;
       waBtn.href = "https://wa.me/?text=" + encodeURIComponent(text);
-      qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=" + encodeURIComponent(url);
+      qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=" + encodeURIComponent(url); qrImg.hidden = false; qrImg.style.display = "block";
     }
 
     var obs = new MutationObserver(sync);
