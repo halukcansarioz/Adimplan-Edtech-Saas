@@ -212,7 +212,7 @@
               <span class="sidebar-label">Haftalık Program</span>
             </button>
             <button
-              onclick="showToast('Öğrenci Takibi modülü açılıyor...')"
+              onclick="window.location.href='./app.html'"
               class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-medium"
             >
               <svg
@@ -231,7 +231,7 @@
               <span class="sidebar-label">Öğrenci Takibi</span>
             </button>
             <button
-              onclick="showToast('Analiz & Rapor modülü açılıyor...')"
+              onclick="window.location.href='./app.html'"
               class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-medium"
             >
               <svg
@@ -889,7 +889,7 @@
     </div>
     <div
       id="toast"
-      class="no-print hidden fixed top-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold"
+      class="no-print hidden fixed bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold" style="bottom: 24px; right: 24px; z-index: 1200;"
     ></div>
     <script>
       const STORAGE_KEY = "adimplan_program_v1";
