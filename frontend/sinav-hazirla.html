@@ -665,7 +665,7 @@
           <input type="file" id="imageFileInput" accept="image/*" class="file-input-hidden" />
         </div>
         <div class="image-preview-wrap" id="imagePreviewWrap">
-          <img id="imagePreviewImg" alt="Soru görseli önizleme" />
+          <img id="imagePreviewImg" alt="Soru görseli önizleme" hidden />
           <div class="preview-actions">
             <button type="button" id="clearImagePreviewBtn" class="btn btn-outline btn-sm">Önizlemeyi Temizle</button>
           </div>
@@ -929,14 +929,14 @@
       }
 
       function setImagePreview(dataUrl) {
-        pendingImageDataUrl = dataUrl;
-        imagePreviewImg.src = dataUrl;
+        if (!dataUrl) { clearImagePreview(); return; } pendingImageDataUrl = dataUrl;
+        imagePreviewImg.src = dataUrl; imagePreviewImg.hidden = false;
         imagePreviewWrap.classList.add('visible');
       }
 
       function clearImagePreview() {
         pendingImageDataUrl = '';
-        imagePreviewImg.src = '';
+        imagePreviewImg.removeAttribute('src'); imagePreviewImg.hidden = true;
         imagePreviewWrap.classList.remove('visible');
         imageFileInput.value = '';
       }
