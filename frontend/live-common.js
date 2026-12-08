@@ -15,6 +15,8 @@
     '.live-card button{border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;background:#fff;cursor:pointer}' +
     '.live-card button.lt-primary{background:#4f46e5;border-color:#4f46e5;color:#fff;align-self:flex-end}' +
     '.live-card button:disabled{opacity:.5;cursor:default}' +
+    '.live-card button.lt-danger{border-color:#e11d48;color:#be123c}' +
+    '.live-card button.lt-danger:not(:disabled):hover{background:#fff1f2}' +
     '.live-card ul{list-style:none;margin:8px 0 0;padding:0;max-height:320px;overflow-y:auto}' +
     '.live-card li{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-start;border-top:1px solid #e2e8f0;padding:10px 0}' +
     '.live-card li>div,.live-card li>label{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}' +
