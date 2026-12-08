@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
@@ -661,7 +661,7 @@
                     style="width: 220px"
                     placeholder="Kurum veya e-posta ara..."
                   /><button id="csvBtn" class="btn btn-emerald btn-sm">
-                    ivme-abonelikler.csv İndir
+                    adimplan-abonelikler.csv İndir
                   </button>
                 </div>
               </div>
@@ -1487,9 +1487,9 @@
           });
           const a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
-          a.download = "ivme-abonelikler.csv";
+          a.download = "adimplan-abonelikler.csv";
           a.click();
-          toast("ivme-abonelikler.csv indirildi");
+          toast("adimplan-abonelikler.csv indirildi");
         };
       })();
     </script>
@@ -1604,7 +1604,7 @@
         } catch (e) {}
       })();
     </script>
-    >
+    
     <script src="./super-admin-ops.js"></script>
     <script src="./adimplan-error-handler.js"></script>
   <script src="./adimplan-shell.js" defer></script>
