@@ -74,10 +74,7 @@
   }
 
   function initStaggeredCards() {
-    var path = (window.location && window.location.pathname) || '';
-    var isTargetPage = path === '/' || /\/(index|pricing)(\.html)?$/i.test(path);
-    if (!isTargetPage) return;
-    var cards = document.querySelectorAll('.im-c, .card, .plan-card, .feature-card, .step-card, .pricing-card, section > .im-w');
+    var cards = document.querySelectorAll('.im-c, .card, .ap-card, .panel, .stat-card, .kpi-card, .plan-card, .feature-card, .step-card, .pricing-card, section > .im-w');
     if (!cards.length) return;
     for (var idx = 0; idx < cards.length; idx++) {
       cards[idx].classList.add('ap-stagger');
