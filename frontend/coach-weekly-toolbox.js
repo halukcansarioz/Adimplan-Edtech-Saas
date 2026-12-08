@@ -59,6 +59,7 @@
       ".ap-wtb-fab{position:fixed;right:18px;bottom:76px;z-index:9940;display:flex;flex-direction:column;gap:8px;align-items:flex-end}" +
       ".ap-wtb-btn{padding:10px 14px;border-radius:999px;border:1px solid #065f46;background:#0d7a5f;color:#fff;font-size:.84rem;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(6,78,59,.22)}" +
       ".ap-wtb-btn-pdf{background:#1e1b4b;border-color:#1e1b4b}" +
+      "@media (max-width:640px){.ap-wtb-fab{flex-direction:row;right:84px;bottom:22px;gap:6px}.ap-wtb-btn{padding:8px 10px;font-size:.74rem;box-shadow:0 4px 12px rgba(6,78,59,.2)}}" +
       "#" + PANEL_ID + "{position:fixed;top:0;right:0;bottom:0;width:340px;max-width:92vw;background:#faf9f6;border-left:1px solid #e7e5e4;z-index:9950;padding:18px 16px 28px;overflow-y:auto;box-shadow:-12px 0 32px rgba(15,23,42,.12);box-sizing:border-box}" +
       "#" + PANEL_ID + "[hidden]{display:none}" +
       "#" + PANEL_ID + " *{box-sizing:border-box}" +
