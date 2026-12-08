@@ -20,7 +20,7 @@
       "button:active:not(:disabled), .btn:active:not(:disabled), .ap-btn:active:not(:disabled), input[type='submit']:active:not(:disabled) { transform: scale(0.985); }",
       "button:focus-visible, a:focus-visible { outline: 2px solid #0d7a5f; outline-offset: 2px; }",
       "table { border-collapse: collapse; font-variant-numeric: tabular-nums; }",
-      "table th { font-size: 0.76rem; letter-spacing: 0.04em; text-transform: uppercase; color: #6b7280; font-weight: 700; }",
+      "table th { font-size: 0.76rem; letter-spacing: 0.04em; text-transform: uppercase; color: #4b5563; font-weight: 700; }",
       "table thead th { background-color: #f5f5f4; }",
       "table thead th:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }",
       "table thead th:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }",

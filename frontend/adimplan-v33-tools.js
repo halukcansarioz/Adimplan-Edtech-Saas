@@ -69,7 +69,7 @@
     card.appendChild(header);
 
     var modeRow = el('div', null, 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;max-width:340px;');
-    var btn25 = el('button', '25 / 5 Modu', 'cursor:pointer;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:700;border:1px solid #059669;background:#059669;color:#ffffff;');
+    var btn25 = el('button', '25 / 5 Modu', 'cursor:pointer;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:700;border:1px solid #047857;background:#047857;color:#ffffff;');
     var btn50 = el('button', '50 / 10 Modu', 'cursor:pointer;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:700;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;');
     btn25.type = 'button';
     btn50.type = 'button';
@@ -83,7 +83,7 @@
     card.appendChild(clock);
 
     var btnGrid = el('div', null, 'display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;');
-    var btnStart = el('button', 'Ba\u015flat', 'cursor:pointer;padding:9px 12px;border-radius:10px;border:none;background:#059669;color:#ffffff;font-weight:700;font-size:13px;');
+    var btnStart = el('button', 'Ba\u015flat', 'cursor:pointer;padding:9px 12px;border-radius:10px;border:none;background:#047857;color:#ffffff;font-weight:700;font-size:13px;');
     var btnPause = el('button', 'Duraklat', 'cursor:pointer;padding:9px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-weight:700;font-size:13px;');
     var btnReset = el('button', 'S\u0131f\u0131rla', 'cursor:pointer;padding:9px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-weight:700;font-size:13px;');
     var btnSound = el('button', 'Ses Testi', 'cursor:pointer;padding:9px 12px;border-radius:10px;border:1px solid #a7f3d0;background:#ecfdf5;color:#047857;font-weight:700;font-size:13px;');
@@ -118,16 +118,16 @@
       isBreak = false;
       remaining = focusMin * 60;
       if (f === 25) {
-        btn25.style.background = '#059669';
+        btn25.style.background = '#047857';
         btn25.style.color = '#ffffff';
-        btn25.style.borderColor = '#059669';
+        btn25.style.borderColor = '#047857';
         btn50.style.background = '#f8fafc';
         btn50.style.color = '#334155';
         btn50.style.borderColor = '#cbd5e1';
       } else {
-        btn50.style.background = '#059669';
+        btn50.style.background = '#047857';
         btn50.style.color = '#ffffff';
-        btn50.style.borderColor = '#059669';
+        btn50.style.borderColor = '#047857';
         btn25.style.background = '#f8fafc';
         btn25.style.color = '#334155';
         btn25.style.borderColor = '#cbd5e1';

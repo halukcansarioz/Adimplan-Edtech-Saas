@@ -37,6 +37,9 @@
 
     var wrap = document.createElement("div");
     wrap.className = "table-wrap";
+    wrap.tabIndex = 0;
+    wrap.setAttribute("role", "region");
+    wrap.setAttribute("aria-label", "Paket özellik tablosu");
     wrap.style.cssText = "overflow-x:auto;max-width:100%";
 
     var table = document.createElement("table");

@@ -164,6 +164,9 @@
     'Panele dön': 'Back to panel',
     'Hata Bildir': 'Report a Bug',
     'Bir hata mı gördünüz?': 'Spotted a bug?',
+    'Bu ekran işinize yaradı mı?': 'Was this screen useful to you?',
+    'Teşekkürler! Puanınız kaydedildi.': 'Thanks! Your rating was saved.',
+    'Kaydedilemedi, daha sonra tekrar deneyin.': 'Could not save, please try again later.',
     'AdımPlan Asistan': 'AdımPlan Assistant',
     "WhatsApp'tan Canlı Yaz": 'Chat Live on WhatsApp',
     'Fiyatlar & 14 Gün Deneme': 'Pricing & 14-Day Trial',
@@ -333,7 +336,7 @@
       btn = document.createElement('button');
       btn.id = 'ap-lang-switch';
       btn.type = 'button';
-      btn.setAttribute('aria-label', 'Dil / Language');
+      btn.setAttribute('title', 'Dil / Language');
       btn.addEventListener('click', function () {
         setLang(getLang() === 'en' ? 'tr' : 'en');
       });

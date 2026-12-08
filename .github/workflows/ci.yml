@@ -65,13 +65,13 @@ jobs:
       - name: Install Playwright and pytest
         run: |
           python -m pip install --upgrade pip
-          pip install pytest playwright
+          pip install pytest playwright axe-playwright-python
           playwright install chromium
 
       - name: Run Frontend Playwright E2E tests
         run: |
           status=0
-          pytest -v tests/test_frontend_e2e.py --junitxml=frontend-e2e-results.xml || status=$?
+          pytest -v tests/test_frontend_e2e.py tests/test_ui_quality.py --junitxml=frontend-e2e-results.xml || status=$?
           if [ "$status" -ne 0 ]; then
             python - <<'PY'
           import os

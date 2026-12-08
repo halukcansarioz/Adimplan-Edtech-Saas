@@ -204,7 +204,7 @@
     label.style.cssText = 'color:#e2e8f0;font-size:12px;font-weight:700;margin-right:4px;';
     bar.appendChild(label);
 
-    var btnPomodoro = makeBtn('+25 dk Pomodoro Kaydet', '#0d9488');
+    var btnPomodoro = makeBtn('+25 dk Pomodoro Kaydet', '#0f766e');
     btnPomodoro.addEventListener('click', function () {
       var sync = window.AdimplanSync;
       if (!sync || typeof sync.logPomodoro !== 'function') {
