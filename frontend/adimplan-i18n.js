@@ -340,6 +340,8 @@
       var host =
         document.querySelector('.navbar .nav-actions') ||
         document.querySelector('.navbar') ||
+      document.querySelector('.topbar .top-controls') ||
+      document.querySelector('header .top-controls') ||
         document.querySelector('header');
       if (host) {
         host.appendChild(btn);
