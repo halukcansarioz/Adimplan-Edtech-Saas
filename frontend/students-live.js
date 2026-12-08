@@ -70,6 +70,49 @@
       }
     }
 
+    async function removeForever(student) {
+      try {
+        var rows = unwrap(await ctx.sb.from('students').delete()
+          .eq('id', student.id).eq('tenant_id', ctx.tenant).select('id'));
+        if (!rows.length) throw live.own('Kayıt silinemedi. Sayfayı yenileyip tekrar deneyin.');
+        students = students.filter(function (s) { return s.id !== student.id; });
+        say('Öğrenci ve bağlı tüm kayıtları kalıcı olarak silindi.');
+        render();
+      } catch (error) {
+        say('Silinemedi. ' + (String(error && error.message).indexOf('student_not_archived') > -1
+          ? 'Önce öğrenciyi arşivleyin.' : message(error, 'öğrenci')), true);
+      }
+    }
+
+    function confirmForever(item, student) {
+      item.textContent = '';
+      var box = el('div', '');
+      box.style.flex = '1 1 100%';
+      box.appendChild(el('div', '"' + student.full_name + '" kalıcı olarak silinsin mi?', 'lt-title'));
+      box.appendChild(el('p', 'Öğrencinin görevleri, denemeleri, hedefleri, notları ve tüm kayıtları geri alınamaz şekilde silinir. Onaylamak için öğrencinin adını aynen yazın.', 'lt-muted'));
+      var typed = el('input');
+      typed.type = 'text';
+      typed.setAttribute('aria-label', 'Silmeyi onaylamak için öğrencinin adı');
+      typed.autocomplete = 'off';
+      var go = el('button', 'Kalıcı sil', 'lt-danger');
+      go.type = 'button';
+      go.disabled = true;
+      var cancel = el('button', 'Vazgeç');
+      cancel.type = 'button';
+      typed.addEventListener('input', function () {
+        go.disabled = typed.value.trim() !== student.full_name.trim();
+      });
+      go.addEventListener('click', function () { go.disabled = true; removeForever(student); });
+      cancel.addEventListener('click', render);
+      var row = el('div', '', 'lt-form');
+      row.appendChild(typed);
+      row.appendChild(go);
+      row.appendChild(cancel);
+      box.appendChild(row);
+      item.appendChild(box);
+      typed.focus();
+    }
+
     function render() {
       var active = students.filter(function (s) { return !s.archived_at; });
       var archivedCount = students.length - active.length;
@@ -98,6 +141,12 @@
         item.appendChild(info);
         item.appendChild(edit);
         item.appendChild(archive);
+        if (student.archived_at) {
+          var forever = el('button', 'Kalıcı sil', 'lt-danger');
+          forever.type = 'button';
+          forever.addEventListener('click', function () { confirmForever(item, student); });
+          item.appendChild(forever);
+        }
         list.appendChild(item);
       });
     }

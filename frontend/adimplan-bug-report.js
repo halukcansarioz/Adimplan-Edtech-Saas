@@ -170,7 +170,37 @@
       linksRow.appendChild(mailLink);
       resultBox.appendChild(msg);
       resultBox.appendChild(linksRow);
+      saveToAccount(payload, resultBox);
     });
+  }
+
+  // Oturum açıksa bildirim hesabınıza bağlı geri bildirim olarak veritabanına da kaydedilir.
+  async function saveToAccount(payload, box) {
+    try {
+      if (localStorage.getItem('ivme_demo') === 'true') return;
+      var client = window.AdimplanSync && window.AdimplanSync.getClient && window.AdimplanSync.getClient();
+      if (!client) return;
+      var session = ((await client.auth.getSession()).data || {}).session;
+      if (!session || !session.user) return;
+      var text = payload.description +
+        (payload.contact ? '\nİletişim: ' + payload.contact : '') +
+        '\nEkran: ' + payload.screen;
+      var result = await client.from('product_feedback').insert({
+        user_id: session.user.id,
+        category: 'Hata Bildirimi',
+        message: text.slice(0, 4000),
+        page_path: String(payload.page || '').slice(0, 200)
+      });
+      if (result.error) return;
+      var saved = document.createElement('div');
+      saved.setAttribute('role', 'status');
+      saved.id = 'ap-bug-saved';
+      saved.textContent = 'Bildiriminiz hesabınıza kaydedildi.';
+      saved.style.cssText = 'font-size:13px;font-weight:600;color:#166534;';
+      box.appendChild(saved);
+    } catch (_error) {
+      // Kayıt yapılamazsa paylaşım yolları (WhatsApp, e-posta) yine kullanılabilir.
+    }
   }
 
   function mountFooterBar() {

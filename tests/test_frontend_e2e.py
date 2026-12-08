@@ -3267,3 +3267,94 @@ def test_real_student_has_a_left_menu_that_works_on_desktop_and_phone(frontend_u
         assert page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") == 0
         assert errors == []
         browser.close()
+
+
+def test_signed_in_bug_report_is_also_saved_to_the_account(frontend_url):
+    db = {"students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}]}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci",
+                                   {"width": 1280, "height": 800})
+        page.wait_for_function("typeof window.openAdimplanBugReport === 'function'")
+        page.evaluate("openAdimplanBugReport()")
+        modal = page.locator("#ap-bug-report-modal")
+        modal.locator("textarea").fill("Düğme çalışmıyor")
+        modal.locator("button[type=submit]").click()
+        modal.locator("#ap-bug-saved").wait_for()
+        sent = page.evaluate("window.__calls.filter(c => c.op === 'insert' && c.table === 'product_feedback')")
+        assert len(sent) == 1
+        assert sent[0]["payload"]["category"] == "Hata Bildirimi"
+        assert "Düğme çalışmıyor" in sent[0]["payload"]["message"]
+        assert "henüz gönderilmedi" in modal.inner_text()
+        assert errors == []
+        browser.close()
+
+
+def test_coach_can_delete_only_archived_students_after_typing_the_name(frontend_url):
+    import copy
+    db = copy.deepcopy(COACH_DB)
+    db["students"].append({"id": "s9", "tenant_id": "ten", "user_id": None, "full_name": "Eski Öğrenci",
+                           "goal": "", "archived_at": "2026-11-01T00:00:00Z"})
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.click("#liveStudents > summary")
+        section = page.locator("#liveStudents")
+        # Aktif öğrencide kalıcı silme düğmesi yok
+        assert section.locator("li", has_text="Bora").get_by_role("button", name="Kalıcı sil").count() == 0
+        section.locator('[name="show-archived"]').check()
+        section.locator("li", has_text="Eski Öğrenci").get_by_role("button", name="Kalıcı sil").click()
+        go = section.get_by_role("button", name="Kalıcı sil")
+        assert go.is_disabled()
+        box = section.get_by_label("Silmeyi onaylamak için öğrencinin adı")
+        box.fill("Yanlış Ad")
+        assert go.is_disabled()
+        box.fill("Eski Öğrenci")
+        assert go.is_enabled()
+        go.click()
+        section.get_by_text("kalıcı olarak silindi").wait_for()
+        assert section.locator("li", has_text="Eski Öğrenci").count() == 0
+        deletes = page.evaluate("window.__calls.filter(c => c.table === 'students' && c.op === 'delete')")
+        assert len(deletes) == 1 and ["eq", "id", "s9"] in deletes[0]["filters"]
+        assert errors == []
+        browser.close()
+
+
+def test_coach_weekly_summary_flags_students_who_need_attention(frontend_url):
+    import copy
+    import datetime
+    today = datetime.date.today()
+    def day(n):
+        return (today - datetime.timedelta(days=n)).isoformat()
+
+    db = copy.deepcopy(COACH_DB)
+    db["study_tasks"] = [
+        {"id": "a1", "tenant_id": "ten", "student_id": "s1", "title": "x", "status": "completed", "due_date": day(1)},
+        {"id": "a2", "tenant_id": "ten", "student_id": "s1", "title": "y", "status": "pending", "due_date": day(0)},
+        {"id": "b1", "tenant_id": "ten", "student_id": "s2", "title": "z", "status": "pending", "due_date": day(3)},
+        {"id": "b2", "tenant_id": "ten", "student_id": "s2", "title": "w", "status": "pending", "due_date": day(2)},
+    ]
+    db["exam_attempts"] = [
+        {"id": "e1", "tenant_id": "ten", "student_id": "s1", "exam_name": "A", "exam_date": day(9), "total_net": 50, "created_at": day(9)},
+        {"id": "e2", "tenant_id": "ten", "student_id": "s1", "exam_name": "B", "exam_date": day(2), "total_net": 58.5, "created_at": day(2)},
+    ]
+    db["student_goals"] = [
+        {"id": "g1", "tenant_id": "ten", "student_id": "s1", "title": "net", "current_value": 50, "target_value": 100},
+    ]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.click("#liveSummary > summary")
+        section = page.locator("#liveSummary")
+        section.locator("li", has_text="Ayla").wait_for()
+        rows = section.locator("li")
+        assert rows.count() == 2
+        # Dikkat gerektiren öğrenci (Bora) üstte
+        assert "Bora" in rows.nth(0).inner_text()
+        bora = rows.nth(0).inner_text()
+        assert "2 gecikmiş görev" in bora and "Henüz deneme yok" in bora and "Hedef: girilmemiş" in bora
+        ayla = rows.nth(1).inner_text()
+        assert "Görev: 1/2 tamamlandı" in ayla and "Son net: 58,5 (+8,5)" in ayla and "Hedef ilerlemesi: %50" in ayla
+        assert "dikkat gerektiriyor" in section.inner_text()
+        assert errors == []
+        browser.close()

@@ -267,6 +267,21 @@
     </details>
 
     <details
+      id="liveSummary"
+      data-mode="coach"
+      class="no-print live-card"
+      style="margin: 0 16px 8px"
+    >
+      <summary>Haftalık Özet (gerçek kayıtlar)</summary>
+      <p class="lt-muted">
+        Tüm aktif öğrencilerin son 7 günlük görev durumu, son deneme neti ve hedef
+        ilerlemesi; dikkat gerektirenler üstte.
+        <button type="button" data-live-refresh>Yenile</button>
+      </p>
+      <div data-live-body><p class="lt-muted">Yükleniyor...</p></div>
+    </details>
+
+    <details
       id="liveAnalysis"
       data-mode="coach"
       class="live-card"
@@ -2474,6 +2489,7 @@
     <script src="./goals-live.js" defer></script>
     <script src="./wrong-live.js" defer></script>
     <script src="./analysis-live.js" defer></script>
+    <script src="./summary-live.js" defer></script>
     <script src="./tasks-live.js" defer></script>
     <script src="./exams-live.js" defer></script>
     <script src="./messages-live.js" defer></script>

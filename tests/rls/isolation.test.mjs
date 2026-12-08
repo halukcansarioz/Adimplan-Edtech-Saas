@@ -826,6 +826,14 @@ if (hasArchive) {
 }
 result = await as(quotaOwner, 'select public.enforce_student_quota()');
 check('kontenjan: tetikleyici işlevi doğrudan çağrılamaz', Boolean(result.error), result);
+if (hasArchive) {
+  result = await as(quotaOwner, "delete from public.students where tenant_id = $1 and full_name = 'q2'", [quotaTenant]);
+  check('silme: aktif öğrenci kalıcı silinemez', result.error?.includes('student_not_archived'), result);
+  result = await as(quotaOwner, "delete from public.students where tenant_id = $1 and full_name = 'q1' returning id", [quotaTenant]);
+  check('silme: arşivdeki öğrenci silinebilir', !result.error && result.rows?.length === 1, result);
+  result = await as(quotaOwner, 'select public.guard_student_hard_delete()');
+  check('silme: koruma işlevi doğrudan çağrılamaz', Boolean(result.error), result);
+}
 await db.query("select set_config('request.jwt.claims', '{\"role\":\"service_role\"}', false)");
 await db.query('update public.subscriptions set student_limit = 1 where tenant_id = $1', [quotaTenant]);
 result = await db.query('insert into public.students(tenant_id, full_name) values ($1, $2) returning id', [quotaTenant, 'sunucu']).then(() => 'ok', (e) => e.message);

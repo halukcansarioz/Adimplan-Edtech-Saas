@@ -1,4 +1,4 @@
-const CACHE_NAME = "adimplan-pwa-v161";
+const CACHE_NAME = "adimplan-pwa-v170";
 const PRECACHE_URLS = [
   "./kac-net.html",
   "./odak-araclari.html",
@@ -28,6 +28,7 @@ const PRECACHE_URLS = [
   './goals-live.js',
   './wrong-live.js',
   './analysis-live.js',
+  './summary-live.js',
   './tasks-live.js',
   './student-extra-live.js',
   './exams-live.js',
