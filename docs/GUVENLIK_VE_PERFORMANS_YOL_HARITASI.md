@@ -8,7 +8,7 @@ Son inceleme: 9 Aralık 2026 (Supabase danışman raporları + kod taraması). A
 - 53 yabancı anahtara indeks eklendi ve `exam_catalog` okuma izni verildi (`038_fk_indexes_and_exam_catalog_grant.sql`).
 
 ## Sizin yapacaklarınız (panelden)
-1. Supabase → Authentication → sızdırılmış şifre korumasını aç.
+1. Supabase → Authentication → sızdırılmış şifre korumasını aç. **Bu seçenek Pro plan gerektirir; Pro'ya geçildiğinde açılacak.** O zamana kadar şifre uzunluğu Authentication ayarlarından 10–12 karaktere çıkarılabilir.
 2. GitHub → Settings → Code security → Dependabot alerts ve security updates'i aç.
 3. Supabase → Authentication → "Confirm email" açık olsun (veli bağlantısı için gerekli).
 
