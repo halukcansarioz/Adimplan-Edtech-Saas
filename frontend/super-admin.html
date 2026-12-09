@@ -1497,7 +1497,7 @@
       (function () {
         try {
           const $ = (id) => document.getElementById(id);
-          function bugApi(path, opts) {
+          async function bugApi(path, opts) {
             const base =
               typeof window.adimplanApiBase === "function"
                 ? window.adimplanApiBase()
@@ -1507,6 +1507,8 @@
             try {
               tk = sessionStorage.getItem("adimplan_auth_platform") || "";
             } catch (e) {}
+            if (!tk && window.adimplanAuth && typeof window.adimplanAuth.getSession === "function") try { tk = (await window.adimplanAuth.getSession())?.access_token || ""; } catch (e) {}
+            if(!tk) try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("sb-") && k.endsWith("-auth-token")) { tk = JSON.parse(localStorage.getItem(k) || "{}")?.access_token || ""; if (tk) break; } } } catch (e) {}
             if (tk) headers.Authorization = "Bearer " + tk;
             return fetch(
               base + "/api/v1/bug-reports" + path,
