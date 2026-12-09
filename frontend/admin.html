@@ -537,7 +537,7 @@
             <button
               type="button"
               class="btn"
-              id="themeBtn"
+              id="adminThemeBtn" aria-label="Tema değiştir"
               onclick="toggleTheme()"
               title="Gece / Gündüz Modu"
             >
@@ -637,6 +637,7 @@
                 </table>
               </div>
             </div>
+            <div class="card" id="corpCompareCard"><h3>Sınıf / Şube &amp; Koç Bazlı Özet Karşılaştırma</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px"><div><h4 style="margin:0 0 8px;font-size:13px;color:var(--mu)">Şube / Sınıf Özeti</h4><div style="overflow-x:auto"><table><thead><tr><th>Şube</th><th>Öğrenci</th><th>Ort. Net</th><th>Riskli</th><th>Koç</th></tr></thead><tbody id="branchCompareTb"></tbody></table></div></div><div><h4 style="margin:0 0 8px;font-size:13px;color:var(--mu)">Koç Performans Özeti</h4><div style="overflow-x:auto"><table><thead><tr><th>Koç</th><th>Şube</th><th>Öğrenci</th><th>Ort. Net</th><th>Riskli</th></tr></thead><tbody id="coachCompareTb"></tbody></table></div></div></div></div><div class="card" id="csvImportCard"><h3>Toplu CSV Şablonu &amp; Öğrenci / Koç İçe Aktarma</h3><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><select id="csvImportType" style="padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)"><option value="student">Öğrenci Listesi</option><option value="coach">Koç / Öğretmen Listesi</option></select><button type="button" class="btn" onclick="downloadCsvTemplate()">Örnek CSV Şablonu</button><input type="file" id="csvFileInput" accept=".csv,text/csv" onchange="handleCsvFile(this)" style="font-size:12px;color:var(--mu)" /><button type="button" class="btn" onclick="previewCsvImport()">Önizle</button><button type="button" class="btn btn-primary" onclick="applyCsvImport()">İçe Aktar</button></div><textarea id="csvImportInput" rows="4" style="width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-family:monospace;font-size:12px" placeholder="CSV satırlarını yapıştırın veya dosya seçin..."></textarea><div id="csvPreviewWrap" style="margin-top:10px;font-size:12px;color:var(--mu)"></div></div>
             <div class="card">
               <h3>Koç Devir Aracı (Toplu Öğrenci Aktarımı)</h3>
               <div
@@ -918,7 +919,7 @@
       function applyTheme(t) {
         const d = t === "dark";
         document.documentElement.classList.toggle("dark", d);
-        document.body.classList.toggle("dark", d);
+        if (document.body) document.body.classList.toggle("dark", d); const btn = document.getElementById("adminThemeBtn"); if (btn) { btn.textContent = d ? "☀️" : "🌙"; btn.setAttribute("aria-pressed", d ? "true" : "false"); }
         document.documentElement.setAttribute(
           "data-theme",
           d ? "dark" : "light",
@@ -1820,7 +1821,13 @@
       AdminAuth.restore("owner").then((u) => {
         if (u) enterApp(u.email);
       });
-    </script>
+    function renderCorpCompare(){const s=getState(),c=s.corp||{teachers:[],assignments:{}},bt=document.getElementById("branchCompareTb"),ct=document.getElementById("coachCompareTb");if(!bt||!ct)return;const bm={},cm={};(c.teachers||[]).forEach(t=>{const b=t.campus||t.branch||"Genel";if(!bm[b])bm[b]={st:0,net:0,cnt:0,risk:0,coaches:0};bm[b].coaches++;cm[t.id]={name:t.name,branch:b,st:0,net:0,cnt:0,risk:0};});(s.students||[]).forEach(st=>{const a=(c.assignments||{})[st.id]||{},b=a.branch||a.campus||"Genel";if(!bm[b])bm[b]={st:0,net:0,cnt:0,risk:0,coaches:0};bm[b].st++;if(st.risk==="high"||st.risk==="Yüksek")bm[b].risk++;const ex=(st.exams||[]);const ln=ex.length?Number(ex[ex.length-1].net||0):null;if(ln!==null&&!isNaN(ln)){bm[b].net+=ln;bm[b].cnt++;}if(a.teacherId&&cm[a.teacherId]){cm[a.teacherId].st++;if(st.risk==="high"||st.risk==="Yüksek")cm[a.teacherId].risk++;if(ln!==null&&!isNaN(ln)){cm[a.teacherId].net+=ln;cm[a.teacherId].cnt++;}}});bt.innerHTML=Object.entries(bm).map(([b,v])=>`<tr><td>${esc(b)}</td><td>${v.st}</td><td>${v.cnt?(v.net/v.cnt).toFixed(1):"-"}</td><td>${v.risk}</td><td>${v.coaches}</td></tr>`).join("")||'<tr><td colspan="5">Veri yok</td></tr>';ct.innerHTML=Object.values(cm).map(v=>`<tr><td>${esc(v.name)}</td><td>${esc(v.branch)}</td><td>${v.st}</td><td>${v.cnt?(v.net/v.cnt).toFixed(1):"-"}</td><td>${v.risk}</td></tr>`).join("")||'<tr><td colspan="5">Koç yok</td></tr>';}function downloadCsvTemplate(){const t=document.getElementById("csvImportType")?.value||"student";const txt=t==="coach"?"ad_soyad,brans,sube,rol
+Ahmet Yılmaz,Matematik,Kadıköy,Koç
+Zeynep Kaya,Fizik,Beşiktaş,Koç":"ad_soyad,hedef,sube,risk,son_net
+Ali Demir,SAY İlk 5000,Kadıköy,low,78.5
+Ayşe Çelik,EA İlk 10000,Beşiktaş,high,52";const el=document.getElementById("csvImportInput");if(el)el.value=txt;previewCsvImport();}function handleCsvFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const el=document.getElementById("csvImportInput");if(el)el.value=String(e.target.result||"");previewCsvImport();};r.readAsText(f);}function parseCsvRows(){const raw=(document.getElementById("csvImportInput")?.value||"").trim();if(!raw)return[];const lines=raw.split(/
+?
+/).map(l=>l.trim()).filter(Boolean);if(lines.length<2)return[];const sep=lines[0].includes(";")?";":",";return lines.slice(1).map(l=>l.split(sep).map(x=>x.trim()));}function previewCsvImport(){const w=document.getElementById("csvPreviewWrap"),t=document.getElementById("csvImportType")?.value||"student",rows=parseCsvRows();if(!w)return;if(!rows.length){w.innerHTML="Önizlenecek geçerli CSV satırı bulunamadı.";return;}const cols=t==="coach"?["Ad Soyad","Branş","Şube","Rol"]:["Ad Soyad","Hedef","Şube","Risk","Son Net"];w.innerHTML=`<div><strong>${rows.length}</strong> kayıt hazırlandı (${t==="coach"?"Koç":"Öğrenci"}):</div><table style="margin-top:6px"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.slice(0,8).map(r=>`<tr>${cols.map((_,i)=>`<td>${esc(r[i]||"-")}</td>`).join("")}</tr>`).join("")}</tbody></table>`;}function applyCsvImport(){const t=document.getElementById("csvImportType")?.value||"student",rows=parseCsvRows();if(!rows.length){previewCsvImport();return;}const s=getState();if(!s.corp)s.corp={teachers:[],assignments:{}};let added=0;rows.forEach((r,i)=>{if(!r[0])return;if(t==="coach"){s.corp.teachers.push({id:"t_"+Date.now()+"_"+i,name:r[0],branch:r[1]||"Genel",campus:r[2]||"Merkez",role:r[3]||"Koç",active:true});}else{const id="st_"+Date.now()+"_"+i,net=parseFloat(r[4]);s.students.push({id,name:r[0],goal:r[1]||"Hedef Belirlenmedi",risk:r[3]||"low",exams:isNaN(net)?[]:[{net}],tasks:[]});if(r[2])s.corp.assignments[id]={campus:r[2],branch:r[2]};}added++;});saveState(s,"Toplu CSV İçe Aktarma",`${added} ${t==="coach"?"koç":"öğrenci"} eklendi`);document.getElementById("csvPreviewWrap").innerHTML=`<span style="color:var(--ok)">${added} kayıt başarıyla içe aktarıldı.</span>`;renderCorpCompare();}const _origRenderAll2=renderAll;renderAll=function(){_origRenderAll2();renderCorpCompare();};document.addEventListener("DOMContentLoaded",function(){applyTheme((function(){try{return localStorage.getItem(THEME_KEY)==="dark"?"dark":"light";}catch(e){return "light";}})());renderCorpCompare();});</script>
     <script src="adimplan-motion.js" defer></script>
     <script src="./admin-enhancements.js"></script>
     <script src="./adimplan-error-handler.js"></script>
