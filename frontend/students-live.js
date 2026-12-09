@@ -119,7 +119,7 @@
       summary.textContent = active.length
         ? active.length + ' öğrenci' + (archivedCount ? ' (+' + archivedCount + ' arşivde)' : '') +
           '. Hesabı olmayan öğrenciye görev verebilirsiniz; öğrenci kendi panelini görmek için davet bağlantısıyla hesap açmalıdır.'
-        : (archivedCount ? 'Aktif öğrenci yok (' + archivedCount + ' arşivde).' : 'Henüz öğrenci eklemediniz.');
+        : (archivedCount ? 'Aktif öğrenci yok (' + archivedCount + ' arşivde).' : 'Henüz öğrenci eklemediniz. İlk adım: ad yazıp "Öğrenci ekle" düğmesine basın.');
       list.textContent = '';
       students.filter(function (s) { return showArchived || !s.archived_at; }).forEach(function (student) {
         var item = el('li');

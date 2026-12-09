@@ -2615,6 +2615,10 @@ def test_parent_portal_shows_summary_without_risk(frontend_url, vp_name, viewpor
                 assert expected in text, expected
             for hidden in ("Gelişim göstergesi", "Yakın takip", "Dengeli"):
                 assert hidden not in text, hidden
+            digest = page.locator("#students [data-digest]").first
+            assert digest.is_visible()
+            assert "görev" in digest.inner_text()
+            assert "görüşme" in digest.inner_text()
             nav = page.locator("#parentNav")
             assert nav.is_visible()
             for label, target in (("Öğrencim", "#students"), ("Görüşmeler", "#sessionsCard"),

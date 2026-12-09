@@ -93,7 +93,7 @@
     var summary = note(body, '');
     var count = function () {
       var done = tasks.filter(function (t) { return t.status === 'completed'; }).length;
-      summary.textContent = tasks.length ? done + '/' + tasks.length + ' görev tamamlandı.' : 'Koçunuz henüz görev vermedi.';
+      summary.textContent = tasks.length ? done + '/' + tasks.length + ' görev tamamlandı.' : 'Koçunuz henüz görev vermedi. Görev geldiğinde burada ve bildirimlerde görünecek.';
     };
     count();
     var status = note(body, '', true);

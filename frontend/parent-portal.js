@@ -36,7 +36,36 @@
 var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "Bekliyor", in_progress: "Devam ediyor", scheduled: "Planlandı", cancelled: "İptal edildi", canceled: "İptal edildi" };
   function formatStatus(status) { if (!status) return "Belirtilmedi"; var key = String(status).trim().toLowerCase(); return STATUS_LABELS[key] || status; }
   
-  function renderStudents(students, analytics, tasks) {
+  function ensureDigestStyle() {
+    if (document.getElementById("parentDigestStyle")) return;
+    var style = document.createElement("style");
+    style.id = "parentDigestStyle";
+    style.textContent = ".digest{margin:10px 0;padding:12px 14px;border-radius:12px;background:rgba(15,118,110,.1);border-left:4px solid #0f766e;font-weight:600;line-height:1.5}.digest span{display:block;font-weight:500;opacity:.85;margin-top:2px}.late{color:#b91c1c;font-weight:700}.ok{color:#047857;font-weight:700}";
+    document.head.appendChild(style);
+  }
+
+  function isDone(task) { var st = String(task.status || "").toLowerCase(); return st === "completed" || st === "done"; }
+
+  function digestFor(student, tasks, sessions) {
+    var today = new Date().toISOString().slice(0, 10);
+    var mine = tasks.filter(function (task) { return task.student_id === student.id; });
+    var done = mine.filter(isDone).length;
+    var late = mine.filter(function (task) { return !isDone(task) && task.due_date && task.due_date < today; }).length;
+    var line = mine.length
+      ? mine.length + " görevden " + done + " tanesi tamamlandı" + (late ? ", " + late + " tanesi gecikti." : ".")
+      : "Henüz görev verilmedi.";
+    var next = (sessions || []).filter(function (session) {
+      return session.student_id === student.user_id && session.scheduled_at && new Date(session.scheduled_at) > new Date() && formatStatus(session.status) !== "İptal edildi";
+    })[0];
+    var extra = next ? "Sıradaki görüşme: " + new Date(next.scheduled_at).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "Planlanmış görüşme yok.";
+    var box = node("div", line, "digest");
+    box.setAttribute("data-digest", "1");
+    box.appendChild(node("span", extra));
+    return box;
+  }
+
+  function renderStudents(students, analytics, tasks, sessions) {
+    ensureDigestStyle();
     var target = document.getElementById("students");
     target.textContent = "";
     if (!students.length) {
@@ -56,6 +85,7 @@ var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "B
       top.appendChild(node("span", "Bağlı veli hesabı", "tag"));
       card.appendChild(top);
 
+      card.appendChild(digestFor(student, tasks, sessions));
       if (student.goal) card.appendChild(node("p", student.goal, "muted"));
       var data = analyticsByStudent[student.id];
       if (data) {
@@ -79,7 +109,10 @@ var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "B
           var row = node("li");
           var info = node("div");
           info.appendChild(node("div", task.title, "item-title"));
-          info.appendChild(node("div", (task.due_date || "Tarih belirlenmedi") + " · " + formatStatus(task.status), "item-meta"));
+          var overdue = !isDone(task) && task.due_date && task.due_date < new Date().toISOString().slice(0, 10);
+          var meta = node("div", (task.due_date || "Tarih belirlenmedi") + " · " + formatStatus(task.status), "item-meta");
+          if (overdue) { meta.appendChild(node("span", " · Gecikti", "late")); } else if (isDone(task)) { meta.appendChild(node("span", " ✓", "ok")); }
+          info.appendChild(meta);
           row.appendChild(info);
           list.appendChild(row);
         });
@@ -204,7 +237,7 @@ var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "B
       .select("id,title,body,read_at,created_at")
       .eq("recipient_email", email).order("created_at", { ascending: false }).limit(30));
 
-    renderStudents(students, analytics, tasks);
+    renderStudents(students, analytics, tasks, sessions);
     renderSessions(sessions, students);
     renderNotifications(notificationRows, sb);
     dashboard.hidden = false;
