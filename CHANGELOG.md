@@ -2,6 +2,14 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: ölçüm, anket, ilk adımlar ve erişilebilirlik]
+- **Erişilebilirlik testi (axe) ve yerleşim kuralları:** `tests/test_ui_quality.py`; kritik/ciddi erişilebilirlik hatası, yatay taşma, adsız düğme ve üst üste binen sabit düğme CI'da denetlenir.
+- **Ekran puanı ve SUS anketi:** "Bu ekran işinize yaradı mı?" (1–5) ve 10 soruluk kısa kullanılabilirlik anketi; sonuçlar `product_feedback` tablosuna yazılır.
+- **Kişisel veri tutmayan sayfa sayacı:** `036_page_view_counts.sql` (yalnızca gün + sayfa + rol sayısı; okuma sadece platform yöneticisi).
+- **İlk adımların listesi:** koç ve öğrenci panelinde ilerleme çubuklu başlangıç kontrol listesi.
+- **Veli paneli:** düz Türkçe haftalık özet cümlesi, gecikme işareti. **Koç:** haftalık özetten veliye WhatsApp ile gönder / metni kopyala; deneme adı önerisi ile hızlı net girişi.
+- **Performans:** `037_rls_initplan_policies.sql` — RLS kurallarında `auth.uid()` sorgu başına bir kez hesaplanır (anlam değişmez).
+
 ## [Yeni: plan kontenjanı veritabanında]
 - Öğrenci kontenjanı artık veritabanında zorlanır (`033_enforce_student_quota.sql`, `students` üzerinde ekleme öncesi tetikleyici): kurumun `subscriptions` kaydı ve `student_limit` değeri varsa, arşivde olmayan öğrenci sayısı limite ulaşınca yeni öğrenci eklenemez; panel "Planınızın öğrenci kontenjanı doldu..." mesajı gösterir. **Kaydı olmayan (deneme) kurumlar sınırlanmaz**; bugün hiçbir kurumun davranışı değişmez. service_role sınırlanmaz. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v153`.
 
