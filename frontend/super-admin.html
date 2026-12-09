@@ -1016,7 +1016,7 @@
           $("gate").classList.add("hidden");
           $("app").classList.remove("hidden");
           loadSubs();
-          render();
+          render(); if (typeof window.loadBugReports === 'function') window.loadBugReports();
         }
         AdminAuth.restore("platform").then((u) => {
           if (u) enterApp();
@@ -1518,7 +1518,7 @@
           async function loadBugReports() {
             const tb = $("bugInboxBody");
             if (!tb) return;
-            while (tb.firstChild) tb.removeChild(tb.firstChild);
+            while (tb.firstChild) tb.removeChild(tb.firstChild); let platformToken = ""; try { platformToken = sessionStorage.getItem("adimplan_auth_platform") || ""; } catch (e) {} if (!platformToken) { const tr = document.createElement("tr"); const td = document.createElement("td"); td.colSpan = 5; td.textContent = "Hata bildirimlerini görmek için platform yöneticisi girişi yapın."; tr.appendChild(td); tb.appendChild(tr); return; }
             const lTr = document.createElement("tr");
             const lTd = document.createElement("td");
             lTd.colSpan = 5;
@@ -1602,7 +1602,7 @@
           if ($("bugRefreshBtn")) {
             $("bugRefreshBtn").onclick = loadBugReports;
             loadBugReports();
-          }
+          }    window.loadBugReports = loadBugReports;
         } catch (e) {}
       })();
     </script>
