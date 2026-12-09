@@ -31,6 +31,18 @@ for (const file of fs.readdirSync(dir).sort()) {
 }
 await db.exec('grant all on all tables in schema public to authenticated');
 
+// 037: bu geçişin ele aldığı kurallarda auth.uid()/auth.role() (select ...) içinde olmalı (geçişler yüklendikten hemen sonra).
+{
+  const tables = ['attendance_records', 'book_progress', 'coaching_sessions', 'daily_mood_logs', 'daily_question_logs',
+    'exam_catalog', 'exam_subjects', 'exam_topics', 'memberships', 'messages', 'mistake_vault', 'notifications',
+    'payment_records', 'pomodoro_sessions', 'profiles', 'student_curriculum_progress', 'students'];
+  const left = (await db.query(`select tablename, policyname from pg_policies where schemaname = 'public'
+    and tablename = any($1)
+    and ((coalesce(qual,'') ~ 'auth\\.(uid|jwt|role)\\(\\)' and coalesce(qual,'') !~ '(?i)select auth\\.')
+      or (coalesce(with_check,'') ~ 'auth\\.(uid|jwt|role)\\(\\)' and coalesce(with_check,'') !~ '(?i)select auth\\.'))`, [tables])).rows;
+  globalThis.__unwrapped037 = left;
+}
+
 let failures = 0;
 let checks = 0;
 function check(name, ok, detail) {
@@ -859,5 +871,7 @@ await db.query("select set_config('request.jwt.claims', '', false)");
   check('sayaç: doğrudan yazılamaz', Boolean(r.error), r);
 }
 
+
+check('037: ele alınan tablolarda sarmalanmamış auth fonksiyonu kalmadı', globalThis.__unwrapped037.length === 0, globalThis.__unwrapped037);
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);
