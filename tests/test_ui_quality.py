@@ -161,3 +161,46 @@ def test_page_view_counter_sends_only_path_and_role(frontend_url):
         assert len(calls) == 1
         assert calls[0]["args"] == {"p_path": "/student.html", "p_role": "student"}
         browser.close()
+
+
+def test_first_steps_checklist_for_new_coach_and_student(frontend_url):
+    coach_db = {
+        "memberships": [{"tenant_id": "ten", "user_id": "me", "role": "coach"}],
+        "students": [{"id": "s1", "tenant_id": "ten", "user_id": None, "full_name": "Ayla"}],
+    }
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(
+            browser, frontend_url, "coach-panel.html", coach_db, "Bireysel Koç", {"width": 1280, "height": 800}
+        )
+        box = page.locator("#ap-first-steps")
+        box.wait_for(timeout=8000)
+        assert "1/3" in box.inner_text()
+        assert box.locator("li[data-done='1']").count() == 1
+        assert box.locator("[role=progressbar]").get_attribute("aria-valuenow") == "1"
+        box.get_by_role("button", name="Gizle").click()
+        page.reload(wait_until="load")
+        page.wait_for_timeout(2500)
+        assert page.locator("#ap-first-steps").count() == 0
+        assert errors == []
+
+        page, errors = _tasks_page(
+            browser, frontend_url, "student.html", STUDENT_DB, "Öğrenci", {"width": 390, "height": 800}
+        )
+        box = page.locator("#ap-first-steps")
+        box.wait_for(timeout=8000)
+        assert "1/3" in box.inner_text()
+        assert box.get_by_role("link", name="İlk görevini tamamla").get_attribute("href") == "#liveTasks"
+        assert errors == []
+        browser.close()
+
+
+def test_first_steps_hidden_when_everything_is_done(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, _ = _tasks_page(
+            browser, frontend_url, "coach-panel.html", COACH_DB, "Bireysel Koç", {"width": 1280, "height": 800}
+        )
+        page.wait_for_timeout(3000)
+        assert page.locator("#ap-first-steps").count() == 0
+        browser.close()
