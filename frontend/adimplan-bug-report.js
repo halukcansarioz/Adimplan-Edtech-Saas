@@ -67,7 +67,7 @@
     catLabel.textContent = 'Kategori';
     catLabel.style.cssText = 'font-size:13px;font-weight:600;color:#334155;';
 
-    var catSelect = document.createElement('select');
+    var catSelect = document.createElement('select'); catSelect.setAttribute('aria-label', 'Kategori');
     catSelect.style.cssText = 'width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;background:#fff;color:#0f172a;';
     ['Görsel / Tasarım', 'Çalışmayan Buton', 'Giriş / Yetki', 'Rapor / Hesaplama', 'Diğer'].forEach(function (opt) {
       var o = document.createElement('option');
@@ -81,7 +81,7 @@
     descLabel.style.cssText = 'font-size:13px;font-weight:600;color:#334155;';
 
     var descInput = document.createElement('textarea');
-    descInput.required = true;
+    descInput.required = true; descInput.setAttribute('aria-label', 'Hata Açıklaması');
     descInput.rows = 4;
     descInput.placeholder = 'Karşılaştığınız hatayı kısaca açıklayın...';
     descInput.style.cssText = 'width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;resize:vertical;font-family:inherit;';
@@ -91,7 +91,7 @@
     contactLabel.style.cssText = 'font-size:13px;font-weight:600;color:#334155;';
 
     var contactInput = document.createElement('input');
-    contactInput.type = 'text';
+    contactInput.type = 'text'; contactInput.setAttribute('aria-label', 'İletişim');
     contactInput.placeholder = 'ornek@eposta.com veya 05xx...';
     contactInput.style.cssText = 'width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;';
 
