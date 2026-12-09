@@ -3361,5 +3361,16 @@ def test_coach_weekly_summary_flags_students_who_need_attention(frontend_url):
         ayla = rows.nth(1).inner_text()
         assert "Görev: 1/2 tamamlandı" in ayla and "Son net: 58,5 (+8,5)" in ayla and "Hedef ilerlemesi: %50" in ayla
         assert "dikkat gerektiriyor" in section.inner_text()
+        from urllib.parse import unquote
+        link = rows.nth(1).locator("[data-parent-wa]")
+        href = link.get_attribute("href")
+        assert href.startswith("https://wa.me/?text=")
+        message = unquote(href.split("text=", 1)[1])
+        assert "Ayla için bu haftanın özeti" in message
+        assert "2 görevden 1 tanesi tamamlandı" in message
+        assert "Son deneme neti: 58,5 (önceki denemeye göre +8,5)" in message
+        assert "Bora" not in message
+        assert link.get_attribute("rel") == "noopener noreferrer"
+        rows.nth(1).locator("[data-parent-copy]").click()
         assert errors == []
         browser.close()

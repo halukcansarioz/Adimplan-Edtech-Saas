@@ -58,6 +58,31 @@
     return out;
   }
 
+  // Veliye gönderilecek düz Türkçe özet metni (yalnızca girilmiş verilere dayanır).
+  function parentMessage(name, s) {
+    var lines = ['Merhaba, ' + name + ' için bu haftanın özeti:'];
+    lines.push(s.weekTotal
+      ? '• Görevler: ' + s.weekTotal + ' görevden ' + s.weekDone + ' tanesi tamamlandı.'
+      : '• Bu hafta verilmiş görev yok.');
+    if (s.overdue) lines.push('• Geciken görev sayısı: ' + s.overdue + '.');
+    if (s.lastNet !== null) {
+      lines.push('• Son deneme neti: ' + String(s.lastNet).replace('.', ',') +
+        (s.netChange === null ? '' : ' (önceki denemeye göre ' + (s.netChange > 0 ? '+' : '') + String(s.netChange).replace('.', ',') + ')') + '.');
+    }
+    if (s.goalAverage !== null) lines.push('• Hedef ilerlemesi: %' + s.goalAverage + '.');
+    lines.push('Sorularınız için bana yazabilirsiniz.');
+    return lines.join('\n');
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  }
+
   async function show() {
     var ctx = await live.coachContext('haftalık özet');
     body.textContent = '';
@@ -102,6 +127,27 @@
         info.appendChild(warn);
       }
       item.appendChild(info);
+      var actions = el('div');
+      actions.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;';
+      var text = parentMessage(r.student.full_name, s);
+      var wa = el('a', 'WhatsApp ile veliye gönder', 'lt-primary');
+      wa.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+      wa.target = '_blank';
+      wa.rel = 'noopener noreferrer';
+      wa.setAttribute('data-parent-wa', '');
+      wa.style.cssText = 'text-decoration:none;display:inline-flex;align-items:center;min-height:44px;';
+      var copy = el('button', 'Metni kopyala', 'lt-primary');
+      copy.type = 'button';
+      copy.setAttribute('data-parent-copy', '');
+      var status = el('span', '', 'lt-muted');
+      status.setAttribute('role', 'status');
+      copy.addEventListener('click', async function () {
+        status.textContent = (await copyText(text)) ? 'Kopyalandı.' : 'Kopyalanamadı; WhatsApp bağlantısını kullanın.';
+      });
+      actions.appendChild(wa);
+      actions.appendChild(copy);
+      actions.appendChild(status);
+      item.appendChild(actions);
       list.appendChild(item);
     });
     body.appendChild(list);
