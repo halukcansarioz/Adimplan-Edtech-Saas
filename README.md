@@ -9,7 +9,7 @@
 
 ---
 
-Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coaching workspace, **41 Supabase SQL migrations**, a rate-limited FastAPI analytics backend, an optical exam parser, PWA offline support (`sw.js`), and desktop + 390px mobile Playwright E2E tests.
+Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coaching workspace, **42 Supabase SQL migrations**, a rate-limited FastAPI analytics backend, an optical exam parser, PWA offline support (`sw.js`), and desktop + 390px mobile Playwright E2E tests.
 
 > 🚀 **Live Demo:** **[https://adimplan.vercel.app/](https://adimplan.vercel.app/)**
 
@@ -65,7 +65,7 @@ Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coach
 - **Veli portalı, oturum takvimi ve kalıcı bildirimler:** E-posta ile öğrenci bağlantısı; yalnızca bağlantılı öğrenci verisine RLS kontrollü erişim.
 - **Öğrenme analitiği ve risk göstergeleri:** Görev tamamlanması, son deneme, soru aktivitesi ve konu hakimiyetini birleştiren kurum içi görünüm.
 - **Kalıcı faturalandırma, denetim ve yedek geçmişi:** İmzalı webhook için idempotent Supabase kaydı; son 10 yedeği listeleme ve geri yükleme.
-- **41 Supabase SQL migration dosyası:** `001`–`037` aralığındadır; `010`–`013` öneklerinin her biri iki kez geçtiğinden dosya adları yeniden numaralandırılmamıştır. Tam envanter ve sıralama uyarısı aşağıdadır.
+- **42 Supabase SQL migration dosyası:** `001`–`037` aralığındadır; `010`–`013` öneklerinin her biri iki kez geçtiğinden dosya adları yeniden numaralandırılmamıştır. Tam envanter ve sıralama uyarısı aşağıdadır.
 - **FastAPI Rate-Limited & SHA-256 Önbellekli Backend:** Hız sınırlamalı (rate-limited), SHA-256 önbellekli API uç noktaları ve Optik CSV ayrıştırıcı (`backend/optical_parser.py`).
 - **Playwright Masaüstü + 390px Mobil E2E & Backend CI Testleri:** GitHub Actions üzerinde hem `test` (pytest) hem `frontend-e2e` (masaüstü ve 390px mobil viewport Playwright) test doğrulaması.
 
@@ -75,7 +75,7 @@ Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coach
 
 - **Frontend:** Vanilla HTML5, CSS3, JavaScript (27 Modules, Chart.js, SVG Progress Rings, PWA `sw.js`, Dark/Light Theme Sync)
 - **Backend:** Python 3.11, FastAPI, Uvicorn (Rate Limiting & SHA-256 Response Caching)
-- **Database & Auth:** Supabase (PostgreSQL with Row-Level Security — 41 SQL migration files)
+- **Database & Auth:** Supabase (PostgreSQL with Row-Level Security — 42 SQL migration files)
 - **Testing & CI:** `pytest`, Playwright E2E (Desktop + 390px Mobile), GitHub Actions (`test` & `frontend-e2e`)
 - **Deployment:** Vercel (Frontend) & Render (Backend)
 
@@ -100,7 +100,7 @@ cp .env.example .env
 
 ### 3. Database Migration Inventory
 
-The repository currently contains these 41 SQL migration files:
+The repository currently contains these 42 SQL migration files:
 
 1. `supabase/migrations/001_initial_schema_rls.sql`
 2. `supabase/migrations/002_full_27_modules_rls.sql`
@@ -143,6 +143,7 @@ The repository currently contains these 41 SQL migration files:
 39. `supabase/migrations/035_student_delete_only_when_archived.sql`
 40. `supabase/migrations/036_page_view_counts.sql`
 41. `supabase/migrations/037_rls_initplan_policies.sql`
+42. `supabase/migrations/038_fk_indexes_and_exam_catalog_grant.sql`
 
 **Important:** this is a filename inventory, not a guaranteed execution order. Prefixes `010`, `011`, `012`, and `013` are duplicated, so do not infer a unique migration sequence from the numeric prefixes alone. Before applying SQL to an existing project, compare its migration history and current schema; never blindly rerun production migrations. The migration filenames are intentionally left unchanged to avoid breaking databases that may already have applied them.
 
