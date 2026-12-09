@@ -68,6 +68,7 @@
     var planWrap = el('div', 'max-width:100%;box-sizing:border-box;');
     planWrap.appendChild(el('label', 'display:block;font-size:13px;font-weight:600;margin-bottom:4px;', 'Paket Se\u00e7imi'));
     var planSelect = el('select', inputStyle());
+    planSelect.setAttribute('aria-label', 'Paket Se\u00e7imi');
     plans.forEach(function (p) {
       var opt = el('option', '', p.name + ' (' + formatTL(p.monthly) + '/ay)');
       opt.value = p.id;
@@ -162,6 +163,7 @@
       var wrap = el('div', 'max-width:100%;box-sizing:border-box;');
       wrap.appendChild(el('label', 'display:block;font-size:13px;font-weight:600;margin-bottom:4px;', labelText));
       var sel = el('select', inputStyle());
+      sel.setAttribute('aria-label', labelText);
       options.forEach(function (optText) {
         var o = el('option', '', optText);
         o.value = optText;
