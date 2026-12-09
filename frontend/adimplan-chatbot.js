@@ -94,7 +94,7 @@
   var input = document.createElement('input');
   input.type = 'text';
   input.className = 'ap-chat-in';
-  input.placeholder = 'Mesaj\u0131n\u0131z\u0131 yaz\u0131n...';
+  input.placeholder = 'Mesaj\u0131n\u0131z\u0131 yaz\u0131n...'; input.setAttribute('aria-label', 'Sohbet mesaj\u0131');
   var sendBtn = document.createElement('button');
   sendBtn.type = 'button';
   sendBtn.className = 'ap-chat-send';
