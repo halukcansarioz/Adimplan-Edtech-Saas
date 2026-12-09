@@ -49,11 +49,18 @@
       }
     }
   }
-
+  function syncTheme() {
+    try { if (localStorage.getItem('adimplan_theme') === 'dark') {
+      document.documentElement.classList.add('dark'); if (document.body) document.body.classList.add('dark');
+      } } catch (e) {} }
+  function ensureMotionAssets() {
+    if (!document.querySelector('link[href*="adimplan-motion.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = './adimplan-motion.css'; document.head.appendChild(l); }
+      if (!window.__apMotionLoaded && !document.querySelector('script[src*="adimplan-motion.js"]')) { var sc = document.createElement('script'); sc.src = './adimplan-motion.js'; sc.defer = true; document.head.appendChild(sc); } }
+  
   function init() {
     injectGlobalPolish();
-    enhanceEmptyTables();
-  }
+    enhanceEmptyTables(); syncTheme(); ensureMotionAssets();
+  }syncTheme(); ensureMotionAssets();
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
