@@ -1413,7 +1413,7 @@ window.supabase = {createClient: () => {
       if (window.__fail && window.__fail.table === table && window.__fail.op === q.op) return window.__fail.response;
       const match = (r) => q.filters.every(([kind, key, value]) =>
         kind === 'eq' ? r[key] === value : kind === 'is' ? (r[key] ?? null) === value : kind === 'gte' ? r[key] >= value :
-        kind === 'lte' ? r[key] <= value : value.includes(r[key]));
+        kind === 'lte' ? r[key] <= value : kind === 'not' ? (r[key] ?? null) !== value : value.includes(r[key]));
       const rows = window.__db[table] = window.__db[table] || [];
       if (q.op === 'insert') {
         const list = (Array.isArray(q.payload) ? q.payload : [q.payload]).map((item, i) =>
@@ -1439,6 +1439,7 @@ window.supabase = {createClient: () => {
       lte: (k, v) => { q.filters.push(['lte', k, v]); return api; },
       eq: (k, v) => { q.filters.push(['eq', k, v]); return api; },
       is: (k, v) => { q.filters.push(['is', k, v]); return api; },
+      not: (k, op, v) => { q.filters.push(['not', k, v]); return api; },
       in: (k, v) => { q.filters.push(['in', k, v]); return api; },
       insert: (p) => { q.op = 'insert'; q.payload = p; return api; },
       update: (p) => { q.op = 'update'; q.payload = p; return api; },
