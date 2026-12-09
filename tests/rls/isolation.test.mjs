@@ -872,6 +872,14 @@ await db.query("select set_config('request.jwt.claims', '', false)");
 }
 
 
+// 038: yabancı anahtar indeksleri eklendi; indeks adı kurala göre.
+{
+  const idx = await one("select count(*)::int as n from pg_indexes where schemaname = 'public' and indexname in ('study_tasks_student_id_tenant_id_idx', 'messages_sender_id_idx', 'memberships_user_id_idx')");
+  check('038: temel yabancı anahtar indeksleri var', idx.n === 3, idx);
+  const grant = await one("select has_table_privilege('authenticated', 'public.exam_catalog', 'select') as ok");
+  check('038: exam_catalog okuma izni var', grant.ok === true, grant);
+}
+
 check('037: ele alınan tablolarda sarmalanmamış auth fonksiyonu kalmadı', globalThis.__unwrapped037.length === 0, globalThis.__unwrapped037);
 console.log(`${checks} kontrol, ${failures} hata`);
 process.exit(failures ? 1 : 0);

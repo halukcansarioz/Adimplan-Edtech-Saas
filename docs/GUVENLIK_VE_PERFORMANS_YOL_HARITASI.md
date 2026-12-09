@@ -5,6 +5,8 @@ Son inceleme: 9 Aralık 2026 (Supabase danışman raporları + kod taraması). A
 ## Yapıldı
 - RLS kurallarında `auth.uid()` / `auth.role()` çağrıları `(select ...)` içine alındı (`037_rls_initplan_policies.sql`, 26 kural). Kuralların anlamı değişmedi.
 
+- 53 yabancı anahtara indeks eklendi ve `exam_catalog` okuma izni verildi (`038_fk_indexes_and_exam_catalog_grant.sql`).
+
 ## Sizin yapacaklarınız (panelden)
 1. Supabase → Authentication → sızdırılmış şifre korumasını aç.
 2. GitHub → Settings → Code security → Dependabot alerts ve security updates'i aç.
@@ -12,7 +14,6 @@ Son inceleme: 9 Aralık 2026 (Supabase danışman raporları + kod taraması). A
 
 ## Sırada (ayrı inceleme ister)
 - **Birden çok izinli kural (186 uyarı):** özellikle `book_progress`, `daily_mood_logs`, `mistake_vault`, `pomodoro_sessions`, `daily_question_logs`, `study_tasks`. Aynı tablo/işlem için birden çok kural her satırda ayrı hesaplanır. Kuralları birleştirmek erişim anlamını değiştirebileceği için her tablo ayrı test edilerek yapılmalı (RLS testleri bunun güvencesidir).
-- **İndekssiz yabancı anahtarlar (53):** en çok sorgulanan tablolardan (`student_id`, `tenant_id`) başlayarak indeks eklenmeli. Kullanıcı sayısı artınca önemli olur.
 - **Kullanılmayan indeksler (16):** gerçek trafik oluştuktan sonra tekrar bakılmalı, şimdi silinmemeli.
 
 ## İçerik güvenlik politikası (CSP)

@@ -8,6 +8,7 @@ Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürü
 - **Kişisel veri tutmayan sayfa sayacı:** `036_page_view_counts.sql` (yalnızca gün + sayfa + rol sayısı; okuma sadece platform yöneticisi).
 - **İlk adımların listesi:** koç ve öğrenci panelinde ilerleme çubuklu başlangıç kontrol listesi.
 - **Veli paneli:** düz Türkçe haftalık özet cümlesi, gecikme işareti. **Koç:** haftalık özetten veliye WhatsApp ile gönder / metni kopyala; deneme adı önerisi ile hızlı net girişi.
+- **Performans:** `038_fk_indexes_and_exam_catalog_grant.sql` — 53 yabancı anahtara indeks (yalnızca indeks eklenir) ve `exam_catalog` okuma izni.
 - **Performans:** `037_rls_initplan_policies.sql` — RLS kurallarında `auth.uid()` sorgu başına bir kez hesaplanır (anlam değişmez).
 
 ## [Yeni: plan kontenjanı veritabanında]
