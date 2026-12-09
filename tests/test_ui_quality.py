@@ -204,3 +204,37 @@ def test_first_steps_hidden_when_everything_is_done(frontend_url):
         page.wait_for_timeout(3000)
         assert page.locator("#ap-first-steps").count() == 0
         browser.close()
+
+
+def test_coach_exam_form_suggests_next_exam_name_and_focuses_net(frontend_url):
+    import copy
+
+    db = copy.deepcopy(COACH_DB)
+    db["exam_attempts"] = [
+        {
+            "id": "e1",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "exam_name": "TYT Deneme 5",
+            "exam_type": "AYT",
+            "exam_date": "2026-10-01",
+            "total_net": 40,
+            "created_at": "2026-10-01",
+        }
+    ]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.click("#liveExams > summary")
+        page.locator("#liveExams li", has_text="TYT Deneme 5").wait_for()
+        assert page.input_value('#liveExams [name="name"]') == "TYT Deneme 6"
+        assert page.input_value('#liveExams [name="type"]') == "AYT"
+        page.fill('#liveExams [name="net"]', "45")
+        page.press('#liveExams [name="net"]', "Enter")
+        page.locator("#liveExams li", has_text="TYT Deneme 6").wait_for()
+        assert page.input_value('#liveExams [name="name"]') == "TYT Deneme 7"
+        assert page.evaluate("document.activeElement.name") == "net"
+        sent = page.evaluate("window.__calls.filter(c => c.op === 'insert')")
+        assert sent[0]["payload"]["exam_name"] == "TYT Deneme 6"
+        assert errors == []
+        browser.close()

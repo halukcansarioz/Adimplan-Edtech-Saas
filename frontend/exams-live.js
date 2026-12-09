@@ -156,6 +156,14 @@
     showExams(area, exams, 'Koçunuz henüz deneme neti girmedi.');
   }
 
+  // Hızlı giriş: son denemenin adı sayıyla bitiyorsa bir sonraki adı önerir ("TYT Deneme 5" -> "TYT Deneme 6").
+  function suggestName(exams) {
+    if (!exams.length) return '';
+    var match = /^(.*?)(\d+)\s*$/.exec(String(exams[0].exam_name || '').trim());
+    if (!match) return '';
+    return (match[1] + (Number(match[2]) + 1)).slice(0, 120);
+  }
+
   async function showCoach() {
     var ctx = await live.coachContext('gerçek deneme netleri');
     var students = ctx.students;
@@ -179,6 +187,8 @@
     name.name = 'name';
     name.required = true;
     name.maxLength = 120;
+    var nameTouched = false;
+    name.addEventListener('input', function () { nameTouched = true; });
     var type = field(form, 'Tür', el('select'));
     type.name = 'type';
     TYPES.forEach(function (t) { type.appendChild(el('option', t)); });
@@ -229,6 +239,10 @@
         // Bu sırada başka öğrenci seçildiyse eski yanıt gösterilmez.
         if (current !== request) return;
         showExams(area, exams, 'Bu öğrenciye henüz deneme neti girilmedi.', remove);
+        if (!nameTouched && exams.length) {
+          name.value = suggestName(exams);
+          if (TYPES.indexOf(exams[0].exam_type) > -1) type.value = exams[0].exam_type;
+        }
       } catch (error) {
         if (current === request) say(status, live.message(error, 'deneme'), true);
       }
@@ -237,6 +251,7 @@
     who.addEventListener('change', function () {
       selected = who.value;
       chosenType = '';
+      if (!nameTouched) name.value = '';
       say(status, '');
       loadExams();
     });
@@ -261,10 +276,12 @@
           total_net: Math.round(value * 100) / 100
         }));
         name.value = '';
+        nameTouched = false;
         net.value = '';
         chosenType = type.value;
         say(status, 'Deneme kaydedildi.');
         await loadExams();
+        net.focus();
       } catch (error) {
         say(status, 'Kaydedilemedi. ' + live.message(error, 'deneme'), true);
       } finally {
