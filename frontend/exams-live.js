@@ -153,7 +153,7 @@
     var area = el('div');
     body.appendChild(area);
     live.notify(ctx.userId, 'exams', exams.map(function (e) { return e.id; }));
-    showExams(area, exams, 'Koçunuz henüz deneme neti girmedi.');
+    showExams(area, exams, 'Koçunuz henüz deneme neti girmedi.', null, function (exam, button) { addReviewTask(ctx, exam, button); });
   }
 
   // Hızlı giriş: son denemenin adı sayıyla bitiyorsa bir sonraki adı önerir ("TYT Deneme 5" -> "TYT Deneme 6").
@@ -238,7 +238,7 @@
         var exams = await fetchExams(ctx.sb, [selected]);
         // Bu sırada başka öğrenci seçildiyse eski yanıt gösterilmez.
         if (current !== request) return;
-        showExams(area, exams, 'Bu öğrenciye henüz deneme neti girilmedi.', remove);
+        showExams(area, exams, 'Bu öğrenciye henüz deneme neti girilmedi.', remove, function (exam, button) { addReviewTask(ctx, exam, button); });
         if (!nameTouched && exams.length) {
           name.value = suggestName(exams);
           if (TYPES.indexOf(exams[0].exam_type) > -1) type.value = exams[0].exam_type;
