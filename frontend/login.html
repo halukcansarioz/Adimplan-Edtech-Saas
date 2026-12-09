@@ -13,10 +13,10 @@
     />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-      function defaultPageForRole(r){if(r==="Öğrenci"||r==="student")return "./student.html";if(r==="Veli"||r==="parent")return "./parent-portal.html";if(r==="admin")return "./admin.html";return "./app.html";} function isNextCompatibleWithRole(t,r){if(!t)return false;if(["davet.html","verilerim.html"].indexOf(t)>-1)return true;if(r==="Öğrenci"||r==="student")return["student.html","program.html"].indexOf(t)>-1;if(r==="Dershane Kurumu"||r==="Kurumsal")return["app.html","admin.html","kurum-basvuru.html"].indexOf(t)>-1;if(r==="Koç"||r==="Bireysel Koç"||r==="Kurumsal Koç")return t==="app.html";if(r==="Veli"||r==="parent")return t==="parent-portal.html";if(r==="admin")return["admin.html","app.html"].indexOf(t)>-1;return false;} function nextPage(role) {
+      function defaultPageForRole(r){var norm=String(r||"").trim().toLowerCase();if(norm==="öğrenci"||norm==="ogrenci"||norm==="student")return "./student.html";if(norm==="veli"||norm==="parent")return "./parent-portal.html";if(norm==="dershane kurumu"||norm==="owner")return "./app.html";if(norm==="super_admin"||norm==="platform_admin")return "./super-admin.html";return "./app.html";} function isNextCompatibleWithRole(t,r){if(!t)return false;if(["davet.html","verilerim.html"].indexOf(t)>-1)return true;var norm=String(r||"").trim().toLowerCase();if(norm==="öğrenci"||norm==="ogrenci"||norm==="student")return["student.html","program.html"].indexOf(t)>-1;if(norm==="dershane kurumu"||norm==="kurumsal")return["app.html","admin.html","kurum-basvuru.html"].indexOf(t)>-1;if(norm==="koç"||norm==="bireysel koç"||norm==="kurumsal koç")return t==="app.html";if(norm==="veli"||norm==="parent")return t==="parent-portal.html";if(norm==="owner"||norm==="admin"||norm==="kurum")return["admin.html","app.html"].indexOf(t)>-1;if(norm==="super_admin"||norm==="platform_admin")return["super-admin.html","admin.html","app.html"].indexOf(t)>-1;return false;} function nextPage(role) {
         var n = sessionStorage.getItem("adimplan_next");
         sessionStorage.removeItem("adimplan_next");
-        var effectiveRole=role;if(!effectiveRole){try{effectiveRole=(JSON.parse(localStorage.getItem("ivme_user")||"{}").role)||"";}catch(e){}}var allowed=["student.html","program.html","kurum-basvuru.html","davet.html","verilerim.html","parent-portal.html","app.html","admin.html"];if(n&&allowed.indexOf(n)>-1&&isNextCompatibleWithRole(n,effectiveRole)){return "./"+n;}return defaultPageForRole(effectiveRole);
+        var effectiveRole=role;if(!effectiveRole){try{effectiveRole=(JSON.parse(localStorage.getItem("ivme_user")||"{}").role)||"";}catch(e){}}var allowed=["student.html","program.html","kurum-basvuru.html","davet.html","verilerim.html","parent-portal.html","app.html","admin.html","super-admin.html"];if(n&&allowed.indexOf(n)>-1&&isNextCompatibleWithRole(n,effectiveRole)){return "./"+n;}return defaultPageForRole(effectiveRole);
       }
     </script>
     <script src="./config.js" onerror="void 0"></script>
@@ -937,7 +937,7 @@
       function normalizeRole(raw) {
         if (raw === "Dershane Kurumu" || raw === "Kurumsal Koç")
           return "Dershane Kurumu";
-        return raw === "Öğrenci"
+        var norm = String(raw || "").trim().toLowerCase(); if (norm === "öğrenci" || norm === "ogrenci" || norm === "student") return "Öğrenci"; if (norm === "veli" || norm === "parent") return "Veli"; if (norm === "owner" || norm === "admin" || norm === "kurum") return "Dershane Kurumu"; if (norm === "coach" || norm === "koc" || norm === "koç") return "Koç"; if (norm === "super_admin" || norm === "platform_admin") return "super_admin"; return raw === "Öğrenci"
           ? "Öğrenci"
           : raw === "Koç"
             ? "Koç"
@@ -953,9 +953,9 @@
             .limit(1);
           var member = m.data && m.data[0];
           if (member) {
-            if (member.role === "student") role = "Öğrenci";
+            if (member.role) role = normalizeRole(member.role);
             else if (role === "Öğrenci") role = "Koç";
-            /* Kuruma bağlı hesap kendi paneline gider; bekleyen yönlendirme önceliklidir. */ var _nx = sessionStorage.getItem("adimplan_next"); if (!_nx || !isNextCompatibleWithRole(_nx, role)) sessionStorage.setItem("adimplan_next", member.role === "student" ? "student.html" : "app.html"); } else if (m.data && role === "Dershane Kurumu") { var _nxK = sessionStorage.getItem("adimplan_next"); if (!_nxK || !isNextCompatibleWithRole(_nxK, role)) sessionStorage.setItem("adimplan_next", "kurum-basvuru.html"); } else if (role === "Koç" || role === "Bireysel Koç" || role === "Kurumsal Koç") { var _nxC = sessionStorage.getItem("adimplan_next"); if (!_nxC || !isNextCompatibleWithRole(_nxC, role)) sessionStorage.setItem("adimplan_next", "app.html"); } else if (role === "Öğrenci") { var _nxO = sessionStorage.getItem("adimplan_next"); if (!_nxO || !isNextCompatibleWithRole(_nxO, role)) sessionStorage.setItem("adimplan_next", "student.html"); }
+            /* Kuruma bağlı hesap kendi paneline gider; bekleyen yönlendirme önceliklidir. */ var _nx = sessionStorage.getItem("adimplan_next"); if (!_nx || !isNextCompatibleWithRole(_nx, role)) sessionStorage.setItem("adimplan_next", defaultPageForRole(role).replace(/^\.\//, "")); } else if (m.data && role === "Dershane Kurumu") { var _nxK = sessionStorage.getItem("adimplan_next"); if (!_nxK || !isNextCompatibleWithRole(_nxK, role)) sessionStorage.setItem("adimplan_next", "kurum-basvuru.html"); } else if (role === "Koç" || role === "Bireysel Koç" || role === "Kurumsal Koç") { var _nxC = sessionStorage.getItem("adimplan_next"); if (!_nxC || !isNextCompatibleWithRole(_nxC, role)) sessionStorage.setItem("adimplan_next", "app.html"); } else if (role === "Öğrenci") { var _nxO = sessionStorage.getItem("adimplan_next"); if (!_nxO || !isNextCompatibleWithRole(_nxO, role)) sessionStorage.setItem("adimplan_next", "student.html"); }
         } catch (e) {}
         saveUserAndGo({
           id: userId,
@@ -996,7 +996,7 @@
             await enterWithSupabase(
               res.data.user.id,
               email.split("@")[0],
-              meta.role,
+              meta.role || (res.data.user.app_metadata && res.data.user.app_metadata.role),
               res.data.user.email || email,
             );
             return;
