@@ -107,12 +107,12 @@
       "  white-space: nowrap;",
       "}",
       "#" + ROOT_ID + " .ap-crr-badge--high {",
-      "  background: var(--danger-soft, #fee2e2);",
-      "  color: var(--danger, #dc2626);",
+      "  background: #fee2e2;",
+      "  color: #991b1b;",
       "}",
       "#" + ROOT_ID + " .ap-crr-badge--warn {",
-      "  background: var(--warn-soft, #fef3c7);",
-      "  color: var(--warn, #d97706);",
+      "  background: #fef3c7;",
+      "  color: #92400e;",
       "}",
       "#" + ROOT_ID + " .ap-crr-badge--ok {",
       "  background: var(--success-soft, #dcfce7);",
@@ -136,10 +136,15 @@
       "  color: var(--ink, #1e293b);",
       "}",
       "#" + ROOT_ID + " .ap-crr-btn--wa {",
-      "  background: var(--success-soft, #dcfce7);",
-      "  color: var(--success, #16a34a);",
+      "  background: #15803d;",
+      "  color: #ffffff;",
       "  border-color: transparent;",
-      "}",
+      "}", 
+      "#" + ROOT_ID + " .ap-crr-empty {",
+      "  padding: 12px 0; font-size: 0.85rem; color: var(--muted, #64748b); }",
+      "html[data-theme='dark'] #" + ROOT_ID + " .ap-crr-badge--high, body[data-theme='dark'] #" + ROOT_ID + " .ap-crr-badge--high, html.dark #" + ROOT_ID + " .ap-crr-badge--high, body.dark #" + ROOT_ID + " .ap-crr-badge--high { background: #7f1d1d; color: #fecaca; }",
+      "html[data-theme='dark'] #" + ROOT_ID + " .ap-crr-badge--warn, body[data-theme='dark'] #" + ROOT_ID + " .ap-crr-badge--warn, html.dark #" + ROOT_ID + " .ap-crr-badge--warn, body.dark #" + ROOT_ID + " .ap-crr-badge--warn { background: #78350f; color: #fde68a; }",
+      "@media (prefers-color-scheme: dark) { html:not([data-theme='light']) #" + ROOT_ID + " .ap-crr-badge--high { background: #7f1d1d; color: #fecaca; } html:not([data-theme='light']) #" + ROOT_ID + " .ap-crr-badge--warn { background: #78350f; color: #fde68a; } }",
       "#" + ROOT_ID + " .ap-crr-status {",
       "  margin-top: 10px;",
       "  min-height: 1.2em;",
@@ -225,7 +230,9 @@
     var tasks = loadFirstArray(["ap_coach_tasks_v1", "adimplan_coach_tasks"]);
     var trials = loadFirstArray(["ap_coach_trials_v1", "adimplan_trials_v1", "ap_trials_v1"]);
 
-    if (!rawStudents.length) {
+    if (!rawStudents.length) { 
+      var isDemo = false; try { isDemo = localStorage.getItem("ivme_demo") === "true"; } catch (_e) { isDemo = false; }
+      if (!isDemo) { return { isDemo: false, items: [] }; }
       return {
         isDemo: true,
         items: [
@@ -358,7 +365,7 @@
 
     var list = document.createElement("div");
     list.className = "ap-crr-list";
-
+    if (!data.items.length) { var emptyEl = document.createElement("div"); emptyEl.className = "ap-crr-empty"; emptyEl.textContent = "Henüz kayıtlı öğrenci bulunmuyor."; list.appendChild(emptyEl); }
     data.items.forEach(function (item) {
       var row = document.createElement("div");
       row.className = "ap-crr-row";
