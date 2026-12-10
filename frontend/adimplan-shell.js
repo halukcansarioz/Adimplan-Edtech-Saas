@@ -56,10 +56,16 @@
   function ensureMotionAssets() {
     if (!document.querySelector('link[href*="adimplan-motion.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = './adimplan-motion.css'; document.head.appendChild(l); }
       if (!window.__apMotionLoaded && !document.querySelector('script[src*="adimplan-motion.js"]')) { var sc = document.createElement('script'); sc.src = './adimplan-motion.js'; sc.defer = true; document.head.appendChild(sc); } }
-  
+   function ensureNotificationCenter() {
+    var p = (window.location && window.location.pathname) || "";
+    if (!/(student|parent-portal|app|admin)\.html$/i.test(p)) return;
+    if (!window.__apNotifCenterLoaded && !document.querySelector('script[src*="notification-center.js"]')) {
+      var sc = document.createElement('script'); sc.src = './notification-center.js'; document.head.appendChild(sc);
+    }
+   } 
   function init() {
     injectGlobalPolish();
-    enhanceEmptyTables(); syncTheme(); ensureMotionAssets();
+    enhanceEmptyTables(); syncTheme(); ensureMotionAssets(); ensureNotificationCenter();
   }syncTheme(); ensureMotionAssets();
 
   if (document.readyState === "loading") {
