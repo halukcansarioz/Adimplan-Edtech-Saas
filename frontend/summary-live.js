@@ -153,5 +153,8 @@
     body.appendChild(list);
   }
 
+  // Aynı kurallar "Bugün" kartında da kullanılır.
+  window.AdimplanSummary = { summarize: summarize, flags: flags };
+
   live.start(root, body, show, 'haftalık özet');
 })();
