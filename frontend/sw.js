@@ -1,5 +1,6 @@
 const CACHE_NAME = "adimplan-pwa-v180";
 const PRECACHE_URLS = [
+  "./weekly-summary-share.js",
   "./kac-net.html",
   "./odak-araclari.html",
   "./tercih-robotu.html",
