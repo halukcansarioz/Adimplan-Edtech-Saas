@@ -114,7 +114,7 @@
     var subtitle = createEl(
       "p",
       "ap-calc-subtitle",
-      "Öğrenci sayınıza ve fatura döneminize göre tahmini kurum maliyetinizi ve yıllık tasarrufunuzu hesaplayın."
+      "Öğrenci sayınıza ve fatura döneminize göre tahmini kurum maliyetinizi ve 12 aylık karşılaştırmanızı hesaplayın."
     );
     headerText.appendChild(title);
     headerText.appendChild(subtitle);
@@ -169,7 +169,7 @@
     monthlyBtn.type = "button";
     monthlyBtn.setAttribute("aria-pressed", "false");
 
-    var annualBtn = createEl("button", "ap-calc-toggle-btn", "Yıllık %20 İndirimli");
+    var annualBtn = createEl("button", "ap-calc-toggle-btn", "Yıllık Plan");
     annualBtn.type = "button";
     annualBtn.setAttribute("aria-pressed", "true");
 
@@ -198,7 +198,7 @@
     perStudentStat.appendChild(perStudentValue);
 
     var savingsStat = createEl("div", "ap-calc-stat");
-    var savingsLabel = createEl("div", "ap-calc-stat-label", "Yıllık Tasarruf");
+    var savingsLabel = createEl("div", "ap-calc-stat-label", "12 Aylık Karşılaştırma");
     var savingsValue = createEl("div", "ap-calc-stat-value ap-calc-stat-savings");
     savingsStat.appendChild(savingsLabel);
     savingsStat.appendChild(savingsValue);
@@ -255,10 +255,10 @@
       perStudentValue.textContent = formatTRY(data.perStudent);
 
       if (data.isAnnual) {
-        savingsLabel.textContent = "Yıllık Tasarruf (%20 İndirim)";
+        savingsLabel.textContent = "12 Aylık Karşılaştırma";
         savingsValue.textContent = formatTRY(data.savings);
       } else {
-        savingsLabel.textContent = "Yıllık Planda Tasarruf";
+        savingsLabel.textContent = "12 Aylık Karşılaştırma";
         savingsValue.textContent = formatTRY(data.potentialSavings);
       }
     }
@@ -301,7 +301,7 @@
 
     copyBtn.addEventListener("click", function () {
       var data = getSummaryValues();
-      var periodLabel = data.isAnnual ? "Yıllık (%20 İndirimli)" : "Aylık";
+      var periodLabel = data.isAnnual ? "Yıllık Plan" : "Aylık";
       var summary = [
         "AdımPlan Kurum Maliyet Özeti",
         "Öğrenci Sayısı: " + state.students,
@@ -310,8 +310,8 @@
         "Tahmini Aylık Toplam: " + formatTRY(data.monthlyTotal),
         "Tahmini Yıllık Toplam: " + formatTRY(data.annualTotal),
         data.isAnnual
-          ? "Yıllık Tasarruf: " + formatTRY(data.savings)
-          : "Yıllık Planda Tasarruf Potansiyeli: " + formatTRY(data.potentialSavings)
+          ? "12 Aylık Karşılaştırma: " + formatTRY(data.savings)
+          : "12 Aylık Karşılaştırma: " + formatTRY(data.potentialSavings)
       ].join("\n");
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
