@@ -167,7 +167,9 @@
       '  margin: 0 0 10px 0;',
       '  font-size: 0.92rem;',
       '  font-weight: 600;',
-      '  color: var(--ap-muted, #6b7280);',
+      '  color: #475569;',
+      '}', 'html.dark .ssf-subtitle, body.dark .ssf-subtitle, html[data-theme="dark"] .ssf-subtitle {',
+      '  color: #cbd5e1;',
       '}',
       '.ssf-days {',
       '  display: grid;',
@@ -257,8 +259,10 @@
       '.ssf-focus-total {',
       '  margin-top: 10px;',
       '  font-size: 0.85rem;',
-      '  color: var(--ap-muted, #6b7280);',
+      '  color: #1d4ed8;',
       '  font-weight: 600;',
+      '}', 'html.dark .ssf-focus-total, body.dark .ssf-focus-total, html[data-theme="dark"] .ssf-focus-total, html.dark #ssf-focus-total, body.dark #ssf-focus-total, html[data-theme="dark"] #ssf-focus-total {',
+      '  color: #93c5fd;',
       '}'
     ].join('\n');
     document.head.appendChild(style);
