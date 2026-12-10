@@ -124,18 +124,19 @@ var bell = document.createElement("button");
 bell.id = "ap-notif-bell";
 bell.type = "button";
 bell.className = "ap-notif-bell";
-bell.setAttribute("aria-label", "Bildirimler");
 bell.setAttribute("aria-expanded", "false");
 bell.setAttribute("aria-controls", "ap-notif-drawer");
 bell.innerHTML =
 '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
 '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>' +
 '<path d="M13.73 21a2 2 0 0 1-3.46 0"></path>' +
-"</svg>";
+"</svg>" +
+  '<span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">Bildirimler</span>';
 
 var badge = document.createElement("span");
 badge.id = "ap-notif-badge";
-badge.className = "ap-notif-badge";
+badge.className = "ap-notif-badge"; 
+  badge.setAttribute("aria-hidden", "true");
 bell.appendChild(badge);
 
 var drawer = document.createElement("div");
