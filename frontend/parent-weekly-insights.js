@@ -51,8 +51,14 @@
       "  font-weight: 600;",
       "  padding: 4px 10px;",
       "  border-radius: 999px;",
-      "  background: var(--accent-soft, rgba(37, 99, 235, 0.12));",
-      "  color: var(--accent, #2563eb);",
+      "  background: #dbeafe;",
+      "  color: #1e40af;",
+      "}", 
+      "html.dark #" + CARD_ID + " .pwi-badge,",
+      "body.dark #" + CARD_ID + " .pwi-badge,",
+      "[data-theme='dark'] #" + CARD_ID + " .pwi-badge {",
+      "  background: #1e3a8a;",
+      "  color: #bfdbfe;",
       "}",
       "#" + CARD_ID + " .pwi-grid {",
       "  display: grid;",
@@ -74,8 +80,13 @@
       "}",
       "#" + CARD_ID + " .pwi-label {",
       "  font-size: 0.8rem;",
-      "  color: var(--muted, #64748b);",
+      "  color: #475569;",
       "  margin-bottom: 4px;",
+      "}",
+      "html.dark #" + CARD_ID + " .pwi-label,",
+      "body.dark #" + CARD_ID + " .pwi-label,",
+      "[data-theme='dark'] #" + CARD_ID + " .pwi-label {",
+      "  color: #cbd5e1;",
       "}",
       "#" + CARD_ID + " .pwi-value {",
       "  font-size: 1rem;",
@@ -88,8 +99,15 @@
       "  line-height: 1.4;",
       "}",
       "#" + CARD_ID + " .pwi-warn {",
-      "  color: var(--warn, #d97706);",
+      "  background: #fef3c7;",
+      "  color: #92400e;",
       "  font-weight: 600;",
+      "}",
+      "html.dark #" + CARD_ID + " .pwi-warn,",
+      "body.dark #" + CARD_ID + " .pwi-warn,",
+      "[data-theme='dark'] #" + CARD_ID + " .pwi-warn {",
+      "  background: #78350f;",
+      "  color: #fde68a;",
       "}",
       "#" + CARD_ID + " .pwi-actions {",
       "  display: flex;",
@@ -232,25 +250,24 @@
     card.innerHTML =
       '<div class="pwi-header">' +
       '  <h2 class="pwi-title">Haftalık Gelişim &amp; Devam Özeti</h2>' +
-      '  <span class="pwi-badge">' +
-      (data.isLive ? "Canlı Portal Verisi" : "Örnek Özet") +
-      "</span>" +
+      '  <span class="pwi-badge" id="pwiBadge">' +
+            "</span>" +
       "</div>" +
       '<div class="pwi-grid">' +
       '  <div class="pwi-item">' +
       '    <div class="pwi-label">Etüt / Ders Katılımı &amp; Devamsızlık</div>' +
-      '    <div class="pwi-value">' + data.attendanceVal + "</div>" +
-      '    <div class="pwi-note pwi-warn">' + data.attendanceNote + "</div>" +
+      '    <div class="pwi-value" id="pwiAttendanceVal"></div>' +
+      '    <div class="pwi-note pwi-warn" id="pwiAttendanceNote"></div>' +
       "  </div>" +
       '  <div class="pwi-item">' +
       '    <div class="pwi-label">Son Deneme Net Değişim Trendi</div>' +
-      '    <div class="pwi-value">' + data.examVal + "</div>" +
-      '    <div class="pwi-note">' + data.examNote + "</div>" +
+      '    <div class="pwi-value" id="pwiExamVal"></div>' +
+      '    <div class="pwi-note" id="pwiExamNote"></div>' +
       "  </div>" +
       '  <div class="pwi-item">' +
       '    <div class="pwi-label">Haftalık Görev Tamamlama Oranı</div>' +
-      '    <div class="pwi-value">' + data.taskVal + "</div>" +
-      '    <div class="pwi-note">' + data.taskNote + "</div>" +
+      '    <div class="pwi-value" id="pwiTaskVal"></div>' +
+      '    <div class="pwi-note" id="pwiTaskNote"></div>' +
       "  </div>" +
       "</div>" +
       '<div class="pwi-actions">' +
@@ -258,7 +275,15 @@
       '  <button type="button" class="pwi-btn pwi-btn-whatsapp" id="pwiWhatsappBtn" aria-label="WhatsApp ile Sor - Haftalık özeti WhatsApp üzerinden paylaş">WhatsApp ile Sor</button>' +
       "</div>" +
       '<div class="pwi-feedback" id="pwiFeedback" role="status" aria-live="polite"></div>';
-
+    var setField = function (id, val) { var el = card.querySelector("#" + id); if (el) el.textContent = val; };
+    setField("pwiBadge", data.isLive ? "Canlı Portal Verisi" : "Örnek Özet");
+    setField("pwiAttendanceVal", data.attendanceVal);
+    setField("pwiAttendanceNote", data.attendanceNote);
+    setField("pwiExamVal", data.examVal);
+    setField("pwiExamNote", data.examNote);
+    setField("pwiTaskVal", data.taskVal);
+    setField("pwiTaskNote", data.taskNote);
+    
     if (!existing) {
       var main = document.querySelector("main") || document.body;
       var dashboard = document.getElementById("dashboard");
