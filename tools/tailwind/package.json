@@ -12,7 +12,7 @@
     "format:check:docs": "prettier --check \"../../*.md\" \"../../docs/**/*.md\" \"../../backend/**/*.md\" \"../../supabase/**/*.md\""
   },
   "devDependencies": {
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "tailwindcss": "4.3.5"
   }
 }
