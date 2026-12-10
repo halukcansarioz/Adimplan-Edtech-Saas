@@ -330,3 +330,26 @@ def test_coach_today_card_lists_students_needing_attention(frontend_url):
         assert page.evaluate("document.getElementById('liveSummary').open") is True
         assert errors == []
         browser.close()
+
+
+def test_english_mode_translates_composed_sentences_and_live_messages(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "student.html", STUDENT_DB, "Öğrenci", PHONE)
+        page.evaluate("localStorage.setItem('adimplan_lang','en')")
+        page.reload()
+        page.wait_for_timeout(1500)
+        out = page.evaluate(
+            """() => {
+              const d = document.createElement('p');
+              d.textContent = '2 öğrenci bugün dikkat bekliyor.';
+              const b = document.createElement('p');
+              b.textContent = 'Henüz mesaj yok.';
+              const c = document.createElement('p');
+              c.textContent = '3/5 görev tamamlandı.';
+              document.body.append(d, b, c);
+              return new Promise(r => setTimeout(() => r([d.textContent, b.textContent, c.textContent]), 500));
+            }"""
+        )
+        browser.close()
+    assert out == ["2 student(s) need attention today.", "No messages yet.", "3/5 tasks completed."]

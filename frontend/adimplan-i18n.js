@@ -226,8 +226,202 @@
 "Görevler": "Tasks",
 "İstatistikler": "Statistics",
 "Yaklaşan Görüşmeler": "Upcoming Meetings",
-"Son Aktiviteler": "Recent Activities"
+"Son Aktiviteler": "Recent Activities",
+    "Planınızın öğrenci kontenjanı doldu. Planınızı yükseltin ya da kullanmadığınız bir öğrenciyi arşivleyin.": "Your plan's student quota is full. Upgrade your plan or archive a student you no longer use.",
+    "İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.": "The action could not be completed. Check your connection and try again.",
+    "Bu bölüm için hesabınızla yeniden giriş yapın.": "Sign in again with your account to use this section.",
+    "Hesabınız bir kuruma koç veya sahip olarak bağlı değil.": "Your account is not linked to an organization as a coach or owner.",
+    "Kurumunuzda henüz öğrenci yok.": "Your organization has no students yet.",
+    "Öğrenci davet et": "Invite a student",
+    "Gördüm": "Got it",
+    "Hedef (isteğe bağlı)": "Goal (optional)",
+    "Kayıt güncellenemedi. Sayfayı yenileyip tekrar deneyin.": "The record could not be updated. Refresh the page and try again.",
+    "Öğrenci arşive alındı; diğer bölümlerdeki seçim listelerinden çıkar.": "Student archived; they will disappear from selection lists in other sections.",
+    "Öğrenci arşivden çıkarıldı.": "Student restored from the archive.",
+    "Kayıt silinemedi. Sayfayı yenileyip tekrar deneyin.": "The record could not be deleted. Refresh the page and try again.",
+    "Öğrenci ve bağlı tüm kayıtları kalıcı olarak silindi.": "The student and all linked records were permanently deleted.",
+    "Önce öğrenciyi arşivleyin.": "Archive the student first.",
+    "Henüz öğrenci eklemediniz. İlk adım: ad yazıp \"Öğrenci ekle\" düğmesine basın.": "You have not added any students yet. First step: type a name and press \"Add student\".",
+    "Ad Soyad en az 2 harf olmalı.": "Full name must be at least 2 letters.",
+    "Öğrenci eklendi.": "Student added.",
+    "Hesabınız henüz bir koça bağlı değil. Koçunuzdan davet bağlantısı isteyin.": "Your account is not linked to a coach yet. Ask your coach for an invite link.",
+    "Koçunuz henüz görev vermedi. Görev geldiğinde burada ve bildirimlerde görünecek.": "Your coach has not assigned any tasks yet. New tasks will appear here and in notifications.",
+    "Görev bulunamadı. Listeyi yenileyin.": "Task not found. Refresh the list.",
+    "Seçin": "Select",
+    "Yarın": "Tomorrow",
+    "Bu öğrenci henüz bir hesaba bağlı değil; görevi kendi panelinde göremez.": "This student is not linked to an account yet; they cannot see the task in their panel.",
+    "Bu öğrenciye henüz görev verilmedi.": "No tasks have been assigned to this student yet.",
+    "Görev bulunamadı.": "Task not found.",
+    "Görev silindi.": "Task deleted.",
+    "Görev metni boş olamaz.": "Task text cannot be empty.",
+    "Görev kaydedildi.": "Task saved.",
+    "Koçunuz henüz deneme neti girmedi.": "Your coach has not entered any exam nets yet.",
+    "Deneme adı": "Exam name",
+    "Sınav türü": "Exam type",
+    "Deneme bulunamadı.": "Exam not found.",
+    "Bu öğrenciye henüz deneme neti girilmedi.": "No exam nets have been entered for this student yet.",
+    "Deneme adı boş olamaz.": "Exam name cannot be empty.",
+    "Net -100 ile 200 arasında bir sayı olmalıdır.": "Net must be a number between -100 and 200.",
+    "Kayıt bulunamadı.": "Record not found.",
+    "Hedef adı boş olamaz.": "Goal name cannot be empty.",
+    "Bu öğrenci için hedef yok.": "This student has no goals.",
+    "Güncelle": "Update",
+    "Güncellendi.": "Updated.",
+    "Kaynak adı boş olamaz.": "Resource name cannot be empty.",
+    "Bu öğrenci için kaynak yok.": "This student has no resources.",
+    "Göster": "Show",
+    "Tümü": "All",
+    "Bu öğrenci için konu listesi boş.": "The topic list for this student is empty.",
+    "Özel": "Custom",
+    "Ders ve konu adı boş olamaz.": "Subject and topic name cannot be empty.",
+    "Bu öğrenci için henüz deneme neti girilmemiş. Netleri \"Deneme Netleri\" bölümünden girin.": "No exam nets have been entered for this student yet. Enter them in the \"Exam Nets\" section.",
+    "Girilen kayıtlara göre uyarı yok.": "No warnings based on the entered records.",
+    "Bu hafta": "This week",
+    "Bu güne görev verilmemiş.": "No tasks assigned for this day.",
+    "Görev eklendi.": "Task added.",
+    "Yanlış": "Wrong",
+    "Boş": "Blank",
+    "Bu öğrenci için henüz yanlış kaydı girilmemiş.": "No wrong-answer records have been entered for this student yet.",
+    "Zayıf konular (hata oranına göre)": "Weak topics (by error rate)",
+    "Not: 10'dan az soru çözülen konularda oran güvenilir değildir.": "Note: the rate is not reliable for topics with fewer than 10 solved questions.",
+    "Kayıtlar": "Records",
+    "Kayıt silindi.": "Record deleted.",
+    "Kayıt eklendi.": "Record added.",
+    "Hesabı bağlı öğrenciniz yok. Mesajlaşmak için öğrencinin davetinizi kabul etmesi gerekir.": "You have no students with linked accounts. Students must accept your invite before you can message them.",
+    "Adsız": "Unnamed",
+    "Yazışmayı görmek için bir kişi seçin.": "Select a person to see the conversation.",
+    "Henüz mesaj yok.": "No messages yet.",
+    "Mesaj boş olamaz.": "Message cannot be empty.",
+    "Gönderiliyor...": "Sending...",
+    "Mesaj gönderildi.": "Message sent.",
+    "Not kaydedilemedi. Sayfayı yenileyip tekrar deneyin.": "The note could not be saved. Refresh the page and try again.",
+    "Kitap (isteğe bağlı)": "Book (optional)",
+    "Konu (isteğe bağlı)": "Topic (optional)",
+    "Süre (dk)": "Duration (min)",
+    "Henüz ekstra çalışma kaydetmediniz.": "You have not recorded any extra study yet.",
+    "Ders boş olamaz.": "Subject cannot be empty.",
+    "Bu hafta görev yok": "No tasks this week",
+    "Henüz deneme yok": "No exams yet",
+    "Son net düştü": "Latest net dropped",
+    "Sorularınız için bana yazabilirsiniz.": "Feel free to message me with any questions.",
+    "Deneme: kayıt yok": "Exam: no record",
+    "Hedef: girilmemiş": "Goal: not entered",
+    "Kopyalandı.": "Copied.",
+    "Kopyalanamadı; WhatsApp bağlantısını kullanın.": "Could not copy; use the WhatsApp link.",
+    "Bugün için yeni görevin yok, ama geciken görevlerin var.": "No new tasks for today, but you have overdue tasks.",
+    "Bu hafta verilmiş görev yok.": "No tasks assigned this week.",
+    "Haftalık özet yüklenemedi.": "The weekly summary could not be loaded.",
+    "Metni kopyala": "Copy text",
+    "Bu uygulamayı sık kullanmak isterim.": "I think I would like to use this app frequently.",
+    "Uygulamayı gereğinden karmaşık buldum.": "I found the app unnecessarily complex.",
+    "Uygulamanın kullanımı kolaydı.": "The app was easy to use.",
+    "Uygulamayı kullanmak için teknik destek almam gerekir.": "I would need technical support to use this app.",
+    "Uygulamadaki özellikler iyi bir bütün oluşturuyor.": "The features of the app are well integrated.",
+    "Uygulamada tutarsızlıklar çok fazlaydı.": "There was too much inconsistency in the app.",
+    "Çoğu kişinin bu uygulamayı çabuk öğreneceğini düşünüyorum.": "I think most people would learn to use this app quickly.",
+    "Uygulamayı kullanmayı çok zahmetli buldum.": "I found the app very cumbersome to use.",
+    "Uygulamayı kullanırken kendime güvendim.": "I felt confident using the app.",
+    "Uygulamayı kullanmadan önce çok şey öğrenmem gerekti.": "I needed to learn a lot before I could use the app.",
+    "Her cümle için 1 (hiç katılmıyorum) ile 5 (tamamen katılıyorum) arasında seçin.": "For each statement, choose from 1 (strongly disagree) to 5 (strongly agree).",
+    "Canlı API Araçları": "Live API Tools",
+    "Plan Taslağı": "Plan Draft",
+    "Haftalık Plan Taslağı": "Weekly Plan Draft",
+    "Çalışılacak konular (virgülle ayırın)": "Topics to study (comma-separated)",
+    "Günlük süre (saat)": "Daily hours",
+    "Taslak oluştur": "Create draft",
+    "En az bir konu yazın.": "Enter at least one topic.",
+    "Günlük süre 0,5 ile 16 saat arasında olmalıdır.": "Daily hours must be between 0.5 and 16.",
+    "Taslak hazırlanamadı. Tekrar deneyin.": "The draft could not be prepared. Try again.",
+    "Haftalık Veli Özeti": "Weekly Parent Summary",
+    "Haftalık Veli Özeti (son 7 gün)": "Weekly Parent Summary (last 7 days)",
+    "Kurumunuzda henüz öğrenci kaydı yok.": "Your organization has no student records yet.",
+    "Henüz hesabı yok (davet edilmedi veya kabul etmedi).": "No account yet (not invited or not accepted).",
+    "Bu dönemde kayıt yok.": "No records in this period.",
+    "Veli raporunu aç": "Open parent report",
+    "Kayıtlar yükleniyor...": "Loading records...",
+    "Kayıtlar yüklenemedi. Daha sonra tekrar deneyin.": "Records could not be loaded. Try again later.",
+    "Veli e-postasını öğrenciye bağla": "Link parent email to student",
+    "Veli erişimini kaydet": "Save parent access",
+    "Veli bağlantısı kaydedildi. Veli, aynı e-posta ile hesap açıp giriş yapabilir.": "Parent link saved. The parent can sign up and sign in with the same email.",
+    "Koçluk görüşmesi planla": "Schedule a coaching session",
+    "Koçluk görüşmesi": "Coaching session",
+    "Görüşme başlığı": "Session title",
+    "Süre (dakika)": "Duration (minutes)",
+    "Görüşme takvime eklendi; öğrenciye ve bağlı velilere bildirim gönderildi.": "Session added to the calendar; the student and linked parents were notified.",
+    "Önce öğrenci hesabı bağlanmalı.": "Link the student account first.",
+    "Yaklaşan ve son görüşmeler": "Upcoming and recent sessions",
+    "Henüz görüşme planlanmadı.": "No sessions scheduled yet.",
+    "Öğrenme analitiği ve risk göstergesi": "Learning analytics and risk indicator",
+    "Demo modunda kayıt saklanmaz.": "Nothing is saved in demo mode.",
+    "Soru Kaydı (D/Y/B)": "Question Log (C/W/B)",
+    "Doğru (D)": "Correct (C)",
+    "Yanlış (Y)": "Wrong (W)",
+    "Boş (B)": "Blank (B)",
+    "Genel Çalışma": "General Study",
+    "Hızlı Araçlar": "Quick Tools",
+    "Öğrenci Hızlı Araçları": "Student Quick Tools",
+    "Tamamlandı": "Completed",
+    "Planlandı": "Scheduled",
+    "İptal edildi": "Cancelled",
+    "Henüz görev verilmedi.": "No tasks assigned yet.",
+    "Henüz veli bağlantısı yok": "No parent link yet",
+    "Koçunuzdan bu hesapta kullandığınız doğrulanmış e-posta adresini öğrenci kaydına bağlamasını isteyin.": "Ask your coach to link the verified email address you use on this account to the student record.",
+    "Bağlı veli hesabı": "Linked parent account",
+    "Görev tamamlama": "Task completion",
+    "Son 7 gün soru": "Questions in the last 7 days",
+    "Bu öğrenci için henüz analiz verisi bulunmuyor.": "There is no analytics data for this student yet.",
+    "Henüz görev bulunmuyor.": "No tasks yet.",
+    "Yaklaşan veya yakın geçmişteki görüşme yok.": "No upcoming or recent sessions.",
+    "Veli panelini açmak için güvenli hesabınızla giriş yapın.": "Sign in with your secure account to open the parent panel.",
+    "Oturum kapatılamadı. Tekrar deneyin.": "Could not sign out. Try again.",
+    "Hesabınızda doğrulanmış bir e-posta bulunmuyor.": "Your account has no verified email address.",
+    "Veli verileri yüklenemedi. Bağlantıyı ve veli e-posta bağlantısını kontrol edin.": "Parent data could not be loaded. Check your connection and the parent email link.",
+    "Öğrenci kurum hesabı bulunamadı.": "Student organization account not found.",
+    "Koçumun Görevleri": "My Coach's Tasks",
+    "Ekstra Çalışmalarım": "My Extra Study",
+    "Koç ödevi dışında yaptığınız çalışmaları kaydedin; koçunuz görür.": "Record study you did beyond your coach's assignments; your coach can see it.",
+    "Deneme Netleri (gerçek kayıtlar)": "Exam Nets (live records)",
+    "Mesajlar (gerçek kayıtlar)": "Messages (live records)",
+    "Haftalık Özet (gerçek kayıtlar)": "Weekly Summary (live records)",
+    "Analiz ve Rapor (gerçek kayıtlar)": "Analysis and Report (live records)",
+    "Konu Takibi (gerçek kayıtlar)": "Topic Tracking (live records)",
+    "Yanlış Analizi (gerçek kayıtlar)": "Wrong-Answer Analysis (live records)",
+    "Hedefler ve Kaynaklar (gerçek kayıtlar)": "Goals and Resources (live records)",
+    "Haftalık / Günlük Program (gerçek kayıtlar)": "Weekly / Daily Program (live records)"
   };
+
+  // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.
+  var PATTERNS = [
+    [/^(\d+) öğrenci bugün dikkat bekliyor\.$/, "$1 student(s) need attention today."],
+    [/^Bugün (\d+) görevin var\.$/, "You have $1 task(s) today."],
+    [/^(\d+)\/(\d+) görev tamamlandı\.$/, "$1/$2 tasks completed."],
+    [/^İlk adımların \((\d+)\/(\d+)\)$/, "Your first steps ($1/$2)"],
+    [/^(.+) \(tamam\)$/, "$1 (done)"],
+    [/^Bu hafta (\d+) görevden (\d+) tanesini tamamladın\.$/, "This week you completed $2 of $1 tasks."],
+    [/^Sıradaki görüşme: (.+)$/, "Next session: $1"],
+    [/^Gecikti · son gün (.+)$/, "Overdue · due $1"],
+    [/^Bugün son gün$/, "Due today"],
+    [/^Görev: (\d+)\/(\d+) tamamlandı$/, "Tasks: $1/$2 completed"],
+    [/^(\d+) gecikmiş görev$/, "$1 overdue task(s)"],
+    [/^(\d+) gündür deneme yok$/, "No exam for $1 days"],
+    [/^· Son gün: (.+)$/, "· Due: $1"],
+    [/^Son gün: (.+)$/, "Due: $1"],
+    [/^(\d+) görev$/, "$1 task(s)"],
+    [/^(\d+) gün kaldı$/, "$1 days left"],
+    [/^(\d+) gün seri$/, "$1-day streak"],
+    [/^Tüm özeti aç \((\d+) öğrenci daha\)$/, "Open the full summary ($1 more students)"],
+    [/^(\d+) aktif öğrenci · (\d+) öğrenci dikkat gerektiriyor · Son 7 gün \((.+)\)$/, "$1 active students · $2 need attention · Last 7 days ($3)"],
+    [/^(\d+) aktif öğrenci · dikkat gerektiren öğrenci yok · Son 7 gün \((.+)\)$/, "$1 active students · none need attention · Last 7 days ($2)"],
+    [/^(\d+) öğrenci$/, "$1 student(s)"]
+  ];
+
+  function translateString(text) {
+    if (Object.prototype.hasOwnProperty.call(DICT, text)) return DICT[text];
+    for (var i = 0; i < PATTERNS.length; i++) {
+      if (PATTERNS[i][0].test(text)) return text.replace(PATTERNS[i][0], PATTERNS[i][1]);
+    }
+    return null;
+  }
 
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1 };
   var ATTRS = ['placeholder', 'title', 'aria-label'];
@@ -267,9 +461,10 @@
       return;
     }
     var trimmed = orig.replace(/\s+/g, ' ').trim();
-    if (trimmed && Object.prototype.hasOwnProperty.call(DICT, trimmed)) {
+    var translated = trimmed ? translateString(trimmed) : null;
+    if (translated !== null) {
       var idx = orig.indexOf(trimmed);
-      var nextVal = idx === -1 ? orig.match(/^\s*/)[0] + DICT[trimmed] + orig.match(/\s*$/)[0] : orig.slice(0, idx) + DICT[trimmed] + orig.slice(idx + trimmed.length);
+      var nextVal = idx === -1 ? orig.match(/^\s*/)[0] + translated + orig.match(/\s*$/)[0] : orig.slice(0, idx) + translated + orig.slice(idx + trimmed.length);
       if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
     }
   }
@@ -292,8 +487,9 @@
         if (el.getAttribute(attr) !== orig) el.setAttribute(attr, orig);
       } else {
         var trimmed = orig ? orig.trim() : '';
-        if (trimmed && Object.prototype.hasOwnProperty.call(DICT, trimmed)) {
-          var nextAttr = DICT[trimmed];
+        var attrTr = trimmed ? translateString(trimmed) : null;
+        if (attrTr !== null) {
+          var nextAttr = attrTr;
           if (el.getAttribute(attr) !== nextAttr) el.setAttribute(attr, nextAttr);
         }
       }
