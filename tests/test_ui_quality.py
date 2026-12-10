@@ -361,6 +361,8 @@ def test_english_mode_translates_composed_sentences_and_live_messages(frontend_u
         ("login.html", "Welcome Back"),
         ("pricing.html", "Frequently Asked Questions"),
         ("index.html", "Coach, student and parent in the same system"),
+        ("student.html", "Daily Study & Personal Goals"),
+        ("parent-portal.html", "Secure parent panel"),
     ],
 )
 def test_english_mode_covers_public_pages(frontend_url, page_name, expected):
