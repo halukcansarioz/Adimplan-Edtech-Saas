@@ -1,393 +1,368 @@
-# Değişiklik Günlüğü (Changelog)
+# Changelog
 
-Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
+This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
-## [Yeni: ölçüm, anket, ilk adımlar ve erişilebilirlik]
-- **Erişilebilirlik testi (axe) ve yerleşim kuralları:** `tests/test_ui_quality.py`; kritik/ciddi erişilebilirlik hatası, yatay taşma, adsız düğme ve üst üste binen sabit düğme CI'da denetlenir.
-- **Ekran puanı ve SUS anketi:** "Bu ekran işinize yaradı mı?" (1–5) ve 10 soruluk kısa kullanılabilirlik anketi; sonuçlar `product_feedback` tablosuna yazılır.
-- **Kişisel veri tutmayan sayfa sayacı:** `036_page_view_counts.sql` (yalnızca gün + sayfa + rol sayısı; okuma sadece platform yöneticisi).
-- **İlk adımların listesi:** koç ve öğrenci panelinde ilerleme çubuklu başlangıç kontrol listesi.
-- **Veli paneli:** düz Türkçe haftalık özet cümlesi, gecikme işareti. **Koç:** haftalık özetten veliye WhatsApp ile gönder / metni kopyala; deneme adı önerisi ile hızlı net girişi.
-- **Performans:** `038_fk_indexes_and_exam_catalog_grant.sql` — 53 yabancı anahtara indeks (yalnızca indeks eklenir) ve `exam_catalog` okuma izni.
-- **Performans:** `037_rls_initplan_policies.sql` — RLS kurallarında `auth.uid()` sorgu başına bir kez hesaplanır (anlam değişmez).
+## [New: analytics, survey, onboarding, and accessibility]
+- **Accessibility testing (axe) and layout rules:** `tests/test_ui_quality.py`; critical/serious accessibility violations, horizontal overflow, unlabeled buttons, and overlapping fixed buttons are checked in CI.
+- **Screen rating and SUS survey:** "Did you find this screen useful?" (1–5) and a 10-question short usability survey; results are written to the `product_feedback` table.
+- **Privacy-preserving page view counter:** `036_page_view_counts.sql` (day + page + role counts only; readable only by platform admin).
+- **Onboarding checklist:** getting-started checklist with a progress bar in the coach and student panels.
+- **Parent panel:** plain-language weekly summary sentence, overdue indicator. **Coach:** send weekly summary to parent via WhatsApp / copy text; quick net score entry with exam name suggestions.
+- **Performance:** `038_fk_indexes_and_exam_catalog_grant.sql` — indexes on 53 foreign keys (indexes only) and read permission on `exam_catalog`.
+- **Performance:** `037_rls_initplan_policies.sql` — `auth.uid()` is evaluated once per query in RLS policies (semantics unchanged).
 
-## [Yeni: plan kontenjanı veritabanında]
-- Öğrenci kontenjanı artık veritabanında zorlanır (`033_enforce_student_quota.sql`, `students` üzerinde ekleme öncesi tetikleyici): kurumun `subscriptions` kaydı ve `student_limit` değeri varsa, arşivde olmayan öğrenci sayısı limite ulaşınca yeni öğrenci eklenemez; panel "Planınızın öğrenci kontenjanı doldu..." mesajı gösterir. **Kaydı olmayan (deneme) kurumlar sınırlanmaz**; bugün hiçbir kurumun davranışı değişmez. service_role sınırlanmaz. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v153`.
+## [New: plan quota enforced in database]
+- Student quota is now enforced in the database (`033_enforce_student_quota.sql`, before-insert trigger on `students`): if the institution has a `subscriptions` record and a `student_limit` value, new students cannot be added once the count of non-archived students reaches the limit; the panel displays "Your plan's student quota is full...". **Institutions without a subscription record (trial) are not restricted**; no existing institution's behavior changes today. `service_role` is not restricted. RLS and UI tests added. PWA `adimplan-pwa-v153`.
 
-## [Yeni: gerçek yanlış analizi]
-- Koç paneline "Yanlış Analizi (gerçek kayıtlar)" bölümü eklendi: öğrenci için konu bazlı çözülen/yanlış/boş soru girişi; genel hata oranı, hata oranına göre zayıf konular, derse göre özet, kayıt silme. Yalnızca girilen kayıtlar kullanılır; 10'dan az soruda oran güvenilmez uyarısı verilir.
-- **Veritabanı:** yeni `031_student_wrong_entries.sql` (RLS: personel yazar, öğrenci yalnızca kendi satırını okur, veli ve başka kurum göremez). Canlıya onayla uygulanır. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v148`.
-## [Yeni: koç iş akışı]
-- **Toplu görev atama:** görev formuna hazır görev şablonları, hızlı tarih (yarın, hafta içi 5 gün, 7 gün üst üste) ve "listedeki tüm öğrencilere ata" eklendi; tek seferde en fazla 200 kayıt, onay sorulur.
-- **Öğrenci arşivleme:** "Öğrenciler" kartında Arşivle / Arşivden çıkar; arşivdeki öğrenci diğer bölümlerin seçim listelerinden çıkar, kayıtları silinmez. **Veritabanı:** `030_student_archive.sql` (`students.archived_at`). Migration, bu sürümden ÖNCE canlıya uygulanmalıdır. PWA `adimplan-pwa-v147`.
-- Şifre üretici eklenmedi: koçun öğrenci hesabı oluşturması sunucu yönetici anahtarı gerektirir; öğrenci bunun yerine davet bağlantısıyla kendi hesabını açar.
-## [Yeni: çözüm sayfaları ve WhatsApp düğmesi]
-- 5 yeni çözüm sayfası eklendi (öğrenci takip sistemi, eğitim koçu yazılımı, koçluk programı, dershane otomasyonu, veli takip sistemi); yalnızca var olan özellikleri anlatır. Site haritasına ve ana sayfa alt bölümüne bağlandı.
-- Sağ altta sabit WhatsApp düğmesi (`whatsapp-fab.js`): numara süper admin "Site İçeriği"nden yönetilir. PWA `adimplan-pwa-v146`.
+## [New: real mistake analysis]
+- Added "Mistake Analysis (real records)" section to the coach panel: topic-based solved/wrong/blank question entry per student; overall error rate, weak topics by error rate, subject summary, and record deletion. Only entered records are used; a low-confidence rate warning is shown when fewer than 10 questions are recorded.
+- **Database:** new `031_student_wrong_entries.sql` (RLS: staff can write, students can only read their own rows, parents and other institutions cannot view). Applied to production upon approval. RLS and UI tests added. PWA `adimplan-pwa-v148`.
 
-## [Yeni: öğrenci kişisel notu ve ekstra çalışma]
-- Öğrenci paneline "Kişisel Notum" (en çok 2000 karakter; koç, kurum yöneticisi ve veli dahil kimse okuyamaz) ve "Ekstra Çalışmalarım" (koç ödevi dışındaki ders/kitap/konu/soru/süre kaydı) eklendi. Koç "Analiz ve Rapor" kartında yalnızca ekstra çalışma özetini görür.
-- **Veritabanı:** yeni `032_student_private_note_extra_work.sql` (`student_private_notes`: yalnızca öğrencinin kendisi; `student_extra_work`: öğrenci yazar, personel okur). Canlıya onayla uygulanır. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v152`.
+## [New: coach workflow]
+- **Bulk task assignment:** added preset task templates, quick dates (tomorrow, 5 weekdays, 7 consecutive days), and "assign to all students in list" to the task form; up to 200 records at once, with confirmation prompt.
+- **Student archiving:** Archive / Unarchive in the "Students" card; archived students are excluded from selection lists in other sections without deleting their records. **Database:** `030_student_archive.sql` (`students.archived_at`). Migration must be applied to production BEFORE this release. PWA `adimplan-pwa-v147`.
+- Password generator was not added: coach-created student accounts require a server admin key; instead, students create their own accounts via an invitation link.
 
-## [Yeni: gerçek analiz ve rapor]
-- Koç paneline "Analiz ve Rapor (gerçek kayıtlar)" bölümü eklendi: öğrenci seçimi, deneme analitiği (sayı, ortalama, en yüksek, son net ve değişim, net grafiği, sınav türüne göre ortalama), son 30 gün görev tamamlama, konu/hedef/kaynak özeti, veriye dayalı uyarılar ve yazdır/PDF. Salt okunur; mevcut tablolar ve RLS kullanılır, veritabanı değişikliği yok. Yanlış analizi için gerekli konu bazlı yanlış verisi henüz girilmediğinden eklenmedi. Testi eklendi. PWA `adimplan-pwa-v138`.
+## [New: solution pages and WhatsApp button]
+- Added 5 new solution pages (student tracking system, education coach software, coaching program, tutoring center automation, parent tracking system); describes existing features only. Linked in the sitemap and homepage footer.
+- Fixed WhatsApp button at bottom right (`whatsapp-fab.js`): phone number is managed from super admin "Site Content". PWA `adimplan-pwa-v146`.
 
-## [Yeni: gerçek hedefler ve kaynaklar]
-- Koç paneline "Hedefler ve Kaynaklar (gerçek kayıtlar)" bölümü eklendi: öğrenci bazında hedef (şu an/hedef değer, ilerleme çubuğu) ve kaynak (kitap/test, tamamlanan/toplam) ekleme, güncelleme, silme. Hesabı olmayan öğrencilerde de çalışır.
-- **Veritabanı:** yeni `025_student_goals_resources.sql` (`student_goals`, `student_resources`; RLS: personel yazar, öğrenci yalnızca kendi satırını okur, veli ve başka kurum göremez). Canlı veritabanına onayla uygulanır. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v137`.
+## [New: student personal notes and extra study]
+- Added "My Personal Note" (up to 2000 characters; private, unreadable by anyone else including coaches, institution admins, and parents) and "My Extra Study" (logging subjects/books/topics/questions/duration outside coach assignments) to the student panel. Coaches see only the extra study summary in the "Analysis and Report" card.
+- **Database:** new `032_student_private_note_extra_work.sql` (`student_private_notes`: student only; `student_extra_work`: student writes, staff reads). Applied to production upon approval. RLS and UI tests added. PWA `adimplan-pwa-v152`.
 
-## [Yeni: gerçek haftalık program]
-- Koç paneline "Haftalık / Günlük Program (gerçek kayıtlar)" bölümü eklendi: öğrenci seçimi, 7 günlük hafta ızgarası (tamamlanma sayısı), hafta ileri/geri, gün ayrıntısı ve o güne hızlı görev ekleme. Mevcut `study_tasks` tablosu ve RLS kullanılır; veritabanı değişikliği yok. Testi eklendi. PWA `adimplan-pwa-v136`.
+## [New: real analysis and report]
+- Added "Analysis and Report (real records)" section to the coach panel: student selection, mock exam analytics (count, average, highest, latest net score and change, average by exam type), last 30-day task completion, topic/goal/resource summary, data-driven alerts, and print/PDF. Read-only; uses existing tables and RLS with no database changes. Topic-based mistake data required for mistake analysis was not included as it has not been entered yet. Tests added. PWA `adimplan-pwa-v138`.
 
-## [Yeni: gerçek konu takibi]
-- Koç paneline "Konu Takibi (gerçek kayıtlar)" bölümü eklendi: öğrenci seçip konu tamamlama işaretleme, Tümü/Tamamlanan/Tamamlanmayan süzgeci, özel konu ekleme. Hesabı olmayan öğrencilerde de çalışır.
-- **Veritabanı:** yeni `024_student_topic_progress.sql` (tablo `student_topic_progress`, RLS: personel yazar, öğrenci yalnızca kendi satırını okur, veli ve başka kurum göremez). Canlı veritabanına onayla uygulanır. RLS ve arayüz testleri eklendi. PWA `adimplan-pwa-v135`.
+## [New: real goals and resources]
+- Added "Goals and Resources (real records)" section to the coach panel: adding, updating, and deleting per-student goals (current/target value, progress bar) and resources (book/test, completed/total). Also works for students without an account.
+- **Database:** new `025_student_goals_resources.sql` (`student_goals`, `student_resources`; RLS: staff writes, student reads own rows only, parents and other institutions cannot view). Applied to production upon approval. RLS and UI tests added. PWA `adimplan-pwa-v137`.
 
-## [Yeni: gerçek öğrenci listesi]
-- Koç paneline "Öğrenciler (gerçek kayıtlar)" bölümü eklendi: öğrenci ekleme (ad, hedef) ve düzenleme, hesap bağlı/yok durumu. Mevcut `students` tablosu ve RLS kullanılır; veritabanı değişikliği yok. Testler eklendi. PWA `adimplan-pwa-v123`.
+## [New: real weekly schedule]
+- Added "Weekly / Daily Schedule (real records)" section to the coach panel: student selection, 7-day week grid (completion count), previous/next week navigation, day details, and quick task addition for that day. Uses existing `study_tasks` table and RLS; no database changes. Tests added. PWA `adimplan-pwa-v136`.
 
-## [v3.7.0 — Öğrenci Paneli Araçları & CSS Senkronizasyonu] (`adimplan-pwa-v120`)
-- **Öğrenci Paneli (`student-tools-plus.js`):** Günlük kalıcı 5 kademeli ruh hali seçici, 200×200 `<canvas>` profil fotoğrafı yükleme, Pomodoro 13 derslik (TYT+AYT) seçici ve tek tıkla "Durdur ve Kaydet", Haftalık Program `< Önceki / Sonraki >` hafta geçişi, Soru Takibi Süre (dk) + 13 renkli ders hapı ve toplam soruya göre dinamik `SEVİYE N` rozeti eklendi.
-- **Tailwind CSS:** `frontend/tw-program.css` içindeki `.flex-shrink` sınıfı senkronize edilerek `Backend CI / tailwind-css` kontrolü yeşile döndürüldü.
+## [New: real topic tracking]
+- Added "Topic Tracking (real records)" section to the coach panel: select a student and mark topic completion, All/Completed/Incomplete filter, and custom topic addition. Also works for students without an account.
+- **Database:** new `024_student_topic_progress.sql` (table `student_topic_progress`, RLS: staff writes, student reads own rows only, parents and other institutions cannot view). Applied to production database upon approval. RLS and UI tests added. PWA `adimplan-pwa-v135`.
 
-## [Yeni: koç paneli kenar çubuğu]
-- Koç panelinin (örnek/demo görünüm) kenar çubuğu çizgi ikonlar, açılır-kapanır gruplar (seçim hatırlanır), etkin sayfa işareti ve profil avatarıyla yenilendi. Test eklendi. PWA `adimplan-pwa-v122`.
+## [New: real student list]
+- Added "Students (real records)" section to the coach panel: adding (name, goal) and editing students, account linked/unlinked status. Uses existing `students` table and RLS; no database changes. Tests added. PWA `adimplan-pwa-v123`.
 
-## [Yeni: ana sayfa bölümleri]
-- Ana sayfaya "Kimler İçin" (koç/öğrenci/veli), "Ücretsiz Araçlar" (puan hesaplayıcı, optik okuyucu; hesap gerekmez) ve sayfa sonu çağrı bölümü eklendi. Test eklendi. PWA `adimplan-pwa-v120`.
+## [v3.7.0 — Student Panel Tools & CSS Synchronization] (`adimplan-pwa-v120`)
+- **Student Panel (`student-tools-plus.js`):** Added persistent daily 5-level mood selector, 200×200 `<canvas>` profile photo upload, Pomodoro 13-subject (TYT+AYT) selector with one-click "Stop and Save", Weekly Schedule `< Previous / Next >` week navigation, and Question Tracking Duration (min) + 13 colored subject pills with a dynamic `LEVEL N` badge based on total questions.
+- **Tailwind CSS:** Synchronized the `.flex-shrink` class in `frontend/tw-program.css`, turning the `Backend CI / tailwind-css` check green.
 
-## [v3.4.0 — Birleşik Tasarım, Yönetim Panelleri ve Güvenlik]
-- **Tasarım Sistemi:** 18 HTML sayfasında `adimplan-design-system.css` + `adimplan-motion.css` uyumu sağlandı.
-- **Yönetim Panelleri:** Süper Admin için 5 yeni kontrol/analitik/API sekmesi; Kurum Admin için tablo arama/risk filtresi ve toplu aidat tahakkuku eklendi.
-- **Öğrenci, Koç ve Araçlar:** Öğrenci ve Koç paneli hedef/seri araçları (mobilde yan menü düğmesi dahil), Puan Hesaplayıcı AYT SÖZ + kopyala/sıfırla, Optik Okuyucu örnek CSV şablonları ve durum bildirimi eklendi.
-- **Güvenlik ve Doğrulama:** Arka uç güvenlik başlıkları, `X-Forwarded-For` proxy rate limit, `optical_parser` DoS/CSV enjeksiyon koruması ve `v17`/`v25` doğrulama sertleştirmeleri uygulandı. PWA `adimplan-pwa-v113`.
+## [New: coach panel sidebar]
+- Redesigned the coach panel (sample/demo view) sidebar with line icons, collapsible groups (selection remembered), active page indicator, and profile avatar. Tests added. PWA `adimplan-pwa-v122`.
 
-## [Düzeltme: dayanaksız yıllık indirim ifadesi]
-- Paket talebi kartı ve yönetici faturalama ekranındaki "Yıllık (%20 İndirim)" ifadesi ve indirim hesabı kaldırıldı; yıllık ödeme seçeneği indirimsiz (aylık x 12) gösteriliyor. Test eklendi. Program sayfasının derlenmiş Tailwind CSS'i güncellendi (CI uyarısı giderildi). PWA `adimplan-pwa-v121`.
+## [New: homepage sections]
+- Added "Who It's For" (coach/student/parent), "Free Tools" (score calculator, optical reader; no account required), and a bottom call-to-action section to the homepage. Tests added. PWA `adimplan-pwa-v120`.
 
-## [İyileştirme: app.html betikleri ayrıldı]
-- `app.html` içindeki 6 büyük betik (toplam ~127 KB) olduğu gibi ayrı dosyalara taşındı: app-core, app-curriculum, app-charts, app-home, app-session, app-reports (.js). Sıra ve davranış aynı; dosya 223 KB'tan 95 KB'a indi. Çevrimdışı önbelleğe eklendi. PWA `adimplan-pwa-v104`.
+## [v3.4.0 — Unified Design, Admin Panels, and Security]
+- **Design System:** Aligned `adimplan-design-system.css` + `adimplan-motion.css` across 18 HTML pages.
+- **Admin Panels:** Added 5 new control/analytics/API tabs for Super Admin; added table search/risk filter and bulk fee accrual for Institution Admin.
+- **Student, Coach, and Tools:** Added Student and Coach panel goal/streak tools (including mobile sidebar button), Score Calculator AYT SÖZ + copy/reset, and Optical Reader sample CSV templates and status reporting.
+- **Security and Validation:** Applied backend security headers, `X-Forwarded-For` proxy rate limiting, `optical_parser` DoS/CSV injection protection, and `v17`/`v25` validation hardening. PWA `adimplan-pwa-v113`.
 
-## [İyileştirme: API adresi tek yerden]
-- API adresi yalnızca `config.js`'te tutuluyor (`adimplanApiBase()`); koç mesajlaşma, veli raporu, uygulama, yönetici ve süper yönetici sayfaları buradan okuyor. Tarayıcıdaki `ivme_api_url` kaydı artık yalnızca localhost'ta geçerli; böylece giriş bilgisi taşıyan istekler başka bir adrese yönlendirilemez. Test eklendi. PWA `adimplan-pwa-v103`.
+## [Fix: unsubstantiated annual discount wording]
+- Removed the "Annual (20% Discount)" wording and discount calculation from the plan request card and admin billing screen; the annual payment option is now shown without a discount (monthly × 12). Tests added. Updated compiled Tailwind CSS for the program page (resolved CI warning). PWA `adimplan-pwa-v121`.
 
-## [Yeni: fiyatlar süper yöneticiden]
-- Ana sayfa ve fiyatlandırma sayfasındaki Mini/Başlangıç/Orta/Profesyonel fiyatları süper yönetici "Site İçeriği" ekranından değiştirilebiliyor (yalnızca gösterim; ödeme alınmaz). Yazılar düz metin olarak gösterilir. Veritabanı değişikliği gerekmedi. Test eklendi. PWA `adimplan-pwa-v102`.
+## [Improvement: split app.html scripts]
+- Moved the 6 large scripts inside `app.html` (~127 KB total) as-is into separate files: app-core, app-curriculum, app-charts, app-home, app-session, app-reports (.js). Execution order and behavior are unchanged; file size dropped from 223 KB to 95 KB. Added to offline cache. PWA `adimplan-pwa-v104`.
 
-## [Düzeltme: program sayfasında örnek veri]
-- Program sayfası gerçek hesaplarda örnek öğrenci ve örnek görevlerle değil, boş başlıyor; örnek veri yalnızca demo hesapta. Test eklendi. PWA `adimplan-pwa-v101`.
+## [Improvement: single source for API URL]
+- API URL is now kept exclusively in `config.js` (`adimplanApiBase()`); coach messaging, parent report, app, admin, and super admin pages read from it. The `ivme_api_url` browser storage entry is now valid only on localhost, preventing requests carrying credentials from being redirected to another address. Tests added. PWA `adimplan-pwa-v103`.
 
-## [Düzeltme: gerçek hesapta örnek öğrenci]
-- Uygulama sayfası (app.html) gerçek hesaplarda örnek öğrenci (Zeynep Kaya) yerine boş bir "İlk Öğrenci" kaydıyla başlıyor; örnek veri yalnızca demo hesapta. Test eklendi. PWA `adimplan-pwa-v100`.
+## [New: pricing managed by super admin]
+- Mini/Başlangıç/Orta/Profesyonel prices on the homepage and pricing page can now be updated from the super admin "Site Content" screen (display only; no payment is processed). Text is rendered as plain text. No database changes required. Tests added. PWA `adimplan-pwa-v102`.
 
-## [Düzeltme: süper yönetici hata kutusu]
-- Hata bildirimleri kutusu artık siteye göreli adres yerine yapılandırılmış API adresine, oturum bilgisiyle istek atıyor; yetki yoksa açık mesaj gösteriyor. Test eklendi. PWA `adimplan-pwa-v99`.
+## [Fix: sample data on program page]
+- On real accounts, the program page now starts empty instead of with a sample student and sample tasks; sample data is shown only on the demo account. Tests added. PWA `adimplan-pwa-v101`.
 
-## [Düzeltme: sınav yorumu etiketi]
-- `/api/v1/ai/exam-commentary` yanıtı, AI anahtarı tanımlı olsa bile artık `mode: deterministic` döner; yorum her zaman sabit şablondan üretilir. Test eklendi.
+## [Fix: sample student on real account]
+- On real accounts, the app page (`app.html`) now starts with an empty "First Student" record instead of the sample student (Zeynep Kaya); sample data is shown only on the demo account. Tests added. PWA `adimplan-pwa-v100`.
 
-## [Düzeltme: yapay zekâ ifadeleri]
-- Ürün gerçek bir yapay zekâ servisi kullanmıyor; fiyat sayfası, ana sayfa sık sorulan sorular, öğrenci/koç panelleri ve program ekranındaki "AI / yapay zekâ" ifadeleri, işleyişi doğru anlatan karşılıklarıyla değiştirildi (kural tabanlı, otomatik taslak). Bu ifadelerin geri gelmemesi için test eklendi. PWA `adimplan-pwa-v97`.
+## [Fix: super admin error box]
+- The error reports box now sends requests with session credentials to the configured API URL instead of a site-relative path, and displays a clear message when unauthorized. Tests added. PWA `adimplan-pwa-v99`.
 
-## [Düzeltme: veli görünümleri]
-- Veli görünümleri, projenin varsayılan izinlerinden bağımsız olarak yalnızca okunabilir.
-- Veli analiz özeti `parent_learning_summary()` ile geliyor; risk puanı ve düzeyi veliye verilmiyor ve gösterilmiyor. PWA `adimplan-pwa-v96`.
+## [Fix: exam commentary label]
+- `/api/v1/ai/exam-commentary` now always returns `mode: deterministic`, even when an AI key is configured; commentary is always generated from a fixed template. Tests added.
 
-## [Güvenlik ve Yedekleme Kotası]
-- Veli rolünün hassas sütunlara doğrudan erişimi `security_barrier` görünümlerle (`parent_students_view`, `parent_study_tasks_view`, `parent_coaching_sessions_view`) kısıtlandı ve `frontend/parent-portal.js` sorguları bu görünümlere taşındı.
-- Yedekleme sürüm geçmişi anahtar başına 5 sürüm ve kullanıcı başına toplam 25 MB ile sınırlandırıldı. PWA `adimplan-pwa-v94`.
+## [Fix: AI wording]
+- The product does not use an actual AI service; "AI / yapay zekâ" references on the pricing page, homepage FAQ, student/coach panels, and program screen were replaced with accurate descriptions (rule-based, automated draft). Added a test to prevent these terms from returning. PWA `adimplan-pwa-v97`.
 
-## [Düzeltme: program sayfası]
-- Telefonda yan menü artık üst şeride dönüşüyor; program tam genişlikte görünüyor.
-- Gerçek hesapta uydurma görüşme hatırlatması, sabit deneme süresi bandı ve bildirim noktası gizlendi. Sol bilgide sabit bir isim yerine oturum açan kullanıcının adı yazıyor. PWA `adimplan-pwa-v93`.
+## [Fix: parent views]
+- Parent views are read-only regardless of the project's default permissions.
+- Parent analytics summary is served via `parent_learning_summary()`; risk score and level are neither exposed to nor displayed for parents. PWA `adimplan-pwa-v96`.
 
-## [Düzeltme: program taslağı ve rozetler]
-- “Yapay Zekâ Haftalık Program Üretici” adı “Haftalık Program Taslağı” oldu. Kutu, programın sabit kurallarla oluşturulduğunu ve yapay zekâ kullanılmadığını söylüyor.
-- XP/rozet kartı yanlışlıkla Pomodoro geçmiş kutusuna ekleniyordu. Artık yalnızca demo modunda, öğrenci panelinin ana bölümünde görünüyor ve örnek olduğunu belirtiyor. PWA `adimplan-pwa-v87`.
+## [Security and Backup Quota]
+- Restricted direct parent role access to sensitive columns using `security_barrier` views (`parent_students_view`, `parent_study_tasks_view`, `parent_coaching_sessions_view`) and migrated `frontend/parent-portal.js` queries to these views.
+- Backup version history is limited to 5 versions per key and 25 MB total per user. PWA `adimplan-pwa-v94`.
 
-## [Düzeltme: paket talebi]
-- Fiyat sayfasındaki ödeme kutusu artık referans kodu üretmiyor ve ödeme oturumu açılmış gibi göstermiyor. Kutu yalnızca WhatsApp talep mesajı hazırlıyor, ödeme alınmadığını söylüyor. Aylık/Yıllık düğmeleri, etkiledikleri kutunun içine taşındı. PWA `adimplan-pwa-v86`.
+## [Fix: program page]
+- On mobile, the sidebar now collapses into a top bar; the schedule is displayed at full width.
+- On real accounts, placeholder meeting reminders, the static trial duration banner, and the notification dot are hidden. The left info panel now displays the signed-in user's name instead of a hardcoded name. PWA `adimplan-pwa-v93`.
 
-## [Site içeriği yönetimi]
-- Süper admindeki **Site İçeriği** sekmesi artık veritabanına kaydediyor ve değişiklikler tüm ziyaretçilere görünüyor: ana sayfa yazıları, bölümleri gösterme/gizleme, sık sorulan sorular ve WhatsApp numarası. Yalnızca platform yöneticisi değiştirebilir. Canlıda `020_site_content.sql` uygulanmalıdır.
-- Yalnızca yöneticinin tarayıcısına kaydeden eski düzenleyici ve `cms-cloud.js` kaldırıldı. Eski tarayıcı kaydı silinmez ama artık uygulanmaz. PWA `adimplan-pwa-v85`.
+## [Fix: schedule draft and badges]
+- Renamed "AI Weekly Schedule Generator" to "Weekly Schedule Draft". The box states that the schedule is generated using fixed rules and does not use AI.
+- The XP/badge card was mistakenly appended to the Pomodoro history box. It now appears only in demo mode in the main section of the student panel and indicates that it is a sample. PWA `adimplan-pwa-v87`.
 
-## [Destek e-postası ayarı]
-- Destek adresi artık süper admin panelindeki **Destek E-postası** sekmesinden değiştiriliyor. Adres ana sayfada, destek sohbetinde, Hata Bildir penceresinde ve Verilerim sayfasında kullanılıyor. Varsayılan adres `halukcansarioz19@gmail.com`. Canlıda `019_support_contact.sql` uygulanmalıdır. PWA `adimplan-pwa-v79`.
+## [Fix: plan request]
+- The payment box on the pricing page no longer generates a reference code or pretends a payment session was opened. The box only prepares a WhatsApp request message and states that no payment is collected. Monthly/Annual buttons were moved inside the box they affect. PWA `adimplan-pwa-v86`.
 
-## [Örnek veriler ve çerez bildirimi]
-- Koç ve öğrenci panellerinde örnek veriler artık yalnızca demo modunda görünüyor. Gerçek hesapta gerçek bölümler (görevler, deneme netleri, mesajlar ve araç çubuğu) kalıyor. Öğrenci panelinde örnek bölümlerin içindeki yerel araçlar da (ör. OBP hesaplama, hızlı okuma) gerçek hesapta gizli. Tarayıcıdaki yerel kayıtlar silinmiyor.
-- Ana sayfada **Hata Bildir** düğmesi artık çerez bildirimindeki **Anladım** düğmesini kapatmıyor. PWA `adimplan-pwa-v78`.
+## [Site content management]
+- The **Site Content** tab in Super Admin now saves to the database and changes are visible to all visitors: homepage copy, section show/hide toggles, FAQs, and WhatsApp number. Only platform admins can modify it. `020_site_content.sql` must be applied in production.
+- Removed the legacy editor that saved only to the admin's browser and `cms-cloud.js`. Existing browser storage is not deleted, but is no longer applied. PWA `adimplan-pwa-v85`.
 
-## [Düzeltme: Hata Bildir]
-- **Hata Bildir** artık sunucuya ulaşmayan bildirimi alınmış gibi göstermiyor ve takip numarası uydurmuyor. Mesajı hazırlayıp WhatsApp veya e-posta ile kullanıcının göndermesini istiyor.
-- Verilerim sayfasındaki indirme düğmesi, dosyada yalnızca onay ve talep kayıtlarının bulunduğunu söylüyor. PWA `adimplan-pwa-v77`.
+## [Support email setting]
+- The support email address is now configured from the **Support Email** tab in the Super Admin panel. It is used on the homepage, support chat, Report Bug modal, and My Data page. Default address is `halukcansarioz19@gmail.com`. `019_support_contact.sql` must be applied in production. PWA `adimplan-pwa-v79`.
+
+## [Sample data and cookie banner]
+- Sample data in the coach and student panels is now shown only in demo mode. Real accounts retain real sections (tasks, mock exam net scores, messages, and toolbar). Local tools inside sample sections on the student panel (e.g., OBP calculator, speed reading) are also hidden on real accounts. Local browser records are not deleted.
+- On the homepage, the **Report Bug** button no longer overlaps the **Got it** button on the cookie banner. PWA `adimplan-pwa-v78`.
+
+## [Fix: Report Bug]
+- **Report Bug** no longer pretends an undelivered report was received or fabricates a tracking number. It prepares the message and asks the user to send it via WhatsApp or email.
+- The download button on the My Data page states that the file contains only consent and request records. PWA `adimplan-pwa-v77`.
 
 ## [v2.8.0]
-### Yenilikler
-- **Koç–öğrenci mesajları:** Koç hesabı bağlı öğrencisiyle, öğrenci kendi kurumunun sahip ve koçlarıyla yazışır. Uygulamada yazışmayı yalnızca iki taraf görür; mesajlar değiştirilemez ve silinemez. Gönderilemeyen mesaj gönderilmiş gibi görünmez. Yeni mesajlar sayfa açılınca veya **Yenile** ile gelir (anlık bildirim yoktur). Canlıda `018_private_messages.sql` uygulanmalıdır. PWA `adimplan-pwa-v61`.
+### Added
+- **Coach-student messaging:** Coaches can message their assigned students, and students can message their institution's owners and coaches. Only the two parties can view the conversation in the app; messages cannot be edited or deleted. Failed messages are not shown as sent. New messages load on page open or via **Refresh** (no real-time notifications). `018_private_messages.sql` must be applied in production. PWA `adimplan-pwa-v61`.
 
 ## [v2.7.4]
-### Düzeltmeler
-- Sunucu yeniden yayınlanabiliyor: `v25_routes` eksik `httpx` paketi yüzünden açılışı durduruyordu. Kimlik denetimi olmayan bu uçlar şimdilik uygulamaya bağlanmıyor.
-- Koç-öğrenci mesajlaşma, paket yönetimi ve dışa aktarma paneli sayfalardan kaldırıldı. Panel, kaydedilmeyen mesajı gönderilmiş, seçilen paketi etkin gösteriyordu. PWA `adimplan-pwa-v60`.
-- CI artık sunucunun yalnızca yayın paketleriyle açıldığını da denetliyor.
+### Fixed
+- The server can be redeployed: `v25_routes` was blocking startup due to a missing `httpx` package. These unauthenticated endpoints are not mounted to the app for now.
+- Removed the coach-student messaging, plan management, and export panel from pages. The panel was showing unsaved messages as sent and selected plans as active. PWA `adimplan-pwa-v60`.
+- CI now also verifies that the server starts with production packages only.
 
 ## [v2.5.0]
-### Yenilikler
-- **Koç-Öğrenci Mesajlaşma:** RLS destekli mesajlaşma altyapısı (`012_coach_student_messages.sql`) ve `backend/v25_routes.py` uç noktaları eklendi.
-- **Abonelik & Paket Yönetim Ekranı:** Paket ve abonelik yönetimi arayüzü eklendi.
- - **Otomatik Excel/CSV & PDF Dışa Aktarma:** Rapor ve verilerin otomatik Excel/CSV ve PDF olarak dışa aktarılması eklendi.
-  ## [v2.7.3]
-### Düzeltmeler
-- Dar telefon ekranlarında ana sayfanın üstündeki "Ücretsiz Başla" düğmesi artık sağdan kesilmiyor; tek satırda kalıyor. 480 pikselden dar ekranda "AKADEMİ" alt yazısı gizlenir. PWA `adimplan-pwa-v53`.
+### Added
+- **Coach-Student Messaging:** Added RLS-backed messaging infrastructure (`012_coach_student_messages.sql`) and `backend/v25_routes.py` endpoints.
+- **Subscription & Plan Management Screen:** Added plan and subscription management UI.
+- **Automated Excel/CSV & PDF Export:** Added automated export of reports and data to Excel/CSV and PDF.
+
+## [v2.7.3]
+### Fixed
+- On narrow phone screens, the "Start Free" button at the top of the homepage is no longer clipped on the right; it stays on a single line. On screens narrower than 480 pixels, the "AKADEMİ" subtitle is hidden. PWA `adimplan-pwa-v53`.
 
 ## [v2.7.2]
-### Düzeltmeler
-- Ana sayfada görünen `meta name="description"` yazısı ve yönetici sayfalarındaki bozuk kapanış etiketleri düzeltildi. `admin.html` içindeki bozuk `admin-enterprise.js` bağlantısı kaldırıldı (dosya bu hata yüzünden zaten yüklenmiyordu ve uydurma kayıtlar içeriyor).
-- Süper admin artık uydurma abone ve gelir göstermez; eski sürümün tarayıcıya yazdığı örnekler silinir.
-- Ana uygulamaya "Örnek veri" uyarısı, ana sayfa görsellerine "temsili" notu eklendi. PWA `adimplan-pwa-v52`.
+### Fixed
+- Fixed visible `meta name="description"` text on the homepage and malformed closing tags on admin pages. Removed the broken `admin-enterprise.js` link in `admin.html` (the file was already failing to load due to this error and contained placeholder records).
+- Super Admin no longer displays placeholder subscribers and revenue; sample entries written to the browser by older versions are cleared.
+- Added a "Sample data" notice to the main app and a "representative" note to homepage images. PWA `adimplan-pwa-v52`.
 
 ## [v2.7.1]
-### Düzeltmeler
-- Haftalık veli raporu gönderim ucu artık hiçbir şey göndermeden "dispatched" bildirmez; `not_implemented` döner ve zamanlanmış iş uyarı yazar. Otomatik gönderim henüz yoktur.
-- "AI Plan Öner" düğmesi sunucuya hiç ulaşmıyordu (adres, oturum bilgisi ve alanlar eksik). Yeni adı **Plan Taslağı**: koç konuları ve süreyi girer; hazır şablon olduğu ve sunucuda mı tarayıcıda mı hazırlandığı yazılır. API adresi `config.js` içindedir. PWA `adimplan-pwa-v51`.
+### Fixed
+- The weekly parent report dispatch endpoint no longer reports "dispatched" without sending anything; it returns `not_implemented` and logs a warning in the scheduled job. Automated dispatch is not yet available.
+- The "Suggest AI Plan" button was never reaching the server (missing URL, session credentials, and fields). Renamed to **Plan Draft**: the coach enters topics and duration; it indicates that it is a preset template and whether it was generated on the server or in the browser. API URL is in `config.js`. PWA `adimplan-pwa-v51`.
 
 ## [v2.7.0]
-### Yenilikler
-- **Site içi bildirim:** Öğrenci panelinde bekleyen yeni görevler ve yeni deneme netleri üstte sayılır, listede "Yeni" etiketiyle gösterilir; "Gördüm" ile kapatılır. Görüldü bilgisi yalnızca o tarayıcıda tutulur. Anlık (push) veya e-posta bildirimi değildir. Veritabanı değişikliği yoktur. PWA `adimplan-pwa-v50`.
+### Added
+- **In-app notifications:** Pending new tasks and new mock exam net scores are counted at the top of the student panel, badged as "New" in the list, and dismissed with "Got it". Seen state is stored only in that browser. Not a push or email notification. No database changes. PWA `adimplan-pwa-v50`.
 
 ## [v2.6.0]
-### Yenilikler
-- **Haftalık Veli Özeti:** Koç panelindeki rapor listesi artık gerçek görev tamamlama sayısını (son günü bu 7 günde olanlar) ve bu haftaki deneme netlerini (her türün en yenisi) de içerir. Hesabı olmayan öğrenci için de rapor açılır. Veritabanı değişikliği yoktur. PWA `adimplan-pwa-v49`.
-### Düzeltmeler
-- Soru veya odak kaydı olmayan öğrencinin raporunda "0 soru" yazılmaz; alan gösterilmez.
+### Added
+- **Weekly Parent Summary:** The report list in the coach panel now also includes actual task completion counts (due within the last 7 days) and this week's mock exam net scores (latest per exam type). Reports also open for students without an account. No database changes. PWA `adimplan-pwa-v49`.
+### Fixed
+- For students with no question or focus records, "0 questions" is no longer shown; the field is omitted.
 
 ## [v2.5.0]
-### Yenilikler
-- **Gerçek deneme netleri:** Koç, "Deneme Netleri" bölümünden TYT, AYT, LGS veya diğer deneme neti girer ve siler; öğrenci "Deneme Netlerim" bölümünde tür bazında liste, değişim ve grafik görür. `017_exam_attempts_students.sql` gerekir.
-- Görev ve deneme bölümlerinin ortak kodu `live-common.js` dosyasında. PWA `adimplan-pwa-v45`.
-### Güvenlik
-- Deneme tablosu hesabı olmayan öğrencileri de kabul eder (`students` kaydına bağlı). Yalnızca gerekli izinler verilir; öğrenci kendi netini yalnızca okur. Metin, tür, net ve tarih sınırları eklendi.
+### Added
+- **Real mock exam net scores:** Coaches can enter and delete TYT, AYT, LGS, or other mock exam net scores in the "Mock Exam Net Scores" section; students view per-type lists, changes, and charts in "My Mock Exam Net Scores". Requires `017_exam_attempts_students.sql`.
+- Shared code for task and exam sections is in `live-common.js`. PWA `adimplan-pwa-v45`.
+### Security
+- The exam table also accepts students without an account (linked to the `students` record). Only necessary permissions are granted; students have read-only access to their own net scores. Added text, type, net score, and date constraints.
 
 ## [v2.4.0]
-### Yenilikler
-- **Gerçek görevler:** Koç, koç panelindeki "Öğrenci Görevleri" bölümünden görev atar ve siler; öğrenci "Koçumun Görevleri" bölümünde görür ve tamamlar. `016_study_task_grants.sql` gerekir.
-- Girişten sonra kuruma bağlı öğrenci öğrenci paneline, koç ve kurum sahibi koç paneline gider. İki panelde ana uygulama ve "Verilerim" bağlantıları var.
-### Düzeltmeler
-- Koç panelindeki "Çıkış" artık oturumu kapatır; öğrenci paneline çıkış düğmesi eklendi. PWA `adimplan-pwa-v44`.
-### Güvenlik
-- Görev tablosunda yalnızca gerekli sütun izinleri verilir; görevi veren kişi sunucuda belirlenir, metin uzunlukları sınırlanır.
+### Added
+- **Real tasks:** Coaches assign and delete tasks from "Student Tasks" in the coach panel; students view and complete them in "My Coach's Tasks". Requires `016_study_task_grants.sql`.
+- After sign-in, institution-linked students are directed to the student panel, while coaches and institution owners go to the coach panel. Both panels include links to the main app and "My Data".
+### Fixed
+- "Log Out" in the coach panel now signs out of the session; added a log out button to the student panel. PWA `adimplan-pwa-v44`.
+### Security
+- Only required column permissions are granted on the tasks table; the assigner is set on the server, and text lengths are constrained.
 
 ## [v2.3.2]
-### Güvenlik
-- Plan önerisi, veli rapor özeti ve seans kaydı uçları artık giriş anahtarını Supabase ile doğrular ve koç veya kurum sahibi üyeliği arar. Önceden herhangi bir metin kabul ediliyordu.
-- Seans kayıtlarında `SUPABASE_SERVICE_ROLE_KEY` kullanılmaz; istekler kullanıcının kendi oturumuyla yapılır. Bellekteki kayıtlar kullanıcıya göre ayrılır.
-- Davet oluşturma yalnızca ilgili kurumun koçu veya sahibi içindir; herkese açık davet sorgusu iç kimlikleri döndürmez ve süresi dolan daveti reddeder.
-- İmzasız ödeme bildirimi saklanmaz.
-
-### Düzeltmeler
-- Kimseyi bağlamayan "Öğrenci Davet Linki Üret" kutusu, görüşme saatinden bağımsız hatırlatıcı ve girişteki davet bandı kaldırıldı; koç panelinde `davet.html` bağlantısı var. PWA `adimplan-pwa-v43`.
+### Security
+- Plan suggestion, parent report summary, and session log endpoints now verify the access token with Supabase and require coach or institution owner membership. Previously any string was accepted.
+- `SUPABASE_SERVICE_ROLE_KEY` is not used for session logs; requests are made with the user's own session. In-memory records are isolated per user.
+- Invite creation is restricted to the relevant institution's coach or owner; public invite lookup does not return internal IDs and rejects expired invites.
+- Unsigned payment webhooks are not stored.
+### Fixed
+- Removed the non-functional "Generate Student Invite Link" box, meeting-time-independent reminder, and login invite banner; the coach panel now links to `davet.html`. PWA `adimplan-pwa-v43`.
 
 ## [v2.3.1]
-### Düzeltmeler
-- Koç paneli: uydurma bildirim listesi, hiçbir bildirim göndermeyen hatırlatıcı ayarı, sabit isim ve tarihle taslak üreten "Şimdi Oluştur" düğmesi ve mesaj göndermeden "iletildi" diyen toplu mesaj düğmesi kaldırıldı.
-- Haftalık rapor ekranlarındaki "Gönder" düğmesi "Gönderildi olarak işaretle" oldu; ekranlar mesaj göndermez.
-- Öğrenci paneli: net çizgi grafiği tüm denemeleri gösterir ve 100 üstü netleri düzleştirmez.
-- Ana uygulama veli raporu: "Haftalık" ifadesi ve sabit kurum adı kaldırıldı; ruh hali yalnızca seçildiyse yazılır.
-- Giriş sayfasının altında görünen bozuk `</html>` yazısı düzeltildi. PWA `adimplan-pwa-v42`.
+### Fixed
+- Coach panel: removed placeholder notification list, non-functional reminder setting, "Create Now" button generating drafts with hardcoded names/dates, and bulk message button that reported "delivered" without sending.
+- The "Send" button on weekly report screens was renamed to "Mark as sent"; these screens do not send messages.
+- Student panel: net score line chart now displays all mock exams and no longer caps net scores above 100.
+- Main app parent report: removed "Weekly" label and hardcoded institution name; mood is shown only if selected.
+- Fixed malformed `</html>` text appearing at the bottom of the login page. PWA `adimplan-pwa-v42`.
 
 ## [v2.3.0]
-### Yenilikler ve İyileştirmeler
-- **Abonelik Kotası, Webhook, AI Deneme Yorumu ve Davet API (PR #72):** `011_billing_invites_attendance.sql` migrasyonu ve `public.is_tenant_staff` RLS testleri, `backend/v23_routes.py` abonelik kotası, deneme kilidi, HMAC billing webhook, AI deneme yorumu ve davet token API uçları eklendi.
-- **Kurumsal CSV/Yoklama, Koç Davet/Bildirim ve PWA v41 (PR #73):** `frontend/admin-enterprise.js` ile toplu CSV aktarımı ve yoklama, `frontend/coach-reminders-invites.js` ile davet linki, 30 dk Notification API bildirimi ve `?invite=` karşılama ile `adimplan-pwa-v41` servis çalışanı güncellemesi eklendi.
-  - 
+### Added & Improved
+- **Subscription Quota, Webhook, AI Exam Commentary, and Invite API (PR #72):** Added `011_billing_invites_attendance.sql` migration and `public.is_tenant_staff` RLS tests, plus `backend/v23_routes.py` endpoints for subscription quota, exam lock, HMAC billing webhook, AI exam commentary, and invite tokens.
+- **Enterprise CSV/Attendance, Coach Invite/Notification, and PWA v41 (PR #73):** Added bulk CSV import and attendance via `frontend/admin-enterprise.js`, invite link, 30-min Notification API reminder, and `?invite=` onboarding via `frontend/coach-reminders-invites.js`, along with `adimplan-pwa-v41` service worker update.
+
 ## [v2.2.0]
+### Added & Improved
+- **Parent Email Sender (PR #67):** Added email delivery for weekly approved parent reports.
+- **Homepage Visual Fixes (PR #68):** Improved homepage layout and visual consistency.
+- **Super Admin Full-Text CMS (PR #69):** Added full-text content management system (CMS) support to the Super Admin panel.
+- **Supabase Cloud CMS (PR #70):** Added `010_site_settings_cms.sql` migration, `cms-cloud.js` integration, and `adimplan-pwa-v40` service worker update.
+- **Permissions/Persistence and Sunday 15:00 Cron (PR #71):** Added `v17_routes.py` permission/persistence improvements, `get_system_capabilities()` compatibility, and `weekly-parent-reports.yml` workflow running every Sunday at 12:00 UTC (15:00 TR).
 
-### Yenilikler ve İyileştirmeler
-- **Veli E-posta Gönderici (PR #67):** Haftalık onaylanmış veli raporlarının e-posta ile gönderimi eklendi.
-- **Ana Sayfa Görsel Düzeltmeleri (PR #68):** Ana sayfa düzeni ve görsel tutarlılık iyileştirmeleri yapıldı.
-- **Süper Admin Tam Metin CMS (PR #69):** Süper Admin paneline tam metin içerik yönetim sistemi (CMS) desteği eklendi.
-- **Supabase Bulut CMS (PR #70):** 010_site_settings_cms.sql migrasyonu, cms-cloud.js entegrasyonu ve adimplan-pwa-v40 servis çalışanı güncellemesi eklendi.
-- **Yetki/Kalıcılık ve Pazar 15:00 Cron (PR #71):** v17_routes.py yetki/kalıcılık iyileştirmeleri, get_system_capabilities() uyumluluğu ve her Pazar 12:00 UTC (15:00 TR) çalışan weekly-parent-reports.yml iş akışı eklendi.
-- 
 ## [v2.1.1]
+### Security & Infrastructure
+- **CodeQL Security Fixes (PR #55):** Resolved CodeQL #1 and #5 security alerts and upgraded workflow to `CodeQL Action v4`.
+- **Routing and Documentation (PR #55):** Added `/reset-password` rewrite rule and aligned `README.md`.
+- **Database Migration:** Renamed `supabase/migrations/006_full_panels_rls.sql` to `009_full_panels_rls.sql` to resolve duplicate `006_` prefix conflict.
+- **Docker Compose:** Added optional `.env` loading and `SUPABASE_URL`/`SUPABASE_ANON_KEY` environment variables to the `backend` service; defined `frontend/` static preview service (`python:3.11-slim`) on port `8080`.
 
-### Güvenlik ve Altyapı
-- **CodeQL Güvenlik Düzeltmeleri (PR #55):** CodeQL #1 ve #5 güvenlik uyarıları giderildi ve iş akışı `CodeQL Action v4` sürümüne yükseltildi.
-- **Yönlendirme ve Dokümantasyon (PR #55):** `/reset-password` rewrite kuralı eklendi ve `README.md` hizalandı.
-- **Veritabanı Migrasyonu:** Çift `006_` önek çakışmasını gidermek için `supabase/migrations/006_full_panels_rls.sql` dosyası `009_full_panels_rls.sql` olarak yeniden adlandırıldı.
-- **Docker Compose:** `backend` servisine opsiyonel `.env` yüklemesi ve `SUPABASE_URL`/`SUPABASE_ANON_KEY` ortam değişkenleri eklendi; `8080` portunda `frontend/` statik önizleme servisi (`python:3.11-slim`) tanımlandı.
-  
 ## [v2.9.0]
-
-### Değişiklikler
-- Tailwind artık CDN'den tarayıcıda derlenmiyor; sayfa başına derlenmiş `frontend/tw-*.css` kullanılıyor (`tools/tailwind`, CI güncelliği denetler). Service worker önbelleği `adimplan-pwa-v38` oldu.
+### Changed
+- Tailwind is no longer compiled in the browser from CDN; per-page precompiled `frontend/tw-*.css` files are used instead (`tools/tailwind`, CI checks freshness). Service worker cache updated to `adimplan-pwa-v38`.
 
 ## [v2.8.1]
-
-### Düzeltmeler
-- Sitedeki doğrulanamayan veya yanlış gizlilik ve güvenlik ifadeleri (KVKK uyumu, 30 günde yedekler dahil silme, hassas verinin tarayıcıya yazılmaması, performans çerezleri) kaldırıldı veya düzeltildi. Metinler hukuki incelemeden geçmedi. Service worker önbelleği `adimplan-pwa-v37` oldu.
+### Fixed
+- Removed or corrected unverified or inaccurate privacy and security statements on the site (KVKK compliance, deletion within 30 days including backups, not writing sensitive data to browser storage, performance cookies). Texts have not undergone legal review. Service worker cache updated to `adimplan-pwa-v37`.
 
 ## [v2.8.0]
-
-### Eklenenler
-- Sunucuda onay kaydı ve `verilerim.html` üzerinden bilgi, düzeltme ve silme talebi; süper yöneticide "Veri Talepleri" sekmesi (`015_kvkk_records.sql`, elle uygulanmalıdır). Service worker önbelleği `adimplan-pwa-v36` oldu.
+### Added
+- Server-side consent logging and access, rectification, and deletion requests via `verilerim.html`; "Data Requests" tab in Super Admin (`015_kvkk_records.sql`, must be applied manually). Service worker cache updated to `adimplan-pwa-v36`.
 
 ## [v2.7.0]
-
-### Güvenlik
-- Bulut yedeği yalnızca giriş yapmış, kuruma bağlı koç ve kurum sahiplerine açık; her yedek oluşturan hesaba ait, hesap başına en fazla 5 anahtar (`014_workspace_snapshot_owners.sql`, elle uygulanmalıdır). Service worker önbelleği `adimplan-pwa-v35` oldu.
+### Security
+- Cloud backup is restricted to signed-in, institution-linked coaches and institution owners; each backup belongs to the creating account, with up to 5 keys per account (`014_workspace_snapshot_owners.sql`, must be applied manually). Service worker cache updated to `adimplan-pwa-v35`.
 
 ## [v2.6.0]
-
-### Düzeltmeler
-- Veli raporu eksik alanları artık örnek değerlerle doldurmuyor; verisi olmayan alan gizleniyor. Parametresiz açılan rapor "ÖRNEK RAPOR" olarak işaretleniyor.
-- Koç panelindeki, sabit sayılarla rapor üreten "Veli Raporu Üret" düğmesi kaldırıldı.
-
-### Eklenenler
-- Koç panelinde son 7 günün veritabanındaki soru ve Pomodoro kayıtları ile bunlardan veli raporu.
-- Koç, öğrenci ve program ekranlarında "Örnek veri" uyarısı. Service worker önbelleği `adimplan-pwa-v34` oldu.
+### Fixed
+- Parent report no longer fills missing fields with sample values; fields without data are hidden. Reports opened without parameters are marked as "SAMPLE REPORT".
+- Removed the "Generate Parent Report" button in the coach panel that generated reports with hardcoded numbers.
+### Added
+- Question and Pomodoro records from the database for the last 7 days in the coach panel, and parent reports generated from them.
+- "Sample data" notice on coach, student, and schedule screens. Service worker cache updated to `adimplan-pwa-v34`.
 
 ## [v2.5.1]
-
-### Düzeltmeler
-- Öğrenci hızlı araçlarındaki Pomodoro ve soru kayıtları sayfa yenilenince kaybolmuyor; veritabanına yazılıyor, gönderilemezse tarayıcıda bekliyor (`013_student_log_grants.sql`, elle uygulanmalıdır). Service worker önbelleği `adimplan-pwa-v33` oldu.
+### Fixed
+- Pomodoro and question logs in student quick tools no longer disappear on page refresh; they are written to the database and queued in the browser if delivery fails (`013_student_log_grants.sql`, must be applied manually). Service worker cache updated to `adimplan-pwa-v33`.
 
 ## [v2.5.0]
-
-### Güvenlik
-- Öğrenciler artık birbirinin üyelik ve profil kaydını göremez (`012_member_privacy.sql`, elle uygulanmalıdır).
-- Üyelik kaydı olan kullanıcının panel rolü kayıt formundan değil üyelikten gelir. Service worker önbelleği `adimplan-pwa-v32` oldu.
-- Kurum ve öğrenci izolasyonu testi (`tests/rls`) CI'a eklendi.
+### Security
+- Students can no longer view each other's membership and profile records (`012_member_privacy.sql`, must be applied manually).
+- For users with a membership record, the panel role comes from the membership rather than the registration form. Service worker cache updated to `adimplan-pwa-v32`.
+- Institution and student isolation test (`tests/rls`) added to CI.
 
 ## [v2.4.1]
-
-### Düzeltmeler
-- "Dershane Kurumu" rolü artık "Bireysel Koç" olarak görünmüyor. Kuruma bağlı olmayan dershane hesabı girişte kurum başvurusu sayfasına yönlendirilir.
-- Service worker önbelleği `adimplan-pwa-v31` oldu.
+### Fixed
+- The "Tutoring Center Institution" role no longer appears as "Individual Coach". Unlinked tutoring center accounts are redirected to the institution application page on sign-in.
+- Service worker cache updated to `adimplan-pwa-v31`.
 
 ## [v2.4.0]
-
-### Eklenenler
-- **Koç ve Öğrenci Daveti:** `davet.html` ve `011_invitations.sql`. Veritabanı güncellemesi elle uygulanmalıdır. Service worker önbelleği `adimplan-pwa-v30` oldu.
+### Added
+- **Coach and Student Invitations:** `davet.html` and `011_invitations.sql`. Database update must be applied manually. Service worker cache updated to `adimplan-pwa-v30`.
 
 ## [v2.3.0]
-
-### Eklenenler
-- **Onaylı Kurum Başvurusu:** `kurum-basvuru.html`, süper admin panelinde onay ekranı ve `010_organization_requests.sql`. Veritabanı güncellemesi elle uygulanmalıdır. Service worker önbelleği `adimplan-pwa-v29` oldu.
+### Added
+- **Approved Institution Application:** `kurum-basvuru.html`, approval screen in the Super Admin panel, and `010_organization_requests.sql`. Database update must be applied manually. Service worker cache updated to `adimplan-pwa-v29`.
 
 ## [v2.2.3]
-
-### Düzeltmeler
-- **Giriş ve Kayıt Uyarıları:** Giriş, kayıt ve şifre sıfırlama isteğindeki Supabase hataları Türkçe gösteriliyor. Service worker önbelleği `adimplan-pwa-v28` oldu.
+### Fixed
+- **Login and Registration Alerts:** Supabase errors for login, registration, and password reset requests are now displayed in Turkish. Service worker cache updated to `adimplan-pwa-v28`.
 
 ## [v2.2.2]
-
-### Düzeltmeler
-- **Şifre Yenileme Uyarıları:** Şifre güncelleme hataları Türkçe gösteriliyor. Service worker önbelleği `adimplan-pwa-v27` oldu.
+### Fixed
+- **Password Update Alerts:** Password update errors are now displayed in Turkish. Service worker cache updated to `adimplan-pwa-v27`.
 
 ## [v2.2.1]
-
-### Düzeltmeler
-- **Öğrenci Paneli Yerleşimi:** Dosyanın sonuna kaymış `<main>` etiketi yerine alındı; içerik artık ana alanda. Hızlı araç çubuğu küçültülebiliyor ve sayfa sonunda içeriği kapatmıyor. Service worker önbelleği `adimplan-pwa-v26` oldu.
+### Fixed
+- **Student Panel Layout:** Restored the misplaced `<main>` tag at the end of the file; content is now inside the main area. The quick toolbar can be collapsed and no longer covers content at the bottom of the page. Service worker cache updated to `adimplan-pwa-v26`.
 
 ## [v2.2.0]
-
-### Eklenenler
-- **Google ile Giriş:** Giriş sayfasına "Google ile devam et" düğmesi eklendi. İlk girişte rol seçimi ve KVKK onayı zorunludur. Düğme yalnızca Supabase'de Google sağlayıcısı açıkken görünür. Kurulum: `supabase/GOOGLE_LOGIN_SETUP.md`. Service worker önbelleği `adimplan-pwa-v25` oldu.
+### Added
+- **Sign in with Google:** Added "Continue with Google" button to the login page. Role selection and KVKK consent are required on first sign-in. The button is visible only when the Google provider is enabled in Supabase. Setup: `supabase/GOOGLE_LOGIN_SETUP.md`. Service worker cache updated to `adimplan-pwa-v25`.
 
 ## [v2.1.1]
-
-### Düzeltmeler
-- **Veli E-postası:** Resend isteğine `User-Agent` başlığı eklendi (başlıksız istekler 403 / 1010 ile reddediliyor). Boş `RESEND_FROM_EMAIL` artık varsayılan göndericiye düşüyor.
-- **Şifre Sıfırlama:** Giriş sayfasındaki ikinci (`prompt`) sıfırlama akışı kaldırıldı; `login.html` ve `auth-callback.js` tek Supabase istemcisi kullanıyor.
-- **E-posta Kurulumu:** `supabase/EMAIL_SETUP.md` eklendi (yönlendirme adresleri ve özel SMTP). Service worker önbelleği `adimplan-pwa-v24` oldu.
+### Fixed
+- **Parent Email:** Added `User-Agent` header to Resend requests (requests without a header are rejected with 403 / 1010). Empty `RESEND_FROM_EMAIL` now falls back to the default sender.
+- **Password Reset:** Removed the secondary (`prompt`) reset flow on the login page; `login.html` and `auth-callback.js` now use a single Supabase client.
+- **Email Setup:** Added `supabase/EMAIL_SETUP.md` (redirect URLs and custom SMTP). Service worker cache updated to `adimplan-pwa-v24`.
 
 ## [v2.1.0]
-
-### Eklenenler ve İyileştirmeler
-- **Animasyonlar ve SVG İllüstrasyonlar (PR #45):** Ana sayfa ve ürün bölümleri için akıcı animasyonlar ve özel SVG illüstrasyonları eklendi.
-- **SSS Bölümü (PR #46):** Sıkça Sorulan Sorular bölümü 12 kapsamlı soru-cevap ile güncellendi.
-- **3B Perspektifli Katmanlı Görsel Vitrinler (PR #47):** Ürün arayüzlerini öne çıkaran 3B perspektifli katmanlı görsel vitrinler eklendi.
-- **SEO, Open Graph ve Site Haritası:** `frontend/index.html` için Türkçe SEO meta açıklaması, canonical bağlantı, Open Graph / Twitter Card etiketleri eklendi; `frontend/sitemap.xml` tüm v2 sayfaları ve `2026-11-27` tarihiyle güncellendi.
+### Added & Improved
+- **Animations and SVG Illustrations (PR #45):** Added smooth animations and custom SVG illustrations for the homepage and product sections.
+- **FAQ Section (PR #46):** Updated the Frequently Asked Questions section with 12 comprehensive Q&As.
+- **3D Perspective Layered Visual Showcases (PR #47):** Added 3D perspective layered visual showcases highlighting product interfaces.
+- **SEO, Open Graph, and Sitemap:** Added Turkish SEO meta description, canonical link, and Open Graph / Twitter Card tags for `frontend/index.html`; updated `frontend/sitemap.xml` with all v2 pages and date `2026-11-27`.
 
 ## [v2.0.0]
+### Added & Improved
+- **Interactive Optical Reader:** Added interactive optical bubble grid, CSV bulk import/export, automatic Correct/Wrong/Blank + net score analysis, and parent report shortcut via `frontend/optical-reader.html`.
+- **PWA Update:** Updated service worker cache version to `adimplan-pwa-v23`.
+- **Playwright E2E Tests:** Added `test_optical_reader_loads_and_scores` E2E test.
 
-### Eklenenler ve İyileştirmeler
-- **Etkileşimli Optik Okuyucu:** `frontend/optical-reader.html` ile etkileşimli optik baloncuk ızgarası, CSV toplu içe/dışa aktarım, otomatik D/Y/B + net analizi ve veli raporu kısayolu eklendi.
-- **PWA Güncellemesi:** Service worker önbellek sürümü `adimplan-pwa-v23` olarak güncellendi.
-- **Playwright E2E Testleri:** `test_optical_reader_loads_and_scores` E2E testi eklendi.
 ## [v1.9.0]
+### Added & Improved
+- **Shareable Weekly Parent Report:** Added shareable weekly parent report page via URL parameters with `parent-report.html`.
+- **Coach Panel One-Click Report Link:** Added **Open Shareable Report** link generated with `URLSearchParams` to the **Generate Parent Report** modal in `frontend/coach-live-hooks.js`.
+- **PWA Update:** Updated service worker cache version to `adimplan-pwa-v22`.
+- **Playwright E2E Tests:** Added new E2E tests for `parent-report.html` and the coach modal report link.
 
-### Eklenenler ve İyileştirmeler
-- **Paylaşılabilir Haftalık Veli Raporu:** `parent-report.html` ile URL parametreleri üzerinden paylaşılabilir haftalık veli raporu sayfası eklendi.
-- **Koç Paneli Tek Tıkla Rapor Bağlantısı:** `frontend/coach-live-hooks.js` içindeki **Veli Raporu Üret** modalına `URLSearchParams` ile oluşturulan **Paylaşılabilir Raporu Aç** bağlantısı eklendi.
-- **PWA Güncellemesi:** Service worker önbellek sürümü `adimplan-pwa-v22` olarak güncellendi.
-- **Playwright E2E Testleri:** `parent-report.html` ve koç modalı rapor bağlantısı için yeni E2E testleri eklendi.
 ## [v1.8.1]
-
-### Eklenenler ve İyileştirmeler
-- **E-posta Doğrulama ve Auth Yönlendirme:** `emailRedirectTo`, PKCE (`code`) ve OTP (`token_hash`) doğrulama akışları eklendi.
-- **Şifre Sıfırlama Modalı:** `auth-callback.js` ile sayfa içi şifre sıfırlama modalı ve hata/bilgi uyarı banner'ı desteği eklendi.
-- **Vercel Auth Rewrite Kuralları:** `vercel.json` yapılandırmasına auth callback yönlendirme/rewrite kuralları eklendi.
-- **PWA Güncellemesi:** Service worker önbellek sürümü `adimplan-pwa-v21` olarak güncellendi.
-- **Playwright E2E Testleri:** `tests/test_frontend_e2e.py` dosyasına `auth-callback` PKCE yönlendirme ve hata uyarısı E2E testleri eklendi.
+### Added & Improved
+- **Email Verification and Auth Redirect:** Added `emailRedirectTo`, PKCE (`code`), and OTP (`token_hash`) verification flows.
+- **Password Reset Modal:** Added in-page password reset modal and error/info alert banner support via `auth-callback.js`.
+- **Vercel Auth Rewrite Rules:** Added auth callback redirect/rewrite rules to `vercel.json` configuration.
+- **PWA Update:** Updated service worker cache version to `adimplan-pwa-v21`.
+- **Playwright E2E Tests:** Added `auth-callback` PKCE redirect and error alert E2E tests to `tests/test_frontend_e2e.py`.
 
 ## [v1.8.0]
-
-### Eklenenler ve İyileştirmeler
-- **Canlı Senkronizasyon ve Hook'lar:** `supabase-sync.js`, `coach-live-hooks.js` ve `student-live-hooks.js` entegrasyonları eklendi.
-- **PWA Güncellemesi:** Service worker önbellek sürümü `adimplan-pwa-v20` olarak güncellendi.
-- **Yeni Okuma ve Yetenek Uç Noktaları:** Yeni okuma (API reads) ve capabilities uç noktaları eklendi.
+### Added & Improved
+- **Live Sync and Hooks:** Added `supabase-sync.js`, `coach-live-hooks.js`, and `student-live-hooks.js` integrations.
+- **PWA Update:** Updated service worker cache version to `adimplan-pwa-v20`.
+- **New Read and Capabilities Endpoints:** Added new API read and capabilities endpoints.
 
 ## [v1.7.0]
-
-### Eklenenler ve İyileştirmeler
-- **Yeni Ön Panel ve Rotalar:** Yeni ön panel arayüzü ve `v17_routes.py` API rotaları eklendi.
-- **Veritabanı Migrasyonu:** `006_full_panels_rls.sql` tam panel RLS veritabanı migrasyonu eklendi.
-- **Docker Compose Kurulumu:** Yerel geliştirme ve çalıştırma için `docker-compose.yml` yapılandırması eklendi.
+### Added & Improved
+- **New Frontend Panel and Routes:** Added new frontend panel UI and `v17_routes.py` API routes.
+- **Database Migration:** Added `006_full_panels_rls.sql` full-panel RLS database migration.
+- **Docker Compose Setup:** Added `docker-compose.yml` configuration for local development and execution.
 
 ## [v1.6.0]
-### Eklenenler ve İyileştirmeler
-- **Yeni Sayfalar ve PWA Önbellekleme:** `program.html`, `student.html`, `coach-panel.html` ve `pricing.html` sayfaları eklendi; `index.html` navigasyon bağlantıları güncellendi ve `frontend/sw.js` önbellek listesine eklendi.
-- **Playwright E2E Testleri:** Yeni sayfalar ve kullanıcı akışları için yeni Playwright E2E testi eklendi.
-- **Kimlik Doğrulama ve Güvenlik İyileştirmeleri:** Kimlik doğrulama akışları geliştirildi; CodeQL statik analiz ve Dependabot bağımlılık güvenliği iyileştirmeleri uygulandı.
-## [v1.5.0]
+### Added & Improved
+- **New Pages and PWA Caching:** Added `program.html`, `student.html`, `coach-panel.html`, and `pricing.html` pages; updated `index.html` navigation links and added them to the `frontend/sw.js` cache list.
+- **Playwright E2E Tests:** Added new Playwright E2E tests for new pages and user flows.
+- **Authentication and Security Improvements:** Improved authentication flows; applied CodeQL static analysis and Dependabot dependency security improvements.
 
-### Eklenenler ve İyileştirmeler
-- **Kimlik Doğrulama ve Rol Bazlı Yetkilendirme (PR #2):** Gerçek giriş doğrulaması, rol bazlı yetki kontrolleri ve `005_role_based_access.sql` veritabanı migrasyonu eklendi.
-- **Bağımlılık Sabitleme, Redis ve CI/E2E Güncellemeleri (PR #3):** Üretim bağımlılıkları sabitlendi ve geliştirme bağımlılıkları `requirements-dev.txt` dosyasına ayrıldı; opsiyonel Redis tabanlı rate-limit ve önbellek desteği eklendi; Playwright E2E testleri, CI Node 24 güncellemesi ve `README.md` dokümantasyon güncellemesi yapıldı.
-- **Docker Güvenlik Sertleştirmesi:** `backend/Dockerfile` dosyasına non-root `appuser` kullanıcısı (`USER appuser`) ve `/health` uç noktasını doğrulayan Python tabanlı `HEALTHCHECK` yönergesi eklendi.
+## [v1.5.0]
+### Added & Improved
+- **Authentication and Role-Based Authorization (PR #2):** Added real login authentication, role-based access controls, and `005_role_based_access.sql` database migration.
+- **Dependency Pinning, Redis, and CI/E2E Updates (PR #3):** Pinned production dependencies and separated development dependencies into `requirements-dev.txt`; added optional Redis-based rate limiting and caching support; added Playwright E2E tests, CI Node 24 update, and `README.md` documentation update.
+- **Docker Security Hardening:** Added non-root `appuser` (`USER appuser`) and a Python-based `HEALTHCHECK` directive verifying the `/health` endpoint to `backend/Dockerfile`.
 
 ## [v1.4.0]
-
-### Eklenenler
-- **Günler Arası Sürükle-Bırak Haftalık Takvim:** `frontend/app.html` (`#tab-0`) üzerindeki 7 günlük `.week-grid` tablosunda her gün sütunu sürükle-bırak hedefi (`ondragover`, `ondrop`) haline getirildi; görev kartları sürüklenebilir (`draggable="true"`) ve karta tıklanarak tamamlandı işaretlenebilir yapıldı, gün değişiklikleri anında `localStorage`'a kaydedilir.
-- **Playwright E2E Kapsamı:** `tests/test_frontend_e2e.py` dosyasına `test_weekly_grid_view_toggle` testi eklenerek `#btnViewGrid` ile 7 sütunlu tablonun görünürlüğü ve `390px` mobil ekranda yatay taşma olmadığı doğrulandı (17/17 E2E).
+### Added
+- **Cross-Day Drag-and-Drop Weekly Calendar:** Made each day column in the 7-day `.week-grid` table on `frontend/app.html` (`#tab-0`) a drag-and-drop target (`ondragover`, `ondrop`); made task cards draggable (`draggable="true"`) and clickable to mark completed, with day changes saved immediately to `localStorage`.
+- **Playwright E2E Coverage:** Added `test_weekly_grid_view_toggle` to `tests/test_frontend_e2e.py` to verify visibility of the 7-column grid with `#btnViewGrid` and zero horizontal overflow on a `390px` mobile viewport (17/17 E2E).
 
 ## [v1.3.0]
-
-### Eklenenler
-- **7 Günlük Haftalık Tablo Görünümü:** `frontend/app.html` içinde `#btnViewGrid` / `#btnViewList` geçişiyle Pazartesi'den Pazar'a 7 sütunlu `.week-grid` haftalık program tablosu eklendi.
-- **Web Audio Pomodoro Zil Sesi:** Pomodoro zamanlayıcısı tamamlandığında Web Audio API tabanlı bildirim zil sesi eklendi.
+### Added
+- **7-Day Weekly Grid View:** Added a 7-column Monday-to-Sunday `.week-grid` weekly schedule table in `frontend/app.html` with `#btnViewGrid` / `#btnViewList` toggle.
+- **Web Audio Pomodoro Chime:** Added a Web Audio API notification chime when the Pomodoro timer completes.
 
 ## [v1.2.0]
-
-### Eklenenler
-- **Kurumsal Marka & Favicon:** `frontend/favicon.svg` (İvme Akademi indigo `#4f46e5` → `#6366f1` rozet ve beyaz `İA` logosu) oluşturuldu; `index.html`, `login.html`, `app.html` ve `admin.html` sayfalarına eklendi.
-- **Güvenlik ve Şeffaflık Dokümantasyonu:** `SECURITY.md` (KVKK bildirim e-postası, PostgreSQL RLS izolasyonu, rate limiting, 30 dk oturum kilidi, güvenlik başlıkları) ve `CHANGELOG.md` eklendi.
-- **Vercel & Güvenlik Başlıkları:** `vercel.json` üzerinde `cleanUrls` ve HTTP güvenlik başlıkları yapılandırıldı.
-- **Uçtan Uca Testler (E2E):** GitHub Actions CI iş akışına 16/16 Playwright senaryosunu çalıştıran `frontend-e2e` işi eklendi.
+### Added
+- **Corporate Branding & Favicon:** Created `frontend/favicon.svg` (İvme Akademi indigo `#4f46e5` → `#6366f1` badge and white `İA` logo); added to `index.html`, `login.html`, `app.html`, and `admin.html`.
+- **Security and Transparency Documentation:** Added `SECURITY.md` (KVKK contact email, PostgreSQL RLS isolation, rate limiting, 30-min session lock, security headers) and `CHANGELOG.md`.
+- **Vercel & Security Headers:** Configured `cleanUrls` and HTTP security headers in `vercel.json`.
+- **End-to-End Tests (E2E):** Added `frontend-e2e` job running 16/16 Playwright scenarios to the GitHub Actions CI workflow.
 
 ## [v1.1.0]
-
-### Eklenenler
-- **Çok-Kiracılı (Multi-Tenant) & RLS Altyapısı:** Supabase/PostgreSQL üzerinde kiracı izolasyonu ve veritabanı migrasyonları (`daily_mood_logs` dahil) tamamlandı.
-- **Faturalandırma ve Veli Bildirimleri:** `/api/billing/quote` ve `/api/notify/parent-email` uç noktaları ile kapsamlı backend testleri eklendi.
-- **Arayüz İyileştirmeleri:** `login.html`, `app.html` ve `admin.html` için tipografi ve yönetim paneli modernizasyonu yapıldı.
+### Added
+- **Multi-Tenant & RLS Infrastructure:** Completed tenant isolation and database migrations (including `daily_mood_logs`) on Supabase/PostgreSQL.
+- **Billing and Parent Notifications:** Added `/api/billing/quote` and `/api/notify/parent-email` endpoints along with comprehensive backend tests.
+- **UI Improvements:** Modernized typography and admin panel for `login.html`, `app.html`, and `admin.html`.
 
 ## [v1.0.0]
-
-### Eklenenler
-- **İlk Sürüm (MVP):** FastAPI tabanlı analitik ve koçluk backend servisi, öğrenci takip arayüzü, davet/kayıt akışı ve temel CI (`test`) iş akışı yayına alındı.
+### Added
+- **Initial Release (MVP):** Launched FastAPI-based analytics and coaching backend service, student tracking UI, invitation/registration flow, and basic CI (`test`) workflow.
