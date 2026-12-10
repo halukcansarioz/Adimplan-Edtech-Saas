@@ -1,33 +1,40 @@
-# Security Policy
+# Güvenlik Politikası (Security Policy)
 
-**İvme Akademi – Adımplan EdTech SaaS** is committed to upholding the highest standards of student data privacy, KVKK (Turkish Personal Data Protection Law) compliance, and multi-tenant data isolation.
+**İvme Akademi — Adımplan EdTech SaaS**, öğrenci verilerinin gizliliğini, KVKK uyumunu ve çok-kiracılı (multi-tenant) veri izolasyonunu en üst düzeyde tutmayı hedefler.
 
-## 1. Vulnerability Reporting
+## 1. Güvenlik Açığı Bildirimi
 
-If you discover a security vulnerability or data privacy breach, please contact our security team directly before opening a public GitHub Issue:
+Bir güvenlik açığı veya veri gizliliği ihlali tespit ederseniz, lütfen herkese açık bir GitHub Issue açmadan önce doğrudan güvenlik ekibimizle iletişime geçin:
 
-- **Email:** `kvkk@ivmeakademi.com`
-- **Response Time:** Reports are reviewed and responded to within **48 hours** at the latest.
-- **Scope:** Authentication, authorization (RLS), data leaks, XSS/CSRF, API rate limit bypasses, and infrastructure configurations.
+- **E-posta:** `kvkk@ivmeakademi.com`
+- **Yanıt Süresi:** Bildirimler en geç **48 saat** içinde değerlendirilir ve geri dönüş sağlanır.
+- **Kapsam:** Kimlik doğrulama, yetkilendirme (RLS), veri sızıntısı, XSS/CSRF, API hız sınırı aşımı ve altyapı yapılandırmaları.
 
-## 2. Architectural Security Layers
+## 2. Mimari Güvenlik Katmanları
 
-### Multi-Tenant Isolation (PostgreSQL RLS)
-- **PostgreSQL Row-Level Security (RLS)** is actively enforced across all tenant (institution/coach/student) tables.
-- Every request is filtered at the database level according to the session context's (`auth.uid()` / `tenant_id`) identity and tenant policies; no institution or user can access another tenant's data.
+### Çok-Kiracılı İzolasyon (PostgreSQL RLS)
+- Tüm kiracı (kurum/koç/öğrenci) tablolarında **PostgreSQL Row-Level Security (RLS)** aktif olarak uygulanır.
+- Her istek, oturum bağlamındaki (`auth.uid()` / `tenant_id`) kimlik ve kiracı politikalarına göre veritabanı seviyesinde filtrelenir; bir kurum veya kullanıcı başka bir kiracının verisine erişemez.
 
-### Rate Limiting
-- Authentication, invitation/link generation, notification (`/api/notify/*`), and billing (`/api/billing/*`) endpoints are protected by **rate limiting** policies against abuse and brute-force attacks.
+### Hız Sınırlama (Rate Limiting)
+- Kimlik doğrulama, davet/link üretimi, bildirim (`/api/notify/*`) ve faturalandırma (`/api/billing/*`) uç noktaları kötüye kullanım ve kaba kuvvet (brute-force) saldırılarına karşı **rate limiting** politikalarıyla korunur.
 
-### Session Management and 30-Minute Session Lock
-- For user security, a **30-minute automatic session lock** is enforced during periods of inactivity.
-- When the timeout expires, the active session is locked/terminated and re-authentication is required before resuming sensitive operations.
+### Oturum Yönetimi ve 30 Dakika Oturum Kilidi
+- Kullanıcı güvenliği için hareketsizlik durumunda **30 dakikalık otomatik oturum kilidi** uygulanır.
+- Süre dolduğunda aktif oturum kilitlenir/sonlandırılır ve hassas işlemlere devam etmeden önce yeniden kimlik doğrulama istenir.
 
-### HTTP Security Headers
-- Strict `X-Content-Type-Options: nosniff`, `X-Frame-Options`, `Referrer-Policy`, and `Content-Security-Policy` headers are served at the edge layer (`vercel.json`).
+### HTTP Güvenlik Başlıkları (Security Headers)
+- Statik barındırma (`vercel.json`) ve API katmanında modern tarayıcı güvenlik başlıkları uygulanır:
+  - `X-Content-Type-Options: nosniff` (MIME type sniffing koruması)
+  - `X-Frame-Options: DENY` / `SAMEORIGIN` (Clickjacking koruması)
+  - `Referrer-Policy: strict-origin-when-cross-origin` (Yönlendiren bilgisi sınırlandırması)
+  - `Strict-Transport-Security` (HTTPS zorunluluğu)
+  - `Permissions-Policy` (Gereksiz tarayıcı API erişimlerinin kısıtlanması)
 
-## 3. KVKK and Data Protection Commitments
+## 3. Desteklenen Sürümler
 
-- **Right to Erasure and Data Portability:** Users can submit data export (JSON) and account deletion requests through the KVKK center.
-- **Explicit Consent Records:** Underage student registrations and parent-student linking processes are protected by mandatory explicit consent records and verification steps.
-- **Zero-Trust Access:** All administrative operations require a verified role and audit log tracking.
+| Sürüm | Güvenlik Desteği |
+| --- | --- |
+| `v1.2.x` | Aktif |
+| `v1.1.x` | Güvenlik yamaları |
+| `< v1.1.0` | Desteklenmiyor |
