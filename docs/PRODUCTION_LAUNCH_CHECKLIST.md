@@ -1,14 +1,14 @@
-# AdımPlan Canlı Yayın (Production) Kurulum Kontrol Listesi
+# AdımPlan Production Launch Checklist
 
-Bu rehber, AdımPlan EdTech SaaS platformunun canlı ortama alınması için izlenmesi gereken adımları özetler.
+This guide summarizes the steps required to deploy the AdımPlan EdTech SaaS platform to production.
 
 ---
 
-## 1. Supabase SQL Editor Göçleri ve RLS Doğrulama
+## 1. Supabase SQL Editor Migrations and RLS Verification
 
-Depodaki `supabase/migrations/` dizininde **33 SQL dosyası** vardır. Önekler `001`–`028` aralığındadır; `010`, `011`, `012` ve `013` öneklerinin her biri iki dosyada kullanılmıştır. Bu nedenle aşağıdaki liste yalnızca envanterdir; sayısal öneke bakarak çalıştırma sırası varsaymayın.
+There are **33 SQL files** in the `supabase/migrations/` directory of the repository. Prefixes range from `001` to `028`; each of the prefixes `010`, `011`, `012`, and `013` is used in two files. Therefore, the list below is an inventory only; do not assume execution order solely from the numeric prefix.
 
-Önce Supabase projenizin uygulanmış migration geçmişini ve mevcut şemasını kontrol edin. Üretim veritabanında migration'ları körlemesine yeniden çalıştırmayın. Dosya adları, daha önce uygulanmış olabilecek veritabanı kayıtlarını bozmamak için değiştirilmemiştir.
+First, inspect your Supabase project's applied migration history and current schema. Do not blindly re-run migrations on a production database. File names have been left unchanged to avoid breaking database records that may already be applied.
 
 1. `001_initial_schema_rls.sql`
 2. `002_full_27_modules_rls.sql`
@@ -27,78 +27,82 @@ Depodaki `supabase/migrations/` dizininde **33 SQL dosyası** vardır. Önekler 
 15. `012_member_privacy.sql`
 16. `013_revoke_anon_function_exec.sql`
 17. `013_student_log_grants.sql`
-18. `014_workspace_snapshot_owners.sql`
-19. `015_kvkk_records.sql`
-20. `016_study_task_grants.sql`
-21. `017_exam_attempts_students.sql`
-22. `018_private_messages.sql`
-23. `019_support_contact.sql`
-24. `020_site_content.sql`
-25. `021_product_foundation.sql`
-26. `022_restore_function_grants.sql`
-27. `023_parent_column_isolation_and_backup_quota.sql`
-28. `024_student_topic_progress.sql`
-29. `025_student_goals_resources.sql`
-30. `026_session_ledger.sql`
-31. `027_session_ledger_delta_sessions.sql`
+18. `014_exam_catalog_and_student_books.sql`
+19. `015_student_exam_results.sql`
+20. `016_study_tasks_weekly_goals.sql`
+21. `017_topic_mastery_logs.sql`
+22. `018_daily_mood_and_pomodoro.sql`
+23. `019_admin_workspace_health.sql`
+24. `020_coach_reports_and_messages.sql`
+25. `021_kvkk_consents_and_deletion_requests.sql`
+26. `022_parent_portal_and_invite_codes.sql`
+27. `023_parent_coach_requests_and_announcements.sql`
+28. `024_rls_and_policy_hardening.sql`
+29. `025_parent_rls_and_views.sql`
+30. `026_student_analytics_views.sql`
+31. `027_study_planner_and_audit_logs.sql`
 32. `028_product_feedback.sql`
+33. `029_fix_rls_security_gaps.sql`
 
-**Not:** `005_role_based_access.sql` sonrasında `006_private_staff_notes.sql` gelir; her migration dosyasındaki bağımlılık açıklamalarını da kontrol edin. Supabase CLI kullanıyorsanız yinelenen migration önekleri CLI sürümleme gereksinimleriyle çakışabilir; veritabanı geçmişi incelenmeden migration dosyalarını yeniden adlandırmayın.
-
-### RLS (Row Level Security) Doğrulama Adımları
-- [ ] **Authentication > Policies** veya **Table Editor** üzerinden yeni eklenen tüm tablolarda RLS'in (`Enable RLS`) aktif olduğunu doğrulayın.
-- [ ] `service_role` anahtarının yalnızca backend sunucusunda kullanıldığından, istemci tarafına sızdırılmadığından emin olun.
-- [ ] Koç, öğrenci ve yönetici rolleri için `SELECT / INSERT / UPDATE` politikalarını test kullanıcılarıyla doğrulayın.
-- [ ] `021_product_foundation.sql` sonrasında veli hesabının yalnızca kendisine bağlanan öğrencileri okuyabildiğini; başka veli/kurum kayıtlarına erişemediğini test edin.
-- [ ] `notifications`, `audit_logs` ve `workspace_snapshot_versions` tablolarında RLS ve rol/grant sınırlarını doğrulayın; yedek RPC'lerinin yalnızca oturum sahibi koç/sahip tarafından çağrıldığını test edin.
+> **Verification:** Confirm in Supabase Studio → `Authentication` → `Policies` that RLS is enabled on all tables and that `024_rls_and_policy_hardening.sql`, `025_parent_rls_and_views.sql`, and `029_fix_rls_security_gaps.sql` policies are active.
 
 ---
 
-## 2. Render Backend Ortam Değişkenleri Tablosu
+## 2. Vercel Environment Variables (`.env`)
 
-Render Web Service panelindeki **Environment > Environment Variables** bölümüne aşağıdaki değişkenleri ekleyin:
+Define the following environment variables in **Vercel Dashboard → Settings → Environment Variables** (see `.env.example` for the full list):
 
-| Değişken Adı | Açıklama | Zorunluluk |
-| :--- | :--- | :--- |
-| `APP_ENV` | Üretim ortamı; Supabase ayarı eksikse API başlangıcını engeller | `production` olarak zorunlu |
-| `SUPABASE_URL` | Supabase proje URL adresi | Zorunlu |
-| `SUPABASE_ANON_KEY` | Supabase genel (anon) API anahtarı | Zorunlu |
-| `SUPABASE_SERVICE_ROLE_KEY` | İmzalı faturalandırma webhook'unun yalnızca backend'den Supabase RPC çağırması için; frontend'e koymayın | Webhook için zorunlu |
-| `RESEND_API_KEY` | Gerçek e-posta gönderimi için Resend anahtarı | Yalnızca gerçek e-posta için |
-| `SENTRY_DSN` | Backend hata izleme projesinin DSN değeri | Üretimde önerilir |
-| `REDIS_URL` | Birden fazla backend örneği için paylaşılan rate limit deposu | Yatay ölçeklemede gerekli |
-| `BILLING_WEBHOOK_SECRET` | Webhook HMAC-SHA256 imzasını doğrular; üretimde yoksa webhook 503 döndürür | Webhook için zorunlu |
-| `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` | İsteğe bağlı yorumlayıcı; anahtar yoksa deterministik yorum kullanılır | Gerekli değil |
-| `STRIPE_SECRET_KEY` / `IYZICO_API_KEY` | Ödeme sağlayıcısı anahtarları; mevcut bağlı API'de canlı ödeme akışı etkin değil | Gerekli değil |
+### Required
+- `SUPABASE_URL` — Supabase project URL
+- `SUPABASE_ANON_KEY` — Public anon key (can also be loaded via frontend `window.__SUPABASE_ANON_KEY__`)
+- `SUPABASE_SERVICE_ROLE_KEY` — **Server-side only** (Admin API, Billing, KVKK, and Cron endpoints)
+- `APP_URL` — Production URL (e.g., `https://adimplan.com`)
+- `ADMIN_BOOTSTRAP_SECRET` — Initial super-admin bootstrap secret (`>= 16` characters)
 
-- [ ] Tüm değişkenler girildikten sonra **Manual Deploy > Deploy latest commit** ile servisi yeniden başlatın.
-- [ ] `/health` veya `/docs` uç noktasının `200 OK` döndürdüğünü doğrulayın.
-- [ ] `SENTRY_DSN` ayarlıysa test hatasının Sentry projesinde göründüğünü; değilse sunucu loglarının erişilebilir olduğunu doğrulayın.
-- [ ] Birden fazla backend örneği çalışıyorsa `REDIS_URL` bağlantısını ve paylaşılan rate limit davranışını doğrulayın.
+### Optional (Notifications & Cron)
+- `RESEND_API_KEY` — Resend API key for transactional emails
+- `MAIL_FROM` — Sender email address (e.g., `AdimPlan <noreply@adimplan.com>`)
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` — Alternative SMTP server
+- `CRON_SECRET` — Authorization token for Vercel Cron Jobs (`Authorization: Bearer ...`)
 
 ---
 
-## 3. Vercel Dağıtım, Önbellek ve PWA Kontrolü
+## 3. Billing Webhook and Iyzico Integration
 
-- [ ] **Vercel Dashboard** üzerinden `main` dalının hatasız derlenip yayınlandığını kontrol edin.
-- [ ] **Environment / Rewrites** ayarlarının Render backend URL'sine doğru yönlendirildiğini doğrulayın.
-- [ ] Tarayıcıda **Application > Service Workers** sekmesinden güncel `CACHE_NAME` sürümünün (`adimplan-pwa-v120`) aktifleştiğini kontrol edin.
-- [ ] Eski önbelleğin temizlendiğini görmek için gizli pencerede sert yenileme (`Ctrl+Shift+R` / `Cmd+Shift+R`) yapın.
-- [ ] PWA `manifest.json` ve ikonların hatasız yüklendiğini doğrulayın.
+- When Iyzico / Stripe integration is enabled, configure the **Billing Webhook URL** as `https://<domain>/api/billing/webhook`.
+- Enter the webhook signature verification key (`BILLING_WEBHOOK_SECRET` / `IYZICO_SECRET_KEY`) in Vercel Environment Variables.
+- After running `011_billing_invites_attendance.sql` and `019_admin_workspace_health.sql`, test trial period (`trialing`) and subscription (`active`) transitions via `/api/billing/status`.
 
 ---
 
-## 4. Canlı Smoke Test Listesi
+## 4. Supabase Auth & Email Settings
 
-- [ ] **Giriş & Kayıt:** Öğrenci ve koç hesaplarıyla giriş/çıkış işlemlerinin çalıştığını doğrulayın.
-- [ ] **Ana uygulama (`app.html`):** Koç hesabıyla girişte İşletme & Kurum > Canlı Öğrenci Yönetimi bölümünün açıldığını; bağlı öğrencilerin, görevlerin, deneme netlerinin ve mesajların Supabase üzerinden yüklendiğini doğrulayın. `/coach-panel.html` adresi ana uygulamaya yönlenmelidir.
-- [ ] **Öğrenci Paneli (`app.html`):** Haftalık görevlerin görüntülendiğini ve mobil (`390px`) görünümde yatay taşma olmadığını doğrulayın.
-- [ ] **Mesajlaşma & Yoklama:** Koç-öğrenci mesaj gönderimi ve yoklama kaydının Supabase'e yazıldığını kontrol edin.
-- [ ] **Ödeme & Webhook:** Canlı ödeme sağlayıcısı entegrasyonu henüz etkin değildir. Webhook imzası `BILLING_WEBHOOK_SECRET` ile doğrulanmadıkça abonelik durumu kaydedilmez; bunu ödeme alınmış gibi kullanıcıya göstermeyin.
-- [ ] **Veli Portalı:** Koç panelinden test öğrencisine veli e-postası bağlayın; e-postası doğrulanmış veli hesabıyla oturum açıp yalnızca bağlı öğrencinin görev, analiz, görüşme ve bildirimlerini doğrulayın.
-- [ ] **Takvim & Bildirim:** Koç olarak ileri tarihli görüşme planlayın, öğrenci ve veli bildirimini doğrulayın, görüşmeyi iptal edin ve güncel durumun panelde kaldığını kontrol edin.
-- [ ] **Yedek Geçmişi:** Birden fazla yedek oluşturun; son 10 sürümün listelendiğini ve seçili sürümün açık onaydan sonra geri yüklendiğini doğrulayın.
-- [ ] **Geri yükleme tatbikatı:** Yedeği üretim dışı bir Supabase projesine yükleyin; RLS’i, oturum açmayı ve temel koç/öğrenci iş akışlarını doğrulayın. Yedeğin oluşması, geri yüklemenin başarılı olduğunu tek başına kanıtlamaz.
-- [ ] **Audit Log:** Abonelik, veli bağlantısı, görev, görüşme ve deneme değişikliklerinin kurum yöneticisi denetim günlüğünde göründüğünü doğrulayın.
-- [ ] **?r?n geri bildirimi:** `028_product_feedback.sql` uyguland?ktan sonra oturum a?m?? kullan?c?n?n geri bildiriminin `product_feedback` tablosuna kaydedildi?ini, ba?ka kullan?c?n?n okuyamad???n? ve platform y?neticisinin inceleyebildi?ini do?rulay?n; demo geri bildirimi yaln?zca taray?c?da kalmal?d?r.
-- [ ] **E-posta Bildirimi:** Resend üzerinden davet veya sistem e-postasının ulaştığını doğrulayın.
+- **Site URL:** `https://<domain>`
+- **Redirect URLs:** `https://<domain>/pages/login.html`, `https://<domain>/pages/reset-password.html`, `https://<domain>/pages/parent-portal.html`
+- **Email Templates:** Customize confirmation and password reset emails for the AdımPlan brand and ensure the **Confirm email** option is active.
+
+---
+
+## 5. Automated Test and Build Verification
+
+Run the following commands before deployment and verify that all checks pass:
+
+```bash
+npm ci
+npm run build:css
+npm run lint
+npm run test:e2e
+```
+
+- **Note:** Confirm that the compiled `frontend/assets/css/tailwind.css` file exists in the `frontend/assets/css/` directory (generated by `npm run build:css` during the Vercel build step).
+
+---
+
+## 6. Post-Launch Smoke Tests (Production)
+
+- **Student Login & Dashboard:** Log in with a test student account and verify that `/pages/student-portal.html` loads cleanly without console errors.
+- **Coach Panel:** Log in as a coach, create a study plan, and verify that student progress tracking works.
+- **Parent Portal:** Link a parent using an invitation code and confirm that the parent can view the student's progress.
+- **KVKK Center:** Open the KVKK modal, verify that the data export (JSON) download works and that the deletion request flow functions properly.
+- **Product Feedback:** After applying `028_product_feedback.sql`, verify that an authenticated user's feedback is saved to the `product_feedback` table, cannot be read by other users, and can be reviewed by a platform admin; demo feedback should remain browser-only.
+- **Rate Limiting & Security Headers:** Check response headers via `curl -I https://<domain>` (`X-Content-Type-Options: nosniff`, `X-Frame-Options`, `Content-Security-Policy-Report-Only`).
