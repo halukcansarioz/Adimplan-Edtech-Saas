@@ -29,6 +29,7 @@ const PRECACHE_URLS = [
   './wrong-live.js',
   './analysis-live.js',
   './summary-live.js',
+  './today-live.js',
   './screen-rating.js',
   './first-steps.js',
   './sus-survey.js',

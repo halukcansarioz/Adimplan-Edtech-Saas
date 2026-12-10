@@ -238,3 +238,95 @@ def test_coach_exam_form_suggests_next_exam_name_and_focuses_net(frontend_url):
         assert sent[0]["payload"]["exam_name"] == "TYT Deneme 6"
         assert errors == []
         browser.close()
+
+
+def test_student_today_card_shows_due_late_and_next_session(frontend_url):
+    import datetime
+
+    today = datetime.date.today()
+
+    def day(n):
+        return (today + datetime.timedelta(days=n)).isoformat()
+
+    db = {
+        "students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}],
+        "study_tasks": [
+            {
+                "id": "t1",
+                "tenant_id": "ten",
+                "student_id": "s1",
+                "title": "Paragraf 20",
+                "status": "pending",
+                "due_date": day(0),
+            },
+            {
+                "id": "t2",
+                "tenant_id": "ten",
+                "student_id": "s1",
+                "title": "Geciken konu",
+                "status": "pending",
+                "due_date": day(-2),
+            },
+            {
+                "id": "t3",
+                "tenant_id": "ten",
+                "student_id": "s1",
+                "title": "Bitti",
+                "status": "completed",
+                "due_date": day(-1),
+            },
+        ],
+        "coaching_sessions": [
+            {
+                "id": "c1",
+                "tenant_id": "ten",
+                "student_id": "me",
+                "title": "Görüşme",
+                "status": "scheduled",
+                "scheduled_at": (datetime.datetime.now() + datetime.timedelta(days=2)).isoformat(),
+            }
+        ],
+    }
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci", {"width": 390, "height": 800})
+        card = page.locator("#liveToday")
+        card.locator("[data-today-headline]").wait_for(timeout=8000)
+        assert "Bugün 1 görevin var." in card.inner_text()
+        assert "Paragraf 20" in card.inner_text() and "Geciken konu" in card.inner_text()
+        assert "Bitti" not in card.inner_text()
+        assert "Gecikti" in card.inner_text()
+        assert "Sıradaki görüşme" in card.inner_text()
+        assert "3 görevden 1 tanesini tamamladın" in card.inner_text()
+        assert errors == []
+        browser.close()
+
+
+def test_coach_today_card_lists_students_needing_attention(frontend_url):
+    import copy
+    import datetime
+
+    today = datetime.date.today()
+    db = copy.deepcopy(COACH_DB)
+    db["study_tasks"] = [
+        {
+            "id": "b1",
+            "tenant_id": "ten",
+            "student_id": "s2",
+            "title": "z",
+            "status": "pending",
+            "due_date": (today - datetime.timedelta(days=3)).isoformat(),
+        }
+    ]
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        card = page.locator("#liveToday")
+        card.locator("[data-today-headline]").wait_for(timeout=8000)
+        text = card.inner_text()
+        assert "öğrenci bugün dikkat bekliyor" in text
+        assert "Bora" in text and "1 gecikmiş görev" in text
+        card.get_by_role("link", name="Haftalık özeti aç").click()
+        assert page.evaluate("document.getElementById('liveSummary').open") is True
+        assert errors == []
+        browser.close()

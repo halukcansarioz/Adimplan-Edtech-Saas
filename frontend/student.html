@@ -402,6 +402,20 @@
       </p>
 
       <div id="liveNotices" role="status"></div>
+      <div id="liveToday" data-mode="student" class="live-card">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            align-items: center;
+          "
+        >
+          <h2>Bugün</h2>
+          <button type="button" data-live-refresh>Yenile</button>
+        </div>
+        <div data-live-body><p class="lt-muted">Yükleniyor...</p></div>
+      </div>
       <section
         id="liveNotifications"
         class="live-card"
@@ -3538,6 +3552,7 @@
   <script src="./adimplan-shell.js" defer></script>
       <script src="./screen-rating.js" defer></script>
       <script src="./first-steps.js" defer></script>
+      <script src="./today-live.js" defer></script>
       <script src="./sus-survey.js" defer></script>
       <script src="./page-views.js" defer></script> <script>(function(){var KEY='adimplan_theme';function applyTheme(dark){document.documentElement.classList.toggle('dark',dark);if(document.body){document.body.classList.toggle('dark',dark);}var btn=document.getElementById('studentThemeBtn');if(btn){btn.textContent=dark?'☀️':'🌙';btn.setAttribute('aria-pressed',dark?'true':'false');}}function init(){var saved=null;try{saved=localStorage.getItem(KEY);}catch(e){}applyTheme(saved==='dark');var btn=document.getElementById('studentThemeBtn');if(btn&&!btn.dataset.themeBound){btn.dataset.themeBound='1';btn.addEventListener('click',function(){var isDark=!document.documentElement.classList.contains('dark');applyTheme(isDark);try{localStorage.setItem(KEY,isDark?'dark':'light');}catch(e){}});}}init();if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}})();</script>
     

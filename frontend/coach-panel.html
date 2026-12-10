@@ -179,6 +179,21 @@
     </p>
 
     <details
+      id="liveToday"
+      data-mode="coach"
+      class="no-print live-card"
+      style="margin: 0 16px 8px"
+      open
+    >
+      <summary>Bugün Dikkat (gerçek kayıtlar)</summary>
+      <p class="lt-muted">
+        Geciken görevi olan, bu hafta görevi olmayan veya uzun süredir deneme girmeyen öğrenciler.
+        <button type="button" data-live-refresh>Yenile</button>
+      </p>
+      <div data-live-body><p class="lt-muted">Yükleniyor...</p></div>
+    </details>
+
+    <details
       id="liveTasks"
       data-mode="coach"
       class="no-print live-card"
@@ -2490,6 +2505,7 @@
     <script src="./wrong-live.js" defer></script>
     <script src="./analysis-live.js" defer></script>
     <script src="./summary-live.js" defer></script>
+    <script src="./today-live.js" defer></script>
     <script src="./tasks-live.js" defer></script>
     <script src="./exams-live.js" defer></script>
     <script src="./messages-live.js" defer></script>
