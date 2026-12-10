@@ -353,3 +353,23 @@ def test_english_mode_translates_composed_sentences_and_live_messages(frontend_u
         )
         browser.close()
     assert out == ["2 student(s) need attention today.", "No messages yet.", "3/5 tasks completed."]
+
+
+@pytest.mark.parametrize(
+    "page_name,expected",
+    [
+        ("login.html", "Welcome Back"),
+        ("pricing.html", "Frequently Asked Questions"),
+        ("index.html", "Coach, student and parent in the same system"),
+    ],
+)
+def test_english_mode_covers_public_pages(frontend_url, page_name, expected):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, page_name, STUDENT_DB, "Öğrenci", PHONE)
+        page.evaluate("localStorage.setItem('adimplan_lang','en')")
+        page.reload()
+        page.wait_for_timeout(2000)
+        text = page.inner_text("body")
+        browser.close()
+    assert expected in text
