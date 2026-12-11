@@ -435,3 +435,30 @@ def test_backup_center_never_exports_secrets(frontend_url):
     for secret in ("GIZLI-HASH", "GIZLI-PAROLA", "GIZLI-ANAHTAR", "GIZLI-TOKEN", "ivme_accounts"):
         assert secret not in content
     assert "Kişisel Veri ve Çalışma Yedek Merkezi" in card
+
+
+def test_blog_bookmarks_filter_save_and_translate(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "blog.html", STUDENT_DB, "Öğrenci", PHONE)
+        page.wait_for_selector("#apStudyGuidesBar")
+        assert "Çalışma Rehberleri Filtresi ve Yer İşaretleri" in page.inner_text("#apStudyGuidesBar")
+        page.fill("#apStudyGuidesSearch", "zzzzyokboyle")
+        page.wait_for_timeout(300)
+        assert "Aramana uyan rehber bulunamadı." in page.inner_text("body")
+        page.fill("#apStudyGuidesSearch", "")
+        btn = page.locator(".ap-sg-bookmark-btn").first
+        assert btn.inner_text() == "Kaydet"
+        btn.click()
+        assert btn.inner_text() == "Kaydedildi"
+        assert btn.get_attribute("aria-pressed") == "true"
+        stored = page.evaluate("localStorage.getItem('adimplan_blog_bookmarks')")
+        assert stored and stored != "[]"
+        page.evaluate("localStorage.setItem('adimplan_lang','en')")
+        page.reload()
+        page.wait_for_timeout(1800)
+        text = page.inner_text("#apStudyGuidesBar")
+        browser.close()
+    assert not errors, errors
+    assert "Study Guides Filter & Bookmarks" in text
+    assert "All Guides" in text

@@ -1009,11 +1009,22 @@
     "Kişisel Veri ve Çalışma Yedek Merkezi": "Personal Data & Study Backup Center",
     "Bu tarayıcıdaki yerel kayıtlarını kategoriye göre gör ve JSON yedeği indir. Parola ve oturum bilgileri yedeğe girmez.": "See your local records in this browser by category and download a JSON backup. Passwords and session data are not included in the backup.",
     "Yedeği İndir (JSON)": "Download Backup (JSON)",
-    "Özeti Yenile": "Refresh Summary"
+    "Özeti Yenile": "Refresh Summary",
+    "Çalışma rehberleri filtresi ve yer işaretleri": "Study guides filter and bookmarks",
+    "Çalışma Rehberleri Filtresi ve Yer İşaretleri": "Study Guides Filter & Bookmarks",
+    "Rehberleri başlık veya özete göre filtrele...": "Filter guides by title or summary...",
+    "Rehberleri başlık veya özete göre filtrele": "Filter guides by title or summary",
+    "Rehber görünümü": "Guide view",
+    "Tüm Rehberler": "All Guides",
+    "Kayıtlı Yer İşaretleri": "Saved Bookmarks",
+    "Kaydedildi": "Saved",
+    "Filtrene uyan kayıtlı yer işareti yok.": "No saved bookmarks match your filter.",
+    "Aramana uyan rehber bulunamadı.": "No guides match your search."
   };
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.
   var PATTERNS = [
+    [/^(\d+) dk okuma$/, "$1 min read"],
     [/^Özet yenilendi: (.+)$/, "Summary refreshed: $1"],
     [/^Yedek indirildi \((\d+) kayıt, (.+)\)\.$/, "Backup downloaded ($1 records, $2)."],
     [/^(\d+) bekleyen haftalık görev tamamlanmayı bekliyor$/, "$1 pending weekly tasks are waiting to be completed"],
