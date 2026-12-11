@@ -375,3 +375,36 @@ def test_english_mode_covers_public_pages(frontend_url, page_name, expected):
         text = page.inner_text("body")
         browser.close()
     assert expected in text
+
+
+NEW_CARDS = [
+    ("app.html", "Öğrenci", "Hedef Net & Ders İlerleme Takibi", "Target Net & Subject Progress Tracking"),
+    ("student.html", "Öğrenci", "Günlük Odak & Çalışma Serisi", "Daily Focus & Study Streak"),
+    ("parent-portal.html", "Veli", "Haftalık Gelişim & Devam Özeti", "Weekly Progress & Attendance Summary"),
+    ("pricing.html", "Öğrenci", "Paket & Kurum Maliyet Hesaplayıcı", "Package & Institution Cost Calculator"),
+    ("sinav-hazirla.html", "Öğrenci", "Hazır Sınav Şablonları", "Ready Exam Templates"),
+    ("flashcard.html", "Öğrenci", "Aralıklı Tekrar & Zorluk İstatistikleri", "Spaced Repetition & Difficulty Stats"),
+    ("odak-araclari.html", "Öğrenci", "Günlük Odak Hedefi & Oturum Kayıt Defteri", "Daily Focus Goal & Session Log"),
+    ("araclar.html", "Öğrenci", "Hızlı Araç Arama", "Quick Tool Search"),
+    ("program.html", "Öğrenci", "Hızlı Program Şablonları", "Quick Program Templates"),
+    ("deneme-kronometre.html", "Öğrenci", "Bölüm Bazlı Hız Analizi", "Section Speed Analysis"),
+    ("optical-reader.html", "Öğrenci", "Optik Okuma Geçmişi", "Optical Reading History"),
+    ("puan-hesapla.html", "Öğrenci", "Tercih Robotuna Akıllı Aktarım", "Smart Transfer to Preference Robot"),
+]
+
+
+@pytest.mark.parametrize("page_name,role,tr_title,en_title", NEW_CARDS)
+def test_new_cards_render_without_errors_and_translate(frontend_url, page_name, role, tr_title, en_title):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, page_name, STUDENT_DB, role, PHONE)
+        page.wait_for_timeout(1500)
+        tr_text = page.inner_text("body")
+        page.evaluate("localStorage.setItem('adimplan_lang','en')")
+        page.reload()
+        page.wait_for_timeout(2000)
+        en_text = page.inner_text("body")
+        browser.close()
+    assert not errors, errors
+    assert tr_title in tr_text
+    assert en_title in en_text
