@@ -250,14 +250,14 @@
     var bar = document.createElement("section");
     bar.id = BAR_ID;
     bar.className = "ap-sg-bar";
-    bar.setAttribute("aria-label", "Study Guides Filter and Bookmarks");
+    bar.setAttribute("aria-label", "Çalışma rehberleri filtresi ve yer işaretleri");
 
     var header = document.createElement("div");
     header.className = "ap-sg-header";
 
     var heading = document.createElement("h2");
     heading.className = "ap-sg-title";
-    heading.textContent = "Study Guides Filter & Bookmarks";
+    heading.textContent = "Çalışma Rehberleri Filtresi ve Yer İşaretleri";
     header.appendChild(heading);
 
     var controls = document.createElement("div");
@@ -270,8 +270,8 @@
     searchInput.type = "search";
     searchInput.id = "apStudyGuidesSearch";
     searchInput.className = "ap-sg-search";
-    searchInput.placeholder = "Filter study guides by title or summary...";
-    searchInput.setAttribute("aria-label", "Filter study guides by title or summary");
+    searchInput.placeholder = "Rehberleri başlık veya özete göre filtrele...";
+    searchInput.setAttribute("aria-label", "Rehberleri başlık veya özete göre filtrele");
     searchInput.addEventListener("input", function (event) {
       state.query = event.target.value.trim().toLowerCase();
       onStateChange();
@@ -281,18 +281,18 @@
     var tabs = document.createElement("div");
     tabs.className = "ap-sg-tabs";
     tabs.setAttribute("role", "group");
-    tabs.setAttribute("aria-label", "Study guides view");
+    tabs.setAttribute("aria-label", "Rehber görünümü");
 
     var allBtn = document.createElement("button");
     allBtn.type = "button";
     allBtn.className = "ap-sg-tab";
-    allBtn.textContent = "All Guides";
+    allBtn.textContent = "Tüm Rehberler";
     allBtn.setAttribute("aria-pressed", "true");
 
     var savedBtn = document.createElement("button");
     savedBtn.type = "button";
     savedBtn.className = "ap-sg-tab";
-    savedBtn.textContent = "Saved Bookmarks";
+    savedBtn.textContent = "Kayıtlı Yer İşaretleri";
     savedBtn.setAttribute("aria-pressed", "false");
 
     allBtn.addEventListener("click", function () {
@@ -336,7 +336,7 @@
 
         var readTime = document.createElement("span");
         readTime.className = "ap-sg-read-time";
-        readTime.textContent = estimateReadingMinutes(card) + " min read";
+        readTime.textContent = estimateReadingMinutes(card) + " dk okuma";
 
         var bookmarkBtn = document.createElement("button");
         bookmarkBtn.type = "button";
@@ -344,7 +344,7 @@
 
         var isSaved = bookmarks.indexOf(id) !== -1;
         bookmarkBtn.setAttribute("aria-pressed", isSaved ? "true" : "false");
-        bookmarkBtn.textContent = isSaved ? "Saved" : "Save";
+        bookmarkBtn.textContent = isSaved ? "Kaydedildi" : "Kaydet";
 
         bookmarkBtn.addEventListener("click", function () {
           var current = loadBookmarks();
@@ -359,7 +359,7 @@
           }
           saveBookmarks(current);
           bookmarkBtn.setAttribute("aria-pressed", nowSaved ? "true" : "false");
-          bookmarkBtn.textContent = nowSaved ? "Saved" : "Save";
+          bookmarkBtn.textContent = nowSaved ? "Kaydedildi" : "Kaydet";
 
           if (state.view === "saved") {
             applyFilters(grid);
@@ -374,7 +374,7 @@
         if (btn) {
           var saved = bookmarks.indexOf(id) !== -1;
           btn.setAttribute("aria-pressed", saved ? "true" : "false");
-          btn.textContent = saved ? "Saved" : "Save";
+          btn.textContent = saved ? "Kaydedildi" : "Kaydet";
         }
       }
     });
@@ -417,8 +417,8 @@
       }
       emptyEl.textContent =
         state.view === "saved"
-          ? "No saved study guide bookmarks match your current filter."
-          : "No study guides match your search query.";
+          ? "Filtrene uyan kayıtlı yer işareti yok."
+          : "Aramana uyan rehber bulunamadı.";
       emptyEl.hidden = false;
     } else if (emptyEl) {
       emptyEl.hidden = true;
