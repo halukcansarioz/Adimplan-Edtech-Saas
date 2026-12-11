@@ -997,11 +997,25 @@
     "Şablon form alanlarına uygulandı.": "Template applied to the form fields.",
     "şablonu uygulandı.": "template applied.",
     "Erişilemiyor (": "Unreachable (",
-    "Sağlıklı (": "Healthy ("
+    "Sağlıklı (": "Healthy (",
+    "Çalışma Planları ve Oturumlar": "Study Plans & Sessions",
+    "İlerleme, Denemeler ve Analiz": "Progress, Exams & Analytics",
+    "Profil ve Tercihler": "Profile & Preferences",
+    "Diğer Yerel Kayıtlar": "Other Local Records",
+    "Yerel depolamaya erişilemedi.": "Could not access local storage.",
+    "Toplam Yerel Veri": "Total Local Data",
+    "Bu tarayıcıda yedeklenecek yerel kayıt bulunamadı.": "No local records to back up were found in this browser.",
+    "Özet güncel.": "Summary is up to date.",
+    "Kişisel Veri ve Çalışma Yedek Merkezi": "Personal Data & Study Backup Center",
+    "Bu tarayıcıdaki yerel kayıtlarını kategoriye göre gör ve JSON yedeği indir. Parola ve oturum bilgileri yedeğe girmez.": "See your local records in this browser by category and download a JSON backup. Passwords and session data are not included in the backup.",
+    "Yedeği İndir (JSON)": "Download Backup (JSON)",
+    "Özeti Yenile": "Refresh Summary"
   };
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.
   var PATTERNS = [
+    [/^Özet yenilendi: (.+)$/, "Summary refreshed: $1"],
+    [/^Yedek indirildi \((\d+) kayıt, (.+)\)\.$/, "Backup downloaded ($1 records, $2)."],
     [/^(\d+) bekleyen haftalık görev tamamlanmayı bekliyor$/, "$1 pending weekly tasks are waiting to be completed"],
     [/^%(\d+) tamamlandı \((\d+) \/ (\d+)\)$/, "$1% completed ($2 / $3)"],
     [/^Bugünkü toplam odak: (\d+) dk$/, "Total focus today: $1 min"],
