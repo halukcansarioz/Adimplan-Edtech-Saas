@@ -5,6 +5,8 @@ sürekli yanlış alarm verir. Bunun yerine her ortamda aynı sonucu veren kural
 Yerelde çalıştırmak için: pip install pytest playwright axe-playwright-python
 """
 
+from pathlib import Path
+
 import pytest
 import test_frontend_e2e as _e2e
 from playwright.sync_api import sync_playwright
@@ -462,3 +464,11 @@ def test_blog_bookmarks_filter_save_and_translate(frontend_url):
     assert not errors, errors
     assert "Study Guides Filter & Bookmarks" in text
     assert "All Guides" in text
+
+
+def test_announcement_board_says_it_does_not_send():
+    root = Path(__file__).resolve().parent.parent / "frontend"
+    script = (root / "admin-announcements.js").read_text(encoding="utf-8")
+    dictionary = (root / "adimplan-i18n.js").read_text(encoding="utf-8")
+    assert "otomatik gönderilmez" in script
+    assert "not sent automatically" in dictionary
