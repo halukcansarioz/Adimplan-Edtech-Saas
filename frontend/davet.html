@@ -34,6 +34,20 @@
         border-radius: 16px;
         padding: 28px;
       }
+      #invitePreview {
+        margin: 12px 0;
+        padding: 12px 16px;
+        background: #f1f5f9;
+        border-radius: 10px;
+      }
+      #invitePreview dt {
+        font-size: 0.8rem;
+        color: #475569;
+      }
+      #invitePreview dd {
+        margin: 0 0 8px;
+        font-weight: 600;
+      }
       h1 {
         font-size: 1.35rem;
         margin-bottom: 8px;
@@ -127,6 +141,14 @@
     <main class="card">
       <h1 id="title">Davet</h1>
       <p id="status" role="status">Kontrol ediliyor…</p>
+      <dl id="invitePreview" class="hidden" aria-label="Davet bilgileri">
+        <dt>Kurum</dt>
+        <dd id="previewTenant"></dd>
+        <dt>Rolünüz</dt>
+        <dd id="previewRole"></dd>
+        <dt>Son geçerlilik</dt>
+        <dd id="previewExpires"></dd>
+      </dl>
       <a id="loginLink" class="btn hidden" href="./login.html"
         >Giriş yap veya kayıt ol</a
       >
@@ -303,6 +325,39 @@
           });
         }
 
+        // Sunucudan doğrulanan önizleme: kurum adı ve rol yalnızca davetin yazıldığı e-postaya gösterilir.
+        // Fonksiyon yoksa veya hata verirse eski akış (doğrudan kabul) aynen çalışır.
+        var PREVIEW_MESSAGES = {
+          invalid:
+            "Bu davet geçersiz, iptal edilmiş veya süresi dolmuş. Daveti gönderen kişiden yenisini isteyin.",
+          email_mismatch:
+            "Bu davet başka bir e-posta adresi için yazılmış. Davet edilen adresle giriş yapın.",
+          already_member:
+            "Hesabınız zaten bir kuruma bağlı; yeni bir davet kabul edilemez.",
+        };
+        async function showPreview(token) {
+          try {
+            var rows = check(await sb.rpc("preview_invitation", { p_token: token }));
+            var info = rows && rows[0];
+            if (!info) return;
+            if (info.state === "valid") {
+              $("previewTenant").textContent = info.tenant_name;
+              $("previewRole").textContent = ROLES[info.role] || info.role;
+              $("previewExpires").textContent = new Date(
+                info.expires_at,
+              ).toLocaleDateString("tr-TR");
+              show("invitePreview", true);
+              return;
+            }
+            if (PREVIEW_MESSAGES[info.state]) {
+              $("status").textContent = PREVIEW_MESSAGES[info.state];
+              show("accept", false);
+            }
+          } catch (_error) {
+            /* önizleme alınamadı: davet yine de kabul edilebilir */
+          }
+        }
+
         async function start() {
           var token = sessionStorage.getItem("adimplan_invite");
           var session = (await sb.auth.getSession()).data.session;
@@ -320,6 +375,7 @@
               session.user.email + " hesabıyla daveti kabul edeceksiniz.";
             show("accept", true);
             show("switchAccount", true);
+            await showPreview(token);
             return;
           }
           var member = check(

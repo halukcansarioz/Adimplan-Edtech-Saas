@@ -637,6 +637,47 @@ billed = await bill();
 check('ödeme kaydı: aynı olay tekrar uygulanmaz', billed === 'duplicate', billed);
 await db.query("select set_config('request.jwt.claims', '', false)");
 
+// 039: davet önizlemesi yalnızca davetin yazıldığı e-postaya kurum adı ve rolü gösterir, veri değiştirmez.
+{
+  const [inviter, invitee, stranger, member] = [user('e1'), user('e2'), user('e3'), user('e4')];
+  for (const [id, mail] of [[inviter, 'sahip@d.com'], [invitee, 'ogrenci@d.com'], [stranger, 'baska@d.com'], [member, 'uye@d.com']]) {
+    await db.query('insert into auth.users(id, email, email_confirmed_at) values ($1, $2, now())', [id, mail]);
+    await insert('profiles', { id, full_name: mail });
+  }
+  const D = (await insert('tenants', { name: 'Davet Kurumu', slug: 'davet-kurumu' })).id;
+  const E = (await insert('tenants', { name: 'Diger Kurum', slug: 'diger-kurum' })).id;
+  await insert('memberships', { tenant_id: D, user_id: inviter, role: 'owner' });
+  await insert('memberships', { tenant_id: E, user_id: member, role: 'coach' });
+  const made = await as(inviter, "select public.create_invitation($1, 'ogrenci@d.com', 'student') as token", [D]);
+  const token = made.rows?.[0]?.token;
+  check('davet önizleme: davet oluşturuldu', typeof token === 'string' && token.length > 20, made);
+  const preview = (who, t) => as(who, 'select * from public.preview_invitation($1)', [t]);
+  let r = await preview(invitee, token);
+  check('davet önizleme: doğru e-posta kurum adını ve rolü görür',
+    r.rows?.[0]?.state === 'valid' && r.rows[0].tenant_name === 'Davet Kurumu' && r.rows[0].role === 'student', r);
+  r = await preview(stranger, token);
+  check('davet önizleme: başka e-posta kurum adını ve rolü göremez',
+    r.rows?.[0]?.state === 'email_mismatch' && r.rows[0].tenant_name === null && r.rows[0].role === null, r);
+  r = await preview(invitee, 'yanlis-kod');
+  check('davet önizleme: bilinmeyen kod geçersiz', r.rows?.[0]?.state === 'invalid' && r.rows[0].tenant_name === null, r);
+  const memberMade = await as(inviter, "select public.create_invitation($1, 'uye@d.com', 'student') as token", [D]);
+  r = await preview(member, memberMade.rows?.[0]?.token);
+  check('davet önizleme: zaten üye olan kişi ayrıntı görmez',
+    r.rows?.[0]?.state === 'already_member' && r.rows[0].tenant_name === null, r);
+  const before = await one("select accepted_at, revoked_at from public.invitations where email = 'ogrenci@d.com'");
+  check('davet önizleme: davet durumunu değiştirmez', before.accepted_at === null && before.revoked_at === null, before);
+  await db.query("update public.invitations set revoked_at = now() where email = 'ogrenci@d.com'");
+  r = await preview(invitee, token);
+  check('davet önizleme: iptal edilen davet geçersiz', r.rows?.[0]?.state === 'invalid', r);
+  await db.query("update public.invitations set revoked_at = null, expires_at = now() - interval '1 minute' where email = 'ogrenci@d.com'");
+  r = await preview(invitee, token);
+  check('davet önizleme: süresi dolan davet geçersiz', r.rows?.[0]?.state === 'invalid', r);
+  await db.query("select set_config('request.jwt.claims', '', false)");
+  check('davet önizleme: anonim kullanıcı çalıştıramaz',
+    !(await one("select has_function_privilege('anon', 'public.preview_invitation(text)', 'execute') as ok")).ok);
+  check('davet önizleme: giriş yapmış kullanıcı çalıştırabilir', await canRun('public.preview_invitation(text)'));
+}
+
 await insert('study_tasks', { tenant_id: C, student_id: child, title: 'Silinecek' });
 const removed = await db.query('delete from public.tenants where id = $1', [C]).then(() => 'ok', (e) => e.message);
 check('kurum silme: denetim kaydı silmeyi engellemez', removed === 'ok', removed);

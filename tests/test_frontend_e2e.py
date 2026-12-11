@@ -3374,3 +3374,38 @@ def test_coach_weekly_summary_flags_students_who_need_attention(frontend_url):
         rows.nth(1).locator("[data-parent-copy]").click()
         assert errors == []
         browser.close()
+
+
+@pytest.mark.parametrize(
+    "rpc_result,visible_text,accept_visible,preview_visible",
+    [
+        (
+            "{data: [{state: 'valid', tenant_name: 'Rota Akademi', role: 'student', expires_at: '2030-01-05T10:00:00Z'}]}",
+            "Rota Akademi",
+            True,
+            True,
+        ),
+        ("{data: [{state: 'email_mismatch'}]}", "başka bir e-posta adresi", False, False),
+        ("{data: [{state: 'invalid'}]}", "geçersiz, iptal edilmiş veya süresi dolmuş", False, False),
+        ("{data: [{state: 'already_member'}]}", "zaten bir kuruma bağlı", False, False),
+        ("{error: {message: 'function not found'}}", "hesabıyla daveti kabul edeceksiniz", True, False),
+    ],
+)
+def test_invite_preview_shows_server_checked_details(frontend_url, rpc_result, visible_text, accept_visible, preview_visible):
+    stub = (
+        "window.supabase = {createClient: () => ({"
+        "auth: {getSession: async () => ({data: {session: {user: {id: 'u1', email: 'ogrenci@d.com'}}}})},"
+        f"rpc: async () => ({rpc_result})}})}};"
+    )
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = browser.new_context(service_workers="block").new_page()
+            page.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
+            page.route("**/cdn.jsdelivr.net/**", lambda r: r.fulfill(body=stub, content_type="application/javascript"))
+            page.goto(f"{frontend_url}/davet.html#davet={'b' * 64}")
+            page.get_by_text(visible_text).first.wait_for()
+            page.wait_for_timeout(300)
+            assert page.locator("#accept").is_visible() == accept_visible
+            assert page.locator("#invitePreview").is_visible() == preview_visible
+            if preview_visible:
+                assert page.locator("#previewRole").inner_text() == "Öğrenci"
