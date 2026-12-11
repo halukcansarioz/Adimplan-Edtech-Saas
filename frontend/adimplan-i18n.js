@@ -1020,6 +1020,7 @@
     "Kaydedildi": "Saved",
     "Filtrene uyan kayıtlı yer işareti yok.": "No saved bookmarks match your filter.",
     "Aramana uyan rehber bulunamadı.": "No guides match your search.",
+    "Hedef kitle seçin, hazır şablon kullanın veya duyuru taslağı hazırlayın. Duyurular yalnızca bu tarayıcıda saklanır ve otomatik gönderilmez; \"Metni Kopyala\" veya WhatsApp ile paylaşın.": "Choose an audience, use a ready template or prepare an announcement draft. Announcements are stored only in this browser and are not sent automatically; share them with \"Copy Text\" or WhatsApp.",
     "Davet bilgileri": "Invitation details",
     "Kurum": "Organization",
     "Rolünüz": "Your role",

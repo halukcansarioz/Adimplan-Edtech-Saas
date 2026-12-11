@@ -319,7 +319,7 @@
     h3.textContent = "Kurum Duyuru Panosu & Toplu Bilgilendirme";
     var sub = document.createElement("p");
     sub.className = "aa-subtitle";
-    sub.textContent = "Hedef kitle seçin, hazır şablon kullanın veya yeni duyuru oluşturun.";
+    sub.textContent = "Hedef kitle seçin, hazır şablon kullanın veya duyuru taslağı hazırlayın. Duyurular yalnızca bu tarayıcıda saklanır ve otomatik gönderilmez; \"Metni Kopyala\" veya WhatsApp ile paylaşın.";
     titleWrap.appendChild(h3);
     titleWrap.appendChild(sub);
     header.appendChild(titleWrap);
