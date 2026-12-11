@@ -1020,7 +1020,14 @@
     "Kaydedildi": "Saved",
     "Filtrene uyan kayıtlı yer işareti yok.": "No saved bookmarks match your filter.",
     "Aramana uyan rehber bulunamadı.": "No guides match your search.",
-    "Hedef kitle seçin, hazır şablon kullanın veya duyuru taslağı hazırlayın. Duyurular yalnızca bu tarayıcıda saklanır ve otomatik gönderilmez; \"Metni Kopyala\" veya WhatsApp ile paylaşın.": "Choose an audience, use a ready template or prepare an announcement draft. Announcements are stored only in this browser and are not sent automatically; share them with \"Copy Text\" or WhatsApp."
+    "Hedef kitle seçin, hazır şablon kullanın veya duyuru taslağı hazırlayın. Duyurular yalnızca bu tarayıcıda saklanır ve otomatik gönderilmez; \"Metni Kopyala\" veya WhatsApp ile paylaşın.": "Choose an audience, use a ready template or prepare an announcement draft. Announcements are stored only in this browser and are not sent automatically; share them with \"Copy Text\" or WhatsApp.",
+    "Davet bilgileri": "Invitation details",
+    "Kurum": "Organization",
+    "Rolünüz": "Your role",
+    "Son geçerlilik": "Valid until",
+    "Bu davet geçersiz, iptal edilmiş veya süresi dolmuş. Daveti gönderen kişiden yenisini isteyin.": "This invitation is invalid, revoked or expired. Ask the sender for a new one.",
+    "Bu davet başka bir e-posta adresi için yazılmış. Davet edilen adresle giriş yapın.": "This invitation was written for a different email address. Sign in with the invited address.",
+    "Hesabınız zaten bir kuruma bağlı; yeni bir davet kabul edilemez.": "Your account is already linked to an organization; a new invitation cannot be accepted."
   };
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.

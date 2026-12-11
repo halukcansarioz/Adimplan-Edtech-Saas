@@ -196,7 +196,7 @@ Adimplan-Edtech-Saas/
 │   ├── v25_routes.py          # v25 API routes
 │   ├── v26_routes.py          # v26 API routes
 │   └── requirements.txt
-├── docs/                      # Project documentation
+├── docs/                      # Project documentation (docs/en/ = English versions of the changelog, security policy, roadmap and launch checklist)
 ├── frontend/
 │   ├── index.html                   # Landing page (/)
 │   ├── login.html                   # Auth page (/login.html)
