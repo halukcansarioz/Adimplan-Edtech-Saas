@@ -2,6 +2,13 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: İngilizce arayüz, yedek güvenliği ve toplu özellikler]
+- **İngilizce arayüz:** sayı içeren cümleler için kalıp (regex) desteği ve yaklaşık 700 yeni çeviri; giriş, fiyat, ana sayfa, öğrenci, koç ve veli panelleri ile yeni kartlar kapsandı.
+- **Yedek merkezi güvenliği:** "Kişisel Veri ve Çalışma Yedek Merkezi" parola özetlerini, yönetici parolasını ve anahtarları yedeğe artık koymaz (testle doğrulanır).
+- **Yeni kartlar:** hedef net takibi, çalışma serisi, haftalık veli içgörüsü, risk radarı, bildirim merkezi, kronometre analizi, optik geçmiş dışa aktarma, flashcard istatistikleri, maliyet hesaplayıcı, blog yer işaretleri ve daha fazlası. Kartların çoğu veriyi yalnızca tarayıcıda tutar.
+- **Bağımlılıklar:** Dependabot açıldı; fastapi, pydantic, uvicorn ve Python 3.13 güncellendi.
+- **Belgeler:** `docs/en/` altında İngilizce sürümler eklendi.
+
 ## [Yeni: ölçüm, anket, ilk adımlar ve erişilebilirlik]
 - **Erişilebilirlik testi (axe) ve yerleşim kuralları:** `tests/test_ui_quality.py`; kritik/ciddi erişilebilirlik hatası, yatay taşma, adsız düğme ve üst üste binen sabit düğme CI'da denetlenir.
 - **Ekran puanı ve SUS anketi:** "Bu ekran işinize yaradı mı?" (1–5) ve 10 soruluk kısa kullanılabilirlik anketi; sonuçlar `product_feedback` tablosuna yazılır.
