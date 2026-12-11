@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: gerçek kurum duyuruları]
+- Koç panelinde "Duyurular (gerçek kayıtlar)": kurum sahibi ve koçlar öğrencilere, velilere veya ikisine duyuru yayınlar; hesabı bağlı kişilere uygulama içi bildirim olarak gider. Yayınlanan duyuru geri çekilebilir (okunmamış bildirimler silinir). Günde en çok 10 duyuru.
+- **Veritabanı:** `040_announcements.sql` (`institution_announcements`, `publish_announcement`, `retract_announcement`; yetki, sınır ve hedef kitle sunucuda sınanır). Eski duyuru çubuğu tablosuna dokunulmaz.
+
 ## [Yeni: İngilizce arayüz, yedek güvenliği ve toplu özellikler]
 - **İngilizce arayüz:** sayı içeren cümleler için kalıp (regex) desteği ve yaklaşık 700 yeni çeviri; giriş, fiyat, ana sayfa, öğrenci, koç ve veli panelleri ile yeni kartlar kapsandı.
 - **Yedek merkezi güvenliği:** "Kişisel Veri ve Çalışma Yedek Merkezi" parola özetlerini, yönetici parolasını ve anahtarları yedeğe artık koymaz (testle doğrulanır).
