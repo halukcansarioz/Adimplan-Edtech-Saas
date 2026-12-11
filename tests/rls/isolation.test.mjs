@@ -679,6 +679,36 @@ await db.query("select set_config('request.jwt.claims', '', false)");
   check('davet önizleme: giriş yapmış kullanıcı çalıştırabilir', await canRun('public.preview_invitation(text)'));
 }
 
+// 041: veli e-posta rızası varsayılan kapalıdır; yalnızca doğrulanmış hesap kendi tercihini fonksiyonla değiştirir.
+{
+  const [pa, pb, unverified] = [user('f7'), user('f8'), user('f9')];
+  await db.query('insert into auth.users(id, email, email_confirmed_at) values ($1, $2, now())', [pa, 'Veli.A@t.com ']);
+  await db.query('insert into auth.users(id, email, email_confirmed_at) values ($1, $2, now())', [pb, 'veli.b@t.com']);
+  await db.query('insert into auth.users(id, email, email_confirmed_at) values ($1, $2, null)', [unverified, 'dogrulanmamis@t.com']);
+  let r = await as(pa, 'select count(*)::int as n from public.parent_email_prefs');
+  check('veli rızası: kayıt yokken rıza yok (varsayılan kapalı)', r.rows?.[0]?.n === 0, r);
+  r = await as(pa, 'select public.set_parent_digest_pref(true)');
+  check('veli rızası: doğrulanmış veli rızayı açabilir', !r.error, r);
+  r = await as(pa, 'select email, weekly_digest from public.parent_email_prefs');
+  check('veli rızası: e-posta hesaptan alınır, küçük harfle',
+    r.rows?.length === 1 && r.rows[0].email === 'veli.a@t.com' && r.rows[0].weekly_digest === true, r);
+  r = await as(pb, 'select count(*)::int as n from public.parent_email_prefs');
+  check('veli rızası: başka veli tercihi göremez', r.rows?.[0]?.n === 0, r);
+  r = await as(pa, 'select public.set_parent_digest_pref(false)');
+  r = await as(pa, 'select weekly_digest from public.parent_email_prefs');
+  check('veli rızası: kapatılabilir', r.rows?.length === 1 && r.rows[0].weekly_digest === false, r);
+  r = await as(unverified, 'select public.set_parent_digest_pref(true)');
+  check('veli rızası: doğrulanmamış e-posta rıza veremez', !!r.error, r);
+  r = await as(pa, 'select public.set_parent_digest_pref(null)');
+  check('veli rızası: boş değer reddedilir', !!r.error, r);
+  r = await as(pa, "insert into public.parent_email_prefs(user_id, email, weekly_digest) values ($1, 'x@t.com', true)", [pb]);
+  check('veli rızası: tabloya doğrudan yazılamaz', !!r.error, r);
+  await db.query("select set_config('request.jwt.claims', '', false)");
+  check('veli rızası: anonim çalıştıramaz',
+    !(await one("select has_function_privilege('anon', 'public.set_parent_digest_pref(boolean)', 'execute') as ok")).ok);
+  check('veli rızası: giriş yapmış kullanıcı çalıştırabilir', await canRun('public.set_parent_digest_pref(boolean)'));
+}
+
 // 040: duyurular yalnızca kurum personeli tarafından yayınlanır; bildirim yalnızca doğru kişilere gider.
 {
   const [owner, coach, stu, stuNoAcc, stuArch, other, outsider] =
