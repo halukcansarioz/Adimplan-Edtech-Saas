@@ -408,3 +408,30 @@ def test_new_cards_render_without_errors_and_translate(frontend_url, page_name, 
     assert not errors, errors
     assert tr_title in tr_text
     assert en_title in en_text
+
+
+def test_backup_center_never_exports_secrets(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "verilerim.html", STUDENT_DB, "Öğrenci", PHONE)
+        page.evaluate(
+            """() => {
+              localStorage.setItem('adimplan_study_plan', JSON.stringify({a: 1}));
+              localStorage.setItem('ivme_accounts', JSON.stringify({x: {passwordHash: 'GIZLI-HASH'}}));
+              localStorage.setItem('ivme_admin_pass', 'GIZLI-PAROLA');
+              localStorage.setItem('ivme_workspace_key', 'GIZLI-ANAHTAR');
+              localStorage.setItem('adimplan_custom_token', 'GIZLI-TOKEN');
+            }"""
+        )
+        page.reload()
+        page.wait_for_selector("#personal-data-backup-center")
+        with page.expect_download() as dl:
+            page.click("#personal-data-backup-center button:has-text('Yedeği İndir')")
+        content = open(dl.value.path(), encoding="utf-8").read()
+        card = page.inner_text("#personal-data-backup-center")
+        browser.close()
+    assert not errors, errors
+    assert "adimplan_study_plan" in content
+    for secret in ("GIZLI-HASH", "GIZLI-PAROLA", "GIZLI-ANAHTAR", "GIZLI-TOKEN", "ivme_accounts"):
+        assert secret not in content
+    assert "Kişisel Veri ve Çalışma Yedek Merkezi" in card

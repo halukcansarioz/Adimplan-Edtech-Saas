@@ -4,26 +4,34 @@
   var CARD_ID = "personal-data-backup-center";
   var STYLE_ID = "personal-data-backup-center-styles";
   var STORAGE_PREFIXES = ["adimplan_", "ivme_"];
+  // Parola özeti, yönetici parolası ve anahtar içeren kayıtlar yedeğe asla girmez
+  // (uygulamanın kendi yedekleme kodundaki BACKUP_SECRET_KEYS ile aynı liste + genel desen).
+  var SECRET_KEYS = ["ivme_admin_pass", "ivme_accounts", "ivme_supabase_anon_key", "ivme_workspace_key"];
+  var SECRET_PATTERN = /(pass|secret|token|apikey|api_key|anon_key|workspace_key|accounts|salt|hash)/i;
+
+  function isSecretKey(key) {
+    return SECRET_KEYS.indexOf(key.toLowerCase()) !== -1 || SECRET_PATTERN.test(key);
+  }
 
   var CATEGORIES = [
     {
       id: "study",
-      label: "Study Plans & Sessions",
+      label: "Çalışma Planları ve Oturumlar",
       patterns: ["study", "plan", "session", "schedule", "pomodoro", "task"],
     },
     {
       id: "progress",
-      label: "Progress, Exams & Analytics",
+      label: "İlerleme, Denemeler ve Analiz",
       patterns: ["progress", "exam", "score", "analytics", "stats", "goal"],
     },
     {
       id: "profile",
-      label: "Profile & Preferences",
+      label: "Profil ve Tercihler",
       patterns: ["user", "profile", "theme", "setting", "lang", "pref", "auth"],
     },
     {
       id: "other",
-      label: "Other Local Records",
+      label: "Diğer Yerel Kayıtlar",
       patterns: [],
     },
   ];
@@ -82,6 +90,7 @@
           }
         }
         if (!matchesPrefix) continue;
+        if (isSecretKey(key)) continue;
 
         var rawValue = window.localStorage.getItem(key);
         var valueStr = rawValue === null ? "" : rawValue;
@@ -100,7 +109,7 @@
         }
       }
     } catch (err) {
-      storageError = err && err.message ? err.message : "Unable to access local storage.";
+      storageError = err && err.message ? err.message : "Yerel depolamaya erişilemedi.";
     }
 
     var categories = [];
@@ -331,7 +340,7 @@
     totalEl.textContent = "";
 
     var totalLabel = document.createElement("span");
-    totalLabel.textContent = "Total Local Data";
+    totalLabel.textContent = "Toplam Yerel Veri";
 
     var totalMeta = document.createElement("span");
     totalMeta.textContent = snapshot.totalCount + " " + totalWord + " · " + formatKB(snapshot.totalBytes);
@@ -344,9 +353,9 @@
     } else if (customStatus) {
       statusEl.textContent = customStatus;
     } else if (snapshot.totalCount === 0) {
-      statusEl.textContent = "No local adimplan_* or ivme_* records found in this browser.";
+      statusEl.textContent = "Bu tarayıcıda yedeklenecek yerel kayıt bulunamadı.";
     } else {
-      statusEl.textContent = "Summary is up to date.";
+      statusEl.textContent = "Özet güncel.";
     }
 
     return snapshot;
@@ -394,9 +403,9 @@
       URL.revokeObjectURL(objectUrl);
     }, 1000);
 
-    var recordWord = snapshot.totalCount === 1 ? "record" : "records";
+    var recordWord = "kayıt";
     statusEl.textContent =
-      "Backup downloaded (" + snapshot.totalCount + " " + recordWord + ", " + formatKB(snapshot.totalBytes) + ").";
+      "Yedek indirildi (" + snapshot.totalCount + " " + recordWord + ", " + formatKB(snapshot.totalBytes) + ").";
   }
 
   function initBackupCenter() {
@@ -414,12 +423,12 @@
     var heading = document.createElement("h2");
     heading.id = "dbc-heading";
     heading.className = "dbc-title";
-    heading.textContent = "Personal Data & Study Backup Center";
+    heading.textContent = "Kişisel Veri ve Çalışma Yedek Merkezi";
 
     var subtitle = document.createElement("p");
     subtitle.className = "dbc-subtitle";
     subtitle.textContent =
-      "Review local browser storage (adimplan_* / ivme_*) by category and export a JSON backup.";
+      "Bu tarayıcıdaki yerel kayıtlarını kategoriye göre gör ve JSON yedeği indir. Parola ve oturum bilgileri yedeğe girmez.";
 
     header.appendChild(heading);
     header.appendChild(subtitle);
@@ -436,12 +445,12 @@
     var downloadBtn = document.createElement("button");
     downloadBtn.type = "button";
     downloadBtn.className = "dbc-btn dbc-btn-primary";
-    downloadBtn.textContent = "Download Backup (JSON)";
+    downloadBtn.textContent = "Yedeği İndir (JSON)";
 
     var refreshBtn = document.createElement("button");
     refreshBtn.type = "button";
     refreshBtn.className = "dbc-btn dbc-btn-secondary";
-    refreshBtn.textContent = "Refresh Summary";
+    refreshBtn.textContent = "Özeti Yenile";
 
     actionsEl.appendChild(downloadBtn);
     actionsEl.appendChild(refreshBtn);
@@ -456,7 +465,7 @@
     });
 
     refreshBtn.addEventListener("click", function () {
-      renderSummary(listEl, totalEl, statusEl, "Summary refreshed at " + new Date().toLocaleTimeString() + ".");
+      renderSummary(listEl, totalEl, statusEl, "Özet yenilendi: " + new Date().toLocaleTimeString() + ".");
     });
 
     section.appendChild(header);
