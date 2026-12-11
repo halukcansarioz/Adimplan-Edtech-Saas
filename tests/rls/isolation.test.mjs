@@ -131,6 +131,7 @@ await seed('payment_record_notes', { ...t, payment_id: payment });
 await seed('class_groups', t);
 await seed('task_templates', t);
 await seed('announcements', { ...t, target_role: 'coach' });
+await seed('institution_announcements', { ...t, author_id: U.ownerA, title: 'Duyuru', body: 'Metin', audience: 'all' });
 await seed('messages', { ...t, sender_id: U.studentA, recipient_id: U.ownerA });
 await seed('organization_requests', { user_id: U.ownerA, tenant_id: A });
 await seed('invitations', { ...t, email: 'x@t.com', invited_by: U.ownerA, token_hash: new Uint8Array([1]) });
@@ -676,6 +677,110 @@ await db.query("select set_config('request.jwt.claims', '', false)");
   check('davet önizleme: anonim kullanıcı çalıştıramaz',
     !(await one("select has_function_privilege('anon', 'public.preview_invitation(text)', 'execute') as ok")).ok);
   check('davet önizleme: giriş yapmış kullanıcı çalıştırabilir', await canRun('public.preview_invitation(text)'));
+}
+
+// 040: duyurular yalnızca kurum personeli tarafından yayınlanır; bildirim yalnızca doğru kişilere gider.
+{
+  const [owner, coach, stu, stuNoAcc, stuArch, other, outsider] =
+    [user('f0'), user('f1'), user('f2'), user('f3'), user('f4'), user('f5'), user('f6')];
+  for (const [id, mail] of [[owner, 'f0@d.com'], [coach, 'f1@d.com'], [stu, 'f2@d.com'], [stuArch, 'f4@d.com'],
+    [other, 'f5@d.com'], [outsider, 'f6@d.com']]) {
+    await db.query('insert into auth.users(id, email, email_confirmed_at) values ($1, $2, now())', [id, mail]);
+    await insert('profiles', { id, full_name: mail });
+  }
+  const F = (await insert('tenants', { name: 'Duyuru F', slug: 'duyuru-f' })).id;
+  const G = (await insert('tenants', { name: 'Duyuru G', slug: 'duyuru-g' })).id;
+  await insert('memberships', { tenant_id: F, user_id: owner, role: 'owner' });
+  await insert('memberships', { tenant_id: F, user_id: coach, role: 'coach' });
+  await insert('memberships', { tenant_id: F, user_id: stu, role: 'student' });
+  await insert('memberships', { tenant_id: F, user_id: stuArch, role: 'student' });
+  await insert('memberships', { tenant_id: G, user_id: other, role: 'student' });
+  await insert('memberships', { tenant_id: G, user_id: outsider, role: 'coach' });
+  const sActive = (await insert('students', { tenant_id: F, user_id: stu, full_name: 'Aktif' })).id;
+  await insert('students', { tenant_id: F, full_name: 'Hesapsız' });
+  const sArch = (await insert('students', { tenant_id: F, user_id: stuArch, full_name: 'Arşiv' })).id;
+  await db.query('update public.students set archived_at = now() where id = $1', [sArch]);
+  await insert('students', { tenant_id: G, user_id: other, full_name: 'Baska Kurum' });
+  await insert('parent_student_links', { tenant_id: F, student_id: sActive, parent_email: 'veli-f@d.com' });
+  await insert('parent_student_links', { tenant_id: F, student_id: sArch, parent_email: 'veli-arsiv@d.com' });
+  const publish = (who, tenant, title, body, aud) =>
+    as(who, 'select public.publish_announcement($1, $2, $3, $4) as id', [tenant, title, body, aud]);
+  const countNotes = async (id, where = '') => Number((await one(
+    `select count(*) as n from public.notifications where notification_type = 'announcement'
+     and dedupe_key like $1 ${where}`, ['ann:' + id + ':%'])).n);
+
+  let r = await publish(stu, F, 'Merhaba', 'Metin', 'all');
+  check('duyuru: öğrenci yayınlayamaz', r.error?.includes('not_allowed'), r);
+  r = await publish(outsider, F, 'Merhaba', 'Metin', 'all');
+  check('duyuru: başka kurumun koçu yayınlayamaz', r.error?.includes('not_allowed'), r);
+  r = await publish(coach, F, 'Merhaba', 'Metin', 'herkes');
+  check('duyuru: geçersiz hedef kitle reddedilir', r.error?.includes('invalid_audience'), r);
+  r = await publish(coach, F, '   ', 'Metin', 'all');
+  check('duyuru: boş başlık reddedilir', r.error?.includes('invalid_text'), r);
+  r = await publish(coach, F, 'x'.repeat(121), 'Metin', 'all');
+  check('duyuru: çok uzun başlık reddedilir', r.error?.includes('invalid_text'), r);
+  r = await publish(coach, F, 'Merhaba', 'y'.repeat(1001), 'all');
+  check('duyuru: çok uzun metin reddedilir', r.error?.includes('invalid_text'), r);
+
+  r = await publish(coach, F, 'Hafta sonu deneme', 'Cumartesi 10:00', 'all');
+  const annAll = r.rows?.[0]?.id;
+  check('duyuru: koç hepsine yayınlar', typeof annAll === 'string', r);
+  check('duyuru: aktif öğrenci ve velisi bildirim alır, hesapsız ve arşivli almaz', (await countNotes(annAll)) === 2,
+    await countNotes(annAll));
+  check('duyuru: öğrenci bildirimi kendi kullanıcısına gider', (await countNotes(annAll, 'and recipient_user_id is not null')) === 1);
+  check('duyuru: veli bildirimi yalnızca bağlı veli e-postasına gider',
+    (await countNotes(annAll, "and recipient_email = 'veli-f@d.com'")) === 1
+    && (await countNotes(annAll, "and recipient_email = 'veli-arsiv@d.com'")) === 0);
+  check('duyuru: alıcı sayısı kaydedilir',
+    (await one('select recipient_count as n from public.institution_announcements where id = $1', [annAll])).n === 2);
+  const seen = await as(stu, "select title from public.notifications where notification_type = 'announcement'");
+  check('duyuru: öğrenci kendi bildirimini görür', seen.rows?.length === 1 && seen.rows[0].title === 'Hafta sonu deneme', seen);
+  const otherSeen = await as(other, "select id from public.notifications where notification_type = 'announcement'");
+  check('duyuru: başka kurumun öğrencisi hiçbir duyuru bildirimi görmez', otherSeen.rows?.length === 0, otherSeen);
+  const annRows = await as(coach, 'select id from public.institution_announcements where tenant_id = $1', [F]);
+  check('duyuru: personel kendi kurumunun duyurularını görür', annRows.rows?.length === 1, annRows);
+  const annOutsider = await as(outsider, 'select id from public.institution_announcements where tenant_id = $1', [F]);
+  check('duyuru: başka kurumun personeli duyuruları göremez', annOutsider.rows?.length === 0, annOutsider);
+  const annStudent = await as(stu, 'select id from public.institution_announcements');
+  check('duyuru: öğrenci duyuru tablosunu okuyamaz', annStudent.rows?.length === 0, annStudent);
+  const direct = await as(coach, "insert into public.institution_announcements (tenant_id, author_id, title, body, audience) values ($1, $2, 'a', 'b', 'all')", [F, coach]);
+  check('duyuru: tabloya doğrudan yazılamaz', !!direct.error, direct);
+
+  r = await publish(owner, F, 'Yalnız öğrenciler', 'Metin', 'students');
+  check('duyuru: yalnızca öğrencilere → veliye gitmez',
+    (await countNotes(r.rows?.[0]?.id)) === 1 && (await countNotes(r.rows?.[0]?.id, 'and recipient_email is not null')) === 0);
+  r = await publish(owner, F, 'Yalnız veliler', 'Metin', 'parents');
+  check('duyuru: yalnızca velilere → öğrenciye gitmez',
+    (await countNotes(r.rows?.[0]?.id)) === 1 && (await countNotes(r.rows?.[0]?.id, 'and recipient_user_id is not null')) === 0);
+
+  // Geri çekme: yazan veya kurum sahibi; okunmuş bildirim kalır.
+  await db.query("update public.notifications set read_at = now() where dedupe_key like $1 and recipient_email is not null", ['ann:' + annAll + ':%']);
+  r = await as(outsider, 'select public.retract_announcement($1)', [annAll]);
+  check('duyuru: başka kurumun koçu geri çekemez', !!r.error, r);
+  r = await as(stu, 'select public.retract_announcement($1)', [annAll]);
+  check('duyuru: öğrenci geri çekemez', !!r.error, r);
+  r = await as(coach, 'select public.retract_announcement($1)', [annAll]);
+  check('duyuru: yazan koç geri çeker', !r.error, r);
+  check('duyuru: geri çekilince okunmamış bildirim silinir, okunmuş kalır', (await countNotes(annAll)) === 1,
+    await countNotes(annAll));
+  r = await as(coach, 'select public.retract_announcement($1)', [annAll]);
+  check('duyuru: ikinci kez geri çekilemez', !!r.error, r);
+
+  // Günlük sınır: bugüne kadar 4 duyuru yayınlandı (1 geri çekilen dahil); 10'a kadar izin, 11. reddedilir.
+  let last;
+  for (let i = 0; i < 7; i++) last = await publish(owner, F, 'Sınır ' + i, 'Metin', 'students');
+  check('duyuru: günlük 10. duyuru yayınlanır', !last.error, last);
+  last = await publish(owner, F, 'Sınır son', 'Metin', 'students');
+  check('duyuru: günlük sınır aşılınca reddedilir', last.error?.includes('too_many_announcements'), last);
+  r = await publish(outsider, G, 'Baska kurum', 'Metin', 'students');
+  check('duyuru: sınır kurum başınadır (başka kurum yayınlayabilir)', !r.error, r);
+
+  await db.query("select set_config('request.jwt.claims', '', false)");
+  for (const fn of ['publish_announcement(uuid,text,text,text)', 'retract_announcement(uuid)']) {
+    check('duyuru: anonim kullanıcı çalıştıramaz',
+      !(await one("select has_function_privilege('anon', $1, 'execute') as ok", ['public.' + fn])).ok, fn);
+    check('duyuru: giriş yapmış kullanıcı çalıştırabilir', await canRun('public.' + fn), fn);
+  }
 }
 
 await insert('study_tasks', { tenant_id: C, student_id: child, title: 'Silinecek' });

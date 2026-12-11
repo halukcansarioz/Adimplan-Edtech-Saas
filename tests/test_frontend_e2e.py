@@ -18,6 +18,8 @@ VIEWPORTS = [
     ("desktop", {"width": 1440, "height": 900}),
     ("mobile", {"width": 390, "height": 844}),
 ]
+
+
 @pytest.fixture(scope="module")
 def frontend_url():
     host = "127.0.0." + "1"
@@ -184,9 +186,7 @@ def test_app_loads_excel_vendor_only_for_excel_upload(frontend_url):
         xlsx_requests = []
         page.on(
             "request",
-            lambda request: xlsx_requests.append(request.url)
-            if "xlsx.full.min.js" in request.url
-            else None,
+            lambda request: xlsx_requests.append(request.url) if "xlsx.full.min.js" in request.url else None,
         )
         page.goto(f"{frontend_url}/app.html", wait_until="domcontentloaded")
         page.wait_for_function("() => typeof window.handleCsvFile === 'function'")
@@ -249,6 +249,7 @@ SUPABASE = "https://mkimvsmlxassitajminz.supabase.co"
 
 def _mock_supabase(target, platform_admin=True, owner=True, password="correct-pass"):
     """Fake Supabase Auth/REST so the admin gates can be tested offline."""
+
     def handle(route):
         request = route.request
         headers = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
@@ -262,11 +263,14 @@ def _mock_supabase(target, platform_admin=True, owner=True, password="correct-pa
             else:
                 status = 400
         elif "/auth/v1/user" in request.url and signed_in:
-            status, body = 200, {"id": "u1", "email": "boss@example.com",
-                                 "app_metadata": {"platform_admin": platform_admin}}
+            status, body = (
+                200,
+                {"id": "u1", "email": "boss@example.com", "app_metadata": {"platform_admin": platform_admin}},
+            )
         elif "/rest/v1/memberships" in request.url and signed_in:
             status, body = 200, ([{"id": "m1"}] if owner else [])
         route.fulfill(status=status, json=body, headers=headers)
+
     target.route(SUPABASE + "/**", handle)
 
 
@@ -306,10 +310,10 @@ def test_admin_owner_login(frontend_url, vp_name, viewport):
         browser.close()
 
 
-@pytest.mark.parametrize("page_name,kind,app", [
-    ("admin.html", "admin", "#appShell"), ("super-admin.html", "super", "#app")])
-@pytest.mark.parametrize("password,message", [
-    ("wrong", "hatalı"), ("correct-pass", "yetkisi yok")])
+@pytest.mark.parametrize(
+    "page_name,kind,app", [("admin.html", "admin", "#appShell"), ("super-admin.html", "super", "#app")]
+)
+@pytest.mark.parametrize("password,message", [("wrong", "hatalı"), ("correct-pass", "yetkisi yok")])
 def test_admin_gates_reject(frontend_url, page_name, kind, app, password, message):
     with sync_playwright() as p:
         with p.chromium.launch() as browser:
@@ -334,7 +338,8 @@ def test_admin_gates_ignore_forged_session(frontend_url, page_name, app):
                 "sessionStorage.setItem('ivme_sa_auth_v1','1');"
                 "sessionStorage.setItem('adimplan_auth_owner','forged');"
                 "sessionStorage.setItem('adimplan_auth_platform','forged');"
-                "localStorage.setItem('ivme_admin_pass','old-secret');")
+                "localStorage.setItem('ivme_admin_pass','old-secret');"
+            )
             page = context.new_page()
             page.goto(f"{frontend_url}/{page_name}", wait_until="networkidle")
             assert page.locator("#gate").is_visible()
@@ -362,6 +367,7 @@ def test_dark_mode_and_tools_dropdown(frontend_url):
         page.keyboard.press("Escape")
         assert "open" not in (page.locator("#toolsDropdown").get_attribute("class") or "")
         browser.close()
+
 
 def test_tyt_score_calculator(frontend_url):
     with sync_playwright() as p:
@@ -394,7 +400,9 @@ def test_student_invite_hash_mode(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1280, "height": 800})
-        page.add_init_script("localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');")
+        page.add_init_script(
+            "localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');"
+        )
         page.goto(f"{frontend_url}/app.html#davet=zeynep", wait_until="load")
         assert "active" in (page.locator("#roleOgr").get_attribute("class") or "")
         assert not page.locator("#onboardingModal").is_visible()
@@ -404,6 +412,7 @@ def test_student_invite_hash_mode(frontend_url):
 def test_parent_readonly_share_mode(frontend_url):
     import base64
     import json
+
     payload = {
         "name": "Ali Yilmaz",
         "target": "Tip",
@@ -424,6 +433,7 @@ def test_parent_readonly_share_mode(frontend_url):
         assert "Veli Raporu" in report
         assert "Ali Yilmaz" in report and "Matematik" in report and "85" in report
         browser.close()
+
 
 def test_login_and_register_flow(frontend_url):
     with sync_playwright() as p:
@@ -449,6 +459,8 @@ def test_login_and_register_flow(frontend_url):
         page.wait_for_url("**/app.html")
         assert "app.html" in page.url
         browser.close()
+
+
 def test_weekly_grid_view_toggle(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -473,7 +485,8 @@ def test_weekly_grid_view_toggle(frontend_url):
         _assert_no_overflow(page)
         assert errors == []
         browser.close()
-      
+
+
 def test_super_admin_desktop_and_mobile(frontend_url):
     with sync_playwright() as p:
         with p.chromium.launch() as browser:
@@ -575,7 +588,11 @@ def test_user_text_is_not_executed_as_html(frontend_url):
 def test_curriculum_and_weekly_drag_and_drop(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page, errors = _open(browser, f"{frontend_url}/app.html", "localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');")
+        page, errors = _open(
+            browser,
+            f"{frontend_url}/app.html",
+            "localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');",
+        )
         page.evaluate("switchTab(1)")
         assert "undefined" not in page.locator("#curriculumList").inner_text()
         assert page.locator("#curriculumList select").count() > 0
@@ -644,7 +661,8 @@ def test_logout_removes_supabase_session(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page, _ = _open(
-            browser, f"{frontend_url}/app.html",
+            browser,
+            f"{frontend_url}/app.html",
             "localStorage.setItem('sb-example-auth-token', 'x');",
         )
         page.evaluate("logoutSession()")
@@ -728,8 +746,10 @@ def test_stale_session_is_rejected_on_load(frontend_url):
         with p.chromium.launch() as browser:
             context = browser.new_context()
             context.add_init_script(
-                "if (!sessionStorage.getItem('_i')) { sessionStorage.setItem('_i', '1');" + SIGNED_IN +
-                "localStorage.setItem('ivme_last_active', '1000');}")
+                "if (!sessionStorage.getItem('_i')) { sessionStorage.setItem('_i', '1');"
+                + SIGNED_IN
+                + "localStorage.setItem('ivme_last_active', '1000');}"
+            )
             page = context.new_page()
             page.goto(f"{frontend_url}/app.html")
             page.wait_for_url("**/login.html")
@@ -768,6 +788,7 @@ def test_blocked_visit_does_not_break_a_later_invite(frontend_url):
             page.wait_for_load_state("load")
             assert "app.html#davet" in page.url
 
+
 def test_new_v16_pages_load_without_errors(frontend_url):
     pages = ["program.html", "student.html", "coach-panel.html", "pricing.html"]
     with sync_playwright() as p:
@@ -787,12 +808,15 @@ def test_new_v16_pages_load_without_errors(frontend_url):
 
 def test_demo_session_cannot_see_or_change_real_data(frontend_url):
     import json
+
     with sync_playwright() as p:
         with p.chromium.launch() as browser:
             page, errors = _open(browser, f"{frontend_url}/app.html")
-            page.evaluate("state.students[0].name = 'GERCEK-OGRENCI'; save();"
-                          "localStorage.setItem('ivme_workspace_key', 'REAL-WORKSPACE-KEY');"
-                          "localStorage.setItem('supabase_anon_key', 'REAL-SUPA-KEY')")
+            page.evaluate(
+                "state.students[0].name = 'GERCEK-OGRENCI'; save();"
+                "localStorage.setItem('ivme_workspace_key', 'REAL-WORKSPACE-KEY');"
+                "localStorage.setItem('supabase_anon_key', 'REAL-SUPA-KEY')"
+            )
             real = page.evaluate("localStorage.getItem('adimplan_v2_state')")
             assert "GERCEK-OGRENCI" in real
             page.evaluate("logoutSession()")
@@ -838,8 +862,10 @@ def test_login_uses_configured_supabase_project(frontend_url):
         with p.chromium.launch() as browser:
             context = browser.new_context()
             context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda route: route.abort())
-            context.route("**/@supabase/supabase-js@2",
-                          lambda route: route.fulfill(body=stub, content_type="application/javascript"))
+            context.route(
+                "**/@supabase/supabase-js@2",
+                lambda route: route.fulfill(body=stub, content_type="application/javascript"),
+            )
             page = context.new_page()
             page.goto(f"{frontend_url}/login.html")
             page.fill("#loginEmail", "koc@example.com")
@@ -864,8 +890,11 @@ def test_program_page_shows_typed_html_as_text(frontend_url):
             page = context.new_page()
             page.goto(f"{frontend_url}/program.html")
             page.evaluate("openTaskModal(null, null)")
-            page.evaluate("([a]) => { document.getElementById('task-topic').value = a;"
-                          " document.getElementById('task-target').value = a; }", [payload])
+            page.evaluate(
+                "([a]) => { document.getElementById('task-topic').value = a;"
+                " document.getElementById('task-target').value = a; }",
+                [payload],
+            )
             before = page.evaluate("state.tasks.length")
             page.evaluate("saveTaskFromModal()")
             page.wait_for_timeout(500)
@@ -874,9 +903,11 @@ def test_program_page_shows_typed_html_as_text(frontend_url):
             assert payload in page.locator("body").inner_text()
 
 
-PANELS = [("student.html", "adimplan_student_state_v1"),
-          ("coach-panel.html", "adimplan_coach_panel_v1"),
-          ("program.html", "adimplan_program_v1")]
+PANELS = [
+    ("student.html", "adimplan_student_state_v1"),
+    ("coach-panel.html", "adimplan_coach_panel_v1"),
+    ("program.html", "adimplan_program_v1"),
+]
 
 
 def _offline_context(browser):
@@ -929,6 +960,7 @@ def test_panel_idle_session_ends(frontend_url, name, key):
             page.wait_for_url("**/login.html")
             assert page.evaluate("localStorage.getItem('ivme_user')") is None
 
+
 def test_auth_callback_index_pkce_redirects_to_login(frontend_url):
     with sync_playwright() as p:
         with p.chromium.launch() as browser:
@@ -948,8 +980,7 @@ def test_auth_callback_login_error_banner_visible(frontend_url):
             page_errors = []
             page.on("pageerror", lambda exc: page_errors.append(str(exc)))
             page.goto(
-                f"{frontend_url}/login.html?error=access_denied"
-                "&error_description=Email+link+is+invalid+or+has+expired"
+                f"{frontend_url}/login.html?error=access_denied&error_description=Email+link+is+invalid+or+has+expired"
             )
             page.wait_for_load_state("domcontentloaded")
             alert = page.locator("#authAlert, #adimplanAuthNotice").first
@@ -957,7 +988,7 @@ def test_auth_callback_login_error_banner_visible(frontend_url):
             assert alert.is_visible()
             assert alert.inner_text().strip() != ""
             assert page_errors == []
-            
+
 
 def test_parent_report_renders_url_params(frontend_url):
     with sync_playwright() as p:
@@ -995,7 +1026,6 @@ def test_optical_reader_loads_and_scores(frontend_url):
             assert rows.count() >= 3
             assert "Ahmet Yılmaz" in page.locator("#resultsBody").inner_text()
             assert page_errors == []
-
 
 
 @pytest.mark.parametrize("google_enabled", [True, False])
@@ -1179,7 +1209,12 @@ def test_student_quick_records_survive_reload_and_reach_database(frontend_url):
             page.reload()
             page.wait_for_function("sessionStorage.getItem('sent') !== null")
             table, row = page.evaluate("JSON.parse(sessionStorage.getItem('sent'))")
-            assert (table, row["tenant_id"], row["student_id"], row["duration_minutes"]) == ("pomodoro_sessions", "t1", "u1", 25)
+            assert (table, row["tenant_id"], row["student_id"], row["duration_minutes"]) == (
+                "pomodoro_sessions",
+                "t1",
+                "u1",
+                25,
+            )
             page.wait_for_function("localStorage.getItem('adimplan_sync_queue') === '[]'")
 
 
@@ -1191,8 +1226,18 @@ def test_parent_report_never_fills_missing_fields(frontend_url):
             assert page.locator("#reportStudent").inner_text() == "Ali"
             assert page.locator("#kpiQuestions").text_content() == "60 soru"
             hidden = "id => { const n = document.getElementById(id); return !!n.closest('.hidden'); }"
-            for element_id in ["kpiCompletion", "kpiPomodoro", "kpiStreak", "reportNote", "subjectList",
-                               "dailySummary", "reportExam", "reportWeek", "statusBadge", "sampleBanner"]:
+            for element_id in [
+                "kpiCompletion",
+                "kpiPomodoro",
+                "kpiStreak",
+                "reportNote",
+                "subjectList",
+                "dailySummary",
+                "reportExam",
+                "reportWeek",
+                "statusBadge",
+                "sampleBanner",
+            ]:
                 assert page.evaluate(hidden, element_id), element_id
             body = page.locator("body").text_content()
             assert "Ayşe Yılmaz" not in body.split("(function")[0]
@@ -1255,7 +1300,9 @@ def test_cloud_backup_uses_only_the_signed_in_session(frontend_url, signed_in):
 
             def rpc(route):
                 sent.append((route.request.url, route.request.headers.get("authorization")))
-                route.fulfill(status=204, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"})
+                route.fulfill(
+                    status=204, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
+                )
 
             page.route("**/rest/v1/rpc/**", rpc)
             page.goto(f"{frontend_url}/app.html")
@@ -1268,7 +1315,10 @@ def test_cloud_backup_uses_only_the_signed_in_session(frontend_url, signed_in):
             expected = "Çalışma alanı buluta yedeklendi" if signed_in else "hesabınızla giriş yapın"
             page.wait_for_function(f"document.getElementById('supaSyncAlert').textContent.includes('{expected}')")
             if signed_in:
-                assert all(u.startswith("https://mkimvsmlxassitajminz.supabase.co/") and a == "Bearer user-token" for u, a in sent)
+                assert all(
+                    u.startswith("https://mkimvsmlxassitajminz.supabase.co/") and a == "Bearer user-token"
+                    for u, a in sent
+                )
                 assert sent
             else:
                 assert sent == []
@@ -1325,7 +1375,10 @@ def test_panels_do_not_claim_messages_or_notifications_that_never_happen(fronten
     with sync_playwright() as p:
         browser = p.chromium.launch()
         context = browser.new_context(service_workers="block")
-        context.add_init_script(SIGNED_IN + "localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');")
+        context.add_init_script(
+            SIGNED_IN
+            + "localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');"
+        )
         context.add_init_script(
             "if (!localStorage.getItem('demo:adimplan_coach_panel_v1')) localStorage.setItem('demo:adimplan_coach_panel_v1', JSON.stringify("
             "{activePage: 'weekly-reports', weeklyReportTab: 'pending', weeklyReports: ["
@@ -1460,12 +1513,14 @@ def _tasks_page(browser, frontend_url, page_name, db, role, viewport=None):
     context = browser.new_context(service_workers="block", viewport=viewport or {"width": 1280, "height": 900})
     context.route(
         "**/cdn.jsdelivr.net/**",
-        lambda route: route.fulfill(content_type="application/javascript",
-                                    body=FAKE_DB.replace("__DB__", json.dumps(db))),
+        lambda route: route.fulfill(
+            content_type="application/javascript", body=FAKE_DB.replace("__DB__", json.dumps(db))
+        ),
     )
     context.add_init_script(
         "if (!sessionStorage.getItem('_s')) { sessionStorage.setItem('_s', '1');"
-        + SIGNED_IN.replace("Bireysel Koç", role) + "}"
+        + SIGNED_IN.replace("Bireysel Koç", role)
+        + "}"
     )
     page = context.new_page()
     errors = []
@@ -1475,8 +1530,16 @@ def _tasks_page(browser, frontend_url, page_name, db, role, viewport=None):
 
 
 def _task(task_id, student_id, title, status="pending", due=None):
-    return {"id": task_id, "tenant_id": "ten", "student_id": student_id, "title": title,
-            "task_type": "Konu", "meta": "", "due_date": due, "status": status}
+    return {
+        "id": task_id,
+        "tenant_id": "ten",
+        "student_id": student_id,
+        "title": title,
+        "task_type": "Konu",
+        "meta": "",
+        "due_date": due,
+        "status": status,
+    }
 
 
 COACH_DB = {
@@ -1504,9 +1567,21 @@ def test_coach_assigns_and_deletes_real_tasks(frontend_url):
         section.locator("li", has_text="Paragraf 20 soru").wait_for()
         sent = page.evaluate("window.__calls.filter(c => c.op === 'insert')")
         # Yalnızca 016'nın izin verdiği sütunlar gönderilir; coach_id sunucuda belirlenir.
-        assert sent == [{"table": "study_tasks", "op": "insert", "filters": [], "payload": {
-            "tenant_id": "ten", "student_id": "s1", "title": "Paragraf 20 soru",
-            "task_type": "Konu", "due_date": "2026-12-04", "meta": ""}}]
+        assert sent == [
+            {
+                "table": "study_tasks",
+                "op": "insert",
+                "filters": [],
+                "payload": {
+                    "tenant_id": "ten",
+                    "student_id": "s1",
+                    "title": "Paragraf 20 soru",
+                    "task_type": "Konu",
+                    "due_date": "2026-12-04",
+                    "meta": "",
+                },
+            }
+        ]
         page.once("dialog", lambda d: d.accept())
         section.get_by_role("button", name="Sil: Paragraf 20 soru").click()
         section.locator("li", has_text="Paragraf 20 soru").wait_for(state="detached")
@@ -1523,8 +1598,10 @@ def test_coach_sees_clear_message_when_tasks_are_not_enabled(frontend_url):
         page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", COACH_DB, "Bireysel Koç")
         page.click("#liveTasks > summary")
         page.locator("#liveTasks li").first.wait_for()
-        page.evaluate("window.__fail = {table: 'study_tasks', op: 'insert', response: "
-                      "{data: null, error: {code: '42501', message: 'permission denied for table study_tasks'}}}")
+        page.evaluate(
+            "window.__fail = {table: 'study_tasks', op: 'insert', response: "
+            "{data: null, error: {code: '42501', message: 'permission denied for table study_tasks'}}}"
+        )
         page.fill('#liveTasks [name="title"]', "Deneme")
         page.click("#liveTasks .lt-primary")
         page.locator("#liveTasks [role=status]", has_text="Kaydedilemedi").wait_for()
@@ -1551,8 +1628,14 @@ def test_student_sees_and_completes_only_own_tasks(frontend_url, viewport):
         box.click()
         page.locator("#liveTasks", has_text="1/1 görev").wait_for()
         updates = page.evaluate("window.__calls.filter(c => c.op === 'update')")
-        assert updates == [{"table": "study_tasks", "op": "update", "payload": {"status": "completed"},
-                            "filters": [["eq", "id", "t1"]]}]
+        assert updates == [
+            {
+                "table": "study_tasks",
+                "op": "update",
+                "payload": {"status": "completed"},
+                "filters": [["eq", "id", "t1"]],
+            }
+        ]
         # Sunucu satırı güncellemezse işaret geri alınır.
         page.evaluate("window.__fail = {table: 'study_tasks', op: 'update', response: {data: [], error: null}}")
         box.click()
@@ -1571,7 +1654,10 @@ def test_demo_session_shows_no_real_tasks(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
         context = browser.new_context(service_workers="block")
-        context.add_init_script(SIGNED_IN + "localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');")
+        context.add_init_script(
+            SIGNED_IN
+            + "localStorage.setItem('ivme_demo', 'true');localStorage.setItem('demo:ivme_onboarding_done', '1');"
+        )
         page = context.new_page()
         page.goto(f"{frontend_url}/student.html", wait_until="load")
         page.locator("#liveTasks", has_text="Demo modunda").wait_for()
@@ -1585,7 +1671,10 @@ def test_coach_panel_logout_really_signs_out(frontend_url):
         page.evaluate("localStorage.setItem('sb-x-auth-token', '{}')")
         page.get_by_role("button", name="Çıkış yap").click()
         page.wait_for_url("**/login.html")
-        assert page.evaluate("[localStorage.getItem('ivme_user'), localStorage.getItem('sb-x-auth-token')]") == [None, None]
+        assert page.evaluate("[localStorage.getItem('ivme_user'), localStorage.getItem('sb-x-auth-token')]") == [
+            None,
+            None,
+        ]
         browser.close()
 
 
@@ -1596,12 +1685,16 @@ def test_pending_redirect_wins_over_the_panel_route(frontend_url):
         context = browser.new_context(service_workers="block")
         context.route(
             "**/cdn.jsdelivr.net/**",
-            lambda route: route.fulfill(content_type="application/javascript", body=(
-                FAKE_DB.replace("__DB__", json.dumps({"memberships": rows}))
-                .replace("auth: {getSession: async () => ({data: {session: {user: {id: 'me'}, access_token: 't'}}}),",
-                         "auth: {getSession: async () => ({data: {session: null}}),"
-                         " signInWithPassword: async () => ({data: {user: {id: 'me', user_metadata: {}}}, error: null}),")
-            )),
+            lambda route: route.fulfill(
+                content_type="application/javascript",
+                body=(
+                    FAKE_DB.replace("__DB__", json.dumps({"memberships": rows})).replace(
+                        "auth: {getSession: async () => ({data: {session: {user: {id: 'me'}, access_token: 't'}}}),",
+                        "auth: {getSession: async () => ({data: {session: null}}),"
+                        " signInWithPassword: async () => ({data: {user: {id: 'me', user_metadata: {}}}, error: null}),",
+                    )
+                ),
+            ),
         )
         context.add_init_script(
             "if (!sessionStorage.getItem('_p')) { sessionStorage.setItem('_p', '1'); sessionStorage.setItem('adimplan_next', 'verilerim.html'); }"
@@ -1616,15 +1709,25 @@ def test_pending_redirect_wins_over_the_panel_route(frontend_url):
 
 
 def _exam(exam_id, student_id, name, net, day, exam_type="TYT"):
-    return {"id": exam_id, "tenant_id": "ten", "student_id": student_id, "exam_name": name,
-            "exam_type": exam_type, "exam_date": day, "total_net": net}
+    return {
+        "id": exam_id,
+        "tenant_id": "ten",
+        "student_id": student_id,
+        "exam_name": name,
+        "exam_type": exam_type,
+        "exam_date": day,
+        "total_net": net,
+    }
 
 
 def test_coach_adds_and_deletes_real_exam_nets(frontend_url):
-    db = dict(COACH_DB, exam_attempts=[
-        _exam("e1", "s1", "<img src=x onerror=window.__xss=1>", "61.50", "2026-10-01"),
-        _exam("e9", "s2", "Bora denemesi", 40, "2026-10-02"),
-    ])
+    db = dict(
+        COACH_DB,
+        exam_attempts=[
+            _exam("e1", "s1", "<img src=x onerror=window.__xss=1>", "61.50", "2026-10-01"),
+            _exam("e9", "s2", "Bora denemesi", 40, "2026-10-02"),
+        ],
+    )
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
@@ -1642,9 +1745,21 @@ def test_coach_adds_and_deletes_real_exam_nets(frontend_url):
         section.locator("li", has_text="Kasım denemesi").wait_for()
         sent = page.evaluate("window.__calls.filter(c => c.op === 'insert')")
         # Yalnızca 017'nin izin verdiği sütunlar gönderilir.
-        assert sent == [{"table": "exam_attempts", "op": "insert", "filters": [], "payload": {
-            "tenant_id": "ten", "student_id": "s1", "exam_name": "Kasım denemesi",
-            "exam_type": "TYT", "exam_date": "2026-11-15", "total_net": 72.25}}]
+        assert sent == [
+            {
+                "table": "exam_attempts",
+                "op": "insert",
+                "filters": [],
+                "payload": {
+                    "tenant_id": "ten",
+                    "student_id": "s1",
+                    "exam_name": "Kasım denemesi",
+                    "exam_type": "TYT",
+                    "exam_date": "2026-11-15",
+                    "total_net": 72.25,
+                },
+            }
+        ]
         assert "Son net: 72,25 (önceki denemeye göre +10,75)" in section.inner_text()
         assert section.locator("svg circle").count() == 2
         assert section.locator("li").first.inner_text().startswith("Kasım denemesi")
@@ -1678,8 +1793,10 @@ def test_coach_sees_clear_message_when_exams_are_not_enabled(frontend_url):
         page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", COACH_DB, "Bireysel Koç")
         page.click("#liveExams > summary")
         page.locator("#liveExams", has_text="henüz deneme neti girilmedi").wait_for()
-        page.evaluate("window.__fail = {table: 'exam_attempts', op: 'insert', response: "
-                      "{data: null, error: {code: '42501', message: 'permission denied for table exam_attempts'}}}")
+        page.evaluate(
+            "window.__fail = {table: 'exam_attempts', op: 'insert', response: "
+            "{data: null, error: {code: '42501', message: 'permission denied for table exam_attempts'}}}"
+        )
         page.fill('#liveExams [name="name"]', "Deneme 1")
         page.fill('#liveExams [name="net"]', "50")
         page.click("#liveExams .lt-primary")
@@ -1724,8 +1841,10 @@ def test_student_sees_only_own_exam_nets_by_type(frontend_url, viewport):
 
 def test_weekly_parent_summary_uses_this_weeks_tasks_and_nets(frontend_url):
     today = date.today()
+
     def day(back):
         return (today - timedelta(days=back)).isoformat()
+
     db = {
         "memberships": [{"tenant_id": "ten", "user_id": "me", "role": "coach"}],
         "students": [
@@ -1733,7 +1852,8 @@ def test_weekly_parent_summary_uses_this_weeks_tasks_and_nets(frontend_url):
             {"id": "s2", "tenant_id": "ten", "user_id": None, "full_name": "Bora"},
             {"id": "s3", "tenant_id": "ten", "user_id": "u3", "full_name": "Cem"},
         ],
-        "daily_question_logs": [], "pomodoro_sessions": [],
+        "daily_question_logs": [],
+        "pomodoro_sessions": [],
         "study_tasks": [
             _task("t1", "s1", "Bu hafta biten", "completed", day(2)),
             _task("t2", "s1", "Bugün son gün", "pending", day(0)),
@@ -1783,15 +1903,18 @@ def test_weekly_parent_summary_uses_this_weeks_tasks_and_nets(frontend_url):
 def test_student_is_notified_about_new_tasks_and_nets_until_seen(frontend_url):
     db = {
         "students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}],
-        "study_tasks": [_task("t1", "s1", "Yeni ödev", "pending", None),
-                        _task("t2", "s1", "Bitmiş ödev", "completed", None)],
-        "exam_attempts": [_exam("e1", "s1", "TYT son", 60, "2026-11-20"),
-                          _exam("e2", "s1", "AYT eski", 30, "2026-10-01", "AYT")],
+        "study_tasks": [
+            _task("t1", "s1", "Yeni ödev", "pending", None),
+            _task("t2", "s1", "Bitmiş ödev", "completed", None),
+        ],
+        "exam_attempts": [
+            _exam("e1", "s1", "TYT son", 60, "2026-11-20"),
+            _exam("e2", "s1", "AYT eski", 30, "2026-10-01", "AYT"),
+        ],
     }
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci",
-                                   {"width": 390, "height": 844})
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci", {"width": 390, "height": 844})
         notice = page.locator("#liveNotices")
         notice.get_by_text("2 deneme neti").wait_for()
         # Tamamlanmış görev bildirim sayılmaz.
@@ -1821,8 +1944,11 @@ def test_student_is_notified_about_new_tasks_and_nets_until_seen(frontend_url):
 
 
 def test_seen_notices_survive_reload(frontend_url):
-    db = {"students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}],
-          "study_tasks": [_task("t1", "s1", "Ödev", "pending", None)], "exam_attempts": []}
+    db = {
+        "students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}],
+        "study_tasks": [_task("t1", "s1", "Ödev", "pending", None)],
+        "exam_attempts": [],
+    }
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci")
@@ -1847,11 +1973,14 @@ def _open_plan(page, topics, hours="2"):
     return modal
 
 
-@pytest.mark.parametrize("status,expected", [
-    (200, "Kaynak: sunucudaki hazır şablon."),
-    (403, "yetkisini doğrulayamadığı için"),
-    (500, "Sunucuya ulaşılamadığı için"),
-])
+@pytest.mark.parametrize(
+    "status,expected",
+    [
+        (200, "Kaynak: sunucudaki hazır şablon."),
+        (403, "yetkisini doğrulayamadığı için"),
+        (500, "Sunucuya ulaşılamadığı için"),
+    ],
+)
 def test_plan_draft_calls_server_with_session_and_labels_source(frontend_url, status, expected):
     sent = []
     cors = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
@@ -1871,8 +2000,13 @@ def test_plan_draft_calls_server_with_session_and_labels_source(frontend_url, st
             sb.auth.getSession = async () => ({data: {session: {user: {id: 'me'}, access_token: 'koc-token'}}}); }""")
         modal = _open_plan(page, " Türev , ,Optik ", "2.5")
         modal.get_by_text(expected).wait_for()
-        assert sent == [("https://adimplan-api.onrender.com/api/v1/ai/suggest-plan", "Bearer koc-token",
-                         {"student_id": "taslak", "weak_topics": ["Türev", "Optik"], "daily_hours": 2.5})]
+        assert sent == [
+            (
+                "https://adimplan-api.onrender.com/api/v1/ai/suggest-plan",
+                "Bearer koc-token",
+                {"student_id": "taslak", "weak_topics": ["Türev", "Optik"], "daily_hours": 2.5},
+            )
+        ]
         assert modal.locator("img").count() == 0
         assert modal.locator("li").count() == (1 if status == 200 else 7)
         assert errors == []
@@ -1884,7 +2018,9 @@ def test_plan_draft_without_session_stays_local_and_validates(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", PLAN_DB, "Bireysel Koç")
-        page.on("request", lambda r: sent.append(r.url) if urlparse(r.url).hostname == "adimplan-api.onrender.com" else None)
+        page.on(
+            "request", lambda r: sent.append(r.url) if urlparse(r.url).hostname == "adimplan-api.onrender.com" else None
+        )
         page.evaluate("""() => { const sb = window.AdimplanSync.getClient();
             sb.auth.getSession = async () => ({data: {session: null}}); }""")
         modal = _open_plan(page, " , ")
@@ -1897,7 +2033,9 @@ def test_plan_draft_without_session_stays_local_and_validates(frontend_url):
         browser.close()
 
 
-@pytest.mark.parametrize("page_name", sorted(f.name for f in (Path(__file__).parent.parent / "frontend").glob("*.html")))
+@pytest.mark.parametrize(
+    "page_name", sorted(f.name for f in (Path(__file__).parent.parent / "frontend").glob("*.html"))
+)
 def test_pages_have_no_stray_markup(frontend_url, page_name):
     html = (Path(__file__).parent.parent / "frontend" / page_name).read_text(encoding="utf-8")
     without_code = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", r"<\1></\1>", html, flags=re.S)
@@ -1907,10 +2045,26 @@ def test_pages_have_no_stray_markup(frontend_url, page_name):
 
 
 def test_super_admin_shows_no_made_up_subscribers(frontend_url):
-    old = [{"id": 1, "name": "Atılım YKS Akademi", "email": "info@atilim.com", "plan": "Profesyonel",
-            "status": "Aktif", "students": 64, "trialEnd": "2026-12-10"},
-           {"id": 1767000000000, "name": "Elle Eklenen Kurum", "email": "gercek@example.com",
-            "plan": "Profesyonel", "status": "Aktif", "students": 3, "trialEnd": "2026-12-10"}]
+    old = [
+        {
+            "id": 1,
+            "name": "Atılım YKS Akademi",
+            "email": "info@atilim.com",
+            "plan": "Profesyonel",
+            "status": "Aktif",
+            "students": 64,
+            "trialEnd": "2026-12-10",
+        },
+        {
+            "id": 1767000000000,
+            "name": "Elle Eklenen Kurum",
+            "email": "gercek@example.com",
+            "plan": "Profesyonel",
+            "status": "Aktif",
+            "students": 3,
+            "trialEnd": "2026-12-10",
+        },
+    ]
     with sync_playwright() as p:
         with p.chromium.launch() as browser:
             for stored, names, mrr in ((None, [], "₺0"), (old, ["Elle Eklenen Kurum"], "₺999")):
@@ -1918,7 +2072,8 @@ def test_super_admin_shows_no_made_up_subscribers(frontend_url):
                 _mock_supabase(context)
                 if stored:
                     context.add_init_script(
-                        f"localStorage.setItem('ivme_saas_subs_v1', {json.dumps(json.dumps(stored))})")
+                        f"localStorage.setItem('ivme_saas_subs_v1', {json.dumps(json.dumps(stored))})"
+                    )
                 page = context.new_page()
                 errors = []
                 page.on("pageerror", lambda err: errors.append(str(err)))
@@ -1985,16 +2140,21 @@ def test_demo_product_feedback_is_clearly_saved_locally(frontend_url):
         browser.close()
 
 
-
 def _message(message_id, sender, recipient, body, read_at=None):
-    return {"id": message_id, "tenant_id": "ten", "sender_id": sender, "recipient_id": recipient,
-            "body": body, "read_at": read_at, "created_at": "2026-11-29T10:00:00Z"}
+    return {
+        "id": message_id,
+        "tenant_id": "ten",
+        "sender_id": sender,
+        "recipient_id": recipient,
+        "body": body,
+        "read_at": read_at,
+        "created_at": "2026-11-29T10:00:00Z",
+    }
 
 
 MESSAGE_COACH_DB = {
     "memberships": COACH_DB["memberships"],
-    "students": COACH_DB["students"] + [
-        {"id": "s3", "tenant_id": "ten", "user_id": "u3", "full_name": "Cem"}],
+    "students": COACH_DB["students"] + [{"id": "s3", "tenant_id": "ten", "user_id": "u3", "full_name": "Cem"}],
     "messages": [
         _message("m2", "u1", "me", "<img src=x onerror=window.__xss=1>"),
         _message("m1", "me", "u1", "Merhaba Ayla", "2026-11-29T11:00:00Z"),
@@ -2027,8 +2187,9 @@ def test_coach_reads_and_sends_real_messages(frontend_url):
         section.locator("li", has_text="Yarın görüşelim").wait_for()
         sent = page.evaluate("window.__calls.filter(c => c.op === 'insert')")
         # Yalnızca 018'in izin verdiği sütunlar gönderilir.
-        assert [c["payload"] for c in sent] == [{
-            "tenant_id": "ten", "sender_id": "me", "recipient_id": "u1", "body": "Yarın görüşelim"}]
+        assert [c["payload"] for c in sent] == [
+            {"tenant_id": "ten", "sender_id": "me", "recipient_id": "u1", "body": "Yarın görüşelim"}
+        ]
         assert page.input_value('#liveMessages [name="text"]') == ""
         assert errors == []
         browser.close()
@@ -2042,8 +2203,11 @@ def test_failed_message_is_not_shown_as_sent(frontend_url, code, expected):
         page.click("#liveMessages > summary")
         page.select_option('#liveMessages [name="contact"]', "ten|u1")
         page.locator("#liveMessages li", has_text="Merhaba Ayla").wait_for()
-        page.evaluate("code => window.__fail = {table: 'messages', op: 'insert', response: "
-                      "{data: null, error: {code, message: 'internal detail'}}}", code)
+        page.evaluate(
+            "code => window.__fail = {table: 'messages', op: 'insert', response: "
+            "{data: null, error: {code, message: 'internal detail'}}}",
+            code,
+        )
         page.fill('#liveMessages [name="text"]', "Gitmeyecek mesaj")
         page.click("#liveMessages .lt-primary")
         section = page.locator("#liveMessages")
@@ -2066,8 +2230,11 @@ def test_student_messages_only_own_staff(frontend_url, vp_name, viewport):
             {"tenant_id": "ten", "user_id": "u9", "role": "student"},
             {"tenant_id": "baska", "user_id": "c9", "role": "coach"},
         ],
-        "profiles": [{"id": "c1", "full_name": "Deniz Koç"}, {"id": "u9", "full_name": "Arkadaş"},
-                     {"id": "c9", "full_name": "Yabancı"}],
+        "profiles": [
+            {"id": "c1", "full_name": "Deniz Koç"},
+            {"id": "u9", "full_name": "Arkadaş"},
+            {"id": "c9", "full_name": "Yabancı"},
+        ],
         "messages": [_message("m1", "c1", "me", "U" * 300)],
     }
     with sync_playwright() as p:
@@ -2161,8 +2328,11 @@ def test_bug_report_button_does_not_cover_cookie_accept(frontend_url, width):
             page.locator("#ap-bug-report-fab").wait_for()
             bar = page.locator("#cookie-bar").bounding_box()
             fab = page.locator("#ap-bug-report-fab").bounding_box()
-            apart = (bar["y"] + bar["height"] <= fab["y"] or fab["x"] + fab["width"] <= bar["x"]
-                     or bar["x"] + bar["width"] <= fab["x"])
+            apart = (
+                bar["y"] + bar["height"] <= fab["y"]
+                or fab["x"] + fab["width"] <= bar["x"]
+                or bar["x"] + bar["width"] <= fab["x"]
+            )
             assert apart, (bar, fab)
             page.locator("#cookie-accept").click(timeout=3000)
             assert not page.locator("#cookie-bar").is_visible()
@@ -2176,16 +2346,21 @@ def _support_context(browser, stored):
     context = browser.new_context(service_workers="block", viewport={"width": 390, "height": 844})
     context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
     if stored is not None:
-        context.route("**/rest/v1/support_settings*", lambda r: r.fulfill(
-            json=[{"email": stored}], headers={"access-control-allow-origin": "*"}))
+        context.route(
+            "**/rest/v1/support_settings*",
+            lambda r: r.fulfill(json=[{"email": stored}], headers={"access-control-allow-origin": "*"}),
+        )
     return context
 
 
-@pytest.mark.parametrize("stored,shown", [
-    (None, SUPPORT_DEFAULT),
-    ("yeni@example.com", "yeni@example.com"),
-    ("a@b.com?cc=kotu@example.com", SUPPORT_DEFAULT),
-])
+@pytest.mark.parametrize(
+    "stored,shown",
+    [
+        (None, SUPPORT_DEFAULT),
+        ("yeni@example.com", "yeni@example.com"),
+        ("a@b.com?cc=kotu@example.com", SUPPORT_DEFAULT),
+    ],
+)
 def test_support_address_follows_the_stored_setting(frontend_url, stored, shown):
     with sync_playwright() as p:
         with p.chromium.launch() as browser:
@@ -2220,11 +2395,14 @@ def test_support_address_follows_the_stored_setting(frontend_url, stored, shown)
             assert errors == []
 
 
-@pytest.mark.parametrize("rpc_status,expected", [
-    (200, "Kaydedildi."),
-    (400, "Bu işlem için yetkiniz yok."),
-    (404, "Kaydedilemedi."),
-])
+@pytest.mark.parametrize(
+    "rpc_status,expected",
+    [
+        (200, "Kaydedildi."),
+        (400, "Bu işlem için yetkiniz yok."),
+        (404, "Kaydedilemedi."),
+    ],
+)
 def test_super_admin_changes_the_support_address(frontend_url, rpc_status, expected):
     saved = []
     cors = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
@@ -2233,8 +2411,11 @@ def test_super_admin_changes_the_support_address(frontend_url, rpc_status, expec
         if route.request.method == "OPTIONS":
             return route.fulfill(status=204, headers=cors)
         saved.append((route.request.headers.get("authorization"), route.request.post_data_json))
-        body = {200: "yeni@example.com", 400: {"message": "not_allowed"},
-                404: {"message": "Could not find the function"}}[rpc_status]
+        body = {
+            200: "yeni@example.com",
+            400: {"message": "not_allowed"},
+            404: {"message": "Could not find the function"},
+        }[rpc_status]
         route.fulfill(status=rpc_status, json=body, headers=cors)
 
     with sync_playwright() as p:
@@ -2242,8 +2423,10 @@ def test_super_admin_changes_the_support_address(frontend_url, rpc_status, expec
             context = browser.new_context(service_workers="block")
             context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda r: r.abort())
             _mock_supabase(context)
-            context.route("**/rest/v1/support_settings*", lambda r: r.fulfill(
-                json=[{"email": SUPPORT_DEFAULT}], headers={"access-control-allow-origin": "*"}))
+            context.route(
+                "**/rest/v1/support_settings*",
+                lambda r: r.fulfill(json=[{"email": SUPPORT_DEFAULT}], headers={"access-control-allow-origin": "*"}),
+            )
             context.route("**/rest/v1/rpc/set_support_email", rpc)
             page = context.new_page()
             errors = []
@@ -2292,13 +2475,18 @@ def _open_landing(page, frontend_url):
 
 @pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
 def test_landing_shows_the_stored_content_to_every_visitor(frontend_url, vp_name, viewport):
-    state = {"content": {
-        "texts": {"heroTitle": "Veritabanından başlık <img src=x onerror=alert(1)>", "stat1Value": "99 Deneme",
-                  "footerCity": "Ankara"},
-        "hidden": ["corporate", "quote"],
-        "faqs": [{"q": "Tek soru?", "a": "Tek cevap."}],
-        "whatsapp": "905001112233",
-    }}
+    state = {
+        "content": {
+            "texts": {
+                "heroTitle": "Veritabanından başlık <img src=x onerror=alert(1)>",
+                "stat1Value": "99 Deneme",
+                "footerCity": "Ankara",
+            },
+            "hidden": ["corporate", "quote"],
+            "faqs": [{"q": "Tek soru?", "a": "Tek cevap."}],
+            "whatsapp": "905001112233",
+        }
+    }
     with sync_playwright() as p:
         with p.chromium.launch() as browser:
             page = _site_context(browser, state, viewport).new_page()
@@ -2340,7 +2528,8 @@ def test_landing_keeps_defaults_and_ignores_old_local_edits(frontend_url):
         with p.chromium.launch() as browser:
             context = _site_context(browser, {"content": None})
             context.add_init_script(
-                "localStorage.setItem('ivme_landing_cms_v1', JSON.stringify({heroTitle: 'Yalnızca bu tarayıcıda'}));")
+                "localStorage.setItem('ivme_landing_cms_v1', JSON.stringify({heroTitle: 'Yalnızca bu tarayıcıda'}));"
+            )
             page = context.new_page()
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
@@ -2424,10 +2613,13 @@ def test_super_admin_saves_site_content_for_everyone(frontend_url, vp_name, view
             assert errors == []
 
 
-@pytest.mark.parametrize("status,body,expected", [
-    (400, {"message": "not_allowed"}, "Bu işlem için yetkiniz yok."),
-    (404, {"message": "Could not find the function"}, "Kaydedilemedi."),
-])
+@pytest.mark.parametrize(
+    "status,body,expected",
+    [
+        (400, {"message": "not_allowed"}, "Bu işlem için yetkiniz yok."),
+        (404, {"message": "Could not find the function"}, "Kaydedilemedi."),
+    ],
+)
 def test_super_admin_reports_a_failed_content_save(frontend_url, status, body, expected):
     def rpc(route):
         if route.request.method == "OPTIONS":
@@ -2470,8 +2662,7 @@ def test_plan_request_never_claims_a_payment_session(frontend_url, vp_name, view
             card = page.locator("#ap-v3-checkout-card")
             card.wait_for()
             link = card.locator("#ap-v3-request-link")
-            page.wait_for_function(
-                "document.getElementById('ap-v3-request-link').href.includes('wa.me/905001112233?')")
+            page.wait_for_function("document.getElementById('ap-v3-request-link').href.includes('wa.me/905001112233?')")
             assert card.locator("#ap-v3-billing-toggle").count() == 1
             card.locator("select").select_option("orta")
             card.get_by_role("button", name="Yıllık", exact=True).click()
@@ -2488,7 +2679,6 @@ def test_plan_request_never_claims_a_payment_session(frontend_url, vp_name, view
             assert not any("checkout-session" in url for url in requests)
             _assert_no_overflow(page)
             assert errors == []
-
 
 
 @pytest.mark.parametrize("vp_name,viewport", VIEWPORTS)
@@ -2604,8 +2794,12 @@ def test_parent_portal_shows_summary_without_risk(frontend_url, vp_name, viewpor
     with sync_playwright() as p:
         with p.chromium.launch() as browser:
             context = _site_context(browser, {"content": None}, viewport)
-            context.route("**/@supabase/supabase-js@2*", lambda route: route.fulfill(
-                status=200, content_type="application/javascript", body=FAKE_PARENT_SUPABASE))
+            context.route(
+                "**/@supabase/supabase-js@2*",
+                lambda route: route.fulfill(
+                    status=200, content_type="application/javascript", body=FAKE_PARENT_SUPABASE
+                ),
+            )
             page = context.new_page()
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
@@ -2622,8 +2816,11 @@ def test_parent_portal_shows_summary_without_risk(frontend_url, vp_name, viewpor
             assert "görüşme" in digest.inner_text()
             nav = page.locator("#parentNav")
             assert nav.is_visible()
-            for label, target in (("Öğrencim", "#students"), ("Görüşmeler", "#sessionsCard"),
-                                  ("Bildirimler", "#notificationsCard")):
+            for label, target in (
+                ("Öğrencim", "#students"),
+                ("Görüşmeler", "#sessionsCard"),
+                ("Bildirimler", "#notificationsCard"),
+            ):
                 assert nav.get_by_role("link", name=label).get_attribute("href") == target
                 assert page.locator(target).count() == 1
             _assert_no_overflow(page)
@@ -2650,9 +2847,13 @@ def test_super_admin_bug_inbox_uses_api_address_and_token(frontend_url):
         if request.method == "OPTIONS":
             return route.fulfill(status=204, headers=headers)
         seen.append((request.method, request.url, request.headers.get("authorization")))
-        route.fulfill(status=200, headers=headers, content_type="application/json",
-                      body='{"ok": true, "reports": [{"ticket_id": "AP-BUG-1", "category": "ui", '
-                           '"page_path": "/x", "description": "deneme-kaydi", "status": "open"}]}')
+        route.fulfill(
+            status=200,
+            headers=headers,
+            content_type="application/json",
+            body='{"ok": true, "reports": [{"ticket_id": "AP-BUG-1", "category": "ui", '
+            '"page_path": "/x", "description": "deneme-kaydi", "status": "open"}]}',
+        )
 
     with sync_playwright() as p:
         with p.chromium.launch() as browser:
@@ -2682,8 +2883,10 @@ def test_app_sample_student_only_for_demo(frontend_url, demo, expect_sample):
             context.route(lambda u: not u.startswith("http://127.0.0.1"), lambda route: route.abort())
             context.add_init_script(
                 "if (!sessionStorage.getItem('_init')) { sessionStorage.setItem('_init', '1');"
-                "localStorage.setItem('ivme_onboarding_done', '1');" + SIGNED_IN
-                + f"localStorage.setItem('ivme_demo', '{'true' if demo else 'false'}');" + "}"
+                "localStorage.setItem('ivme_onboarding_done', '1');"
+                + SIGNED_IN
+                + f"localStorage.setItem('ivme_demo', '{'true' if demo else 'false'}');"
+                + "}"
             )
             page = context.new_page()
             errors = []
@@ -2784,8 +2987,10 @@ def test_landing_has_audience_tools_and_final_cta(frontend_url, vp_name, viewpor
             assert page.locator("#kimler-icin .card").count() == 3
             assert "risk puanı gösterilmez" in page.locator("#kimler-icin").inner_text()
             _assert_no_overflow(page)
-            for link, marker in (("#ucretsiz-araclar a[href='./puan-hesapla.html']", "puan-hesapla"),
-                                 ("#ucretsiz-araclar a[href='./optical-reader.html']", "optical-reader")):
+            for link, marker in (
+                ("#ucretsiz-araclar a[href='./puan-hesapla.html']", "puan-hesapla"),
+                ("#ucretsiz-araclar a[href='./optical-reader.html']", "optical-reader"),
+            ):
                 page.locator(link).scroll_into_view_if_needed()
                 with page.expect_navigation():
                     page.locator(link).click()
@@ -2827,6 +3032,7 @@ def test_coach_sidebar_groups_collapse_and_remember(frontend_url):
 
 def test_coach_adds_and_edits_real_students(frontend_url):
     import copy
+
     db = copy.deepcopy(COACH_DB)
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -2850,7 +3056,7 @@ def test_coach_adds_and_edits_real_students(frontend_url):
         assert "Hedef: Tıp" in section.locator("li", has_text="Deniz Kara").inner_text()
         # Düzenleme
         section.locator("li", has_text="Bora").get_by_role("button", name="Düzenle").click()
-        page.fill('#liveStudents li form input >> nth=1', "Mühendislik")
+        page.fill("#liveStudents li form input >> nth=1", "Mühendislik")
         section.locator("li form .lt-primary").click()
         section.locator("li", has_text="Hedef: Mühendislik").wait_for()
         updates = page.evaluate("window.__calls.filter(c => c.table === 'students' && c.op === 'update')")
@@ -2862,12 +3068,27 @@ def test_coach_adds_and_edits_real_students(frontend_url):
 
 def test_coach_marks_real_topic_progress(frontend_url):
     import copy
+
     db = copy.deepcopy(COACH_DB)
-    db["exam_subjects"] = [{"name": "Matematik", "exam_type": "TYT", "exam_topics": [
-        {"name": "Temel Kavramlar", "order_index": 1}, {"name": "Problemler", "order_index": 2}]}]
-    db["student_topic_progress"] = [{"id": "p1", "tenant_id": "ten", "student_id": "s1", "exam_code": "TYT",
-                                     "subject": "Matematik", "topic": "Problemler", "completed": True,
-                                     "is_custom": False}]
+    db["exam_subjects"] = [
+        {
+            "name": "Matematik",
+            "exam_type": "TYT",
+            "exam_topics": [{"name": "Temel Kavramlar", "order_index": 1}, {"name": "Problemler", "order_index": 2}],
+        }
+    ]
+    db["student_topic_progress"] = [
+        {
+            "id": "p1",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "exam_code": "TYT",
+            "subject": "Matematik",
+            "topic": "Problemler",
+            "completed": True,
+            "is_custom": False,
+        }
+    ]
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
@@ -2885,8 +3106,8 @@ def test_coach_marks_real_topic_progress(frontend_url):
         section.locator("select").first.select_option("s2")
         section.get_by_text("0 / 2 konu tamamlandı").wait_for()
         # Özel konu ekleme
-        section.locator('form input >> nth=0').fill("Fizik")
-        section.locator('form input >> nth=1').fill("Optik")
+        section.locator("form input >> nth=0").fill("Fizik")
+        section.locator("form input >> nth=1").fill("Optik")
         section.locator("form .lt-primary").click()
         section.get_by_text("Optik (özel)").wait_for()
         assert "0 / 3 konu tamamlandı" in section.inner_text()
@@ -2897,17 +3118,41 @@ def test_coach_marks_real_topic_progress(frontend_url):
 def test_coach_weekly_program_shows_and_adds_real_tasks(frontend_url):
     import copy
     import datetime
+
     today = datetime.date.today()
     monday = today - datetime.timedelta(days=today.weekday())
     db = copy.deepcopy(COACH_DB)
     db["study_tasks"] = [
-        {"id": "w1", "tenant_id": "ten", "student_id": "s1", "title": "Pazartesi problemleri",
-         "task_type": "Konu", "meta": "", "due_date": monday.isoformat(), "status": "completed"},
-        {"id": "w2", "tenant_id": "ten", "student_id": "s1", "title": "Gelecek hafta",
-         "task_type": "Konu", "meta": "", "due_date": (monday + datetime.timedelta(days=8)).isoformat(),
-         "status": "pending"},
-        {"id": "w3", "tenant_id": "ten", "student_id": "s2", "title": "Bora görevi",
-         "task_type": "Konu", "meta": "", "due_date": monday.isoformat(), "status": "pending"},
+        {
+            "id": "w1",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "title": "Pazartesi problemleri",
+            "task_type": "Konu",
+            "meta": "",
+            "due_date": monday.isoformat(),
+            "status": "completed",
+        },
+        {
+            "id": "w2",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "title": "Gelecek hafta",
+            "task_type": "Konu",
+            "meta": "",
+            "due_date": (monday + datetime.timedelta(days=8)).isoformat(),
+            "status": "pending",
+        },
+        {
+            "id": "w3",
+            "tenant_id": "ten",
+            "student_id": "s2",
+            "title": "Bora görevi",
+            "task_type": "Konu",
+            "meta": "",
+            "due_date": monday.isoformat(),
+            "status": "pending",
+        },
     ]
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -2939,13 +3184,40 @@ def test_coach_weekly_program_shows_and_adds_real_tasks(frontend_url):
 
 def test_coach_manages_real_goals_and_resources(frontend_url):
     import copy
+
     db = copy.deepcopy(COACH_DB)
-    db["student_goals"] = [{"id": "g1", "tenant_id": "ten", "student_id": "s1", "title": "TYT Mat neti",
-                            "exam_code": "", "current_value": 10, "target_value": 40, "due_date": None},
-                           {"id": "g2", "tenant_id": "ten", "student_id": "s2", "title": "Bora hedefi",
-                            "exam_code": "", "current_value": 1, "target_value": 2, "due_date": None}]
-    db["student_resources"] = [{"id": "r1", "tenant_id": "ten", "student_id": "s1", "title": "Problemler Kitabı",
-                                "total_units": 20, "done_units": 5}]
+    db["student_goals"] = [
+        {
+            "id": "g1",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "title": "TYT Mat neti",
+            "exam_code": "",
+            "current_value": 10,
+            "target_value": 40,
+            "due_date": None,
+        },
+        {
+            "id": "g2",
+            "tenant_id": "ten",
+            "student_id": "s2",
+            "title": "Bora hedefi",
+            "exam_code": "",
+            "current_value": 1,
+            "target_value": 2,
+            "due_date": None,
+        },
+    ]
+    db["student_resources"] = [
+        {
+            "id": "r1",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "title": "Problemler Kitabı",
+            "total_units": 20,
+            "done_units": 5,
+        }
+    ]
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
@@ -2974,7 +3246,10 @@ def test_coach_manages_real_goals_and_resources(frontend_url):
         res.locator("input").fill("25")
         res.get_by_role("button", name="Güncelle").click()
         assert "0 ile 20 arasında" in section.inner_text()
-        assert page.evaluate("window.__calls.filter(c => c.table === 'student_resources' && c.op === 'update').length") == 0
+        assert (
+            page.evaluate("window.__calls.filter(c => c.table === 'student_resources' && c.op === 'update').length")
+            == 0
+        )
         res.locator("input").fill("10")
         res.get_by_role("button", name="Güncelle").click()
         section.locator("li", has_text="10 / 20 tamamlandı").wait_for()
@@ -2988,6 +3263,7 @@ def test_coach_manages_real_goals_and_resources(frontend_url):
 def test_coach_analysis_report_from_real_records(frontend_url):
     import copy
     import datetime
+
     today = datetime.date.today()
 
     def day(n):
@@ -2995,14 +3271,46 @@ def test_coach_analysis_report_from_real_records(frontend_url):
 
     db = copy.deepcopy(COACH_DB)
     db["exam_attempts"] = [
-        {"id": "e1", "tenant_id": "ten", "student_id": "s1", "exam_name": "Deneme 1", "exam_type": "TYT",
-         "exam_date": day(20), "total_net": 40, "created_at": day(20)},
-        {"id": "e2", "tenant_id": "ten", "student_id": "s1", "exam_name": "Deneme 2", "exam_type": "TYT",
-         "exam_date": day(10), "total_net": 60, "created_at": day(10)},
-        {"id": "e3", "tenant_id": "ten", "student_id": "s1", "exam_name": "Deneme 3", "exam_type": "TYT",
-         "exam_date": day(2), "total_net": 50, "created_at": day(2)},
-        {"id": "e4", "tenant_id": "ten", "student_id": "s2", "exam_name": "Bora denemesi", "exam_type": "AYT",
-         "exam_date": day(1), "total_net": 99, "created_at": day(1)},
+        {
+            "id": "e1",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "exam_name": "Deneme 1",
+            "exam_type": "TYT",
+            "exam_date": day(20),
+            "total_net": 40,
+            "created_at": day(20),
+        },
+        {
+            "id": "e2",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "exam_name": "Deneme 2",
+            "exam_type": "TYT",
+            "exam_date": day(10),
+            "total_net": 60,
+            "created_at": day(10),
+        },
+        {
+            "id": "e3",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "exam_name": "Deneme 3",
+            "exam_type": "TYT",
+            "exam_date": day(2),
+            "total_net": 50,
+            "created_at": day(2),
+        },
+        {
+            "id": "e4",
+            "tenant_id": "ten",
+            "student_id": "s2",
+            "exam_name": "Bora denemesi",
+            "exam_type": "AYT",
+            "exam_date": day(1),
+            "total_net": 99,
+            "created_at": day(1),
+        },
     ]
     db["study_tasks"] = [
         {"id": "a1", "tenant_id": "ten", "student_id": "s1", "status": "completed", "due_date": day(5)},
@@ -3012,9 +3320,18 @@ def test_coach_analysis_report_from_real_records(frontend_url):
     ]
     db["student_topic_progress"] = [
         {"id": "t1", "tenant_id": "ten", "student_id": "s1", "completed": True},
-        {"id": "t2", "tenant_id": "ten", "student_id": "s1", "completed": False}]
-    db["student_goals"] = [{"id": "g1", "tenant_id": "ten", "student_id": "s1", "title": "Net 100",
-                            "current_value": 50, "target_value": 100}]
+        {"id": "t2", "tenant_id": "ten", "student_id": "s1", "completed": False},
+    ]
+    db["student_goals"] = [
+        {
+            "id": "g1",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "title": "Net 100",
+            "current_value": 50,
+            "target_value": 100,
+        }
+    ]
     db["student_resources"] = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -3041,15 +3358,44 @@ def test_coach_analysis_report_from_real_records(frontend_url):
 
 def test_coach_enters_wrong_records_and_sees_weak_topics(frontend_url):
     import copy
+
     db = copy.deepcopy(COACH_DB)
     db["exam_subjects"] = [{"name": "Matematik", "exam_type": "TYT", "exam_topics": []}]
     db["student_wrong_entries"] = [
-        {"id": "w1", "tenant_id": "ten", "student_id": "s1", "entry_date": "2026-12-01", "subject": "Matematik",
-         "topic": "Problemler", "solved_count": 20, "wrong_count": 10, "blank_count": 0},
-        {"id": "w2", "tenant_id": "ten", "student_id": "s1", "entry_date": "2026-12-02", "subject": "Matematik",
-         "topic": "Fonksiyonlar", "solved_count": 20, "wrong_count": 2, "blank_count": 0},
-        {"id": "w3", "tenant_id": "ten", "student_id": "s2", "entry_date": "2026-12-02", "subject": "Fizik",
-         "topic": "Bora konusu", "solved_count": 10, "wrong_count": 9, "blank_count": 0}]
+        {
+            "id": "w1",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "entry_date": "2026-12-01",
+            "subject": "Matematik",
+            "topic": "Problemler",
+            "solved_count": 20,
+            "wrong_count": 10,
+            "blank_count": 0,
+        },
+        {
+            "id": "w2",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "entry_date": "2026-12-02",
+            "subject": "Matematik",
+            "topic": "Fonksiyonlar",
+            "solved_count": 20,
+            "wrong_count": 2,
+            "blank_count": 0,
+        },
+        {
+            "id": "w3",
+            "tenant_id": "ten",
+            "student_id": "s2",
+            "entry_date": "2026-12-02",
+            "subject": "Fizik",
+            "topic": "Bora konusu",
+            "solved_count": 10,
+            "wrong_count": 9,
+            "blank_count": 0,
+        },
+    ]
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
@@ -3071,7 +3417,10 @@ def test_coach_enters_wrong_records_and_sees_weak_topics(frontend_url):
         section.locator('[name="blank"]').fill("5")
         section.get_by_role("button", name="Kaydı ekle").click()
         assert "aşamaz" in section.inner_text()
-        assert page.evaluate("window.__calls.filter(c => c.table === 'student_wrong_entries' && c.op === 'insert').length") == 0
+        assert (
+            page.evaluate("window.__calls.filter(c => c.table === 'student_wrong_entries' && c.op === 'insert').length")
+            == 0
+        )
         section.locator('[name="blank"]').fill("0")
         section.get_by_role("button", name="Kaydı ekle").click()
         section.locator("ol li", has_text="Türev").wait_for()
@@ -3087,9 +3436,11 @@ def test_coach_enters_wrong_records_and_sees_weak_topics(frontend_url):
         assert "Problemler" not in section.inner_text()
         assert errors == []
         browser.close()
-    
+
+
 def test_coach_bulk_assigns_tasks_with_template_and_quick_dates(frontend_url):
     import copy
+
     db = copy.deepcopy(COACH_DB)
     db["study_tasks"] = []
     with sync_playwright() as p:
@@ -3111,6 +3462,7 @@ def test_coach_bulk_assigns_tasks_with_template_and_quick_dates(frontend_url):
         assert len(rows) == 10  # 2 öğrenci x 5 hafta içi günü
         assert {r["student_id"] for r in rows} == {"s1", "s2"}
         import datetime
+
         days = {r["due_date"] for r in rows}
         assert len(days) == 5 and all(datetime.date.fromisoformat(d).weekday() < 5 for d in days)
         assert all(r["tenant_id"] == "ten" and r["title"] == "Paragraf 20 soru" for r in rows)
@@ -3120,6 +3472,7 @@ def test_coach_bulk_assigns_tasks_with_template_and_quick_dates(frontend_url):
 
 def test_coach_archives_and_restores_a_student(frontend_url):
     import copy
+
     db = copy.deepcopy(COACH_DB)
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -3146,8 +3499,15 @@ def test_coach_archives_and_restores_a_student(frontend_url):
         options = page.locator('#liveTasks [name="student"] option').all_inner_texts()
         assert all("Bora" not in o for o in options) and any("Ayla" in o for o in options)
         assert errors == []
-SOLUTION_PAGES = ["ogrenci-takip-sistemi", "egitim-kocu-yazilimi", "kocluk-programi",
-                  "dershane-otomasyonu", "veli-takip-sistemi"]
+
+
+SOLUTION_PAGES = [
+    "ogrenci-takip-sistemi",
+    "egitim-kocu-yazilimi",
+    "kocluk-programi",
+    "dershane-otomasyonu",
+    "veli-takip-sistemi",
+]
 
 
 @pytest.mark.parametrize("slug", SOLUTION_PAGES)
@@ -3184,12 +3544,24 @@ def test_whatsapp_button_links_to_the_cms_number(frontend_url):
         assert link.get_attribute("rel") == "noopener noreferrer"
         browser.close()
 
+
 def test_student_keeps_private_note_and_logs_extra_work(frontend_url):
     db = {
         "students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}],
         "student_private_notes": [{"id": "n1", "tenant_id": "ten", "student_id": "s1", "body": "Eski notum"}],
-        "student_extra_work": [{"id": "x1", "tenant_id": "ten", "student_id": "s1", "work_date": "2026-12-01",
-                                "subject": "Fizik", "book": "", "topic": "", "question_count": 20, "minutes": 30}],
+        "student_extra_work": [
+            {
+                "id": "x1",
+                "tenant_id": "ten",
+                "student_id": "s1",
+                "work_date": "2026-12-01",
+                "subject": "Fizik",
+                "book": "",
+                "topic": "",
+                "question_count": 20,
+                "minutes": 30,
+            }
+        ],
     }
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -3211,7 +3583,10 @@ def test_student_keeps_private_note_and_logs_extra_work(frontend_url):
         extra.locator('[name="extra-subject"]').fill("Matematik")
         extra.get_by_role("button", name="Çalışmayı ekle").click()
         assert "en az biri" in extra.inner_text()
-        assert page.evaluate("window.__calls.filter(c => c.table === 'student_extra_work' && c.op === 'insert').length") == 0
+        assert (
+            page.evaluate("window.__calls.filter(c => c.table === 'student_extra_work' && c.op === 'insert').length")
+            == 0
+        )
         extra.locator('[name="extra-questions"]').fill("40")
         extra.locator('[name="extra-minutes"]').fill("50")
         extra.get_by_role("button", name="Çalışmayı ekle").click()
@@ -3226,6 +3601,7 @@ def test_student_keeps_private_note_and_logs_extra_work(frontend_url):
 
 def test_full_student_quota_shows_a_clear_message(frontend_url):
     import copy
+
     db = copy.deepcopy(COACH_DB)
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -3233,8 +3609,10 @@ def test_full_student_quota_shows_a_clear_message(frontend_url):
         page.click("#liveStudents > summary")
         section = page.locator("#liveStudents")
         section.locator("li", has_text="Ayla").wait_for()
-        page.evaluate("window.__fail = {table: 'students', op: 'insert', response: "
-                      "{data: null, error: {code: 'P0001', message: 'student_quota_exceeded'}}}")
+        page.evaluate(
+            "window.__fail = {table: 'students', op: 'insert', response: "
+            "{data: null, error: {code: 'P0001', message: 'student_quota_exceeded'}}}"
+        )
         page.fill('#liveStudents [name="name"]', "Yeni Öğrenci")
         page.click("#liveStudents form >> .lt-primary")
         section.get_by_text("kontenjanı doldu").wait_for()
@@ -3247,8 +3625,7 @@ def test_real_student_has_a_left_menu_that_works_on_desktop_and_phone(frontend_u
     db = {"students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}]}
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci",
-                                   {"width": 1280, "height": 800})
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci", {"width": 1280, "height": 800})
         side = page.locator("#realSidebar")
         side.wait_for()
         assert side.is_visible() and not page.locator("#sidebar").is_visible()
@@ -3261,8 +3638,7 @@ def test_real_student_has_a_left_menu_that_works_on_desktop_and_phone(frontend_u
         assert errors == []
         page.close()
 
-        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci",
-                                   {"width": 390, "height": 800})
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci", {"width": 390, "height": 800})
         page.locator("#liveTasks").wait_for()
         assert not page.locator("#realSidebar").is_visible()
         page.get_by_role("button", name="Menü").click()
@@ -3278,8 +3654,7 @@ def test_signed_in_bug_report_is_also_saved_to_the_account(frontend_url):
     db = {"students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}]}
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci",
-                                   {"width": 1280, "height": 800})
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci", {"width": 1280, "height": 800})
         page.wait_for_function("typeof window.openAdimplanBugReport === 'function'")
         page.evaluate("openAdimplanBugReport()")
         modal = page.locator("#ap-bug-report-modal")
@@ -3297,9 +3672,18 @@ def test_signed_in_bug_report_is_also_saved_to_the_account(frontend_url):
 
 def test_coach_can_delete_only_archived_students_after_typing_the_name(frontend_url):
     import copy
+
     db = copy.deepcopy(COACH_DB)
-    db["students"].append({"id": "s9", "tenant_id": "ten", "user_id": None, "full_name": "Eski Öğrenci",
-                           "goal": "", "archived_at": "2026-11-01T00:00:00Z"})
+    db["students"].append(
+        {
+            "id": "s9",
+            "tenant_id": "ten",
+            "user_id": None,
+            "full_name": "Eski Öğrenci",
+            "goal": "",
+            "archived_at": "2026-11-01T00:00:00Z",
+        }
+    )
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
@@ -3328,7 +3712,9 @@ def test_coach_can_delete_only_archived_students_after_typing_the_name(frontend_
 def test_coach_weekly_summary_flags_students_who_need_attention(frontend_url):
     import copy
     import datetime
+
     today = datetime.date.today()
+
     def day(n):
         return (today - datetime.timedelta(days=n)).isoformat()
 
@@ -3340,8 +3726,24 @@ def test_coach_weekly_summary_flags_students_who_need_attention(frontend_url):
         {"id": "b2", "tenant_id": "ten", "student_id": "s2", "title": "w", "status": "pending", "due_date": day(2)},
     ]
     db["exam_attempts"] = [
-        {"id": "e1", "tenant_id": "ten", "student_id": "s1", "exam_name": "A", "exam_date": day(9), "total_net": 50, "created_at": day(9)},
-        {"id": "e2", "tenant_id": "ten", "student_id": "s1", "exam_name": "B", "exam_date": day(2), "total_net": 58.5, "created_at": day(2)},
+        {
+            "id": "e1",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "exam_name": "A",
+            "exam_date": day(9),
+            "total_net": 50,
+            "created_at": day(9),
+        },
+        {
+            "id": "e2",
+            "tenant_id": "ten",
+            "student_id": "s1",
+            "exam_name": "B",
+            "exam_date": day(2),
+            "total_net": 58.5,
+            "created_at": day(2),
+        },
     ]
     db["student_goals"] = [
         {"id": "g1", "tenant_id": "ten", "student_id": "s1", "title": "net", "current_value": 50, "target_value": 100},
@@ -3362,6 +3764,7 @@ def test_coach_weekly_summary_flags_students_who_need_attention(frontend_url):
         assert "Görev: 1/2 tamamlandı" in ayla and "Son net: 58,5 (+8,5)" in ayla and "Hedef ilerlemesi: %50" in ayla
         assert "dikkat gerektiriyor" in section.inner_text()
         from urllib.parse import unquote
+
         link = rows.nth(1).locator("[data-parent-wa]")
         href = link.get_attribute("href")
         assert href.startswith("https://wa.me/?text=")
@@ -3391,7 +3794,9 @@ def test_coach_weekly_summary_flags_students_who_need_attention(frontend_url):
         ("{error: {message: 'function not found'}}", "hesabıyla daveti kabul edeceksiniz", True, False),
     ],
 )
-def test_invite_preview_shows_server_checked_details(frontend_url, rpc_result, visible_text, accept_visible, preview_visible):
+def test_invite_preview_shows_server_checked_details(
+    frontend_url, rpc_result, visible_text, accept_visible, preview_visible
+):
     stub = (
         "window.supabase = {createClient: () => ({"
         "auth: {getSession: async () => ({data: {session: {user: {id: 'u1', email: 'ogrenci@d.com'}}}})},"
@@ -3409,3 +3814,84 @@ def test_invite_preview_shows_server_checked_details(frontend_url, rpc_result, v
             assert page.locator("#invitePreview").is_visible() == preview_visible
             if preview_visible:
                 assert page.locator("#previewRole").inner_text() == "Öğrenci"
+
+
+ANNOUNCEMENT_DB = {
+    "memberships": COACH_DB["memberships"],
+    "students": COACH_DB["students"],
+    "institution_announcements": [
+        {
+            "id": "a1",
+            "tenant_id": "ten",
+            "author_id": "me",
+            "title": "<img src=x onerror=window.__xss=1>",
+            "body": "Metin",
+            "audience": "all",
+            "recipient_count": 3,
+            "created_at": "2026-12-10T09:00:00Z",
+            "retracted_at": None,
+        },
+        {
+            "id": "a2",
+            "tenant_id": "ten",
+            "author_id": "me",
+            "title": "Eski duyuru",
+            "body": "x",
+            "audience": "parents",
+            "recipient_count": 1,
+            "created_at": "2026-12-09T09:00:00Z",
+            "retracted_at": "2026-12-09T10:00:00Z",
+        },
+        {
+            "id": "a3",
+            "tenant_id": "other",
+            "author_id": "x",
+            "title": "Başka kurum",
+            "body": "x",
+            "audience": "all",
+            "recipient_count": 1,
+            "created_at": "2026-12-08T09:00:00Z",
+            "retracted_at": None,
+        },
+    ],
+}
+
+
+def test_coach_publishes_and_retracts_real_announcements(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", ANNOUNCEMENT_DB, "Bireysel Koç")
+        page.click("#liveAnnouncements > summary")
+        section = page.locator("#liveAnnouncements")
+        section.locator("li", has_text="onerror").wait_for()
+        assert page.evaluate("window.__xss") is None
+        assert "Başka kurum" not in section.inner_text()
+        assert section.locator("li", has_text="geri çekildi").count() == 1
+        # Boş başlıkla yayın gönderilmez.
+        section.locator("textarea").fill("   ")
+        section.locator("input").fill("Başlık")
+        section.locator(".lt-primary").click()
+        assert page.evaluate("window.__calls.filter(c => c.op === 'rpc')") == []
+        section.locator("textarea").fill("  Yarın ders yok  ")
+        section.locator("select").select_option("students")
+        section.locator(".lt-primary").click()
+        section.get_by_text("Duyuru yayınlandı.").wait_for()
+        calls = page.evaluate("window.__calls.filter(c => c.op === 'rpc')")
+        assert calls == [
+            {
+                "op": "rpc",
+                "name": "publish_announcement",
+                "args": {
+                    "p_tenant_id": "ten",
+                    "p_title": "Başlık",
+                    "p_body": "Yarın ders yok",
+                    "p_audience": "students",
+                },
+            }
+        ]
+        section.locator("li", has_text="onerror").get_by_role("button", name="Geri çek").click()
+        section.get_by_text("Duyuru geri çekildi").wait_for()
+        calls = page.evaluate("window.__calls.filter(c => c.op === 'rpc')")
+        assert calls[-1]["name"] == "retract_announcement" and calls[-1]["args"] == {"p_id": "a1"}
+        assert errors == []
+        browser.close()

@@ -327,6 +327,21 @@
     </details>
 
     <details
+      id="liveAnnouncements"
+      data-mode="coach"
+      class="no-print live-card"
+      style="margin: 0 16px 8px"
+    >
+      <summary>Duyurular (gerçek kayıtlar)<span data-live-count></span></summary>
+      <p class="lt-muted">
+        Duyuruyu kurum sahibi ve koçlar yayınlar; hesabı bağlı öğrencilere ve
+        velilere uygulama içi bildirim olarak gider. Günde en çok 10 duyuru.
+        <button type="button" data-live-refresh>Yenile</button>
+      </p>
+      <div data-live-body><p class="lt-muted">Yükleniyor...</p></div>
+    </details>
+
+    <details
       id="liveMessages"
       data-mode="coach"
       class="no-print live-card"
@@ -2509,6 +2524,7 @@
     <script src="./tasks-live.js" defer></script>
     <script src="./exams-live.js" defer></script>
     <script src="./messages-live.js" defer></script>
+    <script src="./announcements-live.js" defer></script>
 
     <script src="adimplan-motion.js" defer></script>
     <script src="./adimplan-error-handler.js"></script>

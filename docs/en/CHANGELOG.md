@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## [New: real institution announcements]
+- Coach panel "Announcements (live records)": institution owners and coaches publish announcements to students, parents or both; they reach linked accounts as in-app notifications. Announcements can be withdrawn (unread notifications are deleted). At most 10 per day.
+- **Database:** `040_announcements.sql` (`institution_announcements`, `publish_announcement`, `retract_announcement`; permission, limit and audience are enforced on the server). The old ticker-bar table is untouched.
+
 ## [New: English UI, backup security, and bundled features]
 - **English UI:** pattern (regex) support for sentences containing numbers and about 700 new translations; covers login, pricing, home page, student, coach and parent panels, and the new cards.
 - **Backup center security:** the "Personal Data & Study Backup Center" no longer puts password hashes, the admin password or keys into the backup (verified by a test).
