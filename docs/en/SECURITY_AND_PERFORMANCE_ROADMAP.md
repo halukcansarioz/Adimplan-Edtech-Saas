@@ -9,6 +9,8 @@ Last reviewed: December 9, 2026 (Supabase advisor reports + code scan). No criti
 
 - Added indexes to 53 foreign keys and granted read access on `exam_catalog` (`038_fk_indexes_and_exam_catalog_grant.sql`).
 
+- Added invitation preview (`039`), institution announcements (`040`), parent e-mail consent (`041`) and the weekly parent summary (`042`), all applied to the live database. They are written only through functions (no direct table writes) and covered by RLS tests (835 checks).
+
 ## Action Items (via Dashboard)
 1. Enable leaked password protection in Supabase → Authentication. **This option requires a Pro plan; it will be enabled once upgraded to Pro.** Until then, minimum password length can be increased to 10–12 characters in Authentication settings.
 2. ~~Enable Dependabot alerts and security updates in GitHub → Settings → Code security.~~ **Done** (Dependabot update PRs have started arriving).
