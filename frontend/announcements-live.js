@@ -53,6 +53,35 @@
     send.type = 'submit';
     form.appendChild(send);
     body.appendChild(form);
+
+    // Haftalık veli özeti: uygulama içi bildirim; e-posta gönderilmez.
+    var digest = el('div');
+    digest.appendChild(el('strong', 'Haftalık veli özeti'));
+    note(digest, 'Bağlı velilere, son 7 günün görev özetini uygulama içi bildirim olarak gönderir. Aynı hafta ikinci kez gönderilmez; e-posta gitmez.');
+    var digestButton = el('button', 'Haftalık özeti velilere gönder');
+    digestButton.type = 'button';
+    digest.appendChild(digestButton);
+    var digestStatus = note(digest, '');
+    body.appendChild(digest);
+    digestButton.addEventListener('click', async function () {
+      digestButton.disabled = true;
+      digestStatus.className = 'lt-muted';
+      digestStatus.textContent = 'Gönderiliyor...';
+      try {
+        var result = await ctx.sb.rpc('send_weekly_parent_digest', { p_tenant_id: ctx.tenant });
+        if (result.error) throw result.error;
+        var sent = Number(result.data) || 0;
+        digestStatus.textContent = sent
+          ? sent + ' veliye haftalık özet gönderildi.'
+          : 'Gönderilecek yeni özet yok (bu hafta zaten gönderildi ya da bağlı veli yok).';
+      } catch (error) {
+        digestStatus.className = 'lt-muted lt-error';
+        digestStatus.textContent = 'Özet gönderilemedi. ' + explain(error);
+      } finally {
+        digestButton.disabled = false;
+      }
+    });
+
     var status = note(body, 'Duyuru, hesabı bağlı öğrencilere ve velilere uygulama içi bildirim olarak gider.');
     var list = el('ul');
     body.appendChild(list);

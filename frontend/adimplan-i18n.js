@@ -1052,7 +1052,12 @@
     "Tercihiniz kaydedildi: açık.": "Your choice was saved: on.",
     "Tercihiniz kaydedildi: kapalı.": "Your choice was saved: off.",
     "Tercihiniz kaydedilemedi. Tekrar deneyin.": "Your choice could not be saved. Try again.",
-    "Tercih yüklenemedi.": "The preference could not be loaded."
+    "Tercih yüklenemedi.": "The preference could not be loaded.",
+    "Haftalık veli özeti": "Weekly parent summary",
+    "Bağlı velilere, son 7 günün görev özetini uygulama içi bildirim olarak gönderir. Aynı hafta ikinci kez gönderilmez; e-posta gitmez.": "Sends linked parents a summary of the last 7 days of tasks as an in-app notification. It is not sent twice in the same week; no e-mail is sent.",
+    "Haftalık özeti velilere gönder": "Send weekly summary to parents",
+    "Gönderilecek yeni özet yok (bu hafta zaten gönderildi ya da bağlı veli yok).": "No new summary to send (already sent this week, or no linked parents).",
+    "Özet gönderilemedi.": "The summary could not be sent."
   };
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.

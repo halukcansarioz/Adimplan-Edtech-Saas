@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: haftalık veli özeti (uygulama içi)]
+- Koç panelinde "Haftalık özeti velilere gönder": bağlı velilere son 7 günün görev özeti uygulama içi bildirim olarak gider; aynı hafta ikinci kez gönderilmez. E-posta gönderilmez (ücretsiz çözüm).
+- **Veritabanı:** `042_weekly_parent_digest.sql` (`send_weekly_parent_digest`; yalnızca kurum personeli, yalnızca kendi kurumu).
+
 ## [Yeni: veli e-posta rızası]
 - Veli panelinde "Haftalık e-posta özeti" anahtarı (varsayılan kapalı). Şimdilik yalnızca tercih saklanır; e-posta gönderimi henüz yok.
 - **Veritabanı:** `041_parent_email_prefs.sql` (`parent_email_prefs`, `set_parent_digest_pref`; yalnızca doğrulanmış e-posta tercih verebilir).
