@@ -9,6 +9,8 @@ Son inceleme: 9 Aralık 2026 (Supabase danışman raporları + kod taraması). A
 
 - 53 yabancı anahtara indeks eklendi ve `exam_catalog` okuma izni verildi (`038_fk_indexes_and_exam_catalog_grant.sql`).
 
+- Davet önizlemesi (`039`), kurum duyuruları (`040`), veli e-posta rızası (`041`) ve haftalık veli özeti (`042`) eklendi ve canlı veritabanına uygulandı. Hepsi yalnızca fonksiyonlarla yazılır; tablolara doğrudan yazma yoktur ve RLS testleriyle (835 kontrol) sınanır.
+
 ## Sizin yapacaklarınız (panelden)
 1. Supabase → Authentication → sızdırılmış şifre korumasını aç. **Bu seçenek Pro plan gerektirir; Pro'ya geçildiğinde açılacak.** O zamana kadar şifre uzunluğu Authentication ayarlarından 10–12 karaktere çıkarılabilir.
 2. ~~GitHub → Settings → Code security → Dependabot alerts ve security updates'i aç.~~ **Yapıldı** (Dependabot sürüm güncelleme PR'ları gelmeye başladı).

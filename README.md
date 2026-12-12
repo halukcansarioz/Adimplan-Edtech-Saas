@@ -144,6 +144,10 @@ The repository currently contains these 42 SQL migration files:
 40. `supabase/migrations/036_page_view_counts.sql`
 41. `supabase/migrations/037_rls_initplan_policies.sql`
 42. `supabase/migrations/038_fk_indexes_and_exam_catalog_grant.sql`
+43. `supabase/migrations/039_preview_invitation.sql`
+44. `supabase/migrations/040_announcements.sql`
+45. `supabase/migrations/041_parent_email_prefs.sql`
+46. `supabase/migrations/042_weekly_parent_digest.sql`
 
 **Important:** this is a filename inventory, not a guaranteed execution order. Prefixes `010`, `011`, `012`, and `013` are duplicated, so do not infer a unique migration sequence from the numeric prefixes alone. Before applying SQL to an existing project, compare its migration history and current schema; never blindly rerun production migrations. The migration filenames are intentionally left unchanged to avoid breaking databases that may already have applied them.
 
