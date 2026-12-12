@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Düzeltme: erişilebilirlik taraması]
+- 11 sayfada renk kontrastı ve etiket sorunları düzeltildi (WhatsApp düğmesi, blog sekmeleri, 404 metni, ana sayfa sekme grupları, ilerleme çubuğu adı vb.). Açık renkli üst çubuğu olan sayfalarda dil düğmesi (EN/TR) görünmez kalıyordu; düzeltildi.
+- Bu sayfalar artık erişilebilirlik (axe) ve taşma testlerinde. Açık madde: `flashcard.html` ve `sinav-hazirla.html` içindeki iki düğme-rolü alanında görünen metin ile erişilebilir ad uyuşmuyor.
+
 ## [Yeni: haftalık veli özeti (uygulama içi)]
 - Koç panelinde "Haftalık özeti velilere gönder": bağlı velilere son 7 günün görev özeti uygulama içi bildirim olarak gider; aynı hafta ikinci kez gönderilmez. E-posta gönderilmez (ücretsiz çözüm).
 - **Veritabanı:** `042_weekly_parent_digest.sql` (`send_weekly_parent_digest`; yalnızca kurum personeli, yalnızca kendi kurumu).

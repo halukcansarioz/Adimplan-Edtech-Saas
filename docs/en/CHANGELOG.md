@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## [Fix: accessibility scan]
+- Colour-contrast and label issues fixed on 11 pages (WhatsApp button, blog tabs, 404 text, home page tab groups, progress bar name, etc.). The language switch (EN/TR) was invisible on pages with a light top bar; fixed.
+- These pages are now covered by the accessibility (axe) and overflow tests. Open item: two button-role elements in `flashcard.html` and `sinav-hazirla.html` whose visible text is not part of the accessible name.
+
 ## [New: weekly parent summary (in-app)]
 - Coach panel "Send weekly summary to parents": linked parents get a 7-day task summary as an in-app notification; never twice in one week. No e-mail is sent (free option).
 - **Database:** `042_weekly_parent_digest.sql` (`send_weekly_parent_digest`; staff only, own institution only).

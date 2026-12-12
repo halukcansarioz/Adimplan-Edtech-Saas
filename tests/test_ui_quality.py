@@ -24,6 +24,18 @@ CASES = [
     ("pricing.html", "Öğrenci", STUDENT_DB),
     ("login.html", "Öğrenci", STUDENT_DB),
     ("parent-portal.html", "Veli", STUDENT_DB),
+    # Genel ve araç sayfaları (flashcard.html ve sinav-hazirla.html: etiket-içerik uyumu açık madde).
+    ("index.html", "Öğrenci", STUDENT_DB),
+    ("blog.html", "Öğrenci", STUDENT_DB),
+    ("404.html", "Öğrenci", STUDENT_DB),
+    ("araclar.html", "Öğrenci", STUDENT_DB),
+    ("deneme-kronometre.html", "Öğrenci", STUDENT_DB),
+    ("odak-araclari.html", "Öğrenci", STUDENT_DB),
+    ("koc-profili.html", "Öğrenci", STUDENT_DB),
+    ("optical-reader.html", "Öğrenci", STUDENT_DB),
+    ("parent-report.html", "Öğrenci", STUDENT_DB),
+    ("veli-takip-sistemi.html", "Öğrenci", STUDENT_DB),
+    ("dershane-otomasyonu.html", "Öğrenci", STUDENT_DB),
 ]
 PHONE = {"width": 390, "height": 800}
 
