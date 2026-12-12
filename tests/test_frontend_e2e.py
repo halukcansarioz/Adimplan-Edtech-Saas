@@ -3829,6 +3829,17 @@ def test_invite_preview_shows_server_checked_details(
 ANNOUNCEMENT_DB = {
     "memberships": COACH_DB["memberships"],
     "students": COACH_DB["students"],
+    "notifications": [
+        {
+            "dedupe_key": "ann:a1:student:s1",
+            "tenant_id": "ten",
+            "notification_type": "announcement",
+            "read_at": "2026-12-10T10:00:00Z",
+        },
+        {"dedupe_key": "ann:a1:student:s2", "tenant_id": "ten", "notification_type": "announcement", "read_at": None},
+        {"dedupe_key": "ann:a1:parent:s1:x", "tenant_id": "ten", "notification_type": "announcement", "read_at": None},
+        {"dedupe_key": "ann:zz:student:s1", "tenant_id": "ten", "notification_type": "task_assigned", "read_at": None},
+    ],
     "institution_announcements": [
         {
             "id": "a1",
@@ -3876,6 +3887,7 @@ def test_coach_publishes_and_retracts_real_announcements(frontend_url):
         section.locator("li", has_text="onerror").wait_for()
         assert page.evaluate("window.__xss") is None
         assert "Başka kurum" not in section.inner_text()
+        assert "1/3 okundu" in section.inner_text()
         assert section.locator("li", has_text="geri çekildi").count() == 1
         # Boş başlıkla yayın gönderilmez.
         section.locator("textarea").fill("   ")

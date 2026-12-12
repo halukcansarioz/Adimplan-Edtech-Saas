@@ -2,6 +2,9 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: duyuru okunma sayısı]
+- Koç panelindeki duyuru listesinde her duyurunun yanında "3 kişiden 1'i okudu" bilgisi (`1/3 okundu`) görünür. Yeni migration gerekmez; kurum personelinin bildirimleri okuma izni zaten vardı.
+
 ## [Yeni: İngilizce arayüz, 3. tur]
 - İngilizce modda tarama yapıldı: koç panelinde çevrilmeden kalan metin 124'ten 26'ya indi (kalanlar örnek veri). ~240 yeni çeviri, duyuru satırları, gün kısaltmaları ve "hesabı yok" gibi biçimli metinler için kalıplar.
 - `app.html` içindeki eski demo çalışma alanının büyük bölümü hâlâ yalnızca Türkçe (örnek veri ağırlıklı).

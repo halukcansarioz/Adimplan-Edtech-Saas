@@ -94,6 +94,21 @@
     async function load() {
       var rows = unwrap(await ctx.sb.from('institution_announcements').select(COLUMNS)
         .eq('tenant_id', ctx.tenant).order('created_at', { ascending: false }).limit(20));
+      // Okunma sayısı: duyuru bildirimlerinin dedupe_key'i "ann:<duyuru id>:..." biçimindedir.
+      var reads = {};
+      try {
+        var notes = unwrap(await ctx.sb.from('notifications').select('dedupe_key,read_at')
+          .eq('tenant_id', ctx.tenant).eq('notification_type', 'announcement').limit(5000));
+        notes.forEach(function (n) {
+          var id = String(n.dedupe_key || '').split(':')[1];
+          if (!id) return;
+          reads[id] = reads[id] || { total: 0, read: 0 };
+          reads[id].total += 1;
+          if (n.read_at) reads[id].read += 1;
+        });
+      } catch (error) {
+        reads = null; // Okunma bilgisi alınamazsa satırlar yine de gösterilir.
+      }
       list.textContent = '';
       summaryLabel.textContent = rows.length ? ' (' + rows.length + ')' : '';
       if (!rows.length) {
@@ -108,6 +123,8 @@
         info.appendChild(el('div', row.body, 'lt-muted'));
         var meta = AUDIENCES[row.audience] + ' · ' + row.recipient_count + ' bildirim · ' + when(row.created_at) +
           (row.retracted_at ? ' · geri çekildi' : '');
+        var stat = reads && !row.retracted_at && reads[row.id];
+        if (stat) meta += ' · ' + stat.read + '/' + stat.total + ' okundu';
         info.appendChild(el('div', meta, 'lt-muted'));
         li.appendChild(info);
         if (!row.retracted_at) {
