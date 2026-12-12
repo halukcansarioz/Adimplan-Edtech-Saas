@@ -2766,7 +2766,8 @@ FAKE_PARENT_SUPABASE = """
     parent_student_links: [{ student_id: 's1', relationship: 'Veli' }],
     parent_students_view: [{ id: 's1', user_id: 'u1', full_name: 'Deneme Ogrenci', goal: null }],
     parent_study_tasks_view: [{ student_id: 's1', title: 'Paragraf', status: 'pending', due_date: null }],
-    parent_coaching_sessions_view: [], notifications: [], parent_email_prefs: [],
+    parent_coaching_sessions_view: [], parent_email_prefs: [],
+    notifications: [{ id: 'n1', title: 'Duyuru', body: 'Yarın ders yok', read_at: null, created_at: '2026-12-10T09:00:00Z' }],
   };
   window.__prefCalls = [];
   const query = (table) => {
@@ -2824,6 +2825,7 @@ def test_parent_portal_shows_summary_without_risk(frontend_url, vp_name, viewpor
             ):
                 assert nav.get_by_role("link", name=label).get_attribute("href") == target
                 assert page.locator(target).count() == 1
+            assert "10.12.2026 · Yarın ders yok" in page.locator("#notifications").inner_text()
             toggle = page.locator("#digestPrefToggle")
             toggle.wait_for()
             page.wait_for_function("!document.getElementById('digestPrefToggle').disabled")

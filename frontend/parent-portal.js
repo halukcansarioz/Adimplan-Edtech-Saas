@@ -153,7 +153,7 @@ var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "B
       var row = node("li");
       var info = node("div");
       info.appendChild(node("div", notification.title, "item-title"));
-      info.appendChild(node("div", notification.body || new Date(notification.created_at).toLocaleString("tr-TR"), "item-meta"));
+      info.appendChild(node("div", notification.body ? new Date(notification.created_at).toLocaleDateString("tr-TR") + " · " + notification.body : new Date(notification.created_at).toLocaleString("tr-TR"), "item-meta"));
       row.appendChild(info);
       if (!notification.read_at) {
         var button = node("button", "Okundu", "read");
