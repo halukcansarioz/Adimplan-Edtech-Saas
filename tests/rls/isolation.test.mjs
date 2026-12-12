@@ -709,6 +709,41 @@ await db.query("select set_config('request.jwt.claims', '', false)");
   check('veli rızası: giriş yapmış kullanıcı çalıştırabilir', await canRun('public.set_parent_digest_pref(boolean)'));
 }
 
+// 042: haftalık veli özeti yalnızca personel tarafından, yalnızca kendi kurumunun velilerine gider; haftada bir kez.
+{
+  const [coach, stu, outsider] = [user('e5'), user('e6'), user('e7')];
+  for (const [id, mail] of [[coach, 'e5@d.com'], [stu, 'e6@d.com'], [outsider, 'e7@d.com']]) {
+    await db.query('insert into auth.users(id, email, email_confirmed_at) values ($1, $2, now())', [id, mail]);
+    await insert('profiles', { id, full_name: mail });
+  }
+  const H = (await insert('tenants', { name: 'Ozet H', slug: 'ozet-h' })).id;
+  const I = (await insert('tenants', { name: 'Ozet I', slug: 'ozet-i' })).id;
+  await insert('memberships', { tenant_id: H, user_id: coach, role: 'coach' });
+  await insert('memberships', { tenant_id: H, user_id: stu, role: 'student' });
+  await insert('memberships', { tenant_id: I, user_id: outsider, role: 'coach' });
+  const sH = (await insert('students', { tenant_id: H, user_id: stu, full_name: 'Ozet Ogrenci' })).id;
+  await insert('students', { tenant_id: H, full_name: 'Velisiz' });
+  await insert('parent_student_links', { tenant_id: H, student_id: sH, parent_email: 'ozet-veli@d.com' });
+  await db.query("insert into public.study_tasks (tenant_id, student_id, title, due_date, status) values ($1, $2, 'a', current_date, 'completed'), ($1, $2, 'b', current_date, 'pending'), ($1, $2, 'c', current_date - 30, 'pending')", [H, sH]);
+  const send = (who, tenant) => as(who, 'select public.send_weekly_parent_digest($1) as n', [tenant]);
+  let r = await send(stu, H);
+  check('haftalık özet: öğrenci gönderemez', r.error?.includes('not_allowed'), r);
+  r = await send(outsider, H);
+  check('haftalık özet: başka kurumun koçu gönderemez', r.error?.includes('not_allowed'), r);
+  r = await send(coach, H);
+  check('haftalık özet: koç bağlı veliye bir bildirim gönderir', r.rows?.[0]?.n === 1, r);
+  const note = await one("select title, body, recipient_email from public.notifications where notification_type = 'weekly_digest' and tenant_id = $1", [H]);
+  check('haftalık özet: metin sunucuda hesaplanır (2 görevden 1 tamamlandı, 1 geciken)',
+    note.recipient_email === 'ozet-veli@d.com' && note.body.includes('2 görevden 1 tanesi') && note.body.includes('Geciken görev sayısı: 1'), note);
+  r = await send(coach, H);
+  check('haftalık özet: aynı hafta ikinci kez gönderilmez', r.rows?.[0]?.n === 0, r);
+  const total = Number((await one("select count(*) as n from public.notifications where notification_type = 'weekly_digest'")).n);
+  check('haftalık özet: velisi olmayan öğrenciye bildirim yok', total === 1, total);
+  await db.query("select set_config('request.jwt.claims', '', false)");
+  check('haftalık özet: anonim çalıştıramaz',
+    !(await one("select has_function_privilege('anon', 'public.send_weekly_parent_digest(uuid)', 'execute') as ok")).ok);
+}
+
 // 040: duyurular yalnızca kurum personeli tarafından yayınlanır; bildirim yalnızca doğru kişilere gider.
 {
   const [owner, coach, stu, stuNoAcc, stuArch, other, outsider] =

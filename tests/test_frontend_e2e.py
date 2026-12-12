@@ -3901,5 +3901,9 @@ def test_coach_publishes_and_retracts_real_announcements(frontend_url):
         section.get_by_text("Duyuru geri çekildi").wait_for()
         calls = page.evaluate("window.__calls.filter(c => c.op === 'rpc')")
         assert calls[-1]["name"] == "retract_announcement" and calls[-1]["args"] == {"p_id": "a1"}
+        section.get_by_role("button", name="Haftalık özeti velilere gönder").click()
+        section.get_by_text("Gönderilecek yeni özet yok").wait_for()
+        calls = page.evaluate("window.__calls.filter(c => c.op === 'rpc')")
+        assert calls[-1]["name"] == "send_weekly_parent_digest" and calls[-1]["args"] == {"p_tenant_id": "ten"}
         assert errors == []
         browser.close()

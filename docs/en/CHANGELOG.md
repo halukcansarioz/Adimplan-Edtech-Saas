@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## [New: weekly parent summary (in-app)]
+- Coach panel "Send weekly summary to parents": linked parents get a 7-day task summary as an in-app notification; never twice in one week. No e-mail is sent (free option).
+- **Database:** `042_weekly_parent_digest.sql` (`send_weekly_parent_digest`; staff only, own institution only).
+
 ## [New: parent e-mail consent]
 - Parent panel "Weekly e-mail summary" switch (off by default). For now only the choice is stored; no e-mail is sent yet.
 - **Database:** `041_parent_email_prefs.sql` (`parent_email_prefs`, `set_parent_digest_pref`; only a verified e-mail can set a choice).
