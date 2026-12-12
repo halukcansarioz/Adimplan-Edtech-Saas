@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## [New: English interface, round 3]
+- Scanned English mode: untranslated text in the coach panel dropped from 124 to 26 (the rest is sample data). About 240 new translations plus patterns for announcement rows, weekday abbreviations and "(no account)"-style strings.
+- Much of the legacy demo workspace in `app.html` is still Turkish only (mostly sample data).
+
 ## [Fix: accessibility scan]
 - Colour-contrast and label issues fixed on 11 pages (WhatsApp button, blog tabs, 404 text, home page tab groups, progress bar name, etc.). The language switch (EN/TR) was invisible on pages with a light top bar; fixed.
 - These pages are now covered by the accessibility (axe) and overflow tests. The accessible name of two button-role elements in `flashcard.html` and `sinav-hazirla.html` now comes from their visible text.

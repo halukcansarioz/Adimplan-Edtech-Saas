@@ -13,6 +13,7 @@ from playwright.sync_api import sync_playwright
 
 COACH_DB = _e2e.COACH_DB
 _tasks_page = _e2e._tasks_page
+ANNOUNCEMENT_DB = _e2e.ANNOUNCEMENT_DB
 frontend_url = _e2e.frontend_url  # pytest fixture, yeniden kullanilir
 axe_mod = pytest.importorskip("axe_playwright_python.sync_playwright")
 
@@ -391,6 +392,31 @@ def test_english_mode_covers_public_pages(frontend_url, page_name, expected):
         text = page.inner_text("body")
         browser.close()
     assert expected in text
+
+
+def test_english_mode_covers_coach_panel_chrome_and_live_announcements(frontend_url):
+    db = {**COACH_DB, "institution_announcements": ANNOUNCEMENT_DB["institution_announcements"]}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Bireysel Koç")
+        page.evaluate("localStorage.setItem('adimplan_lang','en')")
+        page.reload()
+        page.wait_for_timeout(2500)
+        page.evaluate("document.getElementById('liveAnnouncements').open = true")
+        page.wait_for_timeout(1500)
+        text = page.evaluate("document.body.textContent")
+        browser.close()
+    for expected in (
+        "ADIMPLAN COACH COMMAND CENTER",
+        "Students and parents · 3 notifications",
+        "Parents only · 1 notifications",
+        "withdrawn",
+        "Bora (no account)",
+        "Announcements (live records)",
+    ):
+        assert expected in text, expected
+    for leftover in ("KOMUTA MERKEZİ", "Yalnızca veliler", "geri çekildi", "(hesabı yok)"):
+        assert leftover not in text, leftover
 
 
 NEW_CARDS = [
