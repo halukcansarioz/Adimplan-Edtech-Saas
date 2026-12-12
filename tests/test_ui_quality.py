@@ -24,7 +24,9 @@ CASES = [
     ("pricing.html", "Öğrenci", STUDENT_DB),
     ("login.html", "Öğrenci", STUDENT_DB),
     ("parent-portal.html", "Veli", STUDENT_DB),
-    # Genel ve araç sayfaları (flashcard.html ve sinav-hazirla.html: etiket-içerik uyumu açık madde).
+    # Genel ve araç sayfaları.
+    ("flashcard.html", "Öğrenci", STUDENT_DB),
+    ("sinav-hazirla.html", "Öğrenci", STUDENT_DB),
     ("index.html", "Öğrenci", STUDENT_DB),
     ("blog.html", "Öğrenci", STUDENT_DB),
     ("404.html", "Öğrenci", STUDENT_DB),
