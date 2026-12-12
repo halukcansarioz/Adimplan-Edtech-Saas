@@ -1223,7 +1223,7 @@
     var style = document.createElement('style');
     style.id = 'ap-i18n-style';
     style.textContent =
-      '#ap-lang-switch{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 13px;border-radius:10px;font-size:13px;font-weight:700;letter-spacing:0.04em;cursor:pointer;border:1px solid #e2e8f0;background:#ffffff;color:#0f172a;line-height:1.2;white-space:nowrap;flex-shrink:0;transition:transform 0.15s ease,background-color 0.15s ease,border-color 0.15s ease;}' + '#ap-lang-switch:hover{background:#f8fafc;border-color:#cbd5e1;transform:translateY(-1px);}' + 'html.dark #ap-lang-switch,body.dark #ap-lang-switch{background:#1e293b;border-color:#334155;color:#f8fafc;}' + 'html.dark #ap-lang-switch:hover,body.dark #ap-lang-switch:hover{background:#334155;border-color:#475569;}' + 'header.topbar #ap-lang-switch{background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28);color:#ffffff;}' + 'header.topbar #ap-lang-switch:hover{background:rgba(255,255,255,0.24);border-color:rgba(255,255,255,0.45);}' +'.student-top-actions #ap-lang-switch,.parent-top-actions #ap-lang-switch{height:32px;padding:0 10px;border-radius:8px;font-size:12px;}' + '.parent-top-actions #ap-lang-switch{background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28);color:#ffffff;}' + '.parent-top-actions #ap-lang-switch:hover{background:rgba(255,255,255,0.24);border-color:rgba(255,255,255,0.45);}' + 'html.dark .parent-top-actions #ap-lang-switch,body.dark .parent-top-actions #ap-lang-switch{background:#1e293b;border-color:#334155;color:#f8fafc;}' + 'html.dark .parent-top-actions #ap-lang-switch:hover,body.dark .parent-top-actions #ap-lang-switch:hover{background:#334155;border-color:#475569;}';
+      '#ap-lang-switch{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 13px;border-radius:10px;font-size:13px;font-weight:700;letter-spacing:0.04em;cursor:pointer;border:1px solid #e2e8f0;background:#ffffff;color:#0f172a;line-height:1.2;white-space:nowrap;flex-shrink:0;transition:transform 0.15s ease,background-color 0.15s ease,border-color 0.15s ease;}' + '#ap-lang-switch:hover{background:#f8fafc;border-color:#cbd5e1;transform:translateY(-1px);}' + 'html.dark #ap-lang-switch,body.dark #ap-lang-switch{background:#1e293b;border-color:#334155;color:#f8fafc;}' + 'html.dark #ap-lang-switch:hover,body.dark #ap-lang-switch:hover{background:#334155;border-color:#475569;}' + 'header.topbar #ap-lang-switch:not(.ap-lang-on-light){background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28);color:#ffffff;}' + 'header.topbar #ap-lang-switch:not(.ap-lang-on-light):hover{background:rgba(255,255,255,0.24);border-color:rgba(255,255,255,0.45);}' +'.student-top-actions #ap-lang-switch,.parent-top-actions #ap-lang-switch{height:32px;padding:0 10px;border-radius:8px;font-size:12px;}' + '.parent-top-actions #ap-lang-switch{background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28);color:#ffffff;}' + '.parent-top-actions #ap-lang-switch:hover{background:rgba(255,255,255,0.24);border-color:rgba(255,255,255,0.45);}' + 'html.dark .parent-top-actions #ap-lang-switch,body.dark .parent-top-actions #ap-lang-switch{background:#1e293b;border-color:#334155;color:#f8fafc;}' + 'html.dark .parent-top-actions #ap-lang-switch:hover,body.dark .parent-top-actions #ap-lang-switch:hover{background:#334155;border-color:#475569;}';
     (document.head || document.documentElement).appendChild(style);
   }
 
@@ -1258,7 +1258,21 @@
         return;
       }
     }
+    markLightHost(btn);
     updateButton(getLang());
+  }
+
+  // header.topbar kuralı koyu üst çubuk varsayar (beyaz yazı). Üst çubuk açık renkliyse
+  // düğme görünmez olurdu; bu durumda koyu yazılı varsayılan görünüm kullanılır.
+  function markLightHost(btn) {
+    try {
+      var host = btn.closest('header.topbar');
+      if (!host) return;
+      var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(host).backgroundColor);
+      if (!m) return;
+      var luminance = (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]) / 255;
+      btn.classList.toggle('ap-lang-on-light', luminance > 0.6);
+    } catch (e) {}
   }
 
   function apply(targetLang) {

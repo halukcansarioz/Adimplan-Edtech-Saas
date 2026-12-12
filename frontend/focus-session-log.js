@@ -91,7 +91,7 @@
       ".ap-fsl-input-sm { width: 96px; }",
       ".ap-fsl-progress-track { width: 100%; height: 12px; background: var(--ap-border, #e7e5e4); border-radius: 999px; overflow: hidden; }",
       ".ap-fsl-progress-fill { height: 100%; width: 0%; background: var(--ap-brand, #0d7a5f); transition: width 0.25s ease; border-radius: 999px; }",
-      ".ap-fsl-stats { margin-top: 8px; font-size: 0.9rem; color: var(--ap-muted, #6b7280); font-weight: 500; }",
+      ".ap-fsl-stats { margin-top: 8px; font-size: 0.9rem; color: var(--ap-muted, #4b5563); font-weight: 500; }",
       ".ap-fsl-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; margin-bottom: 18px; }",
       ".ap-fsl-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }",
       ".ap-fsl-btn { cursor: pointer; border: none; border-radius: var(--ap-radius-sm, 9px); padding: 9px 14px; font-size: 0.9rem; font-weight: 600; background: var(--ap-brand, #0d7a5f); color: #ffffff; transition: background 0.15s ease; white-space: nowrap; }",
@@ -167,6 +167,7 @@
     const progressTrack = document.createElement("div");
     progressTrack.className = "ap-fsl-progress-track";
     progressTrack.setAttribute("role", "progressbar");
+    progressTrack.setAttribute("aria-label", "Günlük odak hedefi ilerlemesi");
     progressTrack.setAttribute("aria-valuemin", "0");
     progressTrack.setAttribute("aria-valuemax", String(dailyGoal));
     progressTrack.setAttribute("aria-valuenow", "0");

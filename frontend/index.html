@@ -1997,7 +1997,7 @@
             İhtiyacınız olan tüm planlama, analiz ve iletişim araçlarını
             kategoriye göre filtreleyin.
           </p>
-          <div id="features-filter" class="filter-bar" role="tablist"></div>
+          <div id="features-filter" class="filter-bar" role="group" aria-label="Özellik kategorileri"></div>
           <div id="features-grid" class="grid grid-4"></div>
         </div>
       </section>
@@ -2470,7 +2470,7 @@
             Koç Dashboard, Haftalık Program ve Deneme Analizi görünümleri
             arasında geçiş yapın.
           </p>
-          <div id="preview-tabs" class="tabs" role="tablist"></div>
+          <div id="preview-tabs" class="tabs" role="group" aria-label="Panel önizlemesi"></div>
           <div id="preview-box" class="preview-box"></div>
           <p
             class="sample-caption"
@@ -3054,10 +3054,12 @@
             cat,
           );
           btn.type = "button";
+          btn.setAttribute("aria-pressed", cat === activeCat ? "true" : "false");
           btn.addEventListener("click", function () {
             activeCat = cat;
             Array.prototype.forEach.call(ff.children, function (b) {
               b.classList.toggle("active", b.textContent === cat);
+              b.setAttribute("aria-pressed", b.textContent === cat ? "true" : "false");
             });
             renderFeatures();
           });
@@ -3171,9 +3173,11 @@
         previews.forEach(function (p, idx) {
           var b = el("button", "tab-btn" + (idx === 0 ? " active" : ""), p.k);
           b.type = "button";
+          b.setAttribute("aria-pressed", idx === 0 ? "true" : "false");
           b.addEventListener("click", function () {
             Array.prototype.forEach.call(pt.children, function (btn, j) {
               btn.classList.toggle("active", j === idx);
+              btn.setAttribute("aria-pressed", j === idx ? "true" : "false");
             });
             renderPreview(idx);
           });
