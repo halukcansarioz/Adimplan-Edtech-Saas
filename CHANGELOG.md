@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: İngilizce arayüz, 3. tur]
+- İngilizce modda tarama yapıldı: koç panelinde çevrilmeden kalan metin 124'ten 26'ya indi (kalanlar örnek veri). ~240 yeni çeviri, duyuru satırları, gün kısaltmaları ve "hesabı yok" gibi biçimli metinler için kalıplar.
+- `app.html` içindeki eski demo çalışma alanının büyük bölümü hâlâ yalnızca Türkçe (örnek veri ağırlıklı).
+
 ## [Düzeltme: erişilebilirlik taraması]
 - 11 sayfada renk kontrastı ve etiket sorunları düzeltildi (WhatsApp düğmesi, blog sekmeleri, 404 metni, ana sayfa sekme grupları, ilerleme çubuğu adı vb.). Açık renkli üst çubuğu olan sayfalarda dil düğmesi (EN/TR) görünmez kalıyordu; düzeltildi.
 - Bu sayfalar artık erişilebilirlik (axe) ve taşma testlerinde. `flashcard.html` ve `sinav-hazirla.html` içindeki iki düğme-rolü alanının erişilebilir adı artık görünen metinden gelir.
