@@ -2766,8 +2766,9 @@ FAKE_PARENT_SUPABASE = """
     parent_student_links: [{ student_id: 's1', relationship: 'Veli' }],
     parent_students_view: [{ id: 's1', user_id: 'u1', full_name: 'Deneme Ogrenci', goal: null }],
     parent_study_tasks_view: [{ student_id: 's1', title: 'Paragraf', status: 'pending', due_date: null }],
-    parent_coaching_sessions_view: [], notifications: [],
+    parent_coaching_sessions_view: [], notifications: [], parent_email_prefs: [],
   };
+  window.__prefCalls = [];
   const query = (table) => {
     const q = { then: (ok, no) => Promise.resolve({ data: data[table] || [], error: null }).then(ok, no) };
     for (const m of ['select', 'eq', 'in', 'order', 'limit', 'gte']) q[m] = () => q;
@@ -2775,9 +2776,9 @@ FAKE_PARENT_SUPABASE = """
   };
   const client = {
     from: query,
-    rpc: async (name) => ({ error: null, data: name === 'parent_learning_summary' ? [{
+    rpc: async (name, args) => { if (name === 'set_parent_digest_pref') window.__prefCalls.push(args); return ({ error: null, data: name === 'parent_learning_summary' ? [{
       student_id: 's1', task_completion_percent: 40, latest_net: 55.5,
-      questions_last_7_days: 12, average_mastery: null }] : [] }),
+      questions_last_7_days: 12, average_mastery: null }] : [] }); },
     auth: {
       getSession: async () => ({ data: { session: { access_token: 't', user: { id: 'p1', email: 'veli@t.com' } } } }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
@@ -2823,6 +2824,13 @@ def test_parent_portal_shows_summary_without_risk(frontend_url, vp_name, viewpor
             ):
                 assert nav.get_by_role("link", name=label).get_attribute("href") == target
                 assert page.locator(target).count() == 1
+            toggle = page.locator("#digestPrefToggle")
+            toggle.wait_for()
+            page.wait_for_function("!document.getElementById('digestPrefToggle').disabled")
+            assert not toggle.is_checked()
+            toggle.check()
+            page.get_by_text("Tercihiniz kaydedildi: açık.").wait_for()
+            assert page.evaluate("window.__prefCalls") == [{"p_enabled": True}]
             _assert_no_overflow(page)
             assert errors == []
 

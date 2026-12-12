@@ -1044,7 +1044,15 @@
     "Duyuru geri çekildi; okunmamış bildirimler silindi.": "Announcement withdrawn; unread notifications were deleted.",
     "Bugün en çok 10 duyuru yayınlanabilir. Yarın tekrar deneyin.": "At most 10 announcements can be published per day. Try again tomorrow.",
     "Başlık 1–120, metin 1–1000 karakter olmalı.": "The title must be 1–120 and the text 1–1000 characters.",
-    "Başlık ve duyuru metni boş olamaz.": "Title and text cannot be empty."
+    "Başlık ve duyuru metni boş olamaz.": "Title and text cannot be empty.",
+    "Haftalık e-posta özeti": "Weekly e-mail summary",
+    "Haftalık özetin e-postayla gelmesini isteyip istemediğinizi buradan belirlersiniz. Varsayılan olarak kapalıdır.": "You decide here whether you want the weekly summary by e-mail. It is off by default.",
+    "Haftalık özeti e-postayla almak istiyorum": "I want to receive the weekly summary by e-mail",
+    "E-posta gönderimi henüz başlamadı; tercihiniz kaydedilir ve gönderim başladığında geçerli olur.": "E-mail sending has not started yet; your choice is saved and applies once sending starts.",
+    "Tercihiniz kaydedildi: açık.": "Your choice was saved: on.",
+    "Tercihiniz kaydedildi: kapalı.": "Your choice was saved: off.",
+    "Tercihiniz kaydedilemedi. Tekrar deneyin.": "Your choice could not be saved. Try again.",
+    "Tercih yüklenemedi.": "The preference could not be loaded."
   };
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.

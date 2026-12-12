@@ -174,6 +174,29 @@ var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "B
     });
   }
 
+  async function setupDigestPref(sb) {
+    var toggle = document.getElementById("digestPrefToggle");
+    var status = document.getElementById("digestPrefStatus");
+    if (!toggle || !status) return;
+    var base = status.textContent;
+    var rows = unwrap(await sb.from("parent_email_prefs").select("weekly_digest").limit(1));
+    toggle.checked = !!(rows[0] && rows[0].weekly_digest);
+    toggle.disabled = false;
+    toggle.addEventListener("change", async function () {
+      var wanted = toggle.checked;
+      toggle.disabled = true;
+      var result = await sb.rpc("set_parent_digest_pref", { p_enabled: wanted });
+      toggle.disabled = false;
+      if (result.error) {
+        // Kaydedilmediyse kutu eski haline döner; kullanıcı yanlış bilgilendirilmez.
+        toggle.checked = !wanted;
+        status.textContent = "Tercihiniz kaydedilemedi. Tekrar deneyin.";
+        return;
+      }
+      status.textContent = (wanted ? "Tercihiniz kaydedildi: açık. " : "Tercihiniz kaydedildi: kapalı. ") + base;
+    });
+  }
+
   async function load() {
     var sync = window.AdimplanSync;
     var sb = sync && sync.getClient();
@@ -240,6 +263,10 @@ var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "B
     renderStudents(students, analytics, tasks, sessions);
     renderSessions(sessions, students);
     renderNotifications(notificationRows, sb);
+    setupDigestPref(sb).catch(function () {
+      var st = document.getElementById("digestPrefStatus");
+      if (st) st.textContent = "Tercih yüklenemedi.";
+    });
     dashboard.hidden = false;
     var nav = document.getElementById("parentNav");
     if (nav) nav.hidden = false;

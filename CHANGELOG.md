@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Yeni: veli e-posta rızası]
+- Veli panelinde "Haftalık e-posta özeti" anahtarı (varsayılan kapalı). Şimdilik yalnızca tercih saklanır; e-posta gönderimi henüz yok.
+- **Veritabanı:** `041_parent_email_prefs.sql` (`parent_email_prefs`, `set_parent_digest_pref`; yalnızca doğrulanmış e-posta tercih verebilir).
+
 ## [Yeni: gerçek kurum duyuruları]
 - Koç panelinde "Duyurular (gerçek kayıtlar)": kurum sahibi ve koçlar öğrencilere, velilere veya ikisine duyuru yayınlar; hesabı bağlı kişilere uygulama içi bildirim olarak gider. Yayınlanan duyuru geri çekilebilir (okunmamış bildirimler silinir). Günde en çok 10 duyuru.
 - **Veritabanı:** `040_announcements.sql` (`institution_announcements`, `publish_announcement`, `retract_announcement`; yetki, sınır ve hedef kitle sunucuda sınanır). Eski duyuru çubuğu tablosuna dokunulmaz.

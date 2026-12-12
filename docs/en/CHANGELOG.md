@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## [New: parent e-mail consent]
+- Parent panel "Weekly e-mail summary" switch (off by default). For now only the choice is stored; no e-mail is sent yet.
+- **Database:** `041_parent_email_prefs.sql` (`parent_email_prefs`, `set_parent_digest_pref`; only a verified e-mail can set a choice).
+
 ## [New: real institution announcements]
 - Coach panel "Announcements (live records)": institution owners and coaches publish announcements to students, parents or both; they reach linked accounts as in-app notifications. Announcements can be withdrawn (unread notifications are deleted). At most 10 per day.
 - **Database:** `040_announcements.sql` (`institution_announcements`, `publish_announcement`, `retract_announcement`; permission, limit and audience are enforced on the server). The old ticker-bar table is untouched.
