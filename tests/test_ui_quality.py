@@ -512,3 +512,19 @@ def test_announcement_board_says_it_does_not_send():
     dictionary = (root / "adimplan-i18n.js").read_text(encoding="utf-8")
     assert "otomatik gönderilmez" in script
     assert "not sent automatically" in dictionary
+
+
+def test_english_mode_covers_legacy_app_workspace(frontend_url):
+    db = {**COACH_DB}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "app.html", db, "Bireysel Koç")
+        page.evaluate("localStorage.setItem('adimplan_lang','en')")
+        page.reload()
+        page.wait_for_timeout(3000)
+        text = page.evaluate("document.body.textContent")
+        browser.close()
+    for expected in ("Weekly Schedule", "Mistake Box", "Add New Mock Exam", "Student Tasks"):
+        assert expected in text, expected
+    for leftover in ("Haftalık Program", "Yanlış Kasası", "Yeni Deneme Ekle", "Öğrenci Görevleri", "Koç Özel Vaka"):
+        assert leftover not in text, leftover

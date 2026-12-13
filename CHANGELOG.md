@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Düzeltme: eski çalışma alanı (app.html) İngilizce modu
+
+- app.html'de İngilizce modda Türkçe kalan yaklaşık 190 metin (menü, düğme, başlık, hesaplayıcı, rozet, bildirim) çevrildi; test eklendi. SW v201.
+
 ## Düzeltme: masaüstü dil butonu, yüzen buton, koç paneli kısayolları
 
 - Araçlar/blog/tercih robotu/kaç net sayfalarında EN/TR butonu menünün içine alındı.
