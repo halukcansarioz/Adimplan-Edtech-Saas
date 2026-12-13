@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Düzeltme: puan hesaplama mobil düzeni
+
+- Puan hesaplama sayfasında telefonda Doğru/Yanlış kutuları düzensiz diziliyordu; ders adı tam satıra alındı, kutular yan yana. SW v197.
+
 ## [Düzeltme: arayüz taraması]
 - **Veli paneli:** Sayfanın en üstünde ham `/head>` yazısı görünüyordu (bozuk etiket); düzeltildi. Telefonda başlıktaki düğmeler taşıyordu; satıra sarılıyor.
 - **Veli paneli, "Haftalık Gelişim" kartı:** Gerçek veride, veri çıkarılamayınca örnek rakamlar ("+4,25 net artış", "%86 tamamlandı") "Canlı Portal Verisi" etiketiyle gösteriliyordu. Artık çıkarılamayan her alan "Henüz … verisi yok" der; yeni test bunu doğrular.
