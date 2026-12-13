@@ -46,9 +46,9 @@ Depodaki `supabase/migrations/` dizininde **33 SQL dosyası** vardır. Önekler 
 **Not:** `005_role_based_access.sql` sonrasında `006_private_staff_notes.sql` gelir; her migration dosyasındaki bağımlılık açıklamalarını da kontrol edin. Supabase CLI kullanıyorsanız yinelenen migration önekleri CLI sürümleme gereksinimleriyle çakışabilir; veritabanı geçmişi incelenmeden migration dosyalarını yeniden adlandırmayın.
 
 ### RLS (Row Level Security) Doğrulama Adımları
-- [ ] **Authentication > Policies** veya **Table Editor** üzerinden yeni eklenen tüm tablolarda RLS'in (`Enable RLS`) aktif olduğunu doğrulayın.
+- [x] **Authentication > Policies** veya **Table Editor** üzerinden yeni eklenen tüm tablolarda RLS'in (`Enable RLS`) aktif olduğunu doğrulayın. _13 Aralık 2026: `public` şemasındaki 52 tablonun 52'sinde RLS açık; `anon` rolünün hiçbir tabloda SELECT yetkisi yok._
 - [ ] `service_role` anahtarının yalnızca backend sunucusunda kullanıldığından, istemci tarafına sızdırılmadığından emin olun.
-- [ ] Koç, öğrenci ve yönetici rolleri için `SELECT / INSERT / UPDATE` politikalarını test kullanıcılarıyla doğrulayın.
+- [ ] Koç, öğrenci ve yönetici rolleri için `SELECT / INSERT / UPDATE` politikalarını test kullanıcılarıyla doğrulayın. _Otomatik: `tests/rls/isolation.test.mjs` (835 kontrol) her PR'da çalışır._
 - [ ] `021_product_foundation.sql` sonrasında veli hesabının yalnızca kendisine bağlanan öğrencileri okuyabildiğini; başka veli/kurum kayıtlarına erişemediğini test edin.
 - [ ] `notifications`, `audit_logs` ve `workspace_snapshot_versions` tablolarında RLS ve rol/grant sınırlarını doğrulayın; yedek RPC'lerinin yalnızca oturum sahibi koç/sahip tarafından çağrıldığını test edin.
 
@@ -82,7 +82,7 @@ Render Web Service panelindeki **Environment > Environment Variables** bölümü
 
 - [ ] **Vercel Dashboard** üzerinden `main` dalının hatasız derlenip yayınlandığını kontrol edin.
 - [ ] **Environment / Rewrites** ayarlarının Render backend URL'sine doğru yönlendirildiğini doğrulayın.
-- [ ] Tarayıcıda **Application > Service Workers** sekmesinden güncel `CACHE_NAME` sürümünün (`adimplan-pwa-v120`) aktifleştiğini kontrol edin.
+- [ ] Tarayıcıda **Application > Service Workers** sekmesinden güncel `CACHE_NAME` sürümünün (`frontend/sw.js` içindeki `adimplan-pwa-vNNN`) aktifleştiğini kontrol edin.
 - [ ] Eski önbelleğin temizlendiğini görmek için gizli pencerede sert yenileme (`Ctrl+Shift+R` / `Cmd+Shift+R`) yapın.
 - [ ] PWA `manifest.json` ve ikonların hatasız yüklendiğini doğrulayın.
 
@@ -100,5 +100,5 @@ Render Web Service panelindeki **Environment > Environment Variables** bölümü
 - [ ] **Yedek Geçmişi:** Birden fazla yedek oluşturun; son 10 sürümün listelendiğini ve seçili sürümün açık onaydan sonra geri yüklendiğini doğrulayın.
 - [ ] **Geri yükleme tatbikatı:** Yedeği üretim dışı bir Supabase projesine yükleyin; RLS’i, oturum açmayı ve temel koç/öğrenci iş akışlarını doğrulayın. Yedeğin oluşması, geri yüklemenin başarılı olduğunu tek başına kanıtlamaz.
 - [ ] **Audit Log:** Abonelik, veli bağlantısı, görev, görüşme ve deneme değişikliklerinin kurum yöneticisi denetim günlüğünde göründüğünü doğrulayın.
-- [ ] **?r?n geri bildirimi:** `028_product_feedback.sql` uyguland?ktan sonra oturum a?m?? kullan?c?n?n geri bildiriminin `product_feedback` tablosuna kaydedildi?ini, ba?ka kullan?c?n?n okuyamad???n? ve platform y?neticisinin inceleyebildi?ini do?rulay?n; demo geri bildirimi yaln?zca taray?c?da kalmal?d?r.
+- [ ] **Ürün geri bildirimi:** `028_product_feedback.sql` uygulandıktan sonra oturum açmış kullanıcının geri bildiriminin `product_feedback` tablosuna kaydedildiğini, başka kullanıcının okuyamadığını ve platform yöneticisinin inceleyebildiğini doğrulayın; demo geri bildirimi yalnızca tarayıcıda kalmalıdır.
 - [ ] **E-posta Bildirimi:** Resend üzerinden davet veya sistem e-postasının ulaştığını doğrulayın.

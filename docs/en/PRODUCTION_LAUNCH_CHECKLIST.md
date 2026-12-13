@@ -45,6 +45,8 @@ First, inspect your Supabase project's applied migration history and current sch
 33. `029_fix_rls_security_gaps.sql`
 
 > **Verification:** Confirm in Supabase Studio → `Authentication` → `Policies` that RLS is enabled on all tables and that `024_rls_and_policy_hardening.sql`, `025_parent_rls_and_views.sql`, and `029_fix_rls_security_gaps.sql` policies are active.
+>
+> **Checked 13 Dec 2026:** RLS is enabled on 52 of 52 `public` tables, and the `anon` role has no SELECT privilege on any table. `tests/rls/isolation.test.mjs` (835 checks) runs on every PR.
 
 ---
 
