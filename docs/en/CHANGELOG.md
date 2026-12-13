@@ -2,6 +2,12 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## New: streak share image and parent session history
+
+- Student panel "Share Streak": 1080×1080 image with study streak and focus minutes (no name or personal data); share sheet on phones, PNG download otherwise.
+- Parent panel: sessions from the last 120 days; ones older than 7 days appear in a separate "Past sessions" card (coach private notes are not shown).
+- The coach "Today's attention" card already existed; unchanged. SW v203.
+
 ## Fix: home page heading order
 
 - Home page footer headings changed from h4 to h3 (Lighthouse heading-order warning). SW v202.

@@ -142,6 +142,27 @@ var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "B
     });
   }
 
+  function renderPastSessions(sessions, students) {
+    var list = document.getElementById("pastSessions");
+    if (!list) return;
+    list.textContent = "";
+    var names = {};
+    students.forEach(function (student) { if (student.user_id) names[student.user_id] = student.full_name; });
+    if (!sessions.length) {
+      empty(list, "Son 4 ayda daha eski görüşme yok.");
+      return;
+    }
+    sessions.slice().reverse().slice(0, 30).forEach(function (session) {
+      var row = node("li");
+      var info = node("div");
+      info.appendChild(node("div", session.title || "Koçluk görüşmesi", "item-title"));
+      info.appendChild(node("div", (names[session.student_id] || "Öğrenci") + " · " +
+        new Date(session.scheduled_at).toLocaleDateString("tr-TR") + " · " + session.duration_minutes + " dk · " + formatStatus(session.status), "item-meta"));
+      row.appendChild(info);
+      list.appendChild(row);
+    });
+  }
+
   function renderNotifications(notifications, sb) {
     var list = document.getElementById("notifications");
     list.textContent = "";
@@ -253,15 +274,17 @@ var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "B
       ? unwrap(await sb.from("parent_coaching_sessions_view")
         .select("student_id,title,scheduled_at,duration_minutes,status")
         .in("student_id", profiles)
-        .gte("scheduled_at", new Date(Date.now() - 7 * 86400000).toISOString())
-        .order("scheduled_at").limit(50))
+        .gte("scheduled_at", new Date(Date.now() - 120 * 86400000).toISOString())
+        .order("scheduled_at").limit(150))
       : [];
     var notificationRows = unwrap(await sb.from("notifications")
       .select("id,title,body,read_at,created_at")
       .eq("recipient_email", email).order("created_at", { ascending: false }).limit(30));
 
     renderStudents(students, analytics, tasks, sessions);
-    renderSessions(sessions, students);
+    var recentCut = Date.now() - 7 * 86400000;
+    renderSessions(sessions.filter(function (x) { return new Date(x.scheduled_at).getTime() >= recentCut; }), students);
+    renderPastSessions(sessions.filter(function (x) { return new Date(x.scheduled_at).getTime() < recentCut; }), students);
     renderNotifications(notificationRows, sb);
     setupDigestPref(sb).catch(function () {
       var st = document.getElementById("digestPrefStatus");
