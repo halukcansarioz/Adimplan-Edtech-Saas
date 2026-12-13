@@ -2,6 +2,12 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Düzeltme: masaüstü dil butonu, yüzen buton, koç paneli kısayolları
+
+- Araçlar/blog/tercih robotu/kaç net sayfalarında EN/TR butonu menünün içine alındı.
+- Telefonda WhatsApp yüzen butonu küçültüldü.
+- Koç panelinde 12 kartın üstüne "Bölüme git" kısayol şeridi ve "Tümünü kapat" eklendi. SW v200.
+
 ## Düzeltme: dil butonu mobil yerleşimi
 
 - Telefonda EN/TR butonu başlık altında büyük ve sola yaslı duruyordu; artık küçük ve sağa yaslı. SW v198.

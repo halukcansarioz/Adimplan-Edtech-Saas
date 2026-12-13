@@ -2,6 +2,12 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Fix: desktop language button, floating button, coach panel shortcuts
+
+- EN/TR button moved into the header menu on the tools/blog/preference-robot/how-many-nets pages.
+- WhatsApp floating button is smaller on phones.
+- Coach panel: "Jump to" shortcut bar and "Close all" above the 12 live cards. SW v200.
+
 ## Fix: language button on mobile
 
 - On phones the EN/TR button sat large and left-aligned under the header; it is now compact and right-aligned. SW v198.
