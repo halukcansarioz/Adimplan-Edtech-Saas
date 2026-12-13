@@ -1305,6 +1305,7 @@
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.
   var PATTERNS = [
+    [/^(.+) · (\d+)\/(\d+) okundu$/, "$1 · $2/$3 read"],
     [/^İyi Günler, (.+)$/, "Good day, $1"],
     [/^(Öğrenciler ve veliler) · (\d+) bildirim · (.+?) · geri çekildi$/, "Students and parents · $2 notifications · $3 · withdrawn"],
     [/^(Öğrenciler ve veliler) · (\d+) bildirim · (.+)$/, "Students and parents · $2 notifications · $3"],

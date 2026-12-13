@@ -2,6 +2,9 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## [New: announcement read counts]
+- The coach panel's announcement list shows how many recipients have read each announcement (`1/3 read`). No new migration: institution staff could already read notifications.
+
 ## [New: English interface, round 3]
 - Scanned English mode: untranslated text in the coach panel dropped from 124 to 26 (the rest is sample data). About 240 new translations plus patterns for announcement rows, weekday abbreviations and "(no account)"-style strings.
 - Much of the legacy demo workspace in `app.html` is still Turkish only (mostly sample data).
