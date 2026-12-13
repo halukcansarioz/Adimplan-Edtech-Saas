@@ -2,6 +2,12 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## [Düzeltme: arayüz taraması]
+- **Veli paneli:** Sayfanın en üstünde ham `/head>` yazısı görünüyordu (bozuk etiket); düzeltildi. Telefonda başlıktaki düğmeler taşıyordu; satıra sarılıyor.
+- **Veli paneli, "Haftalık Gelişim" kartı:** Gerçek veride, veri çıkarılamayınca örnek rakamlar ("+4,25 net artış", "%86 tamamlandı") "Canlı Portal Verisi" etiketiyle gösteriliyordu. Artık çıkarılamayan her alan "Henüz … verisi yok" der; yeni test bunu doğrular.
+- **Kurum başvurusu:** Hazırlık kontrol listesi Türkçe sayfada İngilizceydi; Türkçeleştirildi (İngilizce modda çevirisi var).
+- **Verilerim:** E-posta yoksa "undefined hesabının kayıtları" yazıyordu; düzeltildi.
+
 ## [Yeni: duyuru okunma sayısı]
 - Koç panelindeki duyuru listesinde her duyurunun yanında "3 kişiden 1'i okudu" bilgisi (`1/3 okundu`) görünür. Yeni migration gerekmez; kurum personelinin bildirimleri okuma izni zaten vardı.
 
