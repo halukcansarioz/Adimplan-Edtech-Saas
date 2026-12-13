@@ -1568,7 +1568,11 @@
     "(0/0). İstikrarlı ilerleyiş sürüyor.": "(0/0). Steady progress continues.",
     "Hedefe 95 net kaldı": "95 nets to go to the target",
     "Gerçek kurum kayıtlarına": "Reach your real institution records in the",
-    "⚡ Süper Admin (CMS)": "⚡ Super Admin (CMS)"
+    "⚡ Süper Admin (CMS)": "⚡ Super Admin (CMS)",
+    "Seriyi Paylaş": "Share Streak",
+    "Görsel indirildi": "Image downloaded",
+    "Geçmiş görüşmeler": "Past sessions",
+    "Son 4 ayda daha eski görüşme yok.": "No older sessions in the last 4 months."
   };
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.

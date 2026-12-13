@@ -2,6 +2,12 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Yeni: seri paylaşım görseli ve veli geçmiş görüşmeleri
+
+- Öğrenci panelinde "Seriyi Paylaş": çalışma serisi ve odak süresiyle 1080×1080 görsel (ad/kişisel veri yok); telefonda paylaşım menüsü, olmazsa PNG indirme.
+- Veli paneli: son 120 günün görüşmeleri; 7 günden eski olanlar ayrı "Geçmiş görüşmeler" kartında (koçun özel notları gösterilmez).
+- Koç "Bugün Dikkat" kartı zaten mevcuttu; değişiklik yok. SW v203.
+
 ## Düzeltme: ana sayfa başlık sırası
 
 - Ana sayfa altbilgi başlıkları h4 yerine h3 yapıldı (Lighthouse başlık sırası uyarısı). SW v202.

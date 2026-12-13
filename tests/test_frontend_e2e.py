@@ -3,8 +3,9 @@ import io
 import json
 import re
 import threading
+import time
 import zipfile
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlparse
@@ -3937,3 +3938,51 @@ def test_parent_weekly_insights_never_shows_sample_numbers_for_real_data(fronten
             assert fake not in text, fake
         assert "Henüz deneme verisi yok" in text
         browser.close()
+
+
+def test_student_streak_share_downloads_png_without_personal_data(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(
+            browser, frontend_url, "student.html", COACH_DB, "Öğrenci", {"width": 390, "height": 900}
+        )
+        page.evaluate("Object.defineProperty(navigator, 'share', {value: undefined, configurable: true})")
+        page.click("#ssf-checkin-btn")
+        with page.expect_download() as info:
+            page.click("#ssf-share-btn")
+        download = info.value
+        assert download.suggested_filename == "adimplan-seri.png"
+        data = open(download.path(), "rb").read()
+        assert data[:8] == b"\x89PNG\r\n\x1a\n"
+        assert "Görsel indirildi" in page.inner_text("#ssf-share-btn")
+        assert not [e for e in errors if "ssf" in e.lower() or "share" in e.lower()]
+        browser.close()
+
+
+def test_parent_portal_lists_past_sessions_separately(frontend_url):
+    now = int(time.time() * 1000)
+    old = datetime.fromtimestamp((now - 40 * 86400000) / 1000, tz=timezone.utc).isoformat()
+    recent = datetime.fromtimestamp((now - 1 * 86400000) / 1000, tz=timezone.utc).isoformat()
+    sessions = (
+        "["
+        f"{{student_id:'u1',title:'Eski görüşme',scheduled_at:'{old}',duration_minutes:30,status:'completed'}},"
+        f"{{student_id:'u1',title:'Dünkü görüşme',scheduled_at:'{recent}',duration_minutes:45,status:'completed'}}"
+        "]"
+    )
+    fake = FAKE_PARENT_SUPABASE.replace(
+        "parent_coaching_sessions_view: []", f"parent_coaching_sessions_view: {sessions}"
+    )
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            context = _site_context(browser, {"content": None}, {"width": 1280, "height": 900})
+            context.route(
+                "**/@supabase/supabase-js@2*",
+                lambda route: route.fulfill(status=200, content_type="application/javascript", body=fake),
+            )
+            page = context.new_page()
+            page.goto(f"{frontend_url}/parent-portal.html", wait_until="load")
+            page.get_by_text("Deneme Ogrenci").first.wait_for()
+            page.locator("#pastSessions li").first.wait_for()
+            assert "Eski görüşme" in page.locator("#pastSessions").inner_text()
+            assert "Eski görüşme" not in page.locator("#sessions").inner_text()
+            assert "Dünkü görüşme" in page.locator("#sessions").inner_text()

@@ -268,6 +268,72 @@
     document.head.appendChild(style);
   }
 
+  // Paylaşım görseli yalnızca seri ve odak dakikasını içerir; ad, e-posta veya kayıt içermez.
+  function drawShareCanvas(streak, mins) {
+    var c = document.createElement('canvas');
+    c.width = 1080;
+    c.height = 1080;
+    var g = c.getContext('2d');
+    if (!g) return null;
+    var grad = g.createLinearGradient(0, 0, 1080, 1080);
+    grad.addColorStop(0, '#4338ca');
+    grad.addColorStop(1, '#0f766e');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 1080, 1080);
+    g.fillStyle = '#ffffff';
+    g.textAlign = 'center';
+    g.font = '700 56px system-ui, sans-serif';
+    g.fillText('AdımPlan', 540, 150);
+    g.font = '400 40px system-ui, sans-serif';
+    g.fillText('Çalışma serim', 540, 330);
+    g.font = '800 300px system-ui, sans-serif';
+    g.fillText(String(streak), 540, 620);
+    g.font = '600 64px system-ui, sans-serif';
+    g.fillText(streak === 1 ? 'gün' : 'gün üst üste', 540, 710);
+    g.font = '400 44px system-ui, sans-serif';
+    g.fillText('Bugünkü odak: ' + mins + ' dk', 540, 850);
+    g.font = '400 32px system-ui, sans-serif';
+    g.globalAlpha = 0.8;
+    g.fillText('Sen de serini başlat', 540, 990);
+    return c;
+  }
+
+  function shareStreakImage(streak, mins, button) {
+    var canvas = drawShareCanvas(streak, mins);
+    if (!canvas) return;
+    var original = button.textContent;
+    function note(text) {
+      button.textContent = text;
+      setTimeout(function () {
+        button.textContent = original;
+      }, 2500);
+    }
+    canvas.toBlob(function (blob) {
+      if (!blob) return;
+      var file;
+      try {
+        file = new File([blob], 'adimplan-seri.png', { type: 'image/png' });
+      } catch (e) {
+        file = null;
+      }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        navigator.share({ files: [file], title: 'AdımPlan çalışma serim' }).catch(function () {});
+        return;
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'adimplan-seri.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 1000);
+      note('Görsel indirildi');
+    }, 'image/png');
+  }
+
   function createWidget() {
     if (document.getElementById('adimplan-streak-focus-card')) return;
     injectStyles();
@@ -292,6 +358,7 @@
       '    <div id="ssf-days-grid" class="ssf-days"></div>',
       '    <div class="ssf-row">',
       '      <button type="button" id="ssf-checkin-btn" class="ssf-btn ssf-btn-primary">Bugünü Tamamla</button>',
+      '      <button type="button" id="ssf-share-btn" class="ssf-btn">Seriyi Paylaş</button>',
       '    </div>',
       '  </div>',
       '  <div class="ssf-panel">',
@@ -316,6 +383,7 @@
     var streakBadge = card.querySelector('#ssf-streak-badge');
     var daysGrid = card.querySelector('#ssf-days-grid');
     var checkinBtn = card.querySelector('#ssf-checkin-btn');
+    var shareBtn = card.querySelector('#ssf-share-btn');
     var presetsWrap = card.querySelector('#ssf-presets');
     var timerDisplay = card.querySelector('#ssf-timer-display');
     var startBtn = card.querySelector('#ssf-start-btn');
@@ -432,6 +500,10 @@
       }
       remainingSecs = selectedMins * 60;
       timerDisplay.textContent = formatTime(remainingSecs);
+    });
+
+    shareBtn.addEventListener('click', function () {
+      shareStreakImage(calcCurrentStreak(loadStreakDates()), loadDailyFocusMins(), shareBtn);
     });
 
     renderStreak();
