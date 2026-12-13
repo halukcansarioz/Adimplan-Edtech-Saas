@@ -10,11 +10,13 @@ MAX_CSV_CHARS = 2_000_000
 MAX_CSV_ROWS = 5_000
 _FORMULA_PREFIXES = ("=", "+", "-", "@")
 
+
 def _sanitize_csv_text(value: str) -> str:
     cleaned = value.strip()
     if cleaned and cleaned.lstrip("\t\r\n").startswith(_FORMULA_PREFIXES):
         return f"'{cleaned}"
     return cleaned
+
 
 def _parse_non_negative_int(value: Any, field_name: str) -> int:
     if value is None or str(value).strip() == "":
@@ -27,12 +29,14 @@ def _parse_non_negative_int(value: Any, field_name: str) -> int:
         raise ValueError(f"Negative value for '{field_name}': {parsed}")
     return parsed
 
+
 def _detect_delimiter(csv_content: str) -> str:
     first_line = next((line for line in csv_content.splitlines() if line.strip()), "")
     counts = {d: first_line.count(d) for d in (",", ";", "|", "\t")}
     best = max(counts, key=lambda d: counts[d])
     return best if counts[best] > 0 else ","
-    
+
+
 def parse_optical_csv(csv_content: str) -> Dict[str, Any]:
     # Excel's "CSV UTF-8" export starts with a byte-order mark.
     csv_content = (csv_content or "").lstrip("\ufeff")
@@ -71,9 +75,7 @@ def parse_optical_csv(csv_content: str) -> Dict[str, Any]:
     # Leading blank lines are skipped but still counted, so error line numbers match the file.
     lines = csv_content.splitlines(keepends=True)
     skipped = next(i for i, line in enumerate(lines) if line.strip())
-    reader = csv.DictReader(
-        io.StringIO("".join(lines[skipped:]).rstrip()), delimiter=_detect_delimiter(csv_content)
-    )
+    reader = csv.DictReader(io.StringIO("".join(lines[skipped:]).rstrip()), delimiter=_detect_delimiter(csv_content))
     fieldnames = [col.strip() for col in (reader.fieldnames or []) if col]
     missing_columns = [col for col in REQUIRED_COLUMNS if col not in fieldnames]
     if missing_columns:
@@ -98,7 +100,6 @@ def parse_optical_csv(csv_content: str) -> Dict[str, Any]:
     records: List[Dict[str, Any]] = []
     errors: List[Dict[str, Any]] = []
     try:
-  
         for raw_row in reader:
             line_num = skipped + reader.line_num
             if len(records) + len(errors) >= MAX_CSV_ROWS:
@@ -110,32 +111,29 @@ def parse_optical_csv(csv_content: str) -> Dict[str, Any]:
                     }
                 )
                 break
-            row = {
-                (k.strip() if k else k): (v.strip() if isinstance(v, str) else v)
-                for k, v in raw_row.items()
-            }
+            row = {(k.strip() if k else k): (v.strip() if isinstance(v, str) else v) for k, v in raw_row.items()}
             try:
                 if None in raw_row:
                     raise ValueError("Row has extra columns beyond header")
-    
-                student_name =_sanitize_csv_text( row.get("student_name") or "")
-                subject =_sanitize_csv_text( row.get("subject") or "")
-                topic =_sanitize_csv_text( row.get("topic") or "")
-    
+
+                student_name = _sanitize_csv_text(row.get("student_name") or "")
+                subject = _sanitize_csv_text(row.get("subject") or "")
+                topic = _sanitize_csv_text(row.get("topic") or "")
+
                 if not student_name or not subject or not topic:
                     raise ValueError("student_name, subject, and topic must be non-empty")
-    
+
                 correct = _parse_non_negative_int(row.get("correct"), "correct")
                 wrong = _parse_non_negative_int(row.get("wrong"), "wrong")
                 empty = _parse_non_negative_int(row.get("empty"), "empty")
-    
+
                 total_questions = correct + wrong + empty
                 if total_questions <= 0:
                     raise ValueError("Total question count must be greater than zero")
-    
+
                 net = round(correct - (wrong * 0.25), 2)
                 mastery_pct = round((max(0.0, net) / total_questions) * 100.0, 2)
-    
+
                 records.append(
                     {
                         "line": line_num,
@@ -172,9 +170,7 @@ def parse_optical_csv(csv_content: str) -> Dict[str, Any]:
     valid_count = len(records)
     error_count = len(errors)
     average_net = round(sum(r["net"] for r in records) / valid_count, 2) if valid_count else 0.0
-    average_mastery_pct = (
-        round(sum(r["mastery_pct"] for r in records) / valid_count, 2) if valid_count else 0.0
-    )
+    average_mastery_pct = round(sum(r["mastery_pct"] for r in records) / valid_count, 2) if valid_count else 0.0
 
     return {
         "total_rows": valid_count + error_count,

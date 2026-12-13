@@ -247,10 +247,12 @@ def test_persist_billing_event_uses_service_role_rpc(monkeypatch):
         return Response()
 
     monkeypatch.setattr(v23.urllib.request, "urlopen", fake_urlopen)
-    state = v23._persist_billing_event({
-        "p_provider": "generic",
-        "p_provider_event_id": "evt_test",
-    })
+    state = v23._persist_billing_event(
+        {
+            "p_provider": "generic",
+            "p_provider_event_id": "evt_test",
+        }
+    )
 
     request = captured["request"]
     assert state == "applied"

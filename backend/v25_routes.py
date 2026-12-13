@@ -82,6 +82,7 @@ def _supabase_config() -> tuple[str, str] | None:
         return url, key
     return None
 
+
 def _supabase_auth_configured() -> bool:
     url = os.getenv("SUPABASE_URL", "").strip()
     key = (os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY") or "").strip()
@@ -91,7 +92,7 @@ def _supabase_auth_configured() -> bool:
 def _is_production() -> bool:
     env = (os.getenv("ENV") or os.getenv("ENVIRONMENT") or "").strip().lower()
     return env in {"production", "prod"} or bool(os.getenv("RENDER"))
-    
+
 
 async def _require_staff_if_prod(request: Request, tenant_id: Optional[str]) -> None:
     if not _supabase_auth_configured():
@@ -115,8 +116,8 @@ async def _require_staff_any_tenant_if_prod(request: Request) -> None:
     if not _supabase_auth_configured():
         if _is_production():
             raise HTTPException(
-               status_code=503,
-               detail="Yetkilendirme yapilandirmasi eksik",
+                status_code=503,
+                detail="Yetkilendirme yapilandirmasi eksik",
             )
         return
     auth = (request.headers.get("Authorization") or "").strip()
@@ -129,7 +130,7 @@ async def _require_staff_any_tenant_if_prod(request: Request) -> None:
     result = checker(request)
     if inspect.isawaitable(result):
         await result
-        
+
 
 @router.get("/billing/plans")
 def get_billing_plans() -> dict[str, Any]:
@@ -169,6 +170,7 @@ async def create_checkout_session(payload: CheckoutSessionRequest, request: Requ
         detail="Canli odeme saglayicisi bagli degil; bu istek odeme veya abonelik olusturmadi.",
     )
 
+
 @router.get("/messages")
 async def list_messages(
     request: Request,
@@ -181,8 +183,7 @@ async def list_messages(
         items = [
             m
             for m in _MEMORY_MESSAGES
-            if m["tenant_id"] == tenant_id
-            and (student_id is None or m["student_id"] == student_id)
+            if m["tenant_id"] == tenant_id and (student_id is None or m["student_id"] == student_id)
         ]
         return {"ok": True, "messages": items}
 
@@ -215,7 +216,12 @@ async def create_message(payload: MessageCreate, request: Request) -> dict[str, 
     await _require_staff_if_prod(request, payload.tenant_id)
     if payload.sender_role not in ALLOWED_ROLES:
         raise HTTPException(status_code=400, detail="Gecersiz gonderen rolu")
-    if not payload.body.strip() or not payload.tenant_id.strip() or not payload.student_id.strip() or not payload.sender_name.strip():
+    if (
+        not payload.body.strip()
+        or not payload.tenant_id.strip()
+        or not payload.student_id.strip()
+        or not payload.sender_name.strip()
+    ):
         raise HTTPException(status_code=400, detail="Mesaj alanlari bos olamaz")
 
     cfg = _supabase_config()
@@ -261,7 +267,9 @@ async def create_message(payload: MessageCreate, request: Request) -> dict[str, 
 
 
 @router.patch("/messages/{message_id}/read")
-async def mark_message_read(message_id: str, request: Request, tenant_id: Optional[str] = Query(default=None)) -> dict[str, Any]:
+async def mark_message_read(
+    message_id: str, request: Request, tenant_id: Optional[str] = Query(default=None)
+) -> dict[str, Any]:
     await _require_staff_if_prod(request, tenant_id)
     cfg = _supabase_config()
     if not cfg:
@@ -289,6 +297,7 @@ async def mark_message_read(message_id: str, request: Request, tenant_id: Option
         return {"ok": True, "id": message_id, "is_read": True}
     except Exception:
         raise HTTPException(status_code=502, detail="Mesaj guncellenemedi")
+
 
 _MEMORY_BUG_REPORTS: list[dict[str, Any]] = []
 
@@ -324,6 +333,7 @@ def create_bug_report(payload: BugReportCreate) -> dict[str, Any]:
         raise
     except Exception:
         raise HTTPException(status_code=500, detail="Hata bildirimi kaydedilemedi")
+
 
 class BugReportStatusUpdate(BaseModel):
     status: str

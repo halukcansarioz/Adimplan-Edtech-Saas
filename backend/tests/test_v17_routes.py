@@ -49,11 +49,14 @@ def test_suggest_plan_empty_topics_returns_422():
 
 @pytest.mark.parametrize("daily_hours", [0, -1, 16.01, None])
 def test_suggest_plan_rejects_invalid_daily_hours(daily_hours):
-    response = client.post("/api/v1/ai/suggest-plan", json={
-        "student_id": "stu-hours",
-        "weak_topics": ["Matematik"],
-        "daily_hours": daily_hours,
-    })
+    response = client.post(
+        "/api/v1/ai/suggest-plan",
+        json={
+            "student_id": "stu-hours",
+            "weak_topics": ["Matematik"],
+            "daily_hours": daily_hours,
+        },
+    )
     assert response.status_code == 422
 
 
@@ -94,6 +97,7 @@ def test_weekly_parent_report_zero_totals():
     assert data["accuracy_rate"] == 0.0
     assert data["task_completion_rate"] == 0.0
 
+
 def test_weekly_parent_report_rejects_correct_exceeding_total():
     payload = {
         "student_id": "stu-4",
@@ -108,6 +112,7 @@ def test_weekly_parent_report_rejects_correct_exceeding_total():
     response = client.post("/api/v1/reports/weekly-parent", json=payload)
     assert response.status_code == 422
 
+
 def test_weekly_parent_report_rejects_completed_exceeding_total_tasks():
     payload = {
         "student_id": "stu-5",
@@ -117,11 +122,12 @@ def test_weekly_parent_report_rejects_completed_exceeding_total_tasks():
         "correct_count": 40,
         "pomodoro_minutes": 120,
         "completed_tasks": 6,
-        "total_tasks": 5
+        "total_tasks": 5,
     }
     response = client.post("/api/v1/reports/weekly-parent", json=payload)
     assert response.status_code == 422
-        
+
+
 def test_sessions_ledger_active_and_depleted():
     active_payload = {
         "coach_id": "coach-1",
@@ -151,6 +157,7 @@ def test_sessions_ledger_active_and_depleted():
     assert res_depleted.status_code == 200
     assert res_depleted.json()["remaining_balance"] == 5
     assert res_depleted.json()["status"] == "active"
+
 
 def test_sessions_ledger_overdrawn_status():
     payload = {
@@ -189,6 +196,7 @@ def test_get_student_session_ledger():
     assert data["total_used"] == 0
     assert data["remaining_balance"] == 0
     assert data["status"] == "depleted"
+
 
 def test_get_system_capabilities():
     response = client.get("/api/v1/system/capabilities")
@@ -248,7 +256,6 @@ def test_staff_auth_required_when_supabase_configured(monkeypatch):
 
     res_ledger_get = client.get("/api/v1/sessions/ledger/stu-auth")
     assert res_ledger_get.status_code == 401
-
 
 
 STAFF = {"token-a": "user-a", "token-b": "user-b"}
@@ -322,16 +329,22 @@ def test_demo_ledger_accumulates_multiple_posts(monkeypatch):
     monkeypatch.delenv("SUPABASE_URL", raising=False)
     monkeypatch.delenv("SUPABASE_ANON_KEY", raising=False)
 
-    first = client.post("/api/v1/sessions/ledger", json={
-        "coach_id": "coach-a",
-        "student_id": "stu-accumulate",
-        "entries": [{"delta_sessions": 5, "reason": "Paket"}],
-    })
-    second = client.post("/api/v1/sessions/ledger", json={
-        "coach_id": "coach-a",
-        "student_id": "stu-accumulate",
-        "entries": [{"delta_sessions": -2, "reason": "Seans"}],
-    })
+    first = client.post(
+        "/api/v1/sessions/ledger",
+        json={
+            "coach_id": "coach-a",
+            "student_id": "stu-accumulate",
+            "entries": [{"delta_sessions": 5, "reason": "Paket"}],
+        },
+    )
+    second = client.post(
+        "/api/v1/sessions/ledger",
+        json={
+            "coach_id": "coach-a",
+            "student_id": "stu-accumulate",
+            "entries": [{"delta_sessions": -2, "reason": "Seans"}],
+        },
+    )
     fetched = client.get("/api/v1/sessions/ledger/stu-accumulate")
 
     assert first.status_code == 200
@@ -374,10 +387,14 @@ def test_modern_supabase_ledger_is_read_successfully(monkeypatch):
     def fake_urlopen(req, timeout=None):
         if req.get_method() == "POST":
             return FakeResponse(b"")
-        return FakeResponse(json.dumps([
-            {"coach_id": "user-a", "delta_sessions": 8},
-            {"coach_id": "user-a", "delta_sessions": -3},
-        ]).encode("utf-8"))
+        return FakeResponse(
+            json.dumps(
+                [
+                    {"coach_id": "user-a", "delta_sessions": 8},
+                    {"coach_id": "user-a", "delta_sessions": -3},
+                ]
+            ).encode("utf-8")
+        )
 
     monkeypatch.setattr(v17.urllib.request, "urlopen", fake_urlopen)
     posted = client.post(
@@ -422,16 +439,24 @@ def test_ledger_supports_legacy_delta_schema(monkeypatch):
             return FakeResponse(b"")
         if "delta_sessions" in req.full_url:
             raise v17.urllib.error.HTTPError(req.full_url, 400, "missing delta_sessions", None, None)
-        return FakeResponse(json.dumps([
-            {"coach_id": "user-a", "delta": 6},
-            {"coach_id": "user-a", "delta": -2},
-        ]).encode("utf-8"))
+        return FakeResponse(
+            json.dumps(
+                [
+                    {"coach_id": "user-a", "delta": 6},
+                    {"coach_id": "user-a", "delta": -2},
+                ]
+            ).encode("utf-8")
+        )
 
     monkeypatch.setattr(v17.urllib.request, "urlopen", record)
-    body = {"coach_id": "someone-else", "student_id": "stu-legacy", "entries": [
-        {"delta_sessions": 6, "reason": "Paket"},
-        {"delta_sessions": -2, "reason": "Tamamlandi"},
-    ]}
+    body = {
+        "coach_id": "someone-else",
+        "student_id": "stu-legacy",
+        "entries": [
+            {"delta_sessions": 6, "reason": "Paket"},
+            {"delta_sessions": -2, "reason": "Tamamlandi"},
+        ],
+    }
     posted = client.post("/api/v1/sessions/ledger", json=body, headers=_bearer("token-a"))
     assert posted.status_code == 200
     assert posted.json()["remaining_balance"] == 4
@@ -467,4 +492,3 @@ def test_dispatch_approved_reports_cron_secret(monkeypatch):
     assert res_ok.json()["dry_run"] is True
     assert res_ok.json()["dispatched_count"] == 0
     assert res_ok.json()["status"] == "not_implemented"
-    

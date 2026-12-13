@@ -69,10 +69,7 @@ def analyze_wrong_question(payload: WrongQuestionAnalyzeRequest, request: Reques
         parts.append({"inline_data": {"mime_type": mime, "data": b64}})
 
     body = json.dumps({"contents": [{"parts": parts}]}).encode("utf-8")
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-2.5-flash:generateContent?key={api_key}"
-    )
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
     req = urllib.request.Request(
         url,
         data=body,
@@ -160,7 +157,7 @@ async def iyzico_webhook(request: Request) -> Dict[str, Any]:
         raise HTTPException(status_code=400, detail="Gecersiz JSON") from exc
     if not isinstance(event, dict):
         raise HTTPException(status_code=400, detail="Gecersiz webhook JSON nesnesi")
-        
+
     return {
         "ok": True,
         "received_event": str(event.get("iyziEventType") or "unknown"),
