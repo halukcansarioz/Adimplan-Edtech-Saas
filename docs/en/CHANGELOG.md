@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Fix: English mode for the legacy workspace (app.html)
+
+- About 190 strings left in Turkish in English mode on app.html (menus, buttons, headings, calculators, badges, notifications) are now translated; test added. SW v201.
+
 ## Fix: desktop language button, floating button, coach panel shortcuts
 
 - EN/TR button moved into the header menu on the tools/blog/preference-robot/how-many-nets pages.
