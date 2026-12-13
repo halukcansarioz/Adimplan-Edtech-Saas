@@ -16,8 +16,6 @@ def test_no_new_duplicate_migration_prefixes():
         seen.setdefault(prefix, []).append(sql_file.name)
 
     unexpected_dups = {
-        prefix: files
-        for prefix, files in seen.items()
-        if len(files) > 1 and prefix not in LEGACY_ALLOWED_DUPLICATES
+        prefix: files for prefix, files in seen.items() if len(files) > 1 and prefix not in LEGACY_ALLOWED_DUPLICATES
     }
     assert unexpected_dups == {}, f"Unexpected duplicate migration prefixes: {unexpected_dups}"

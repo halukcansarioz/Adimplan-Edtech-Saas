@@ -15,7 +15,7 @@ client = TestClient(router_only)
 
 
 def test_unauthenticated_v25_routes_are_not_served(monkeypatch):
-    if hasattr(main, "_rate_limit_store"): 
+    if hasattr(main, "_rate_limit_store"):
         main._rate_limit_store.clear()
     live = TestClient(main.app)
     monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
@@ -42,12 +42,16 @@ def test_unauthenticated_v25_routes_are_not_served(monkeypatch):
         ).status_code
         == 401
     )
-    
+
     monkeypatch.delenv("SUPABASE_URL", raising=False)
     monkeypatch.delenv("SUPABASE_ANON_KEY", raising=False)
     monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
     monkeypatch.setenv("ENV", "production")
-    assert live.get("/api/v1/messages", params={"tenant_id": "t1"}, headers={"X-Forwarded-For": "10.99.0.2"}).status_code == 503
+    assert (
+        live.get("/api/v1/messages", params={"tenant_id": "t1"}, headers={"X-Forwarded-For": "10.99.0.2"}).status_code
+        == 503
+    )
+
 
 def test_billing_plans():
     resp = client.get("/api/v1/billing/plans")
@@ -129,6 +133,7 @@ def test_messages_crud_and_validation(monkeypatch):
     listed_after = client.get("/api/v1/messages", params={"tenant_id": "t1", "student_id": "s1"})
     assert listed_after.json()["messages"][0]["is_read"] is True
 
+
 def test_bug_reports_create_and_validation():
     v25._MEMORY_BUG_REPORTS.clear()
 
@@ -159,6 +164,7 @@ def test_bug_reports_create_and_validation():
     assert data["ok"] is True
     assert data["ticket_id"].startswith("AP-BUG-")
     assert len(v25._MEMORY_BUG_REPORTS) == 1
+
 
 def test_bug_reports_list_and_patch_status(monkeypatch):
     monkeypatch.delenv("SUPABASE_URL", raising=False)
@@ -209,7 +215,7 @@ def test_bug_reports_list_requires_auth_when_supabase_configured(monkeypatch):
     app.state.require_staff = lambda request: "staff-user"
     app.include_router(v25.router)
     local_client = TestClient(app)
-    
+
     unauth = local_client.get("/api/v1/bug-reports")
     assert unauth.status_code == 401
 

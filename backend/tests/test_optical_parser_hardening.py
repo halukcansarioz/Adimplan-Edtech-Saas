@@ -47,10 +47,7 @@ def test_optical_parser_neutralizes_formula_injection():
 
 
 def test_optical_parser_handles_nul_bytes_without_crashing():
-    csv_text = (
-        "student_name,subject,topic,correct,wrong,empty\n"
-        "Ali\x00 Yilmaz,Matematik,Turev,8,4,0\n"
-    )
+    csv_text = "student_name,subject,topic,correct,wrong,empty\nAli\x00 Yilmaz,Matematik,Turev,8,4,0\n"
     result = optical_parser.parse_optical_csv(csv_text)
     assert result["valid_count"] == 1
     assert result["error_count"] == 0

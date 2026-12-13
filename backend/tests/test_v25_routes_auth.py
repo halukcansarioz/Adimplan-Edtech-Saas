@@ -71,4 +71,3 @@ def test_mark_message_read_scopes_supabase_patch_by_tenant_id(monkeypatch):
     resp = client.patch("/api/v1/messages/msg-42/read", params={"tenant_id": "tenant-abc"})
     assert resp.status_code == 200
     assert captured["params"] == {"id": "eq.msg-42", "tenant_id": "eq.tenant-abc"}
-  

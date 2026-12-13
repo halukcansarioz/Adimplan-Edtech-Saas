@@ -128,6 +128,7 @@ def test_optical_parser_to_json():
     assert parsed["records"][0]["net"] == 7.0
     assert parsed["records"][0]["mastery_pct"] == 35.0
 
+
 def test_import_optical_csv_success():
     csv_data = "student_name,subject,topic,correct,wrong,empty\nAli Yilmaz,Matematik,Turev,6,4,0\nAyse Demir,Fizik,Optik,4,0,6\n"
     response = client.post("/api/import-optical-csv", json={"csv_text": csv_data})
@@ -159,7 +160,8 @@ def test_parent_report_success():
     assert len(data["weekly_actions"]) == 3
     assert isinstance(data["report_text"], str)
     assert len(data["report_text"]) > 0
-    
+
+
 def test_response_caching():
     exam_payload = {
         "exam_name": "Cache Test Deneme",
@@ -193,7 +195,7 @@ def test_response_caching():
     second_parent = client.post("/api/parent-report", json=parent_payload)
     assert second_parent.status_code == 200
     assert second_parent.json()["cached"] is True
- 
+
 
 def test_billing_quote_monthly_and_yearly():
     monthly_res = client.post(
@@ -240,7 +242,8 @@ def test_notify_parent_email_dry_run(monkeypatch):
     assert data["status"] == "dry_run"
     assert data["to"] == "veli@example.com"
     assert "Ali Yilmaz" in data["subject"]
-    assert "250 soru" in data["preview"]   
+    assert "250 soru" in data["preview"]
+
 
 def test_rbac_blocks_student_on_coach_endpoints():
     res_csv = client.post(
@@ -443,7 +446,7 @@ def test_request_id_header_present():
     assert res.status_code == 200
     assert "X-Request-Id" in res.headers
     assert len(res.headers["X-Request-Id"]) > 0
-    
+
 
 def test_redis_cache_put_and_get(monkeypatch):
     import main

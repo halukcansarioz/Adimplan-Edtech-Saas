@@ -308,10 +308,15 @@ async def analyze_wrong_question(payload: WrongQuestionAnalysisRequest, request:
     body = {
         "model": os.getenv("OPENAI_VISION_MODEL", "gpt-4.1-mini").strip(),
         "store": False,
-        "input": [{"role": "user", "content": [
-            {"type": "input_text", "text": prompt},
-            {"type": "input_image", "image_url": payload.image_data_url, "detail": "auto"},
-        ]}],
+        "input": [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "input_text", "text": prompt},
+                    {"type": "input_image", "image_url": payload.image_data_url, "detail": "auto"},
+                ],
+            }
+        ],
         "text": {"format": {"type": "json_object"}},
         "max_output_tokens": 300,
     }
