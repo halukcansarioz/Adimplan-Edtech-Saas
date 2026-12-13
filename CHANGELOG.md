@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Düzeltme: ana sayfa başlık sırası
+
+- Ana sayfa altbilgi başlıkları h4 yerine h3 yapıldı (Lighthouse başlık sırası uyarısı). SW v202.
+
 ## Düzeltme: eski çalışma alanı (app.html) İngilizce modu
 
 - app.html'de İngilizce modda Türkçe kalan yaklaşık 190 metin (menü, düğme, başlık, hesaplayıcı, rozet, bildirim) çevrildi; test eklendi. SW v201.

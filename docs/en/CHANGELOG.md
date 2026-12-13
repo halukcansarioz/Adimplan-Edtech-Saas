@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Fix: home page heading order
+
+- Home page footer headings changed from h4 to h3 (Lighthouse heading-order warning). SW v202.
+
 ## Fix: English mode for the legacy workspace (app.html)
 
 - About 190 strings left in Turkish in English mode on app.html (menus, buttons, headings, calculators, badges, notifications) are now translated; test added. SW v201.
