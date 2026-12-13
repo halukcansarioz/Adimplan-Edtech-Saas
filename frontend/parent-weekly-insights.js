@@ -178,6 +178,13 @@
     var taskNote = "Haftalık planlanan görevlerin çoğu zamanında bitirildi.";
 
     if (hasLive) {
+      // Gerçek veride örnek rakamlar gösterilmez: çıkarılamayan her alan açıkça "veri yok" der.
+      attendanceVal = "Henüz oturum kaydı yok";
+      attendanceNote = "Katılım bilgisi portalda bulunamadı.";
+      examVal = "Henüz deneme verisi yok";
+      examNote = "Portalda gösterilecek bir deneme kaydı bulunamadı.";
+      taskVal = "Henüz görev verisi yok";
+      taskNote = "Haftalık görev bilgisi portalda bulunamadı.";
       var netMatch = combined.match(/([+-]?\d+(?:[.,]\d+)?)\s*net/i);
       if (netMatch) {
         examVal = netMatch[0] + " (Canlı kayıt)";

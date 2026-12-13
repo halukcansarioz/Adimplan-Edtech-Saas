@@ -1300,11 +1300,32 @@
     "Hedef Öğrenci": "Target Student",
     "Görev Türü": "Task Type",
     "Hızlı Komut Paleti": "Quick Command Palette",
-    "Hata veya özellik isteğinizi yazın...": "Write your bug report or feature request..."
+    "Hata veya özellik isteğinizi yazın...": "Write your bug report or feature request...",
+    "Öğrenci listesi (CSV) hazır": "Student roster (CSV) ready",
+    "Koç hesapları atandı": "Coach accounts assigned",
+    "Haftalık deneme takvimi belirlendi": "Weekly exam schedule defined",
+    "Veli paneli açıldı": "Parent portal enabled",
+    "Özel alan adı / marka hazır": "Custom domain / branding ready",
+    "Kurum Hazırlık Özeti": "Institution Readiness Summary",
+    "Kurum Hazırlık Kontrol Listesi": "Institution Readiness Checklist",
+    "Açılıştan önce kurumunuzun hazırlık adımlarını takip edin.": "Track your institution's readiness steps before launch.",
+    "Hazırlık puanı": "Readiness score",
+    "Hazırlık özetini kopyala": "Copy readiness summary",
+    "Hazırlık özeti panoya kopyalandı.": "Readiness summary copied to clipboard.",
+    "Özet panoya kopyalanamadı.": "The summary could not be copied to the clipboard.",
+    "Bu tarayıcıda pano kullanılamıyor.": "The clipboard is not available in this browser.",
+    "Hesabınızın kayıtları.": "Your account records.",
+    "Henüz oturum kaydı yok": "No session records yet",
+    "Katılım bilgisi portalda bulunamadı.": "No attendance information found in the portal.",
+    "Portalda gösterilecek bir deneme kaydı bulunamadı.": "No exam record to show was found in the portal.",
+    "Henüz görev verisi yok": "No task data yet",
+    "Haftalık görev bilgisi portalda bulunamadı.": "No weekly task information found in the portal."
   };
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.
   var PATTERNS = [
+    [/^(.+) hesabının kayıtları\.$/, "Records for the $1 account."],
+    [/^Hazırlık puanı: %(\d+)$/, "Readiness score: $1%"],
     [/^(.+) · (\d+)\/(\d+) okundu$/, "$1 · $2/$3 read"],
     [/^İyi Günler, (.+)$/, "Good day, $1"],
     [/^(Öğrenciler ve veliler) · (\d+) bildirim · (.+?) · geri çekildi$/, "Students and parents · $2 notifications · $3 · withdrawn"],

@@ -448,8 +448,9 @@
             show("loginLink", true);
             return;
           }
-          $("status").textContent =
-            session.user.email + " hesabının kayıtları.";
+          $("status").textContent = session.user.email
+            ? session.user.email + " hesabının kayıtları."
+            : "Hesabınızın kayıtları.";
           loadedState.email = session.user.email || "";
           await load();
           show("content", true);

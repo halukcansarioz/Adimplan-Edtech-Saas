@@ -11,11 +11,11 @@
   var CARD_ID = "ap-readiness-card";
 
   var CHECKLIST_ITEMS = [
-    { id: "student_roster_csv", label: "Student Roster CSV Ready" },
-    { id: "coach_accounts", label: "Coach Accounts Assigned" },
-    { id: "weekly_exam_schedule", label: "Weekly Exam Schedule Defined" },
-    { id: "parent_portal", label: "Parent Portal Enabled" },
-    { id: "custom_domain", label: "Custom Domain / Branding Ready" }
+    { id: "student_roster_csv", label: "Öğrenci listesi (CSV) hazır" },
+    { id: "coach_accounts", label: "Koç hesapları atandı" },
+    { id: "weekly_exam_schedule", label: "Haftalık deneme takvimi belirlendi" },
+    { id: "parent_portal", label: "Veli paneli açıldı" },
+    { id: "custom_domain", label: "Özel alan adı / marka hazır" }
   ];
 
   function loadState() {
@@ -173,8 +173,8 @@
 
   function buildSummaryText(state, score, completedCount) {
     var lines = [
-      "Institution Onboarding Readiness Summary",
-      "Readiness Score: " + score + "% (" + completedCount + "/" + CHECKLIST_ITEMS.length + " completed)",
+      "Kurum Hazırlık Özeti",
+      "Hazırlık puanı: %" + score + " (" + completedCount + "/" + CHECKLIST_ITEMS.length + " tamamlandı)",
       ""
     ];
     CHECKLIST_ITEMS.forEach(function (item) {
@@ -200,7 +200,7 @@
     var title = document.createElement("h2");
     title.id = "ap-rc-heading";
     title.className = "ap-rc-title";
-    title.textContent = "Institution Onboarding Checklist & Readiness Estimator";
+    title.textContent = "Kurum Hazırlık Kontrol Listesi";
 
     var scoreBadge = document.createElement("span");
     scoreBadge.className = "ap-rc-score-badge";
@@ -210,14 +210,14 @@
 
     var subtitle = document.createElement("p");
     subtitle.className = "ap-rc-subtitle";
-    subtitle.textContent = "Track your institution's onboarding prerequisites before launch.";
+    subtitle.textContent = "Açılıştan önce kurumunuzun hazırlık adımlarını takip edin.";
 
     var track = document.createElement("div");
     track.className = "ap-rc-progress-track";
     track.setAttribute("role", "progressbar");
     track.setAttribute("aria-valuemin", "0");
     track.setAttribute("aria-valuemax", "100");
-    track.setAttribute("aria-label", "Readiness Score");
+    track.setAttribute("aria-label", "Hazırlık puanı");
 
     var fill = document.createElement("div");
     fill.className = "ap-rc-progress-fill";
@@ -234,7 +234,7 @@
         }
       });
       var score = Math.round((completedCount / CHECKLIST_ITEMS.length) * 100);
-      scoreBadge.textContent = "Readiness Score: " + score + "%";
+      scoreBadge.textContent = "Hazırlık puanı: %" + score;
       fill.style.width = score + "%";
       track.setAttribute("aria-valuenow", String(score));
       return { score: score, completedCount: completedCount };
@@ -271,7 +271,7 @@
     var copyBtn = document.createElement("button");
     copyBtn.type = "button";
     copyBtn.className = "ap-rc-copy-btn";
-    copyBtn.textContent = "Copy Onboarding Summary";
+    copyBtn.textContent = "Hazırlık özetini kopyala";
 
     var statusEl = document.createElement("div");
     statusEl.className = "ap-rc-status";
@@ -284,14 +284,14 @@
       if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         navigator.clipboard.writeText(summary).then(
           function () {
-            statusEl.textContent = "Onboarding summary copied to clipboard.";
+            statusEl.textContent = "Hazırlık özeti panoya kopyalandı.";
           },
           function () {
-            statusEl.textContent = "Unable to copy summary to clipboard.";
+            statusEl.textContent = "Özet panoya kopyalanamadı.";
           }
         );
       } else {
-        statusEl.textContent = "Clipboard API is unavailable in this browser.";
+        statusEl.textContent = "Bu tarayıcıda pano kullanılamıyor.";
       }
     });
 

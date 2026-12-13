@@ -3921,3 +3921,19 @@ def test_coach_publishes_and_retracts_real_announcements(frontend_url):
         assert calls[-1]["name"] == "send_weekly_parent_digest" and calls[-1]["args"] == {"p_tenant_id": "ten"}
         assert errors == []
         browser.close()
+
+
+def test_parent_weekly_insights_never_shows_sample_numbers_for_real_data(frontend_url):
+    db = {"students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}]}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "parent-portal.html", db, "Veli")
+        card = page.locator("#parentWeeklyInsightsCard")
+        card.wait_for()
+        page.wait_for_timeout(1500)
+        text = card.inner_text()
+        assert "Canlı Portal Verisi" in text
+        for fake in ("4,25", "%86", "72,50", "68,25", "5 / 6"):
+            assert fake not in text, fake
+        assert "Henüz deneme verisi yok" in text
+        browser.close()

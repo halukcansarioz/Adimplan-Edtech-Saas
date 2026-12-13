@@ -2,6 +2,12 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## [Fix: interface review]
+- **Parent portal:** raw `/head>` text appeared at the top of the page (broken tag); fixed. Header buttons overflowed on phones; they now wrap.
+- **Parent portal, "Weekly progress" card:** with real data, sample numbers ("+4.25 net", "86% completed") were shown under a "Live Portal Data" badge whenever values could not be derived. Fields that cannot be derived now say "No ... data yet"; a new test covers it.
+- **Institution application:** the readiness checklist was in English on the Turkish page; translated (English mode has its own translation).
+- **My data:** showed "undefined account records" without an e-mail; fixed.
+
 ## [New: announcement read counts]
 - The coach panel's announcement list shows how many recipients have read each announcement (`1/3 read`). No new migration: institution staff could already read notifications.
 
