@@ -724,7 +724,7 @@ await db.query("select set_config('request.jwt.claims', '', false)");
   const sH = (await insert('students', { tenant_id: H, user_id: stu, full_name: 'Ozet Ogrenci' })).id;
   await insert('students', { tenant_id: H, full_name: 'Velisiz' });
   await insert('parent_student_links', { tenant_id: H, student_id: sH, parent_email: 'ozet-veli@d.com' });
-  await db.query("insert into public.study_tasks (tenant_id, student_id, title, due_date, status) values ($1, $2, 'a', current_date, 'completed'), ($1, $2, 'b', current_date, 'pending'), ($1, $2, 'c', current_date - 30, 'pending')", [H, sH]);
+  await db.query("insert into public.study_tasks (tenant_id, student_id, title, due_date, status) values ($1, $2, 'a', (now() at time zone 'Europe/Istanbul')::date, 'completed'), ($1, $2, 'b', (now() at time zone 'Europe/Istanbul')::date, 'pending'), ($1, $2, 'c', (now() at time zone 'Europe/Istanbul')::date - 30, 'pending')", [H, sH]);
   const send = (who, tenant) => as(who, 'select public.send_weekly_parent_digest($1) as n', [tenant]);
   let r = await send(stu, H);
   check('haftalık özet: öğrenci gönderemez', r.error?.includes('not_allowed'), r);
