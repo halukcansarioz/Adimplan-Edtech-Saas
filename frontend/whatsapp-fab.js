@@ -26,6 +26,7 @@
   style.textContent = '.ap-wa-fab{position:fixed;right:16px;bottom:16px;z-index:40;background:#0f766e;color:#fff;' +
     'font:700 .9rem system-ui,sans-serif;text-decoration:none;padding:12px 16px;border-radius:999px;' +
     'box-shadow:0 4px 14px rgba(0,0,0,.25)}.ap-wa-fab:hover,.ap-wa-fab:focus-visible{background:#0b6b60}' +
+    '@media (max-width:640px){.ap-wa-fab{right:12px;bottom:12px;padding:8px 12px;font-size:.78rem;opacity:.92}}' +
     '@media print{.ap-wa-fab{display:none!important}}';
 
   function apply() {

@@ -178,6 +178,65 @@
       kullanın.
     </p>
 
+    <nav
+      id="liveJump"
+      data-real-only
+      class="no-print"
+      aria-label="Bölüme git"
+      style="margin: 0 16px 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center"
+    >
+      <span style="font-size: 12px; font-weight: 700; color: #64748b">Bölüme git:</span>
+      <button type="button" data-jump="liveToday">Bugün</button>
+      <button type="button" data-jump="liveTasks">Görevler</button>
+      <button type="button" data-jump="liveStudents">Öğrenciler</button>
+      <button type="button" data-jump="liveWeek">Program</button>
+      <button type="button" data-jump="liveGoals">Hedefler</button>
+      <button type="button" data-jump="liveWrong">Yanlışlar</button>
+      <button type="button" data-jump="liveTopics">Konular</button>
+      <button type="button" data-jump="liveSummary">Özet</button>
+      <button type="button" data-jump="liveAnalysis">Analiz</button>
+      <button type="button" data-jump="liveExams">Denemeler</button>
+      <button type="button" data-jump="liveAnnouncements">Duyurular</button>
+      <button type="button" data-jump="liveMessages">Mesajlar</button>
+      <button type="button" data-jump-close>Tümünü kapat</button>
+    </nav>
+    <style>
+      #liveJump button {
+        border: 1px solid #c7d2fe;
+        background: #eef2ff;
+        color: #3730a3;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #liveJump button:hover {
+        background: #e0e7ff;
+      }
+      #liveJump button[data-jump-close] {
+        background: #fff;
+        color: #475569;
+        border-color: #e2e8f0;
+      }
+    </style>
+    <script>
+      document.getElementById("liveJump").addEventListener("click", function (e) {
+        var b = e.target.closest("button");
+        if (!b) return;
+        if (b.hasAttribute("data-jump-close")) {
+          document.querySelectorAll("details.live-card[open]").forEach(function (d) {
+            d.open = false;
+          });
+          return;
+        }
+        var d = document.getElementById(b.getAttribute("data-jump"));
+        if (!d) return;
+        d.open = true;
+        d.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    </script>
+
     <details
       id="liveToday"
       data-mode="coach"
