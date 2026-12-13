@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Fix: language button on mobile
+
+- On phones the EN/TR button sat large and left-aligned under the header; it is now compact and right-aligned. SW v198.
+
 ## Fix: score calculator mobile layout
 
 - On phones the Correct/Wrong inputs in the score calculator were misaligned; the subject name now spans the row and inputs sit side by side. SW v197.

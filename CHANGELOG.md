@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Düzeltme: dil butonu mobil yerleşimi
+
+- Telefonda EN/TR butonu başlık altında büyük ve sola yaslı duruyordu; artık küçük ve sağa yaslı. SW v198.
+
 ## Düzeltme: puan hesaplama mobil düzeni
 
 - Puan hesaplama sayfasında telefonda Doğru/Yanlış kutuları düzensiz diziliyordu; ders adı tam satıra alındı, kutular yan yana. SW v197.
