@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Fix: score calculator mobile layout
+
+- On phones the Correct/Wrong inputs in the score calculator were misaligned; the subject name now spans the row and inputs sit side by side. SW v197.
+
 ## [Fix: interface review]
 - **Parent portal:** raw `/head>` text appeared at the top of the page (broken tag); fixed. Header buttons overflowed on phones; they now wrap.
 - **Parent portal, "Weekly progress" card:** with real data, sample numbers ("+4.25 net", "86% completed") were shown under a "Live Portal Data" badge whenever values could not be derived. Fields that cannot be derived now say "No ... data yet"; a new test covers it.
