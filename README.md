@@ -35,14 +35,14 @@ Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coach
 | **Login & Onboarding** | `/login.html` | Role-based authentication & demo access |
 | **Coaching Workspace** | `/app.html` | Main 27-module student, coach, and parent coaching workspace |
 | **Admin Console** | `/admin.html` | Multi-tenant institutional management, coach handover, and analytics |
-| **Super Admin / CMS Console** | `/super-admin.html` | Super admin / CMS console (Süper yönetici / CMS konsolu) |
-| **Weekly Program** | `/program.html` | Weekly study program & schedule (Haftalık Program) |
-| **Student Panel** | `/student.html` | Student dashboard & progress tracking (Öğrenci Paneli) |
-| **Pricing** | `/pricing.html` | Subscription plans & pricing (Fiyatlandırma) |
-| **Parent Report** | `/parent-report.html` | Shareable weekly parent report (Paylaşılabilir Haftalık Veli Raporu) |
+| **Super Admin / CMS Console** | `/super-admin.html` | Super admin / CMS console |
+| **Weekly Program** | `/program.html` | Weekly study program & schedule |
+| **Student Panel** | `/student.html` | Student dashboard & progress tracking |
+| **Pricing** | `/pricing.html` | Subscription plans & pricing |
+| **Parent Report** | `/parent-report.html` | Shareable weekly parent report |
 | **Parent Portal** | `/parent-portal.html` | Authenticated parent dashboard with linked-student progress, tasks, sessions, and notifications |
-| **Optical Reader** | `/optical-reader.html` | Interactive optical reader & scoring (Etkileşimli Optik Okuyucu & Puanlama) |
-| **Reset Password** | `/reset-password.html` | Password reset & recovery flow (Şifre Sıfırlama) |
+| **Optical Reader** | `/optical-reader.html` | Interactive optical reader & scoring |
+| **Reset Password** | `/reset-password.html` | Password reset & recovery flow |
 
 ---
 
@@ -54,20 +54,20 @@ Multi-tenant EdTech coaching and student tracking SaaS featuring a modular coach
 
 ## ✨ Feature Summary
 
-- **27 Koçluk / Kurumsal Modül:** Öğrenci, koç, veli ve kurum yöneticisi iş akışlarını kapsayan 27 uçtan uca koçluk ve kurumsal yönetim modülü.
-- **6 Chart.js Etkileşimli Grafik + 2 SVG İlerleme Halkası:** Deneme neti trendleri, ders dağılımları, hedef takibi ve anlık ilerleme göstergeleri.
-- **Senkronize Gece / Gündüz Modu:** Tüm canlı sayfalarda (`/`, `/login.html`, `/app.html`, `/admin.html`) eşzamanlı tema senkronizasyonu.
-- **3 Adımlı İlk Kurulum Sihirbazı:** Yeni kurum/koç/öğrenci başlangıcı için rehberli 3 adımlı kurulum akışı.
-- **PWA Çevrimdışı Desteği (`sw.js`):** Service Worker (`sw.js`) ile çevrimdışı önbellekleme ve yüklenebilir PWA deneyimi.
-- **8 Sınav Türü Konu Ağacı:** 8 farklı sınav türü için yapılandırılmış müfredat ve konu ilerleme ağacı.
-- **Hata Kök Nedeni Analizi:** Yanlış ve boş soruların konu/beceri bazlı kök neden analizi.
-- **Koç Devir Aracı:** Öğrencilerin ve koçluk geçmişinin kurum içi başka bir koça güvenli devri.
-- **Veli portalı, oturum takvimi ve kalıcı bildirimler:** E-posta ile öğrenci bağlantısı; yalnızca bağlantılı öğrenci verisine RLS kontrollü erişim.
-- **Öğrenme analitiği ve risk göstergeleri:** Görev tamamlanması, son deneme, soru aktivitesi ve konu hakimiyetini birleştiren kurum içi görünüm.
-- **Kalıcı faturalandırma, denetim ve yedek geçmişi:** İmzalı webhook için idempotent Supabase kaydı; son 10 yedeği listeleme ve geri yükleme.
-- **42 Supabase SQL migration dosyası:** `001`–`037` aralığındadır; `010`–`013` öneklerinin her biri iki kez geçtiğinden dosya adları yeniden numaralandırılmamıştır. Tam envanter ve sıralama uyarısı aşağıdadır.
-- **FastAPI Rate-Limited & SHA-256 Önbellekli Backend:** Hız sınırlamalı (rate-limited), SHA-256 önbellekli API uç noktaları ve Optik CSV ayrıştırıcı (`backend/optical_parser.py`).
-- **Playwright Masaüstü + 390px Mobil E2E & Backend CI Testleri:** GitHub Actions üzerinde hem `test` (pytest) hem `frontend-e2e` (masaüstü ve 390px mobil viewport Playwright) test doğrulaması.
+- **27 Coaching & Institutional Modules:** 27 end-to-end coaching and institutional management modules covering student, coach, parent, and institution administrator workflows.
+- **6 Interactive Chart.js Charts + 2 SVG Progress Rings:** Practice exam net score trends, subject distributions, goal tracking, and real-time progress indicators.
+- **Synchronized Dark / Light Mode:** Simultaneous theme synchronization across all live pages (`/`, `/login.html`, `/app.html`, `/admin.html`).
+- **3-Step Initial Setup Wizard:** Guided 3-step onboarding flow for new institutions, coaches, and students.
+- **PWA Offline Support (`sw.js`):** Offline caching and installable PWA experience powered by Service Worker (`sw.js`).
+- **8 Exam Types Topic Tree:** Structured curriculum and topic progress tree for 8 different exam types.
+- **Error Root Cause Analysis:** Topic- and skill-based root cause analysis for incorrect and blank questions.
+- **Coach Handover Tool:** Secure transfer of students and coaching history to another coach within the institution.
+- **Parent Portal, Session Calendar & Persistent Notifications:** Student linking via email; RLS-controlled access restricted strictly to linked student data.
+- **Learning Analytics & Risk Indicators:** Institutional overview combining task completion, latest practice exam, question activity, and topic mastery.
+- **Persistent Billing, Audit & Backup History:** Idempotent Supabase logging for signed webhooks; list and restore the last 10 backups.
+- **42 Supabase SQL Migration Files:** Numbered from `001` to `042`; prefixes `010`–`013` appear twice each, so filenames have not been renumbered. See the full inventory and ordering note below.
+- **FastAPI Rate-Limited & SHA-256 Cached Backend:** Rate-limited, SHA-256 cached API endpoints and Optical CSV parser (`backend/optical_parser.py`).
+- **Playwright Desktop + 390px Mobile E2E & Backend CI Tests:** Automated verification on GitHub Actions for both `test` (pytest) and `frontend-e2e` (desktop and 390px mobile viewport Playwright).
 
 ---
 
@@ -153,7 +153,7 @@ The repository currently contains these 42 SQL migration files:
 
 **API authentication:** set `APP_ENV=production`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY` on the API server. Production startup fails if either Supabase setting is missing, and protected routes never fall back to demo authorization. Local development defaults to demo mode when Supabase is not configured. The parent e-mail and optical CSV import endpoints require a signed-in Supabase user with an `owner` or `coach` row in `public.memberships`. Create the first tenant and its owner membership in the SQL Editor.
 
-**Product capability setup:** review and apply `021_product_foundation.sql` only after checking the target project's migration history and schema. The signed billing webhook additionally requires `SUPABASE_SERVICE_ROLE_KEY` and `BILLING_WEBHOOK_SECRET` on the backend; the service-role key must never be exposed to the browser. The webhook persists subscription updates and deduplicates provider event IDs, but does not create checkout sessions or charge customers. A coach can link a parent email and schedule sessions from the coach panel's **Veli, Takvim ve Risk** tools. Parents register/sign in with that same verified email at `/parent-portal.html`; RLS limits them to linked students.
+**Product capability setup:** review and apply `021_product_foundation.sql` only after checking the target project's migration history and schema. The signed billing webhook additionally requires `SUPABASE_SERVICE_ROLE_KEY` and `BILLING_WEBHOOK_SECRET` on the backend; the service-role key must never be exposed to the browser. The webhook persists subscription updates and deduplicates provider event IDs, but does not create checkout sessions or charge customers. A coach can link a parent email and schedule sessions from the coach panel's **Parent, Calendar, and Risk** tools. Parents register/sign in with that same verified email at `/parent-portal.html`; RLS limits them to linked students.
 
 Signed-in product feedback requires `028_product_feedback.sql`; review the migration history before applying it. Feedback from demo or unsigned sessions remains local to that browser. Platform administrators can review submitted entries in the Supabase `product_feedback` table.
 
@@ -196,11 +196,11 @@ Adimplan-Edtech-Saas/
 ├── backend/
 │   ├── main.py                      # FastAPI app (rate-limited & SHA-256 cached)
 │   ├── optical_parser.py            # Optical exam CSV parser
-│   ├── v23_routes.py          # v23 API routes
-│   ├── v25_routes.py          # v25 API routes
-│   ├── v26_routes.py          # v26 API routes
+│   ├── v23_routes.py                # v23 API routes
+│   ├── v25_routes.py                # v25 API routes
+│   ├── v26_routes.py                # v26 API routes
 │   └── requirements.txt
-├── docs/                      # Project documentation (docs/en/ = English versions of the changelog, security policy, roadmap and launch checklist)
+├── docs/                            # Project documentation (docs/en/ = English versions of the changelog, security policy, roadmap and launch checklist)
 ├── frontend/
 │   ├── index.html                   # Landing page (/)
 │   ├── login.html                   # Auth page (/login.html)
@@ -214,9 +214,9 @@ Adimplan-Edtech-Saas/
 │   ├── 004_security_hardening.sql   # RLS and cloud sync security fixes
 │   └── 005_role_based_access.sql    # Role-based access (owner/coach/student)
 ├── tests/                           # pytest & Playwright E2E test suites
-├── tools/tailwind/            # Tailwind CSS build tooling
-├── docker-compose.yml         # Local Docker Compose setup
-├── pyproject.toml             # Python project & pytest configuration
+├── tools/tailwind/                  # Tailwind CSS build tooling
+├── docker-compose.yml               # Local Docker Compose setup
+├── pyproject.toml                   # Python project & pytest configuration
 ├── .env.example
 ├── render.yaml
 ├── vercel.json
@@ -228,11 +228,12 @@ Adimplan-Edtech-Saas/
 ## 📄 License
 
 Distributed under the **MIT License**. See `LICENSE` for more information.
+
 ---
 
-## Güncel Sayfalar ve Migration Özeti
+## Recent Pages & Migration Summary
 
-- **Yeni Eklenen Frontend Sayfaları:** `araclar.html`, `blog.html`, `deneme-kronometre.html`, `flashcard.html`, `koc-profili.html`, `puan-hesapla.html`, `sinav-hazirla.html`, `verilerim.html`, `kac-net.html`, `tercih-robotu.html`, `odak-araclari.html`
-- **Veritabanı Migration (024–027 dahil, toplam 30+ migration):** `026_session_ledger.sql`, `027_session_ledger_delta_sessions.sql` – Oturum defteri (`session_ledger`) tablosu, `delta_sessions` kolonu ve RLS politikaları eklendi.
-- **Ortak Kabuk (Shell):** `adimplan-shell.js` — Ortak navigasyon ve arayüz kabuğu eklendi.
-- **Backend v26 Rotaları (`v26_routes.py`):** `Gemini Vision`, `WhatsApp Cloud API`, `iyzico HMAC-SHA256` entegrasyonları eklendi.
+- **Newly Added Frontend Pages:** `araclar.html`, `blog.html`, `deneme-kronometre.html`, `flashcard.html`, `koc-profili.html`, `puan-hesapla.html`, `sinav-hazirla.html`, `verilerim.html`, `kac-net.html`, `tercih-robotu.html`, `odak-araclari.html`
+- **Database Migrations (024–027 included, 30+ migrations total):** `026_session_ledger.sql`, `027_session_ledger_delta_sessions.sql` – Added `session_ledger` table, `delta_sessions` column, and RLS policies.
+- **Shared Shell:** `adimplan-shell.js` — Added shared navigation and UI shell.
+- **Backend v26 Routes (`v26_routes.py`):** Added `Gemini Vision`, `WhatsApp Cloud API`, and `iyzico HMAC-SHA256` integrations.
