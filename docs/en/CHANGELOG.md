@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## New: "Skip to main content" link (accessibility)
+
+- On every page the first Tab stop is a "Skip to main content" link; Enter jumps to the main area (keyboard and screen reader users). Hidden otherwise. SW v211.
+
 ## Look: coach panel card titles
 
 - Removed the redundant "(live records)" suffix from the 12 coach panel card titles; English translations updated. SW v210.

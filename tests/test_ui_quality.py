@@ -545,3 +545,20 @@ def test_coach_booking_card_is_turkish_and_translates_to_english(frontend_url):
     assert "Book a Consultation" not in tr_text
     assert "Book a Consultation & Availability" in en_text
     assert "Mon 18:00" in en_text
+
+
+def test_skip_link_appears_on_keyboard_focus_and_moves_focus_to_main(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "student.html", STUDENT_DB, "Öğrenci")
+        page.wait_for_timeout(1500)
+        page.keyboard.press("Tab")
+        focused = page.evaluate("document.activeElement && document.activeElement.id")
+        page.wait_for_timeout(400)
+        top = page.evaluate("document.getElementById('ap-skip-link').getBoundingClientRect().top")
+        page.keyboard.press("Enter")
+        main_focused = page.evaluate("document.activeElement && document.activeElement.tagName")
+        browser.close()
+    assert focused == "ap-skip-link"
+    assert top >= 0
+    assert main_focused == "MAIN"

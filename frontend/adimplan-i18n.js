@@ -1592,7 +1592,8 @@
     "Haftalık / Günlük Program": "Weekly / Daily Program",
     "Yanlış Analizi": "Wrong-Answer Analysis",
     "Konu Takibi": "Topic Tracking",
-    "Deneme Netleri": "Exam Nets"
+    "Deneme Netleri": "Exam Nets",
+    "Ana içeriğe geç": "Skip to main content"
   };
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.
@@ -1871,7 +1872,33 @@
     apply(lang);
   }
 
+  // Klavye ve ekran okuyucu kullanıcıları için "Ana içeriğe geç" bağlantısı.
+  function mountSkipLink() {
+    try {
+      if (document.getElementById('ap-skip-link')) return;
+      var main = document.querySelector('main, [role="main"]');
+      if (!main) return;
+      if (!main.id) main.id = 'ap-main-content';
+      if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+      var style = document.createElement('style');
+      style.textContent =
+        '#ap-skip-link{position:fixed;left:12px;top:-60px;z-index:100000;background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font:600 14px/1.2 system-ui,sans-serif;text-decoration:none;transition:top .15s ease}' +
+        '#ap-skip-link:focus{top:12px;outline:3px solid #818cf8;outline-offset:2px}' +
+        'main:focus{outline:none}';
+      document.head.appendChild(style);
+      var link = document.createElement('a');
+      link.id = 'ap-skip-link';
+      link.href = '#' + main.id;
+      link.textContent = 'Ana içeriğe geç';
+      link.addEventListener('click', function () {
+        main.focus();
+      });
+      document.body.insertBefore(link, document.body.firstChild);
+    } catch (e) {}
+  }
+
   function init() {
+    mountSkipLink();
     mountSwitcher();
     apply(getLang());
   }
