@@ -3,12 +3,12 @@
 
   var STORAGE_KEY = 'adimplan_coach_booking_draft';
   var TIME_SLOTS = [
-    'Mon 18:00',
-    'Tue 17:00',
-    'Wed 19:30',
-    'Thu 18:30',
-    'Fri 16:00',
-    'Sat 11:00'
+    'Pzt 18:00',
+    'Sal 17:00',
+    'Çar 19:30',
+    'Per 18:30',
+    'Cum 16:00',
+    'Cmt 11:00'
   ];
   var TARGET_EXAMS = ['TYT', 'AYT', 'LGS'];
 
@@ -210,12 +210,12 @@
   }
 
   function buildRequestMessage(draft) {
-    var requester = draft.name.trim() || 'Student / Parent';
+    var requester = draft.name.trim() || 'Öğrenci / Veli';
     return (
-      'Hello! I would like to book a consultation.\n' +
-      'Name: ' + requester + '\n' +
-      'Target Exam: ' + draft.exam + '\n' +
-      'Preferred Weekly Slot: ' + draft.slot
+      'Merhaba! Bir danışmanlık görüşmesi planlamak istiyorum.\n' +
+      'Ad: ' + requester + '\n' +
+      'Hedef sınav: ' + draft.exam + '\n' +
+      'Tercih edilen haftalık saat: ' + draft.slot
     );
   }
 
@@ -240,12 +240,12 @@
     var title = document.createElement('h2');
     title.id = 'cbc-heading';
     title.className = 'cbc-title';
-    title.textContent = 'Book a Consultation & Availability';
+    title.textContent = 'Danışmanlık Randevusu ve Uygun Saatler';
 
     var subtitle = document.createElement('p');
     subtitle.className = 'cbc-subtitle';
     subtitle.textContent =
-      'Select your preferred weekly time slot and share your consultation request.';
+      'Size uygun haftalık saati seçin ve danışmanlık talebinizi paylaşın.';
 
     header.appendChild(title);
     header.appendChild(subtitle);
@@ -259,12 +259,12 @@
     var nameLabel = document.createElement('label');
     nameLabel.className = 'cbc-label';
     nameLabel.setAttribute('for', 'cbc-requester-name');
-    nameLabel.textContent = 'Student / Parent Name';
+    nameLabel.textContent = 'Öğrenci / Veli Adı';
     var nameInput = document.createElement('input');
     nameInput.id = 'cbc-requester-name';
     nameInput.className = 'cbc-input';
     nameInput.type = 'text';
-    nameInput.placeholder = 'Enter full name';
+    nameInput.placeholder = 'Ad soyad girin';
     nameInput.value = draft.name;
     nameField.appendChild(nameLabel);
     nameField.appendChild(nameInput);
@@ -274,7 +274,7 @@
     var examLabel = document.createElement('label');
     examLabel.className = 'cbc-label';
     examLabel.setAttribute('for', 'cbc-target-exam');
-    examLabel.textContent = 'Target Exam';
+    examLabel.textContent = 'Hedef Sınav';
     var examSelect = document.createElement('select');
     examSelect.id = 'cbc-target-exam';
     examSelect.className = 'cbc-select';
@@ -297,7 +297,7 @@
     var slotsLabel = document.createElement('div');
     slotsLabel.className = 'cbc-label';
     slotsLabel.id = 'cbc-slots-label';
-    slotsLabel.textContent = 'Weekly Available Time Slots';
+    slotsLabel.textContent = 'Haftalık Uygun Saatler';
     var slotsGroup = document.createElement('div');
     slotsGroup.className = 'cbc-slots';
     slotsGroup.setAttribute('role', 'group');
@@ -336,13 +336,13 @@
     var copyBtn = document.createElement('button');
     copyBtn.type = 'button';
     copyBtn.className = 'cbc-btn cbc-btn-secondary';
-    copyBtn.textContent = 'Copy Request';
+    copyBtn.textContent = 'Talebi Kopyala';
 
     var whatsappLink = document.createElement('a');
     whatsappLink.className = 'cbc-btn cbc-btn-primary';
     whatsappLink.target = '_blank';
     whatsappLink.rel = 'noopener noreferrer';
-    whatsappLink.textContent = 'Send via WhatsApp';
+    whatsappLink.textContent = 'WhatsApp ile Gönder';
 
     var statusMsg = document.createElement('span');
     statusMsg.className = 'cbc-status';
@@ -358,12 +358,12 @@
       saveDraft(draft);
       var msg = buildRequestMessage(draft);
       summaryBox.textContent =
-        'Selected Slot: ' +
+        'Seçilen saat: ' +
         draft.slot +
-        ' | Exam: ' +
+        ' | Sınav: ' +
         draft.exam +
-        ' | Requester: ' +
-        (draft.name.trim() || 'Not specified');
+        ' | Talep eden: ' +
+        (draft.name.trim() || 'Belirtilmedi');
       whatsappLink.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
     }
 
@@ -383,13 +383,13 @@
         navigator.clipboard
           .writeText(msg)
           .then(function () {
-            statusMsg.textContent = 'Request copied to clipboard.';
+            statusMsg.textContent = 'Talep panoya kopyalandı.';
           })
           .catch(function () {
-            statusMsg.textContent = 'Unable to copy automatically.';
+            statusMsg.textContent = 'Otomatik kopyalanamadı.';
           });
       } else {
-        statusMsg.textContent = 'Clipboard API is unavailable in this browser.';
+        statusMsg.textContent = 'Bu tarayıcıda panoya kopyalama kullanılamıyor.';
       }
     });
 

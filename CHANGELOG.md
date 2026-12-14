@@ -2,6 +2,12 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Düzeltme: görünüm incelemesi
+
+- Koç profili sayfasındaki "Book a Consultation" kartı Türkçeleştirildi (İngilizce modda çevirisi var).
+- Optik okuyucu, kronometre, koç profili ve program sayfalarında EN butonu üst çubuğa alındı (tek başına satır / kart üstüne taşma giderildi).
+- Veli panelinde devam özeti notu artık yalnızca gerçek kayıt varken sarı uyarı renginde. SW v205.
+
 ## Görünüm: tanıtım sayfaları ve koç paneli kartları
 
 - 5 tanıtım sayfası (dershane otomasyonu, koç yazılımı, koçluk programı, öğrenci ve veli takip) ortak `landing-polish.css` ile yenilendi: yapışkan şeffaf üst çubuk, büyük başlık, onay işaretli madde kartları, düzgün SSS kutuları; EN butonu üst çubuğun içine alındı.
