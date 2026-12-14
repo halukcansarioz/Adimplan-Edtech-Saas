@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Düzeltme: küçük görünüm pürüzleri
+
+- Veli raporunda EN butonu koyu başlığa uyumlu yarı saydam stile alındı; Verilerim sayfasında kartın köşesine binmesi giderildi. SW v206.
+
 ## Düzeltme: görünüm incelemesi
 
 - Koç profili sayfasındaki "Book a Consultation" kartı Türkçeleştirildi (İngilizce modda çevirisi var).

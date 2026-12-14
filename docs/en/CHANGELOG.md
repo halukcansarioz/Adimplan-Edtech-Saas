@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Fix: small visual details
+
+- Parent report EN button now matches the dark header; on the My Data page it no longer overlaps the card corner. SW v206.
+
 ## Fix: visual review
 
 - The coach profile booking card is now Turkish by default (English mode still translated).
