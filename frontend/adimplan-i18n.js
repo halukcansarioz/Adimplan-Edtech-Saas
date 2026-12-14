@@ -1795,6 +1795,7 @@
       document.querySelector('.topbar .top-controls') ||
       document.querySelector('header .top-controls') ||
         document.querySelector('header .ap-top-in') ||
+        document.querySelector('header.top .top-in') ||
         document.querySelector('.student-top-actions') || document.querySelector('.parent-top-actions') || 
         document.querySelector('header');
       if (host) {

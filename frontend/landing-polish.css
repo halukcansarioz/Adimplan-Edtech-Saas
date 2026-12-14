@@ -1,0 +1,184 @@
+/* Tanıtım sayfaları (dershane, koç yazılımı, takip sistemleri) için ortak görünüm. */
+:root {
+  --lp-brand: #0d7a5f;
+  --lp-brand-dark: #064e3b;
+  --lp-ink: #1f2937;
+  --lp-muted: #4b5563;
+  --lp-border: #e7e5e4;
+}
+body {
+  background:
+    radial-gradient(
+      900px 380px at 85% -80px,
+      rgba(13, 122, 95, 0.1),
+      transparent 70%
+    ),
+    radial-gradient(
+      700px 320px at 0% 140px,
+      rgba(8, 145, 178, 0.07),
+      transparent 70%
+    ),
+    #faf9f6;
+  font-family:
+    "Plus Jakarta Sans",
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  backdrop-filter: saturate(1.4) blur(10px);
+}
+.top-in {
+  max-width: 960px;
+  justify-content: flex-start;
+}
+.top-in .cta {
+  margin-left: auto;
+}
+.top-in > #ap-lang-switch {
+  margin-left: 0;
+}
+.brand {
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+.cta {
+  box-shadow: 0 10px 22px -12px rgba(13, 122, 95, 0.55);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+.cta:hover {
+  background: #065f46;
+  transform: translateY(-1px);
+}
+.cta:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #0d7a5f;
+  outline-offset: 3px;
+}
+main {
+  max-width: 960px;
+  padding-top: 28px;
+  padding-bottom: 8px;
+}
+main > h1 {
+  font-size: clamp(1.9rem, 4.6vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  margin: 28px 0 14px;
+  color: var(--lp-brand-dark);
+}
+main > h1 + p {
+  font-size: 1.1rem;
+  color: var(--lp-muted);
+  max-width: 62ch;
+}
+main > h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  margin: 40px 0 12px;
+  color: var(--lp-ink);
+}
+main ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+main ul li {
+  position: relative;
+  margin: 0;
+  padding: 12px 14px 12px 44px;
+  background: #fff;
+  border: 1px solid var(--lp-border);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(23, 32, 51, 0.04);
+}
+main ul li::before {
+  content: "✓";
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #d1fae5;
+  color: #065f46;
+  font-weight: 800;
+  font-size: 0.8rem;
+  line-height: 22px;
+  text-align: center;
+}
+details {
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: 0 2px 8px rgba(23, 32, 51, 0.04);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+details[open] {
+  border-color: #86d3bf;
+  box-shadow: 0 10px 24px -16px rgba(13, 122, 95, 0.4);
+}
+summary {
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+summary:hover {
+  background: #f4faf8;
+}
+details > p {
+  margin: 0;
+  padding: 0 16px 14px;
+  color: var(--lp-muted);
+}
+footer {
+  max-width: 960px;
+  margin-top: 48px;
+  padding-top: 20px;
+  padding-bottom: 36px;
+}
+footer ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 8px 0 12px;
+}
+@media (max-width: 640px) {
+  main > h1 {
+    margin-top: 18px;
+  }
+  main ul li {
+    padding-right: 12px;
+  }
+  .top-in {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta,
+  details {
+    transition: none;
+  }
+  .cta:hover {
+    transform: none;
+  }
+}
