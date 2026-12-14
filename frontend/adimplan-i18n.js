@@ -1587,7 +1587,12 @@
     "Çar 19:30": "Wed 19:30",
     "Per 18:30": "Thu 18:30",
     "Cum 16:00": "Fri 16:00",
-    "Cmt 11:00": "Sat 11:00"
+    "Cmt 11:00": "Sat 11:00",
+    "Bugün Dikkat": "Needs attention today",
+    "Haftalık / Günlük Program": "Weekly / Daily Program",
+    "Yanlış Analizi": "Wrong-Answer Analysis",
+    "Konu Takibi": "Topic Tracking",
+    "Deneme Netleri": "Exam Nets"
   };
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.
