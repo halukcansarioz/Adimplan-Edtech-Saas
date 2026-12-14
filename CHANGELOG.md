@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Görünüm: koç paneli üst çubuğu
+
+- Başlık kendi satırına alındı, bağlantılar altında toplandı; telefonda menü düğmesi başlığın üstüne binmiyor. SW v208.
+
 ## Düzeltme: süper admin mobil menü
 
 - Süper admin panelinde telefonda menü şeridi ekran boyu boş yer kaplıyordu; yalnızca geniş ekranda tam yükseklik olacak şekilde düzeltildi. SW v207.

@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Look: coach panel header
+
+- Title now has its own row with the links grouped below; on phones the menu button no longer overlaps the title. SW v208.
+
 ## Fix: super admin mobile menu
 
 - On phones the super admin menu strip took a full screen of empty space; full height now applies only on wide screens. SW v207.
