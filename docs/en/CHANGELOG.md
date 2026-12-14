@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Look: 404 page
+
+- The 404 page now uses the site's light theme (white card, gradient 404) instead of a flat grey card. SW v209.
+
 ## Look: coach panel header
 
 - Title now has its own row with the links grouped below; on phones the menu button no longer overlaps the title. SW v208.

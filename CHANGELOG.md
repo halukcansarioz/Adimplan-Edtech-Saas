@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Görünüm: 404 sayfası
+
+- 404 sayfası site temasıyla uyumlu açık renkli tasarıma alındı (düz gri kart yerine beyaz kart, renk geçişli 404). SW v209.
+
 ## Görünüm: koç paneli üst çubuğu
 
 - Başlık kendi satırına alındı, bağlantılar altında toplandı; telefonda menü düğmesi başlığın üstüne binmiyor. SW v208.
