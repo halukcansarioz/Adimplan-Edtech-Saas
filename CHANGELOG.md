@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Görünüm: koç paneli kart başlıkları
+
+- Koç panelindeki 12 kart başlığından gereksiz "(gerçek kayıtlar)" eki kaldırıldı; İngilizce çeviriler güncellendi. SW v210.
+
 ## Görünüm: 404 sayfası
 
 - 404 sayfası site temasıyla uyumlu açık renkli tasarıma alındı (düz gri kart yerine beyaz kart, renk geçişli 404). SW v209.

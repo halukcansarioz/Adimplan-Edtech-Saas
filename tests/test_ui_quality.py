@@ -412,7 +412,7 @@ def test_english_mode_covers_coach_panel_chrome_and_live_announcements(frontend_
         "Parents only · 1 notifications",
         "withdrawn",
         "Bora (no account)",
-        "Announcements (live records)",
+        "Announcements",
     ):
         assert expected in text, expected
     for leftover in ("KOMUTA MERKEZİ", "Yalnızca veliler", "geri çekildi", "(hesabı yok)"):

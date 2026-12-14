@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Look: coach panel card titles
+
+- Removed the redundant "(live records)" suffix from the 12 coach panel card titles; English translations updated. SW v210.
+
 ## Look: 404 page
 
 - The 404 page now uses the site's light theme (white card, gradient 404) instead of a flat grey card. SW v209.
