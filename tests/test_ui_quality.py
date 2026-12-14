@@ -528,3 +528,20 @@ def test_english_mode_covers_legacy_app_workspace(frontend_url):
         assert expected in text, expected
     for leftover in ("Haftalık Program", "Yanlış Kasası", "Yeni Deneme Ekle", "Öğrenci Görevleri", "Koç Özel Vaka"):
         assert leftover not in text, leftover
+
+
+def test_coach_booking_card_is_turkish_and_translates_to_english(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "koc-profili.html", STUDENT_DB, "Öğrenci")
+        page.wait_for_timeout(1500)
+        tr_text = page.evaluate("document.body.textContent")
+        page.evaluate("localStorage.setItem('adimplan_lang','en')")
+        page.reload()
+        page.wait_for_timeout(2500)
+        en_text = page.evaluate("document.body.textContent")
+        browser.close()
+    assert "Danışmanlık Randevusu ve Uygun Saatler" in tr_text
+    assert "Book a Consultation" not in tr_text
+    assert "Book a Consultation & Availability" in en_text
+    assert "Mon 18:00" in en_text

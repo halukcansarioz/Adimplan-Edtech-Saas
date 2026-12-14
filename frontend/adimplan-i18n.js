@@ -1572,11 +1572,27 @@
     "Seriyi Paylaş": "Share Streak",
     "Görsel indirildi": "Image downloaded",
     "Geçmiş görüşmeler": "Past sessions",
-    "Son 4 ayda daha eski görüşme yok.": "No older sessions in the last 4 months."
+    "Son 4 ayda daha eski görüşme yok.": "No older sessions in the last 4 months.",
+    "Danışmanlık Randevusu ve Uygun Saatler": "Book a Consultation & Availability",
+    "Size uygun haftalık saati seçin ve danışmanlık talebinizi paylaşın.": "Select your preferred weekly time slot and share your consultation request.",
+    "Öğrenci / Veli Adı": "Student / Parent Name",
+    "Ad soyad girin": "Enter full name",
+    "Haftalık Uygun Saatler": "Weekly Available Time Slots",
+    "Talebi Kopyala": "Copy Request",
+    "Talep panoya kopyalandı.": "Request copied to clipboard.",
+    "Otomatik kopyalanamadı.": "Unable to copy automatically.",
+    "Bu tarayıcıda panoya kopyalama kullanılamıyor.": "Clipboard API is unavailable in this browser.",
+    "Pzt 18:00": "Mon 18:00",
+    "Sal 17:00": "Tue 17:00",
+    "Çar 19:30": "Wed 19:30",
+    "Per 18:30": "Thu 18:30",
+    "Cum 16:00": "Fri 16:00",
+    "Cmt 11:00": "Sat 11:00"
   };
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.
   var PATTERNS = [
+    [/^Seçilen saat: (.+) \| Sınav: (.+) \| Talep eden: (.+)$/, "Selected slot: $1 | Exam: $2 | Requester: $3"],
     [/^(.+) · Bireysel Koç$/, "$1 · Individual Coach"],
     [/^Hoş Geldiniz, (.+)$/, "Welcome, $1"],
     [/^Deneme: (\d+) gün kaldı$/, "Trial: $1 days left"],

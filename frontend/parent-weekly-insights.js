@@ -269,7 +269,7 @@
       '  <div class="pwi-item">' +
       '    <div class="pwi-label">Etüt / Ders Katılımı &amp; Devamsızlık</div>' +
       '    <div class="pwi-value" id="pwiAttendanceVal"></div>' +
-      '    <div class="pwi-note pwi-warn" id="pwiAttendanceNote"></div>' +
+      '    <div class="pwi-note" id="pwiAttendanceNote"></div>' +
       "  </div>" +
       '  <div class="pwi-item">' +
       '    <div class="pwi-label">Son Deneme Net Değişim Trendi</div>' +
@@ -291,6 +291,11 @@
     setField("pwiBadge", data.isLive ? "Canlı Portal Verisi" : "Örnek Özet");
     setField("pwiAttendanceVal", data.attendanceVal);
     setField("pwiAttendanceNote", data.attendanceNote);
+    var attendanceNoteEl = document.getElementById("pwiAttendanceNote");
+    if (attendanceNoteEl) {
+      // Uyarı rengi yalnızca gerçek devamsızlık kaydı varken kullanılır.
+      attendanceNoteEl.classList.toggle("pwi-warn", data.attendanceVal === "Kayıtlı oturum özeti");
+    }
     setField("pwiExamVal", data.examVal);
     setField("pwiExamNote", data.examNote);
     setField("pwiTaskVal", data.taskVal);

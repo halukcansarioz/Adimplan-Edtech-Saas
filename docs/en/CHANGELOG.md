@@ -2,6 +2,12 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Fix: visual review
+
+- The coach profile booking card is now Turkish by default (English mode still translated).
+- The EN button moved into the header on optical reader, timer, coach profile and schedule pages (no more stray row / overlap).
+- Parent portal attendance note only uses the warning colour when real records exist. SW v205.
+
 ## Look: landing pages and coach panel cards
 
 - The 5 landing pages (institution automation, coach software, coaching program, student and parent tracking) now share `landing-polish.css`: sticky translucent header, larger headline, check-mark list cards, tidy FAQ boxes; the EN button sits inside the header.
