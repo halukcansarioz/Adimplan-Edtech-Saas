@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Yeni: "Ana içeriğe geç" bağlantısı (erişilebilirlik)
+
+- Tüm sayfalarda Tab ile ilk odak "Ana içeriğe geç" bağlantısına gelir; Enter ana içeriğe atlar (klavye ve ekran okuyucu kullanıcıları için). Normalde gizlidir. SW v211.
+
 ## Görünüm: koç paneli kart başlıkları
 
 - Koç panelindeki 12 kart başlığından gereksiz "(gerçek kayıtlar)" eki kaldırıldı; İngilizce çeviriler güncellendi. SW v210.
