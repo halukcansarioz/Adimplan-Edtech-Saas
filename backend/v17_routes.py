@@ -157,6 +157,7 @@ class WeeklyParentReportRequest(BaseModel):
     pomodoro_minutes: int = Field(default=0, ge=0)
     completed_tasks: int = Field(default=0, ge=0)
     total_tasks: int = Field(default=0, ge=0)
+
     @model_validator(mode="after")
     def validate_counts(self) -> "WeeklyParentReportRequest":
         if self.correct_count > self.total_questions:
@@ -164,6 +165,7 @@ class WeeklyParentReportRequest(BaseModel):
         if self.completed_tasks > self.total_tasks:
             raise ValueError("completed_tasks cannot exceed total_tasks")
         return self
+
 
 class WeeklyParentReportResponse(BaseModel):
     student_id: str
@@ -237,16 +239,8 @@ def suggest_plan(payload: SuggestPlanRequest) -> SuggestPlanResponse:
     dependencies=[Depends(_require_staff)],
 )
 def weekly_parent_report(payload: WeeklyParentReportRequest) -> WeeklyParentReportResponse:
-    accuracy = (
-        round((payload.correct_count / payload.total_questions) * 100, 1)
-        if payload.total_questions > 0
-        else 0.0
-    )
-    completion = (
-        round((payload.completed_tasks / payload.total_tasks) * 100, 1)
-        if payload.total_tasks > 0
-        else 0.0
-    )
+    accuracy = round((payload.correct_count / payload.total_questions) * 100, 1) if payload.total_questions > 0 else 0.0
+    completion = round((payload.completed_tasks / payload.total_tasks) * 100, 1) if payload.total_tasks > 0 else 0.0
     pomodoro_hours = round(payload.pomodoro_minutes / 60.0, 2)
     summary = (
         f"{payload.student_name} ({payload.week_start}): "
@@ -379,5 +373,17 @@ def dispatch_approved_reports(request: Request) -> DispatchApprovedResponse:
 @router.get("/system/capabilities")
 def get_system_capabilities() -> dict:
     exam_groups = ["LGS", "TYT", "AYT", "YDT", "KPSS", "DGS", "ALES", "YDS"]
-    active_modules = ["study_plan", "weekly_parent_report", "session_ledger", "pomodoro", "question_logs", "pwa_offline_sync"]
-    return {"status": "ok", "exam_groups": exam_groups, "exam_group_count": len(exam_groups), "active_modules": active_modules}
+    active_modules = [
+        "study_plan",
+        "weekly_parent_report",
+        "session_ledger",
+        "pomodoro",
+        "question_logs",
+        "pwa_offline_sync",
+    ]
+    return {
+        "status": "ok",
+        "exam_groups": exam_groups,
+        "exam_group_count": len(exam_groups),
+        "active_modules": active_modules,
+    }

@@ -64,6 +64,7 @@ SENTRY_DSN = os.getenv("SENTRY_DSN")
 if SENTRY_DSN:
     try:
         import sentry_sdk
+
         sentry_sdk.init(dsn=SENTRY_DSN, traces_sample_rate=0.1)
     except ImportError:
         pass
@@ -72,7 +73,10 @@ _redis_client = None
 if REDIS_URL:
     try:
         import redis
-        _redis_client = redis.Redis.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=1, socket_timeout=1)
+
+        _redis_client = redis.Redis.from_url(
+            REDIS_URL, decode_responses=True, socket_connect_timeout=1, socket_timeout=1
+        )
         _redis_client.ping()
     except Exception:
         _redis_client = None
@@ -96,6 +100,7 @@ def _redis_limit_exceeded(limits) -> bool:
         if count > limit:
             return True
     return False
+
 
 def _extract_client_ip(request: Request) -> str:
     cloudflare_ip = (request.headers.get("cf-connecting-ip") or "").strip()
@@ -402,12 +407,14 @@ def analyze_exam(payload: ExamAnalysisRequest):
         net = round(item.correct - (item.wrong / 4.0), 2)
         mastery_pct = round(max(0.0, net) / total_questions * 100.0, 2)
         total_net += net
-        analyzed_topics.append({
-            "topic_name": item.topic_name,
-            "total_questions": total_questions,
-            "net": net,
-            "mastery_percentage": mastery_pct,
-        })
+        analyzed_topics.append(
+            {
+                "topic_name": item.topic_name,
+                "total_questions": total_questions,
+                "net": net,
+                "mastery_percentage": mastery_pct,
+            }
+        )
     weakest_topic = min(analyzed_topics, key=lambda x: x["mastery_percentage"])
     result = {
         "exam_name": payload.exam_name,
@@ -419,8 +426,10 @@ def analyze_exam(payload: ExamAnalysisRequest):
     _cache_put(cache_key, result)
     return {**result, "cached": False}
 
+
 class OpticalCsvImportRequest(BaseModel):
     csv_text: str = Field(..., min_length=1, max_length=2_000_000)
+
 
 @app.post("/api/import-optical-csv")
 def import_optical_csv(request: Request, payload: OpticalCsvImportRequest):
@@ -428,6 +437,7 @@ def import_optical_csv(request: Request, payload: OpticalCsvImportRequest):
     if not payload.csv_text or not payload.csv_text.strip():
         raise HTTPException(status_code=400, detail="csv_text is required.")
     return parse_optical_csv(payload.csv_text)
+
 
 class ParentReportRequest(BaseModel):
     student_name: str = Field(..., min_length=1, max_length=120)
@@ -448,9 +458,7 @@ def generate_parent_report(payload: ParentReportRequest):
     if cached is not None:
         return {**cached, "cached": True}
     completion_rate = (
-        round((payload.completed_tasks / payload.total_tasks) * 100, 1)
-        if payload.total_tasks > 0
-        else 0.0
+        round((payload.completed_tasks / payload.total_tasks) * 100, 1) if payload.total_tasks > 0 else 0.0
     )
 
     risk_score = 0
@@ -537,8 +545,26 @@ class BillingQuoteRequest(BaseModel):
     billing_cycle: Literal["monthly", "yearly"] = "monthly"
 
 
-BILLING_PLANS = {"trial": {"monthly_price": 0.0, "student_quota": 5, "features": ["5 ogrenci kotasi", "14 gun ucretsiz deneme"]}, "baslangic": {"monthly_price": 499.0, "student_quota": 15, "features": ["15 ogrenci kotasi", "Temel YKS/LGS takip", "Haftalik rapor"]}, "pro": {"monthly_price": 999.0, "student_quota": 50, "features": ["50 ogrenci kotasi", "AI deneme analizi", "Veli PDF/E-posta raporu"]}, "kurumsal": {"monthly_price": 0.0, "student_quota": 99999, "features": ["99999 ogrenci kotasi", "Ozel kurum alan adi & PWA", "iyzico/PayTR tahsilat & API erisimi"]}}
-PLAN_CATALOG = {**BILLING_PLANS,
+BILLING_PLANS = {
+    "trial": {"monthly_price": 0.0, "student_quota": 5, "features": ["5 ogrenci kotasi", "14 gun ucretsiz deneme"]},
+    "baslangic": {
+        "monthly_price": 499.0,
+        "student_quota": 15,
+        "features": ["15 ogrenci kotasi", "Temel YKS/LGS takip", "Haftalik rapor"],
+    },
+    "pro": {
+        "monthly_price": 999.0,
+        "student_quota": 50,
+        "features": ["50 ogrenci kotasi", "AI deneme analizi", "Veli PDF/E-posta raporu"],
+    },
+    "kurumsal": {
+        "monthly_price": 0.0,
+        "student_quota": 99999,
+        "features": ["99999 ogrenci kotasi", "Ozel kurum alan adi & PWA", "iyzico/PayTR tahsilat & API erisimi"],
+    },
+}
+PLAN_CATALOG = {
+    **BILLING_PLANS,
     "mini": {
         "monthly_price": 490.0,
         "student_quota": 15,
@@ -619,12 +645,14 @@ def notify_parent_email(request: Request, payload: ParentEmailRequest):
         )
 
     from_email = os.getenv("RESEND_FROM_EMAIL", "").strip() or "Adimplan <noreply@adimplan.com>"
-    body = json.dumps({
-        "from": from_email,
-        "to": [payload.parent_email],
-        "subject": subject,
-        "text": payload.report_text,
-    }).encode("utf-8")
+    body = json.dumps(
+        {
+            "from": from_email,
+            "to": [payload.parent_email],
+            "subject": subject,
+            "text": payload.report_text,
+        }
+    ).encode("utf-8")
 
     req = urllib.request.Request(
         "https://api.resend.com/emails",
@@ -654,12 +682,15 @@ def notify_parent_email(request: Request, payload: ParentEmailRequest):
         logger.exception("E-posta gonderim hatasi")
         raise HTTPException(status_code=502, detail="E-posta gonderimi sirasinda bir hata olustu.")
 
+
 SUBSCRIPTION_PLAN_LIMITS = {
     "trial": 5,
     "mini": 5,
     "starter": 25,
     "medium": 100,
-    "baslangic": BILLING_PLANS["baslangic"]["student_quota"], "pro": BILLING_PLANS["pro"]["student_quota"], "kurumsal": BILLING_PLANS["kurumsal"]["student_quota"],
+    "baslangic": BILLING_PLANS["baslangic"]["student_quota"],
+    "pro": BILLING_PLANS["pro"]["student_quota"],
+    "kurumsal": BILLING_PLANS["kurumsal"]["student_quota"],
     "enterprise": 10000,
 }
 
@@ -675,11 +706,7 @@ class SubscriptionEvaluateRequest(BaseModel):
 def evaluate_subscription(payload: SubscriptionEvaluateRequest):
     student_limit = SUBSCRIPTION_PLAN_LIMITS[payload.plan]
     remaining_seats = max(0, student_limit - payload.current_students)
-    effective_status = (
-        "read_only"
-        if payload.status == "trial" and payload.trial_days_left <= 0
-        else payload.status
-    )
+    effective_status = "read_only" if payload.status == "trial" and payload.trial_days_left <= 0 else payload.status
     can_write = effective_status in {"trial", "active"}
     can_add_student = can_write and payload.current_students < student_limit
     return {
@@ -693,4 +720,3 @@ def evaluate_subscription(payload: SubscriptionEvaluateRequest):
         "can_write": can_write,
         "can_add_student": can_add_student,
     }
-    
