@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Düzeltme: süper admin mobil menü
+
+- Süper admin panelinde telefonda menü şeridi ekran boyu boş yer kaplıyordu; yalnızca geniş ekranda tam yükseklik olacak şekilde düzeltildi. SW v207.
+
 ## Düzeltme: küçük görünüm pürüzleri
 
 - Veli raporunda EN butonu koyu başlığa uyumlu yarı saydam stile alındı; Verilerim sayfasında kartın köşesine binmesi giderildi. SW v206.

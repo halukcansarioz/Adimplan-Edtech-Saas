@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Fix: super admin mobile menu
+
+- On phones the super admin menu strip took a full screen of empty space; full height now applies only on wide screens. SW v207.
+
 ## Fix: small visual details
 
 - Parent report EN button now matches the dark header; on the My Data page it no longer overlaps the card corner. SW v206.

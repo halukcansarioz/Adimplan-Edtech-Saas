@@ -3986,3 +3986,17 @@ def test_parent_portal_lists_past_sessions_separately(frontend_url):
             assert "Eski görüşme" in page.locator("#pastSessions").inner_text()
             assert "Eski görüşme" not in page.locator("#sessions").inner_text()
             assert "Dünkü görüşme" in page.locator("#sessions").inner_text()
+
+
+def test_super_admin_sidebar_is_compact_on_phone(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        context = browser.new_context(viewport={"width": 390, "height": 800})
+        _mock_supabase(context)
+        page = context.new_page()
+        page.goto(f"{frontend_url}/super-admin.html", wait_until="load")
+        _admin_login(page, "super")
+        page.locator("#app").wait_for(state="visible")
+        height = page.evaluate("document.querySelector('.sidebar').getBoundingClientRect().height")
+        browser.close()
+    assert height < 250, height
