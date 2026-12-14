@@ -2,6 +2,11 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Look: landing pages and coach panel cards
+
+- The 5 landing pages (institution automation, coach software, coaching program, student and parent tracking) now share `landing-polish.css`: sticky translucent header, larger headline, check-mark list cards, tidy FAQ boxes; the EN button sits inside the header.
+- Coach panel live cards: chevron, hover and open-state highlight. SW v204.
+
 ## New: streak share image and parent session history
 
 - Student panel "Share Streak": 1080×1080 image with study streak and focus minutes (no name or personal data); share sheet on phones, PNG download otherwise.

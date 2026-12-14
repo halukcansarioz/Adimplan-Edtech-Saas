@@ -2,6 +2,11 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Görünüm: tanıtım sayfaları ve koç paneli kartları
+
+- 5 tanıtım sayfası (dershane otomasyonu, koç yazılımı, koçluk programı, öğrenci ve veli takip) ortak `landing-polish.css` ile yenilendi: yapışkan şeffaf üst çubuk, büyük başlık, onay işaretli madde kartları, düzgün SSS kutuları; EN butonu üst çubuğun içine alındı.
+- Koç paneli canlı kartları: ok işareti, hover ve açık durum vurgusu. SW v204.
+
 ## Yeni: seri paylaşım görseli ve veli geçmiş görüşmeleri
 
 - Öğrenci panelinde "Seriyi Paylaş": çalışma serisi ve odak süresiyle 1080×1080 görsel (ad/kişisel veri yok); telefonda paylaşım menüsü, olmazsa PNG indirme.
