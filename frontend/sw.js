@@ -1,4 +1,4 @@
-const CACHE_NAME = "adimplan-pwa-v205";
+const CACHE_NAME = "adimplan-pwa-v206";
 const PRECACHE_URLS = [
   "./blog-reading-bookmarks.js",
   "./admin-announcements.js",
