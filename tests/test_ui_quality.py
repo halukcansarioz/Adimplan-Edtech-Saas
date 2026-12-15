@@ -624,3 +624,18 @@ def test_dark_theme_color_contrast_on_panels(frontend_url, page_name, role, db, 
         bad = [(v["id"], [n["target"] for n in v["nodes"][:3]]) for v in violations if v["id"] == "color-contrast"]
         browser.close()
     assert bad == []
+
+
+def test_optical_reader_header_and_controls_fit_320px_phone(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(
+            browser, frontend_url, "optical-reader.html", STUDENT_DB, "Öğrenci", {"width": 320, "height": 640}
+        )
+        page.wait_for_timeout(1500)
+        rights = page.evaluate(
+            """() => ['ap-lang-switch','applyQuickKeyBtn','addStudentBtn'].map(
+                (id) => { const e = document.getElementById(id); return e ? e.getBoundingClientRect().right : 0; })"""
+        )
+        browser.close()
+    assert all(0 < r <= 320 for r in rights), rights

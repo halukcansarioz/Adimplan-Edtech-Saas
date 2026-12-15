@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Düzeltme: küçük telefonlarda optik okuyucu
+
+- 320 px genişlikte optik okuyucu başlığı ve düğmeleri (EN, Uygula, Ekle, şık düğmeleri) ekran dışına taşıyordu; satıra sarılacak şekilde düzeltildi. SW v216.
+
 ## Düzeltme: karanlık mod (telefon)
 
 - Öğrenci panelinin telefon görünümünde karanlık modda soluk kalan bağlantılar (Program, Puan Hesapla, Kronometre, Flashcard, Ana uygulama, Verilerim) okunur renge alındı. SW v215.
