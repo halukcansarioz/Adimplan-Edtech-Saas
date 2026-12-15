@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Yeni: veli panelinde net gelişim grafiği
+
+- Veli panelinde her öğrenci kartında son 12 denemenin net değişimi çizgi grafikle gösterilir (en az 2 deneme gerekir). Mevcut yetkilerle çalışır: veri yalnızca velinin bağlı olduğu öğrenciler için gelir, veritabanı değişikliği yok. Erişilebilir özet metni ve İngilizce çeviri var. SW v220.
+
 ## İngilizce: fiyat sayfası SSS
 
 - Fiyat sayfasındaki SSS cevapları ve deneme süresi açıklamaları, ana sayfadaki alıntı ve araçlar sayfası açıklaması İngilizceye çevrildi. SW v219.

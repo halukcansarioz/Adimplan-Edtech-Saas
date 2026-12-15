@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## New: net progress chart in the parent portal
+
+- Each student card in the parent portal now shows a line chart of the last 12 exam nets (at least 2 exams needed). Uses existing permissions: data only comes for the parent's linked students, no database change. Includes an accessible summary and English translation. SW v220.
+
 ## English: pricing FAQ
 
 - Pricing page FAQ answers and trial explanations, the home page quote and the tools page description are now translated. SW v219.

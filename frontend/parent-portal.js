@@ -36,6 +36,65 @@
 var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "Bekliyor", in_progress: "Devam ediyor", scheduled: "Planlandı", cancelled: "İptal edildi", canceled: "İptal edildi" };
   function formatStatus(status) { if (!status) return "Belirtilmedi"; var key = String(status).trim().toLowerCase(); return STATUS_LABELS[key] || status; }
   
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  function svgEl(name, attrs) {
+    var el = document.createElementNS(SVG_NS, name);
+    Object.keys(attrs || {}).forEach(function (key) { el.setAttribute(key, attrs[key]); });
+    return el;
+  }
+
+  // Öğrencinin son denemelerinin net grafiği (en az 2 deneme varsa çizilir).
+  function netChartFor(attempts) {
+    var wrap = node("div", "", "net-chart");
+    wrap.appendChild(node("h2", "Net gelişimi"));
+    var points = attempts.slice(-12);
+    if (points.length < 2) {
+      wrap.appendChild(node("p", "Grafik için en az iki deneme sonucu gerekir.", "empty"));
+      return wrap;
+    }
+    var W = 320, H = 150, L = 34, R = 10, T = 12, B = 26;
+    var nets = points.map(function (p) { return Number(p.total_net) || 0; });
+    var min = Math.min.apply(null, nets), max = Math.max.apply(null, nets);
+    if (max - min < 4) { max += 2; min -= 2; }
+    var pad = (max - min) * 0.1; min = Math.max(0, min - pad); max = max + pad;
+    function x(i) { return L + (W - L - R) * (i / (points.length - 1)); }
+    function y(v) { return T + (H - T - B) * (1 - (v - min) / (max - min)); }
+
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "class": "net-chart-svg" });
+    var first = nets[0], last = nets[nets.length - 1], diff = last - first;
+    var summary = "Son " + points.length + " denemede net " + first.toLocaleString("tr-TR") + " değerinden " +
+      last.toLocaleString("tr-TR") + " değerine " + (diff >= 0 ? "yükseldi" : "düştü") + ".";
+    svg.setAttribute("aria-label", summary);
+    [0, 0.5, 1].forEach(function (t) {
+      var value = min + (max - min) * t, yy = y(value);
+      svg.appendChild(svgEl("line", { x1: L, x2: W - R, y1: yy, y2: yy, stroke: "#e2e8f0", "stroke-width": 1 }));
+      var label = svgEl("text", { x: L - 4, y: yy + 3, "text-anchor": "end", "font-size": 9, fill: "#64748b" });
+      label.textContent = String(Math.round(value));
+      svg.appendChild(label);
+    });
+    svg.appendChild(svgEl("polyline", {
+      points: points.map(function (p, i) { return x(i).toFixed(1) + "," + y(nets[i]).toFixed(1); }).join(" "),
+      fill: "none", stroke: "#4f46e5", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round"
+    }));
+    points.forEach(function (p, i) {
+      var dot = svgEl("circle", { cx: x(i).toFixed(1), cy: y(nets[i]).toFixed(1), r: 3.5, fill: "#4f46e5" });
+      var title = svgEl("title", {});
+      title.textContent = (p.exam_name || "Deneme") + " · " + String(p.exam_date || "") + " · " +
+        nets[i].toLocaleString("tr-TR") + " net";
+      dot.appendChild(title);
+      svg.appendChild(dot);
+    });
+    [0, points.length - 1].forEach(function (i) {
+      var d = new Date(points[i].exam_date);
+      var label = svgEl("text", { x: x(i), y: H - 8, "text-anchor": i === 0 ? "start" : "end", "font-size": 9, fill: "#64748b" });
+      label.textContent = isNaN(d) ? "" : d.toLocaleDateString(/^en/i.test(document.documentElement.lang || "") ? "en-GB" : "tr-TR", { day: "numeric", month: "short" });
+      svg.appendChild(label);
+    });
+    wrap.appendChild(svg);
+    wrap.appendChild(node("p", summary, "muted"));
+    return wrap;
+  }
+
   function ensureDigestStyle() {
     if (document.getElementById("parentDigestStyle")) return;
     var style = document.createElement("style");
@@ -64,7 +123,7 @@ var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "B
     return box;
   }
 
-  function renderStudents(students, analytics, tasks, sessions) {
+  function renderStudents(students, analytics, tasks, sessions, attemptsByUser) {
     ensureDigestStyle();
     var target = document.getElementById("students");
     target.textContent = "";
@@ -86,6 +145,7 @@ var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "B
       card.appendChild(top);
 
       card.appendChild(digestFor(student, tasks, sessions));
+      if (attemptsByUser[student.user_id]) card.appendChild(netChartFor(attemptsByUser[student.user_id]));
       if (student.goal) card.appendChild(node("p", student.goal, "muted"));
       var data = analyticsByStudent[student.id];
       if (data) {
@@ -277,11 +337,22 @@ var STATUS_LABELS = { completed: "Tamamlandı", done: "Tamamlandı", pending: "B
         .gte("scheduled_at", new Date(Date.now() - 120 * 86400000).toISOString())
         .order("scheduled_at").limit(150))
       : [];
+    var attemptsByUser = {};
+    if (profiles.length) {
+      try {
+        var attemptRows = unwrap(await sb.from("exam_attempts")
+          .select("student_id,exam_name,exam_date,total_net")
+          .in("student_id", profiles).order("exam_date", { ascending: true }).limit(400));
+        attemptRows.forEach(function (row) {
+          (attemptsByUser[row.student_id] = attemptsByUser[row.student_id] || []).push(row);
+        });
+      } catch (err) { attemptsByUser = {}; }
+    }
     var notificationRows = unwrap(await sb.from("notifications")
       .select("id,title,body,read_at,created_at")
       .eq("recipient_email", email).order("created_at", { ascending: false }).limit(30));
 
-    renderStudents(students, analytics, tasks, sessions);
+    renderStudents(students, analytics, tasks, sessions, attemptsByUser);
     var recentCut = Date.now() - 7 * 86400000;
     renderSessions(sessions.filter(function (x) { return new Date(x.scheduled_at).getTime() >= recentCut; }), students);
     renderPastSessions(sessions.filter(function (x) { return new Date(x.scheduled_at).getTime() < recentCut; }), students);
