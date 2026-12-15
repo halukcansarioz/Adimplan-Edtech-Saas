@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Düzeltme: tablet genişliğinde fiyat sayfası
+
+- 768 px (tablet dikey) genişlikte fiyat sayfası üst menüsü ve "14 Gün Ücretsiz Dene" düğmesi ekran dışına taşıyordu; üst menü artık 1024 px ve üstünde görünüyor. SW v217.
+
 ## Düzeltme: küçük telefonlarda optik okuyucu
 
 - 320 px genişlikte optik okuyucu başlığı ve düğmeleri (EN, Uygula, Ekle, şık düğmeleri) ekran dışına taşıyordu; satıra sarılacak şekilde düzeltildi. SW v216.

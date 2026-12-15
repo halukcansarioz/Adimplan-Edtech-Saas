@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Fix: pricing page at tablet width
+
+- At 768 px (portrait tablet) the pricing page header menu and "Try free for 14 days" button overflowed the screen; the menu now shows from 1024 px up. SW v217.
+
 ## Fix: optical reader on small phones
 
 - At 320 px the optical reader header and buttons (EN, Apply, Add, answer bubbles) overflowed the screen; they now wrap. SW v216.
