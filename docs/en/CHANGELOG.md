@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Fix: optical reader on small phones
+
+- At 320 px the optical reader header and buttons (EN, Apply, Add, answer bubbles) overflowed the screen; they now wrap. SW v216.
+
 ## Fix: dark mode (phone)
 
 - Dim links in the student panel's phone layout in dark mode (Schedule, Score Calculator, Timer, Flashcards, Main app, My Data) now use readable colours. SW v215.

@@ -369,9 +369,6 @@ video {
 .hidden {
   display: none;
 }
-.h-16 {
-  height: 4rem;
-}
 .h-2 {
   height: 0.5rem;
 }
@@ -380,6 +377,9 @@ video {
 }
 .h-full {
   height: 100%;
+}
+.min-h-16 {
+  min-height: 4rem;
 }
 .min-h-screen {
   min-height: 100vh;
@@ -392,6 +392,9 @@ video {
 }
 .w-full {
   width: 100%;
+}
+.min-w-0 {
+  min-width: 0;
 }
 .min-w-\[76px\] {
   min-width: 76px;
@@ -437,6 +440,9 @@ video {
 }
 .gap-4 {
   gap: 1rem;
+}
+.gap-y-2 {
+  row-gap: 0.5rem;
 }
 .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;

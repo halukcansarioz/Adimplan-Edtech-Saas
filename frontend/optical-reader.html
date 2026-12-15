@@ -26,7 +26,7 @@
   <body class="bg-slate-50 text-slate-900 min-h-screen">
     <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
       <div
-        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap gap-y-2 items-center justify-between"
       >
         <div class="flex items-center gap-3">
                 <a href="./index.html" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font-weight:800;"><span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#4f46e5;color:#fff;font-size:12px;">AP</span><span>AdımPlan</span></a>
@@ -92,7 +92,7 @@
                 id="quickKeyInput"
                 type="text"
                 placeholder="Örn: A,C,B,D,E,A,B,C,D,E..."
-                class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
               <button
                 id="applyQuickKeyBtn"
@@ -175,12 +175,12 @@
           class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200"
         >
           <div id="studentTabs" class="flex flex-wrap gap-2"></div>
-          <div class="flex gap-2">
+          <div class="flex gap-2 min-w-0">
             <input
               id="newStudentName"
               type="text"
               placeholder="Yeni öğrenci adı..."
-              class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <button
               id="addStudentBtn"
@@ -495,7 +495,7 @@
               row.appendChild(labelWrap);
 
               const btnsWrap = document.createElement("div");
-              btnsWrap.className = "flex items-center gap-1.5";
+              btnsWrap.className = "flex flex-wrap items-center gap-1.5";
               const currentAns = normalizeAnswer(current.answers[qIdx]);
 
               for (let c = 0; c < CHOICES.length; c++) {
