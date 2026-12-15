@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Erişilebilirlik: klavye odak halkası
+
+- 12 ana sayfada Tab taraması yapıldı; eski uygulama ekranında (app.html) üst çubuktaki öğrenci seçimi ve düğmelerde odak halkası görünmüyordu, beyaz halka eklendi. SW v212.
+
 ## Yeni: "Ana içeriğe geç" bağlantısı (erişilebilirlik)
 
 - Tüm sayfalarda Tab ile ilk odak "Ana içeriğe geç" bağlantısına gelir; Enter ana içeriğe atlar (klavye ve ekran okuyucu kullanıcıları için). Normalde gizlidir. SW v211.

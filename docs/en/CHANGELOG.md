@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Accessibility: keyboard focus ring
+
+- Tab sweep over 12 main pages: in the legacy app screen (app.html) the header student select and buttons showed no focus ring; a white ring was added. SW v212.
+
 ## New: "Skip to main content" link (accessibility)
 
 - On every page the first Tab stop is a "Skip to main content" link; Enter jumps to the main area (keyboard and screen reader users). Hidden otherwise. SW v211.

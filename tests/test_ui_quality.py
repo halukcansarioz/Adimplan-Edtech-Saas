@@ -562,3 +562,16 @@ def test_skip_link_appears_on_keyboard_focus_and_moves_focus_to_main(frontend_ur
     assert focused == "ap-skip-link"
     assert top >= 0
     assert main_focused == "MAIN"
+
+
+def test_legacy_app_student_select_shows_keyboard_focus_ring(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "app.html", {**COACH_DB}, "Bireysel Koç")
+        page.wait_for_timeout(1500)
+        page.focus("#studentSelect")
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Tab")
+        outline = page.evaluate("getComputedStyle(document.getElementById('studentSelect')).outlineStyle")
+        browser.close()
+    assert outline != "none"
