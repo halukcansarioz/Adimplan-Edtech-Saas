@@ -1770,11 +1770,15 @@
     "Evet. Kurumsal pakette kendi markanız/logonuz, çok öğretmenli yönetim, sınıf/şube yönetimi, Excel toplu aktarım, yoklama ve optik okuyucu .dat/Excel desteği bulunur.": "Yes. The Enterprise plan includes your own brand/logo, multi-teacher management, class/branch management, Excel bulk import, attendance and optical reader .dat/Excel support.",
     "YKS, LGS, KPSS, MEBAGS/ÖABT, ALES, DGS, TUS ve YDS olmak üzere 8 sınav grubunun tamamı güncel konu yapılarıyla desteklenir.": "All 8 exam groups — YKS, LGS, KPSS, MEBAGS/ÖABT, ALES, DGS, TUS and YDS — are supported with up-to-date topic structures.",
     "“Disiplinli bir plan, öğrencinin potansiyelini görünür kılar; doğru koçluk ise o potansiyeli başarıya dönüştürür.”": "“A disciplined plan makes a student's potential visible; the right coaching turns that potential into success.”",
-    "Üyelik gerektirmeden sınav geri sayımını takip et, LGS puanını ve OBP katkını hesapla, hedef bölüm için gereken net farkını gör ve tercih listeni hazırla.": "Track the exam countdown without signing up, calculate your LGS score and OBP contribution, see the net gap for your target program and prepare your preference list."
+    "Üyelik gerektirmeden sınav geri sayımını takip et, LGS puanını ve OBP katkını hesapla, hedef bölüm için gereken net farkını gör ve tercih listeni hazırla.": "Track the exam countdown without signing up, calculate your LGS score and OBP contribution, see the net gap for your target program and prepare your preference list.",
+    "Net gelişimi": "Net progress",
+    "Grafik için en az iki deneme sonucu gerekir.": "At least two exam results are needed for the chart."
   };
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.
   var PATTERNS = [
+    [/^Son (\d+) denemede net (.+) değerinden (.+) değerine yükseldi\.$/, "Over the last $1 exams your net rose from $2 to $3."],
+    [/^Son (\d+) denemede net (.+) değerinden (.+) değerine düştü\.$/, "Over the last $1 exams your net fell from $2 to $3."],
     [/^Seçilen saat: (.+) \| Sınav: (.+) \| Talep eden: (.+)$/, "Selected slot: $1 | Exam: $2 | Requester: $3"],
     [/^(.+) · Bireysel Koç$/, "$1 · Individual Coach"],
     [/^Hoş Geldiniz, (.+)$/, "Welcome, $1"],

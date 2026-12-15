@@ -3988,6 +3988,59 @@ def test_parent_portal_lists_past_sessions_separately(frontend_url):
             assert "Dünkü görüşme" in page.locator("#sessions").inner_text()
 
 
+def _parent_page_with_attempts(browser, frontend_url, attempts_js):
+    fake = FAKE_PARENT_SUPABASE.replace(
+        "parent_email_prefs: [],", f"parent_email_prefs: [], exam_attempts: {attempts_js},"
+    )
+    context = _site_context(browser, {"content": None}, {"width": 1280, "height": 900})
+    context.route(
+        "**/@supabase/supabase-js@2*",
+        lambda route: route.fulfill(status=200, content_type="application/javascript", body=fake),
+    )
+    page = context.new_page()
+    page.goto(f"{frontend_url}/parent-portal.html", wait_until="load")
+    page.get_by_text("Deneme Ogrenci").first.wait_for()
+    return page
+
+
+def test_parent_portal_draws_net_chart_from_exam_attempts(frontend_url):
+    attempts = (
+        "[{student_id:'u1',exam_name:'D1',exam_date:'2026-10-01',total_net:40},"
+        "{student_id:'u1',exam_name:'D2',exam_date:'2026-11-01',total_net:52.5},"
+        "{student_id:'u1',exam_name:'D3',exam_date:'2026-12-01',total_net:61}]"
+    )
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = _parent_page_with_attempts(browser, frontend_url, attempts)
+            page.locator(".net-chart-svg").wait_for()
+            assert page.locator(".net-chart-svg circle").count() == 3
+            label = page.locator(".net-chart-svg").get_attribute("aria-label")
+            assert "yükseldi" in label and "61" in label
+
+
+def test_parent_portal_net_chart_translates_to_english(frontend_url):
+    attempts = (
+        "[{student_id:'u1',exam_name:'D1',exam_date:'2026-10-01',total_net:40},"
+        "{student_id:'u1',exam_name:'D2',exam_date:'2026-12-01',total_net:61}]"
+    )
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = _parent_page_with_attempts(browser, frontend_url, attempts)
+            page.evaluate("localStorage.setItem('adimplan_lang','en')")
+            page.reload()
+            page.get_by_text("Net progress").wait_for()
+            page.get_by_text("rose from 40 to 61").wait_for()
+
+
+def test_parent_portal_net_chart_needs_two_exams(frontend_url):
+    attempts = "[{student_id:'u1',exam_name:'D1',exam_date:'2026-10-01',total_net:40}]"
+    with sync_playwright() as p:
+        with p.chromium.launch() as browser:
+            page = _parent_page_with_attempts(browser, frontend_url, attempts)
+            page.get_by_text("en az iki deneme").wait_for()
+            assert page.locator(".net-chart-svg").count() == 0
+
+
 def test_super_admin_sidebar_is_compact_on_phone(frontend_url):
     with sync_playwright() as p:
         browser = p.chromium.launch()
