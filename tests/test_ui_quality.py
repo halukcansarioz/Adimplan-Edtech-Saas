@@ -639,3 +639,17 @@ def test_optical_reader_header_and_controls_fit_320px_phone(frontend_url):
         )
         browser.close()
     assert all(0 < r <= 320 for r in rights), rights
+
+
+def test_pricing_header_cta_fits_tablet_width(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(
+            browser, frontend_url, "pricing.html", STUDENT_DB, "Öğrenci", {"width": 768, "height": 900}
+        )
+        page.wait_for_timeout(1500)
+        right = page.evaluate(
+            "document.querySelector('header a[href=\"#giris\"].inline-flex').getBoundingClientRect().right"
+        )
+        browser.close()
+    assert 0 < right <= 768, right
