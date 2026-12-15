@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## İngilizce: araç sayfaları çevirisi
+
+- İngilizce modda Türkçe kalan 169 arayüz metni çevrildi: flashcard, optik okuyucu, sınav hazırla, kurum başvurusu, kronometre, koç profili, kaç net, odak araçları, blog, puan hesapla, program, tercih robotu ve ana sayfa kurum özellikleri. SW v218.
+
 ## Düzeltme: tablet genişliğinde fiyat sayfası
 
 - 768 px (tablet dikey) genişlikte fiyat sayfası üst menüsü ve "14 Gün Ücretsiz Dene" düğmesi ekran dışına taşıyordu; üst menü artık 1024 px ve üstünde görünüyor. SW v217.
