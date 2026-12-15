@@ -612,10 +612,11 @@ def test_dark_theme_is_not_applied_to_light_only_marketing_pages(frontend_url):
     "page_name,role,db",
     [("student.html", "Öğrenci", STUDENT_DB), ("coach-panel.html", "Bireysel Koç", COACH_DB)],
 )
-def test_dark_theme_color_contrast_on_panels(frontend_url, page_name, role, db):
+@pytest.mark.parametrize("viewport", [{"width": 1280, "height": 900}, {"width": 390, "height": 800}])
+def test_dark_theme_color_contrast_on_panels(frontend_url, page_name, role, db, viewport):
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page, errors = _tasks_page(browser, frontend_url, page_name, db, role, {"width": 1280, "height": 900})
+        page, errors = _tasks_page(browser, frontend_url, page_name, db, role, viewport)
         page.evaluate("localStorage.setItem('adimplan_theme','dark')")
         page.reload()
         page.wait_for_timeout(2500)

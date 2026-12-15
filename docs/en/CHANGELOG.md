@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Fix: dark mode (phone)
+
+- Dim links in the student panel's phone layout in dark mode (Schedule, Score Calculator, Timer, Flashcards, Main app, My Data) now use readable colours. SW v215.
+
 ## Fix: dark mode
 
 - With the dark theme selected, headings on landing, pricing and tool pages were dark-on-dark and invisible; dark theme now applies only to the fully supported panels (student, parent, coach, app, admin).
