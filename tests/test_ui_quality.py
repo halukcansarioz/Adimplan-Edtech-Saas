@@ -667,6 +667,7 @@ def test_pricing_header_cta_fits_tablet_width(frontend_url):
         ("kac-net.html", "Bölüm Bazlı Referans Net Tablosu", "Reference Net Table by Program"),
         ("odak-araclari.html", "Günlük Ruh Hali & Enerji", "Daily Mood & Energy"),
         ("blog.html", "Eğitim Stratejileri", "Education Strategies"),
+        ("pricing.html", "salt-okunur korumaya alınır", "read-only protection"),
     ],
 )
 def test_english_mode_translates_tool_pages(frontend_url, page_name, turkish, english):
