@@ -2,6 +2,11 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Düzeltme: karanlık mod
+
+- Karanlık tema seçilince tanıtım, fiyat ve araç sayfalarında başlıklar koyu zeminde koyu yazıyla görünmez oluyordu; karanlık tema artık yalnızca tam desteklenen panellerde (öğrenci, veli, koç, uygulama, admin) uygulanıyor.
+- Öğrenci ve koç panelinde karanlık modda soluk kalan başlıklar, hedef göstergeleri ve gün kutuları düzeltildi. SW v214.
+
 ## Erişilebilirlik: renk kontrastı
 
 - Masaüstü axe taramasında yetersiz kontrast bulunan yerler düzeltildi: öğrenci menü başlıkları, koç paneli yan menü (marka alt yazısı, Ana Sayfa düğmesi, avatar), program sayfası (YÖNETİM, bölüm başlıkları, Süre, Görev Ekle). SW v213.

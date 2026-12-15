@@ -2,6 +2,11 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Fix: dark mode
+
+- With the dark theme selected, headings on landing, pricing and tool pages were dark-on-dark and invisible; dark theme now applies only to the fully supported panels (student, parent, coach, app, admin).
+- Dim headings, goal indicators and day tiles in the student and coach panels fixed in dark mode. SW v214.
+
 ## Accessibility: colour contrast
 
 - Fixed insufficient contrast found by the desktop axe sweep: student menu headings, coach panel sidebar (brand subtitle, Home button, avatar), schedule page (labels, "Süre", Add Task button). SW v213.

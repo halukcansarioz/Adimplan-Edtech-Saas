@@ -594,3 +594,32 @@ def test_desktop_color_contrast_has_no_violations(frontend_url, page_name, role,
         bad = [(v["id"], [n["target"] for n in v["nodes"][:3]]) for v in violations if v["id"] == "color-contrast"]
         browser.close()
     assert bad == []
+
+
+def test_dark_theme_is_not_applied_to_light_only_marketing_pages(frontend_url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "pricing.html", STUDENT_DB, "Öğrenci")
+        page.evaluate("localStorage.setItem('adimplan_theme','dark')")
+        page.reload()
+        page.wait_for_timeout(1500)
+        is_dark = page.evaluate("document.documentElement.classList.contains('dark')")
+        browser.close()
+    assert not is_dark
+
+
+@pytest.mark.parametrize(
+    "page_name,role,db",
+    [("student.html", "Öğrenci", STUDENT_DB), ("coach-panel.html", "Bireysel Koç", COACH_DB)],
+)
+def test_dark_theme_color_contrast_on_panels(frontend_url, page_name, role, db):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, page_name, db, role, {"width": 1280, "height": 900})
+        page.evaluate("localStorage.setItem('adimplan_theme','dark')")
+        page.reload()
+        page.wait_for_timeout(2500)
+        violations = axe_mod.Axe().run(page).response["violations"]
+        bad = [(v["id"], [n["target"] for n in v["nodes"][:3]]) for v in violations if v["id"] == "color-contrast"]
+        browser.close()
+    assert bad == []
