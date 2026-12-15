@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## English: pricing FAQ
+
+- Pricing page FAQ answers and trial explanations, the home page quote and the tools page description are now translated. SW v219.
+
 ## English: tool page translations
 
 - 169 UI strings that stayed Turkish in English mode are now translated: flashcards, optical reader, exam builder, institution application, timer, coach profile, net calculator, focus tools, blog, score calculator, schedule, preference robot and home page institution features. SW v218.
