@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Düzeltme: karanlık mod (telefon)
+
+- Öğrenci panelinin telefon görünümünde karanlık modda soluk kalan bağlantılar (Program, Puan Hesapla, Kronometre, Flashcard, Ana uygulama, Verilerim) okunur renge alındı. SW v215.
+
 ## Düzeltme: karanlık mod
 
 - Karanlık tema seçilince tanıtım, fiyat ve araç sayfalarında başlıklar koyu zeminde koyu yazıyla görünmez oluyordu; karanlık tema artık yalnızca tam desteklenen panellerde (öğrenci, veli, koç, uygulama, admin) uygulanıyor.

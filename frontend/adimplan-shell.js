@@ -14,6 +14,8 @@
       "html.dark .ap-gt-subj-pct, html.dark .ap-gt-remaining-val, html.dark .ap-gt-badge, html.dark .is-today, html.dark .text-emerald-700.font-extrabold, html.dark .text-\\[\\#0d7a5f\\].font-extrabold { color: #34d399 !important; }",
       "html.dark .bg-\\[\\#faf9f6\\] { background-color: #1e293b; }",
       "html.dark .btn-primary { background: #4f46e5; color: #ffffff; }",
+      "html.dark a.text-\\[\\#0d7a5f\\][data-real-only], html.dark #stuQuickTimerLink, html.dark #stuQuickFlashcardLink { color: #34d399 !important; }",
+      "html.dark .rs-dup.text-indigo-700, html.dark .text-brand-600.text-lg > span { color: #a5b4fc !important; }",
        "body { padding-bottom: 80px; }", "h1, h2, h3 { line-height: 1.24; letter-spacing: -0.02em; }", "html:not(.dark) header.sticky, html:not(.dark) nav.sticky, html:not(.dark) .sticky-top, html:not(.dark) header[class*='sticky'], html:not(.dark) nav[class*='sticky'] { background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom-color: rgba(15, 23, 42, 0.08); }",
       ".card, .ap-card, .gate-card, .plan-card, .pricing-card, .panel, .box, .stat-card, .kpi-card { border-radius: 16px !important; border-color: rgba(15, 23, 42, 0.08); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -4px rgba(15, 23, 42, 0.06); transition: box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }",
       ".card:hover, .ap-card:hover, .gate-card:hover, .plan-card:hover, .pricing-card:hover, .panel:hover, .stat-card:hover, .kpi-card:hover { border-color: rgba(79, 70, 229, 0.22); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), 0 14px 32px -6px rgba(15, 23, 42, 0.1); }",
