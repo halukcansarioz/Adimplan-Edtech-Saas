@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Accessibility: colour contrast
+
+- Fixed insufficient contrast found by the desktop axe sweep: student menu headings, coach panel sidebar (brand subtitle, Home button, avatar), schedule page (labels, "Süre", Add Task button). SW v213.
+
 ## Accessibility: keyboard focus ring
 
 - Tab sweep over 12 main pages: in the legacy app screen (app.html) the header student select and buttons showed no focus ring; a white ring was added. SW v212.

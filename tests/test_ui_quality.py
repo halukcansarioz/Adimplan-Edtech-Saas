@@ -575,3 +575,22 @@ def test_legacy_app_student_select_shows_keyboard_focus_ring(frontend_url):
         outline = page.evaluate("getComputedStyle(document.getElementById('studentSelect')).outlineStyle")
         browser.close()
     assert outline != "none"
+
+
+@pytest.mark.parametrize(
+    "page_name,role,db",
+    [
+        ("student.html", "Öğrenci", STUDENT_DB),
+        ("coach-panel.html", "Bireysel Koç", COACH_DB),
+        ("program.html", "Öğrenci", STUDENT_DB),
+    ],
+)
+def test_desktop_color_contrast_has_no_violations(frontend_url, page_name, role, db):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, page_name, db, role, {"width": 1280, "height": 900})
+        page.wait_for_timeout(2500)
+        violations = axe_mod.Axe().run(page).response["violations"]
+        bad = [(v["id"], [n["target"] for n in v["nodes"][:3]]) for v in violations if v["id"] == "color-contrast"]
+        browser.close()
+    assert bad == []
