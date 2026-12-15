@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## English: tool page translations
+
+- 169 UI strings that stayed Turkish in English mode are now translated: flashcards, optical reader, exam builder, institution application, timer, coach profile, net calculator, focus tools, blog, score calculator, schedule, preference robot and home page institution features. SW v218.
+
 ## Fix: pricing page at tablet width
 
 - At 768 px (portrait tablet) the pricing page header menu and "Try free for 14 days" button overflowed the screen; the menu now shows from 1024 px up. SW v217.

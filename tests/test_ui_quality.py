@@ -653,3 +653,30 @@ def test_pricing_header_cta_fits_tablet_width(frontend_url):
         )
         browser.close()
     assert 0 < right <= 768, right
+
+
+@pytest.mark.parametrize(
+    "page_name,turkish,english",
+    [
+        ("flashcard.html", "Kayıtlı Kartlar", "Saved Cards"),
+        ("optical-reader.html", "Cevap Anahtarı Tanımlama", "Define Answer Key"),
+        ("sinav-hazirla.html", "Sınav Ayarları", "Exam Settings"),
+        ("kurum-basvuru.html", "Kurum Başvurusu", "Institution Application"),
+        ("deneme-kronometre.html", "Sınav Şablonu Seçici", "Exam Template Picker"),
+        ("koc-profili.html", "Herkese Açık Koç Profili", "Public Coach Profile"),
+        ("kac-net.html", "Bölüm Bazlı Referans Net Tablosu", "Reference Net Table by Program"),
+        ("odak-araclari.html", "Günlük Ruh Hali & Enerji", "Daily Mood & Energy"),
+        ("blog.html", "Eğitim Stratejileri", "Education Strategies"),
+    ],
+)
+def test_english_mode_translates_tool_pages(frontend_url, page_name, turkish, english):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, page_name, STUDENT_DB, "Öğrenci")
+        page.evaluate("localStorage.setItem('adimplan_lang','en')")
+        page.reload()
+        page.wait_for_timeout(2500)
+        text = page.evaluate("document.body.innerText")
+        browser.close()
+    assert english in text
+    assert turkish not in text
