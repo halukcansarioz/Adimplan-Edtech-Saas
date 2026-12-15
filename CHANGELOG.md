@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Erişilebilirlik: renk kontrastı
+
+- Masaüstü axe taramasında yetersiz kontrast bulunan yerler düzeltildi: öğrenci menü başlıkları, koç paneli yan menü (marka alt yazısı, Ana Sayfa düğmesi, avatar), program sayfası (YÖNETİM, bölüm başlıkları, Süre, Görev Ekle). SW v213.
+
 ## Erişilebilirlik: klavye odak halkası
 
 - 12 ana sayfada Tab taraması yapıldı; eski uygulama ekranında (app.html) üst çubuktaki öğrenci seçimi ve düğmelerde odak halkası görünmüyordu, beyaz halka eklendi. SW v212.
