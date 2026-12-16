@@ -232,7 +232,6 @@
     var copyBtn = document.createElement("button");
     copyBtn.type = "button";
     copyBtn.className = "ap-fap-btn ap-fap-btn-primary";
-    copyBtn.setAttribute("aria-label", "Copy focus routine and soundscape preset summary");
     copyBtn.textContent = "Copy Preset Summary";
 
     var resetBtn = document.createElement("button");
