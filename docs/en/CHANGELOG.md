@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Speed: CDN preconnect
+
+- Added `preconnect` to the 9 pages that load the Supabase library from jsDelivr, so the connection starts earlier and login/panel startup is faster. No behavior change. SW v222.
+
 ## New: net progress chart in the parent portal
 
 - Each student card in the parent portal now shows a line chart of the last 12 exam nets (at least 2 exams needed). Uses existing permissions: data only comes for the parent's linked students, no database change. Includes an accessible summary and English translation. SW v220.

@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Hız: CDN ön bağlantısı
+
+- Supabase kütüphanesini jsDelivr'den yükleyen 9 sayfaya `preconnect` eklendi; bağlantı daha erken kurulur, giriş ve panel açılışı hızlanır. Davranış değişmedi. SW v222.
+
 ## Yeni: veli panelinde net gelişim grafiği
 
 - Veli panelinde her öğrenci kartında son 12 denemenin net değişimi çizgi grafikle gösterilir (en az 2 deneme gerekir). Mevcut yetkilerle çalışır: veri yalnızca velinin bağlı olduğu öğrenciler için gelir, veritabanı değişikliği yok. Erişilebilir özet metni ve İngilizce çeviri var. SW v220.
