@@ -1779,6 +1779,8 @@
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.
   var PATTERNS = [
+    [/^🎯 Öğrencinin hedefi: ([\d.,]+) net · hedefe ulaştı$/, "🎯 Student's target: $1 net · reached"],
+    [/^🎯 Öğrencinin hedefi: ([\d.,]+) net · hedefe ([\d.,]+) net kaldı$/, "🎯 Student's target: $1 net · $2 net to go"],
     [/^🎯 Hedef ([\d.,]+) net · Hedefe ulaştın! \((\+[\d.,]+)\)$/, "🎯 Target $1 net · You reached it! ($2)"],
     [/^🎯 Hedef ([\d.,]+) net · Hedefe ([\d.,]+) net kaldı$/, "🎯 Target $1 net · $2 net to go"],
     [/^Hedef net \((\w+)\)$/, "Target net ($1)"],
