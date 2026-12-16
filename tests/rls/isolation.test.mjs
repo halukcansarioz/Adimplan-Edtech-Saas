@@ -154,6 +154,7 @@ await seed('student_wrong_entries', { ...t, student_id: record, subject: 'Mat', 
 
 await seed('student_private_notes', { ...t, student_id: record, body: 'gizli not' });
 await seed('student_extra_work', { ...t, student_id: record, subject: 'Mat', question_count: 10 });
+await seed('student_exam_targets', { ...t, student_id: record, exam_type: 'TYT', target_net: 80 });
 await seed('notifications', {
   ...t, recipient_user_id: U.studentA, student_id: record,
   notification_type: 'task_assigned', title: 'Görev atandı', dedupe_key: 'seed-task-assigned',
@@ -1021,6 +1022,23 @@ result = await as(mother, 'select id from public.student_extra_work');
 check('ekstra çalışma: veli göremez', result.rows?.length === 0, result);
 result = await as(U.ownerB, 'select id from public.student_extra_work');
 check('ekstra çalışma: başka kurum göremez', result.rows?.length === 0, result);
+
+result = await as(U.studentA, "insert into public.student_exam_targets(tenant_id, student_id, exam_type, target_net) values ($1, $2, 'AYT', 70)", [A, tpOwn]);
+check('hedef net: öğrenci kendi hedefini ekler', !result.error, result);
+result = await as(U.studentA, "insert into public.student_exam_targets(tenant_id, student_id, exam_type, target_net) values ($1, $2, 'AYT', 70)", [A, tpPeer]);
+check('hedef net: öğrenci başkası adına ekleyemez', Boolean(result.error), result);
+result = await as(U.studentA, "insert into public.student_exam_targets(tenant_id, student_id, exam_type, target_net) values ($1, $2, 'TYT', 0)", [A, tpOwn]);
+check('hedef net: sıfır ya da geçersiz hedef reddedilir', Boolean(result.error), result);
+result = await as(U.ownerA, 'select id from public.student_exam_targets');
+check('hedef net: personel okur', result.rows?.length >= 2, result);
+result = await as(U.ownerA, "update public.student_exam_targets set target_net = 99");
+check('hedef net: personel değiştiremez', !result.error && result.affected === 0, result);
+result = await as(U.peerA, 'select id from public.student_exam_targets');
+check('hedef net: başka öğrenci göremez', result.rows?.length === 0, result);
+result = await as(mother, 'select id from public.student_exam_targets');
+check('hedef net: bağlı olmayan veli göremez', result.rows?.length === 0, result);
+result = await as(U.ownerB, 'select id from public.student_exam_targets');
+check('hedef net: başka kurum göremez', result.rows?.length === 0, result);
 
 // 033: plan kontenjanı veritabanında zorlanır; kaydı olmayan kurum sınırlanmaz.
 const quotaTenant = (await insert('tenants', { name: 'Q', slug: 'q' })).id;
