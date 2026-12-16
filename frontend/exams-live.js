@@ -71,6 +71,70 @@
     return picture;
   }
 
+  // Hedef net yalnızca bu cihazda saklanır (öğrenci kendi hedefini koyar, sunucuya yazılmaz).
+  function targetKey(type) { return 'adimplan_target_net_' + type; }
+  function readTarget(type) {
+    try {
+      var v = Number(localStorage.getItem(targetKey(type)));
+      return v > 0 ? v : null;
+    } catch (e) { return null; }
+  }
+  function saveTarget(type, value) {
+    try {
+      if (value > 0) localStorage.setItem(targetKey(type), String(value));
+      else localStorage.removeItem(targetKey(type));
+    } catch (e) { /* depolama kapalıysa hedef kaydedilmez */ }
+  }
+
+  function targetBox(type, latestNet, redraw) {
+    var box = el('div', null, 'exam-target');
+    box.style.cssText = 'border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;margin:8px 0';
+    var target = readTarget(type);
+    var line = el('div', '', 'lt-title');
+    var gap = target === null ? null : Math.round((target - Number(latestNet)) * 100) / 100;
+    if (target === null) line.textContent = '🎯 Hedef netin yok. Bir hedef koy, farkı burada gör.';
+    else if (gap <= 0) line.textContent = '🎯 Hedef ' + formatNet(target) + ' net · Hedefe ulaştın! (+' + formatNet(-gap) + ')';
+    else line.textContent = '🎯 Hedef ' + formatNet(target) + ' net · Hedefe ' + formatNet(gap) + ' net kaldı';
+    box.appendChild(line);
+    if (target !== null) {
+      var bar = el('div');
+      bar.setAttribute('role', 'progressbar');
+      bar.setAttribute('aria-valuemin', '0');
+      bar.setAttribute('aria-valuemax', '100');
+      var percent = Math.max(0, Math.min(100, Math.round(Number(latestNet) * 100 / target)));
+      bar.setAttribute('aria-valuenow', String(percent));
+      bar.setAttribute('aria-label', 'Hedefe ilerleme');
+      bar.style.cssText = 'height:8px;border-radius:6px;background:#e2e8f0;margin:6px 0;overflow:hidden';
+      var fill = el('div');
+      fill.style.cssText = 'height:100%;background:#4f46e5;width:' + percent + '%';
+      bar.appendChild(fill);
+      box.appendChild(bar);
+    }
+    var form = el('form');
+    form.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+    var label = el('label', 'Hedef net (' + type + ')', 'lt-muted');
+    var input = el('input');
+    input.type = 'number';
+    input.min = '0';
+    input.step = '0.25';
+    input.name = 'targetNet';
+    input.inputMode = 'decimal';
+    input.style.cssText = 'width:96px;min-width:0';
+    if (target !== null) input.value = String(target);
+    label.appendChild(input);
+    var save = el('button', 'Kaydet');
+    save.type = 'submit';
+    form.appendChild(label);
+    form.appendChild(save);
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      saveTarget(type, Number(String(input.value).replace(',', '.')));
+      redraw();
+    });
+    box.appendChild(form);
+    return box;
+  }
+
   // Tür seçici, o türün grafiği ve listesi. onDelete verilirse her satırda "Sil" olur.
   function showExams(target, exams, emptyText, onDelete) {
     target.textContent = '';
@@ -110,6 +174,7 @@
         summary += ' (önceki denemeye göre ' + (change > 0 ? '+' : '') + formatNet(change) + ')';
       }
       note(content, summary);
+      if (mode === 'student') content.appendChild(targetBox(select.value, latest.total_net, draw));
       if (shown.length > 1) content.appendChild(chart(shown, select.value));
       var list = el('ul');
       shown.forEach(function (exam) {

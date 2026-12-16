@@ -1840,6 +1840,33 @@ def test_student_sees_only_own_exam_nets_by_type(frontend_url, viewport):
         browser.close()
 
 
+def test_student_sets_target_net_and_sees_gap(frontend_url):
+    db = {
+        "students": [{"id": "s1", "tenant_id": "ten", "user_id": "me", "full_name": "Ayla"}],
+        "exam_attempts": [
+            _exam("e1", "s1", "TYT Ekim", "60.00", "2026-10-01"),
+            _exam("e2", "s1", "TYT Kasım", "70.50", "2026-11-01"),
+        ],
+    }
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "student.html", db, "Öğrenci")
+        section = page.locator("#liveExams")
+        section.locator("li", has_text="TYT Ekim").wait_for()
+        assert "Hedef netin yok" in section.inner_text()
+        page.fill('#liveExams [name="targetNet"]', "90")
+        page.click('#liveExams .exam-target button[type="submit"]')
+        section.locator(".exam-target", has_text="Hedefe 19,5 net kaldı").wait_for()
+        assert section.locator('[role="progressbar"]').get_attribute("aria-valuenow") == "78"
+        page.fill('#liveExams [name="targetNet"]', "65")
+        page.click('#liveExams .exam-target button[type="submit"]')
+        section.locator(".exam-target", has_text="Hedefe ulaştın").wait_for()
+        assert page.evaluate("window.__calls.filter(c => c.op !== 'select')") == []
+        _assert_no_overflow(page)
+        assert errors == []
+        browser.close()
+
+
 def test_weekly_parent_summary_uses_this_weeks_tasks_and_nets(frontend_url):
     today = date.today()
 
