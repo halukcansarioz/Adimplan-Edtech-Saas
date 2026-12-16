@@ -2,6 +2,10 @@
 
 Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürüm değişikliklerini içerir.
 
+## Yeni: öğrenci hedef neti
+
+- Öğrenci panelindeki deneme kartında her sınav türü için hedef net girilir; son netle fark ve ilerleme çubuğu görünür. Hedef yalnızca öğrencinin cihazında saklanır, sunucuya yazılmaz. İngilizce çeviri var. SW v221.
+
 ## Yeni: veli panelinde net gelişim grafiği
 
 - Veli panelinde her öğrenci kartında son 12 denemenin net değişimi çizgi grafikle gösterilir (en az 2 deneme gerekir). Mevcut yetkilerle çalışır: veri yalnızca velinin bağlı olduğu öğrenciler için gelir, veritabanı değişikliği yok. Erişilebilir özet metni ve İngilizce çeviri var. SW v220.

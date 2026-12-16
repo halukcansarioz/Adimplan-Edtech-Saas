@@ -2,6 +2,10 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## New: student target net
+
+- In the student exam card, a target net can be set per exam type; the gap to the latest net and a progress bar are shown. The target is stored only on the student's device, nothing is written to the server. Includes English translation. SW v221.
+
 ## New: net progress chart in the parent portal
 
 - Each student card in the parent portal now shows a line chart of the last 12 exam nets (at least 2 exams needed). Uses existing permissions: data only comes for the parent's linked students, no database change. Includes an accessible summary and English translation. SW v220.

@@ -1772,11 +1772,16 @@
     "“Disiplinli bir plan, öğrencinin potansiyelini görünür kılar; doğru koçluk ise o potansiyeli başarıya dönüştürür.”": "“A disciplined plan makes a student's potential visible; the right coaching turns that potential into success.”",
     "Üyelik gerektirmeden sınav geri sayımını takip et, LGS puanını ve OBP katkını hesapla, hedef bölüm için gereken net farkını gör ve tercih listeni hazırla.": "Track the exam countdown without signing up, calculate your LGS score and OBP contribution, see the net gap for your target program and prepare your preference list.",
     "Net gelişimi": "Net progress",
-    "Grafik için en az iki deneme sonucu gerekir.": "At least two exam results are needed for the chart."
+    "Grafik için en az iki deneme sonucu gerekir.": "At least two exam results are needed for the chart.",
+    "Hedef netin yok. Bir hedef koy, farkı burada gör.": "No target net yet. Set one and see the gap here.",
+    "Hedefe ilerleme": "Progress to target"
   };
 
   // Sayı içeren bütün cümleler için kalıplar: $1, $2 ... yakalanan parçalardır.
   var PATTERNS = [
+    [/^🎯 Hedef ([\d.,]+) net · Hedefe ulaştın! \((\+[\d.,]+)\)$/, "🎯 Target $1 net · You reached it! ($2)"],
+    [/^🎯 Hedef ([\d.,]+) net · Hedefe ([\d.,]+) net kaldı$/, "🎯 Target $1 net · $2 net to go"],
+    [/^Hedef net \((\w+)\)$/, "Target net ($1)"],
     [/^Son (\d+) denemede net (.+) değerinden (.+) değerine yükseldi\.$/, "Over the last $1 exams your net rose from $2 to $3."],
     [/^Son (\d+) denemede net (.+) değerinden (.+) değerine düştü\.$/, "Over the last $1 exams your net fell from $2 to $3."],
     [/^Seçilen saat: (.+) \| Sınav: (.+) \| Talep eden: (.+)$/, "Selected slot: $1 | Exam: $2 | Requester: $3"],
