@@ -5,6 +5,10 @@ Bu dosya **İvme Akademi — Adımplan EdTech SaaS** projesindeki önemli sürü
 ## Hız: CDN ön bağlantısı
 
 - Supabase kütüphanesini jsDelivr'den yükleyen 9 sayfaya `preconnect` eklendi; bağlantı daha erken kurulur, giriş ve panel açılışı hızlanır. Davranış değişmedi. SW v222.
+## Yeni: hedef net veritabanında (koç görür)
+
+- Öğrencinin hedef neti artık `student_exam_targets` tablosunda saklanır (migration 043, **henüz canlıya uygulanmadı**); koç, deneme kartında öğrencinin hedefini ve kalan neti görür. Tablo yoksa hedef eskisi gibi cihazda saklanır. Öğrenci kendi hedefini yazar, personel ve bağlı veli okur. SW v223.
+
 ## Yeni: öğrenci hedef neti
 
 - Öğrenci panelindeki deneme kartında her sınav türü için hedef net girilir; son netle fark ve ilerleme çubuğu görünür. Hedef yalnızca öğrencinin cihazında saklanır, sunucuya yazılmaz. İngilizce çeviri var. SW v221.

@@ -1861,8 +1861,30 @@ def test_student_sets_target_net_and_sees_gap(frontend_url):
         page.fill('#liveExams [name="targetNet"]', "65")
         page.click('#liveExams .exam-target button[type="submit"]')
         section.locator(".exam-target", has_text="Hedefe ulaştın").wait_for()
-        assert page.evaluate("window.__calls.filter(c => c.op !== 'select')") == []
+        writes = page.evaluate("window.__calls.filter(c => c.op !== 'select')")
+        assert [w["table"] for w in writes] == ["student_exam_targets"] * 2
+        assert writes[1]["payload"]["target_net"] == 65 and writes[1]["payload"]["tenant_id"] == "ten"
+        # Kayıt veritabanında durur: sayfa yenilenince hedef geri gelir.
+        assert page.evaluate("window.__db.student_exam_targets.length") == 1
         _assert_no_overflow(page)
+        assert errors == []
+        browser.close()
+
+
+def test_coach_sees_student_target_net(frontend_url):
+    db = {
+        "memberships": [{"tenant_id": "ten", "user_id": "me", "role": "coach"}],
+        "students": [{"id": "s1", "tenant_id": "ten", "user_id": "u1", "full_name": "Ayla"}],
+        "exam_attempts": [_exam("e1", "s1", "TYT Ekim", "60.00", "2026-10-01")],
+        "student_exam_targets": [{"student_id": "s1", "tenant_id": "ten", "exam_type": "TYT", "target_net": 80}],
+    }
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page, errors = _tasks_page(browser, frontend_url, "coach-panel.html", db, "Koç")
+        page.click("#liveExams > summary")
+        section = page.locator("#liveExams")
+        section.locator("li", has_text="TYT Ekim").wait_for()
+        assert "Öğrencinin hedefi: 80 net · hedefe 20 net kaldı" in section.inner_text()
         assert errors == []
         browser.close()
 

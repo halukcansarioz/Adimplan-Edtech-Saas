@@ -71,19 +71,50 @@
     return picture;
   }
 
-  // Hedef net yalnızca bu cihazda saklanır (öğrenci kendi hedefini koyar, sunucuya yazılmaz).
+  // Hedef net: veritabanı (student_exam_targets) varsa orada, yoksa bu cihazda saklanır.
+  var targets = {};
+  var targetCtx = null;
   function targetKey(type) { return 'adimplan_target_net_' + type; }
   function readTarget(type) {
+    if (targets[type] > 0) return Number(targets[type]);
+    if (mode !== 'student') return null;
     try {
       var v = Number(localStorage.getItem(targetKey(type)));
       return v > 0 ? v : null;
     } catch (e) { return null; }
   }
-  function saveTarget(type, value) {
+  function saveLocal(type, value) {
     try {
       if (value > 0) localStorage.setItem(targetKey(type), String(value));
       else localStorage.removeItem(targetKey(type));
     } catch (e) { /* depolama kapalıysa hedef kaydedilmez */ }
+  }
+  async function loadTargets(sb, studentId) {
+    targets = {};
+    try {
+      unwrap(await sb.from('student_exam_targets').select('exam_type,target_net').eq('student_id', studentId))
+        .forEach(function (r) { targets[r.exam_type] = Number(r.target_net); });
+      return true;
+    } catch (e) { return false; }
+  }
+  async function saveTarget(type, value) {
+    if (targetCtx) {
+      try {
+        if (value > 0) {
+          unwrap(await targetCtx.sb.from('student_exam_targets').upsert({
+            tenant_id: targetCtx.tenant, student_id: targetCtx.studentId, exam_type: type,
+            target_net: value, updated_at: new Date().toISOString()
+          }, { onConflict: 'tenant_id,student_id,exam_type' }).select('exam_type'));
+          targets[type] = value;
+        } else {
+          unwrap(await targetCtx.sb.from('student_exam_targets').delete()
+            .eq('student_id', targetCtx.studentId).eq('exam_type', type).select('exam_type'));
+          delete targets[type];
+        }
+        return;
+      } catch (e) { /* tablo yoksa ya da yazılamazsa cihazda saklanır */ }
+    }
+    saveLocal(type, value);
   }
 
   function targetBox(type, latestNet, redraw) {
@@ -126,9 +157,9 @@
     save.type = 'submit';
     form.appendChild(label);
     form.appendChild(save);
-    form.addEventListener('submit', function (event) {
+    form.addEventListener('submit', async function (event) {
       event.preventDefault();
-      saveTarget(type, Number(String(input.value).replace(',', '.')));
+      await saveTarget(type, Number(String(input.value).replace(',', '.')));
       redraw();
     });
     box.appendChild(form);
@@ -175,6 +206,11 @@
       }
       note(content, summary);
       if (mode === 'student') content.appendChild(targetBox(select.value, latest.total_net, draw));
+      else if (readTarget(select.value) !== null) {
+        var goal = readTarget(select.value);
+        var left = Math.round((goal - Number(latest.total_net)) * 100) / 100;
+        note(content, '🎯 Öğrencinin hedefi: ' + formatNet(goal) + ' net · ' + (left <= 0 ? 'hedefe ulaştı' : 'hedefe ' + formatNet(left) + ' net kaldı'));
+      }
       if (shown.length > 1) content.appendChild(chart(shown, select.value));
       var list = el('ul');
       shown.forEach(function (exam) {
@@ -217,6 +253,11 @@
     }
     var area = el('div');
     body.appendChild(area);
+    targetCtx = null;
+    try {
+      var mine = unwrap(await ctx.sb.from('students').select('id,tenant_id').eq('user_id', ctx.userId));
+      if (mine.length && await loadTargets(ctx.sb, mine[0].id)) targetCtx = { sb: ctx.sb, tenant: mine[0].tenant_id, studentId: mine[0].id };
+    } catch (e) { targetCtx = null; }
     live.notify(ctx.userId, 'exams', exams.map(function (e) { return e.id; }));
     showExams(area, exams, 'Koçunuz henüz deneme neti girmedi.', null, function (exam, button) { addReviewTask(ctx, exam, button); });
   }
@@ -301,6 +342,8 @@
       area.textContent = '';
       try {
         var exams = await fetchExams(ctx.sb, [selected]);
+        targetCtx = null;
+        await loadTargets(ctx.sb, selected);
         // Bu sırada başka öğrenci seçildiyse eski yanıt gösterilmez.
         if (current !== request) return;
         showExams(area, exams, 'Bu öğrenciye henüz deneme neti girilmedi.', remove, function (exam, button) { addReviewTask(ctx, exam, button); });

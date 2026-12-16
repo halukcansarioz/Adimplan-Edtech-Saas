@@ -5,6 +5,10 @@ This file documents notable release changes in the **İvme Akademi — Adımplan
 ## Speed: CDN preconnect
 
 - Added `preconnect` to the 9 pages that load the Supabase library from jsDelivr, so the connection starts earlier and login/panel startup is faster. No behavior change. SW v222.
+## New: target net in the database (coach can see it)
+
+- The student's target net is now stored in `student_exam_targets` (migration 043, **not yet applied to the live database**); the coach sees the student's target and the remaining net in the exam card. Without the table the target stays on the device as before. Students write their own target; staff and linked parents can read it. SW v223.
+
 ## New: student target net
 
 - In the student exam card, a target net can be set per exam type; the gap to the latest net and a progress bar are shown. The target is stored only on the student's device, nothing is written to the server. Includes English translation. SW v221.
