@@ -2,6 +2,9 @@
 
 This file documents notable release changes in the **İvme Akademi — Adımplan EdTech SaaS** project.
 
+## Speed: CDN preconnect
+
+- Added `preconnect` to the 9 pages that load the Supabase library from jsDelivr, so the connection starts earlier and login/panel startup is faster. No behavior change. SW v222.
 ## New: student target net
 
 - In the student exam card, a target net can be set per exam type; the gap to the latest net and a progress bar are shown. The target is stored only on the student's device, nothing is written to the server. Includes English translation. SW v221.

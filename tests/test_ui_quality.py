@@ -681,3 +681,12 @@ def test_english_mode_translates_tool_pages(frontend_url, page_name, turkish, en
         browser.close()
     assert english in text
     assert turkish not in text
+
+
+def test_pages_loading_supabase_cdn_preconnect_to_it():
+    from pathlib import Path
+
+    for page in sorted(Path("frontend").glob("*.html")):
+        html = page.read_text(encoding="utf-8")
+        if "cdn.jsdelivr.net/npm/@supabase/supabase-js" in html:
+            assert 'rel="preconnect" href="https://cdn.jsdelivr.net"' in html, page.name
