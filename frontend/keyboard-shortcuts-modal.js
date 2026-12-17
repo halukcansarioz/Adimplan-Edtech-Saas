@@ -20,7 +20,7 @@
     { label: "Home", href: "./index.html" },
     { label: "Tools", href: "./araclar.html" },
     { label: "Student Portal", href: "./student.html" },
-    { label: "Coach Dashboard", href: "./coach-panel.html" }
+    { label: "Coach Dashboard", href: "./app.html" }
   ];
 
   var isOpen = false;
