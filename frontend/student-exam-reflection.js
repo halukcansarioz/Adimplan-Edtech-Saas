@@ -63,7 +63,7 @@
       ".ser-item-title{font-weight:700;font-size:0.95rem;color:#0f172a;margin-bottom:4px;}",
       ".ser-item-meta{font-size:0.8125rem;font-weight:600;color:#065f46;margin-bottom:4px;}",
       ".ser-item-fix{font-size:0.875rem;color:#334155;}",
-      ".ser-empty{margin:0;font-size:0.875rem;color:#475569;}",
+      ".ser-empty{margin:0;font-size:0.875rem;color:#475569;}","html.dark .ser-empty,body.dark .ser-empty,[data-theme=\"dark\"] .ser-empty,[data-theme='dark'] .ser-empty{color:#cbd5e1;}",
       "@media (max-width:768px){.ser-form{grid-template-columns:1fr;}}",
       "@media (max-width:480px){#" +
         CARD_ID +
