@@ -2,6 +2,7 @@
   "use strict";
   var STYLE_ID = "apSharedShellStyles";
 
+
   function injectGlobalPolish() {
     if (document.getElementById(STYLE_ID)) return;
     var s = document.createElement("style");
@@ -45,6 +46,7 @@
     document.head.appendChild(s);
   }
 
+
   function enhanceEmptyTables() {
     var tables = document.querySelectorAll("table");
     for (var i = 0; i < tables.length; i++) {
@@ -72,11 +74,20 @@
     if (!window.__apNotifCenterLoaded && !document.querySelector('script[src*="notification-center.js"]')) {
       var sc = document.createElement('script'); sc.src = './notification-center.js'; document.head.appendChild(sc);
     }
-   } 
+   }
+  function ensureQuickCommandPalette() {
+    if (!window.__apQuickCommandPaletteLoaded && !document.querySelector('script[src*="quick-command-palette.js"]')) {
+      var sc = document.createElement("script");
+      sc.src = "./quick-command-palette.js";
+      sc.defer = true;
+      document.head.appendChild(sc);
+    }
+  }
   function init() {
     injectGlobalPolish();
-    enhanceEmptyTables(); syncTheme(); ensureMotionAssets(); ensureNotificationCenter();
+    enhanceEmptyTables(); syncTheme(); ensureMotionAssets(); ensureNotificationCenter(); ensureQuickCommandPalette();
   }syncTheme(); ensureMotionAssets();
+
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
