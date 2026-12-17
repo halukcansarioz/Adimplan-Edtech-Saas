@@ -83,9 +83,17 @@
       document.head.appendChild(sc);
     }
   }
+  function ensureKeyboardShortcuts() {
+    if (!window.__apKeyboardShortcutsLoaded && !document.querySelector('script[src*="keyboard-shortcuts-modal.js"]')) {
+      var sc = document.createElement("script");
+      sc.src = "./keyboard-shortcuts-modal.js";
+      sc.defer = true;
+      document.head.appendChild(sc);
+    }
+  }
   function init() {
     injectGlobalPolish();
-    enhanceEmptyTables(); syncTheme(); ensureMotionAssets(); ensureNotificationCenter(); ensureQuickCommandPalette();
+    enhanceEmptyTables(); syncTheme(); ensureMotionAssets(); ensureNotificationCenter(); ensureQuickCommandPalette(); ensureKeyboardShortcuts();
   }syncTheme(); ensureMotionAssets();
 
 
