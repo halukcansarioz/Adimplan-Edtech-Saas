@@ -90,10 +90,10 @@
       sc.defer = true;
       document.head.appendChild(sc);
     }
-  }
+  } function ensureReadingProgressBar() { if (!window.__apReadingProgressBarLoaded && !document.querySelector('script[src*="reading-progress-bar.js"]')) { var sc = document.createElement("script"); sc.src = "./reading-progress-bar.js"; sc.defer = true; document.head.appendChild(sc); } }
   function init() {
     injectGlobalPolish();
-    enhanceEmptyTables(); syncTheme(); ensureMotionAssets(); ensureNotificationCenter(); ensureQuickCommandPalette(); ensureKeyboardShortcuts();
+    enhanceEmptyTables(); syncTheme(); ensureMotionAssets(); ensureNotificationCenter(); ensureQuickCommandPalette(); ensureKeyboardShortcuts(); ensureReadingProgressBar();
   }syncTheme(); ensureMotionAssets();
 
 
