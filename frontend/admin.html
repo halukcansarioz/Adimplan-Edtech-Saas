@@ -580,19 +580,19 @@
               <div class="form-row">
                 <div>
                   <label>Ad Soyad</label
-                  ><input id="tName" placeholder="Örn: Ahmet Yılmaz" />
+                  ><input id="tName" aria-label="Teacher full name" placeholder="Örn: Ahmet Yılmaz" />
                 </div>
                 <div>
                   <label>Branş</label
-                  ><input id="tBranch" placeholder="Örn: Matematik" />
+                  ><input id="tBranch" aria-label="Teacher subject branch" placeholder="Örn: Matematik" />
                 </div>
                 <div>
                   <label>Şube</label
-                  ><input id="tCampus" placeholder="Örn: Merkez Şube" />
+                  ><input id="tCampus" aria-label="Teacher campus" placeholder="Örn: Merkez Şube" />
                 </div>
                 <div>
                   <label>Rol</label
-                  ><select id="tRole">
+                  ><select id="tRole" aria-label="Teacher role">
                     <option value="Koç">Koç</option>
                     <option value="Öğretmen">Öğretmen</option>
                     <option value="Müdür">Müdür</option>
@@ -650,11 +650,11 @@
               <div class="form-row">
                 <div>
                   <label>Kaynak Koç</label
-                  ><select id="trFrom"></select>
+                  ><select id="trFrom" aria-label="Transfer from coach"></select>
                 </div>
                 <div>
                   <label>Hedef Koç</label
-                  ><select id="trTo"></select>
+                  ><select id="trTo" aria-label="Transfer to coach"></select>
                 </div>
               </div>
               <div
@@ -673,7 +673,7 @@
                 ></span>
               </div>
             </div>
-          <div class="card" id="csvImportCard"><h3>📥 Toplu CSV İçe Aktarma (Önizleme &amp; Şablon İndir)</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><input type="file" id="csvImportInput" accept=".csv,text/csv" onchange="handleCsvFile(this)" /><button type="button" class="btn" onclick="downloadCsvTemplate()">⬇️ Şablon İndir</button><button type="button" class="btn btn-primary" id="csvCommitBtn" onclick="commitCsvImport()" disabled>✅ İçe Aktar (<span id="csvValidCount">0</span>)</button><button type="button" class="btn" onclick="clearCsvPreview()">Temizle</button></div><div id="csvImportSummary" style="font-size:12px;margin-bottom:8px;color:var(--mu)">CSV formatı: tip (ogrenci/koc), ad_soyad, sinif_brans, kampus, koc_veya_hedef</div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Satır</th><th>Tip</th><th>Ad Soyad</th><th>Sınıf / Branş</th><th>Kampüs</th><th>Koç / Hedef</th><th>Durum</th></tr></thead><tbody id="csvPreviewTb"><tr><td colspan="7" style="text-align:center;color:var(--mu)">Önizleme için CSV dosyası seçin veya şablon indirin.</td></tr></tbody></table></div></div><div class="card" id="coachClassCompareCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">📊 Koç / Sınıf Bazlı Özet Karşılaştırma</h3><select id="cmpGroupBy" onchange="renderComparisonCard()" style="padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)"><option value="coach">Koç Bazlı</option><option value="class">Sınıf / Kampüs Bazlı</option></select></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Grup (Koç / Sınıf)</th><th>Öğrenci Sayısı</th><th>Ort. Son Net</th><th>Görev Tamamlama</th></tr></thead><tbody id="cmpSummaryTb"></tbody></table></div></div>
+          <div class="card" id="csvImportCard"><h3>📥 Toplu CSV İçe Aktarma (Önizleme &amp; Şablon İndir)</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><input type="file" id="csvImportInput" aria-label="Import CSV file" accept=".csv,text/csv" onchange="handleCsvFile(this)" /><button type="button" class="btn" onclick="downloadCsvTemplate()">⬇️ Şablon İndir</button><button type="button" class="btn btn-primary" id="csvCommitBtn" onclick="commitCsvImport()" disabled>✅ İçe Aktar (<span id="csvValidCount">0</span>)</button><button type="button" class="btn" onclick="clearCsvPreview()">Temizle</button></div><div id="csvImportSummary" style="font-size:12px;margin-bottom:8px;color:var(--mu)">CSV formatı: tip (ogrenci/koc), ad_soyad, sinif_brans, kampus, koc_veya_hedef</div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Satır</th><th>Tip</th><th>Ad Soyad</th><th>Sınıf / Branş</th><th>Kampüs</th><th>Koç / Hedef</th><th>Durum</th></tr></thead><tbody id="csvPreviewTb"><tr><td colspan="7" style="text-align:center;color:var(--mu)">Önizleme için CSV dosyası seçin veya şablon indirin.</td></tr></tbody></table></div></div><div class="card" id="coachClassCompareCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">📊 Koç / Sınıf Bazlı Özet Karşılaştırma</h3><select id="cmpGroupBy" aria-label="Group comparison by" onchange="renderComparisonCard()" style="padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)"><option value="coach">Koç Bazlı</option><option value="class">Sınıf / Kampüs Bazlı</option></select></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Grup (Koç / Sınıf)</th><th>Öğrenci Sayısı</th><th>Ort. Son Net</th><th>Görev Tamamlama</th></tr></thead><tbody id="cmpSummaryTb"></tbody></table></div></div>
           </section>
           <section id="tab-plan" class="hidden">
             <div class="card">
@@ -745,19 +745,19 @@
               <div class="form-row">
                 <div>
                   <label>Öğrenci</label
-                  ><select id="fStudent"></select>
+                  ><select id="fStudent" aria-label="Select student for fee"></select>
                 </div>
                 <div>
                   <label>Dönem / Ay</label
-                  ><input id="fMonth" placeholder="Örn: Kasım 2026" />
+                  ><input id="fMonth" aria-label="Fee month" placeholder="Örn: Kasım 2026" />
                 </div>
                 <div>
                   <label>Tutar (₺)</label
-                  ><input id="fAmount" type="number" placeholder="1500" />
+                  ><input id="fAmount" aria-label="Fee amount" type="number" placeholder="1500" />
                 </div>
                 <div>
                   <label>Durum</label
-                  ><select id="fStatus">
+                  ><select id="fStatus" aria-label="Payment status">
                     <option value="Bekliyor">Bekliyor</option>
                     <option value="Ödendi">Ödendi</option>
                   </select>
@@ -816,18 +816,18 @@
             <div class="card">
               <h3>Kurum Marka Ayarları</h3>
               <div class="form-row">
-                <div><label>Kurum Adı</label><input id="sOrgName" /></div>
+                <div><label>Kurum Adı</label><input id="sOrgName" aria-label="Organization name" /></div>
                 <div>
                   <label>Logo URL</label
-                  ><input id="sLogoUrl" placeholder="https://..." />
+                  ><input id="sLogoUrl" aria-label="Organization logo URL" placeholder="https://..." />
                 </div>
                 <div>
                   <label>Marka Rengi</label
-                  ><input id="sOrgColor" type="color" value="#4F46E5" />
+                  ><input id="sOrgColor" aria-label="Organization brand color" type="color" value="#4F46E5" />
                 </div>
                 <div>
                   <label>Duyuru Şeridi</label
-                  ><input id="sAnnounce" placeholder="Tüm koçlara duyuru..." />
+                  ><input id="sAnnounce" aria-label="Announcement message" placeholder="Tüm koçlara duyuru..." />
                 </div>
               </div>
               <button class="btn btn-primary" onclick="saveBrand()">
@@ -839,11 +839,11 @@
               <div class="form-row">
                 <div>
                   <label>Supabase URL</label
-                  ><input id="sbUrl" placeholder="https://xyz.supabase.co" />
+                  ><input id="sbUrl" aria-label="Supabase project URL" placeholder="https://xyz.supabase.co" />
                 </div>
                 <div>
                   <label>Supabase Anon Key</label
-                  ><input id="sbKey" type="password" placeholder="eyJ..." />
+                  ><input id="sbKey" aria-label="Supabase anon key" type="password" placeholder="eyJ..." />
                 </div>
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap">
@@ -867,7 +867,7 @@
                 <div style="flex: 1; min-width: 220px">
                   <label>API Base URL</label
                   ><input
-                    id="apiUrlIn"
+                    id="apiUrlIn" aria-label="API base URL"
                     placeholder="API Base URL (https://...)"
                   />
                 </div>
