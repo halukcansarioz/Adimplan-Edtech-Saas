@@ -3564,7 +3564,7 @@ header.topbar .top-controls {
               style="flex: 1 1 130px"
               required
             /><input
-              id="bookTotal"
+              id="bookTotal" aria-label="Total test count"
               type="number"
               min="1"
               placeholder="Toplam Test Sayısı"
@@ -3595,16 +3595,16 @@ header.topbar .top-controls {
               margin-bottom: 14px;
             "
           >
-            <select id="karneType" style="flex: 1 1 130px">
+            <select id="karneType" aria-label="Report card type" style="flex: 1 1 130px">
               <option value="Deneme Karnesi">Deneme Karnesi</option>
               <option value="Ödev Görseli">Ödev Görseli</option></select
             ><input
-              id="karneTitle"
+              id="karneTitle" aria-label="Report card title"
               placeholder="Başlık / Açıklama (örn. Özdebir TYT-3)"
               style="flex: 2 1 180px"
               required
             /><input
-              id="karneUrl"
+              id="karneUrl" aria-label="Report card image URL"
               type="url"
               placeholder="Görsel URL (https://...)"
               style="flex: 2 1 200px"
@@ -3689,7 +3689,7 @@ header.topbar .top-controls {
               >
             </div>
             <input
-              id="wpmSlider"
+              id="wpmSlider" aria-label="Reading speed words per minute"
               type="range"
               min="150"
               max="600"
@@ -3700,7 +3700,7 @@ header.topbar .top-controls {
             />
             <div id="rsvpStage" class="rsvp-stage">Hazır</div>
             <textarea
-              id="rsvpText"
+              id="rsvpText" aria-label="Speed reading text"
               rows="3"
               style="width: 100%; margin-bottom: 10px"
             >
@@ -3711,7 +3711,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
               <button onclick="pauseRsvp()">Duraklat</button>
               <button onclick="resetRsvp()">Sıfırla</button
               ><select
-                id="rsvpLevel"
+                id="rsvpLevel" aria-label="Speed reading difficulty level"
                 onchange="setRsvpLevel()"
                 style="width: auto"
               >
@@ -3821,11 +3821,11 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
           </div>
           <form class="form-row" onsubmit="addDailyQuestion(event)">
             <input
-              id="dqLesson"
+              id="dqLesson" aria-label="Daily question log subject"
               placeholder="Ders / Konu (örn: TYT Mat)"
               required
             /><input
-              id="dqDogru"
+              id="dqDogru" aria-label="Daily correct answers"
               type="number"
               min="0"
               value="0"
@@ -3833,7 +3833,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
               style="max-width: 80px"
               required
             /><input
-              id="dqYanlis"
+              id="dqYanlis" aria-label="Daily wrong answers"
               type="number"
               min="0"
               value="0"
@@ -3841,7 +3841,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
               style="max-width: 80px"
               required
             /><input
-              id="dqBos"
+              id="dqBos" aria-label="Daily blank answers"
               type="number"
               min="0"
               value="0"
@@ -3876,7 +3876,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
               </button>
             </div>
             <textarea
-              id="parentReport"
+              id="parentReport" aria-label="Parent progress report text"
               rows="12"
               style="width: 100%; background: #f8fafc"
               readonly
@@ -3901,7 +3901,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
                 Paylaşım Linki Oluştur</button
               ><input
                 type="email"
-                id="parentEmailInput"
+                id="parentEmailInput" aria-label="Parent email address"
                 placeholder="Veli e-posta (isteğe bağlı)"
                 style="min-width: 200px; flex: 1"
               /><button
@@ -3937,7 +3937,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
             >
             <form class="form-row" onsubmit="sendMessage(event)">
               <input
-                id="chatInput"
+                id="chatInput" aria-label="Chat message"
                 placeholder="Mesajınızı yazın..."
                 required
               />
@@ -3970,7 +3970,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
             "
           >
             <select
-              id="coachNoteCategory"
+              id="coachNoteCategory" aria-label="Coach note category"
               style="flex: 0 0 auto; min-width: 140px"
             >
               <option value="Rehberlik">Rehberlik</option>
@@ -3978,7 +3978,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
               <option value="Vaka Gözlemi">Vaka Gözlemi</option>
               <option value="Veli Görüşmesi">Veli Görüşmesi</option></select
             ><input
-              id="coachNoteText"
+              id="coachNoteText" aria-label="Private coach note"
               type="text"
               placeholder="Özel koç notu yazın..."
               required
@@ -3996,13 +3996,13 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
             </div>
             <div class="form-row">
               <input
-                id="orgAnnounceInput"
+                id="orgAnnounceInput" aria-label="Organization announcement text"
                 placeholder="Kurum Duyuru Metni (üst bantta kayar yazı)"
               />
             </div>
             <div class="form-row" style="margin-top: 8px">
               <input
-                id="orgWelcomeInput"
+                id="orgWelcomeInput" aria-label="Organization welcome message"
                 placeholder="Karşılama Mesajı (alt başlık)"
               />
             </div>
@@ -4037,7 +4037,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
             <div class="form-row" style="margin-bottom: 8px">
               <input
                 type="file"
-                id="csvFileInput"
+                id="csvFileInput" aria-label="Import exam CSV file"
                 accept=".xlsx,.xls,.dat,.csv,.txt"
                 onchange="handleCsvFile(event)"
               /><button class="btn-primary btn-sm" onclick="parseCsvPreview()">
@@ -4050,7 +4050,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
               </button>
             </div>
             <textarea
-              id="csvTextInput"
+              id="csvTextInput" aria-label="Paste exam CSV data"
               rows="5"
               style="width: 100%; font-family: monospace; font-size: 12px"
               placeholder="Ogrenci,Deneme,Konu,Dogru,Yanlis,Bos"
@@ -4085,14 +4085,14 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
             </div>
             <div class="form-row" style="margin-bottom: 10px">
               <input
-                id="orgNameInput"
+                id="orgNameInput" aria-label="Organization name"
                 placeholder="Kurum Adı (ör. AdımPlan Akademi Akademi)"
               /><input
-                id="orgLogoInput"
+                id="orgLogoInput" aria-label="Organization logo URL"
                 type="url"
                 placeholder="Kurum Logo URL (opsiyonel)"
               /><input
-                id="orgColorInput"
+                id="orgColorInput" aria-label="Organization brand color"
                 type="color"
                 value="#4f46e5"
                 style="width: 48px; padding: 2px; flex: 0"
@@ -4101,13 +4101,13 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
               ><button class="btn-sm" onclick="resetOrgBrand()">Sıfırla</button>
             </div>
             <form class="form-row" onsubmit="saveAssignment(event)">
-              <select id="assignStudent"></select
+              <select id="assignStudent" aria-label="Select student for assignment"></select
               ><input
-                id="assignBranch"
+                id="assignBranch" aria-label="Assigned class branch"
                 placeholder="Şube (ör. 12-A)"
                 required
               /><input
-                id="assignTeacher"
+                id="assignTeacher" aria-label="Assigned advisor teacher"
                 placeholder="Danışman Öğretmen"
                 required
               /><button class="btn-primary btn-sm" type="submit">Ata</button>
@@ -4128,9 +4128,9 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
               </button>
             </div>
             <form class="form-row" onsubmit="addAttendance(event)">
-              <select id="attStudent"></select
-              ><input id="attDate" type="date" required /><select
-                id="attStatus"
+              <select id="attStudent" aria-label="Select student for attendance"></select
+              ><input id="attDate" aria-label="Attendance date" type="date" required /><select
+                id="attStatus" aria-label="Attendance status"
               >
                 <option value="Geldi">Geldi</option>
                 <option value="Gelmedi">Gelmedi</option>
@@ -4162,20 +4162,20 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
             </div>
             <form class="form-row" onsubmit="addDues(event)">
               <select
-                id="duesStudent"
+                id="duesStudent" aria-label="Select student for dues"
                 onchange="renderSessionCredits()"
               ></select
               ><input
-                id="duesMonth"
+                id="duesMonth" aria-label="Dues billing month"
                 placeholder="Dönem (ör. Kasım)"
                 required
               /><input
-                id="duesAmount"
+                id="duesAmount" aria-label="Dues amount"
                 type="number"
                 min="0"
                 placeholder="Tutar ₺"
                 required
-              /><select id="duesStatus">
+              /><select id="duesStatus" aria-label="Dues payment status">
                 <option value="Ödendi">Ödendi</option>
                 <option value="Bekliyor">Bekliyor</option></select
               ><button class="btn-primary btn-sm" type="submit">Ekle</button>
@@ -4205,7 +4205,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
               />
             </div>
             <textarea
-              id="bulkStudentsInput"
+              id="bulkStudentsInput" aria-label="Bulk students list"
               rows="4"
               style="width: 100%; margin-bottom: 8px"
               placeholder="Satır satır: Ad Soyad, Sınav ve Hedef"
@@ -4236,13 +4236,13 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
               </button>
             </div>
             <form class="form-row" onsubmit="addSession(event)">
-              <select id="sessionStudent" required></select
-              ><input type="date" id="sessionDate" required /><input
+              <select id="sessionStudent" aria-label="Select student for session" required></select
+              ><input type="date" id="sessionDate" aria-label="Session date" required /><input
                 type="time"
-                id="sessionTime"
+                id="sessionTime" aria-label="Session time"
                 required
               /><input
-                id="sessionTopic"
+                id="sessionTopic" aria-label="Session topic"
                 placeholder="Görüşme konusu"
                 required
               /><button class="btn-primary" type="submit">Seans Ekle</button>
@@ -4463,8 +4463,8 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
           onsubmit="addStudent(event)"
           style="display: flex; flex-direction: column; gap: 10px"
         >
-          <input id="newStudentName" placeholder="Ad Soyad" required />
-          <select id="newStudentExam">
+          <input id="newStudentName" aria-label="New student full name" placeholder="Ad Soyad" required />
+          <select id="newStudentExam" aria-label="New student target exam">
             <option value="YKS">YKS</option>
             <option value="LGS">LGS</option>
             <option value="KPSS">KPSS</option>
@@ -4474,11 +4474,11 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
             <option value="TUS">TUS</option>
             <option value="YDS">YDS</option></select
           ><input
-            id="newStudentGoal"
+            id="newStudentGoal" aria-label="New student target goal"
             placeholder="Alan / Hedef (örn. Sayısal - İlk 10K)"
             required
           />
-          <select id="newStudentRisk">
+          <select id="newStudentRisk" aria-label="New student risk level">
             <option value="Normal">Normal</option>
             <option value="Orta Risk">Orta Risk</option>
             <option value="Yüksek Risk">Yüksek Risk</option>
@@ -4530,7 +4530,7 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
         >
           <span>⌘</span
           ><input
-            id="cmdPaletteInput"
+            id="cmdPaletteInput" aria-label="Search commands or tabs"
             type="text"
             placeholder="Komut veya sekme ara... (örn: Deneme, Yanlış, Tema, Yedek)"
             oninput="filterCmdPalette()"
@@ -4749,12 +4749,12 @@ Paragraf sorularında ana düşünceyi hızlı yakalamak için göz sıçramalar
             iletilir. Demo/oturumsuz kullanımda veya gönderim başarısız olursa
             yalnızca bu cihazda saklanır.
           </p>
-          <select id="fbType">
+          <select id="fbType" aria-label="Feedback type">
             <option value="Hata Bildirimi">Hata Bildirimi</option>
             <option value="Özellik İsteği">Özellik İsteği</option>
             <option value="Genel Görüş">Genel Görüş</option></select
           ><textarea
-            id="fbMsg"
+            id="fbMsg" aria-label="Feedback message"
             rows="3"
             placeholder="Hata veya özellik isteğinizi yazın..."
             required
