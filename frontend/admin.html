@@ -415,7 +415,7 @@
         color: var(--tx);
       }
     html.dark .pill-wn, body.dark .pill-wn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); } html:not(.dark) body:not(.dark) header.topbar #ap-lang-switch, html:not(.dark) body:not(.dark) #ap-lang-switch { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; } html:not(.dark) body:not(.dark) header.topbar #ap-lang-switch:hover, html:not(.dark) body:not(.dark) #ap-lang-switch:hover { background: #e2e8f0; border-color: #94a3b8; } #ap-bug-report-footer { display: none !important; } </style>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
     <link rel="stylesheet" href="adimplan-motion.css" />
     <link rel="stylesheet" href="adimplan-design-system.css" />
     <link rel="stylesheet" href="adimplan-modern-ui.css" />
@@ -495,7 +495,7 @@
         <div class="sb-brand">
           <div class="logo-badge" id="sbLogo">AP</div>
           <img
-            id="sbLogoImg"
+            id="sbLogoImg" width="36" height="36"
             class="hidden"
             alt="Logo"
             loading="lazy"
@@ -551,6 +551,7 @@
           </div>
         </header>
         <main class="content">
+          <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">AdımPlan Akademi Admin Panel</h1>
           <div id="topAnnouncement" class="banner hidden"></div>
           <section id="tab-dash">
             <div class="grid" id="kpiGrid"></div>
