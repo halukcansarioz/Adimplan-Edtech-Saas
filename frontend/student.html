@@ -767,7 +767,7 @@
           <div class="grid grid-cols-7 gap-2" id="daily-strip"></div>
           <form onsubmit="addDailyTask(event)" class="flex gap-2">
             <input
-              id="new-daily-task"
+              id="new-daily-task" aria-label="New daily task"
               type="text"
               placeholder="Yeni günlük görev ekle..."
               class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm"
@@ -915,7 +915,7 @@
               </div>
               <div id="pomo-custom-wrap" class="hidden mt-2 flex gap-2">
                 <input
-                  id="pomo-custom-min"
+                  id="pomo-custom-min" aria-label="Custom Pomodoro duration in minutes"
                   type="number"
                   min="1"
                   max="180"
@@ -935,7 +935,7 @@
                 <div>
                   <label class="text-xs text-slate-500">Ders</label
                   ><input
-                    id="pomo-subject"
+                    id="pomo-subject" aria-label="Pomodoro subject"
                     type="text"
                     value="Matematik"
                     class="w-full mt-1 px-3 py-2 rounded-xl border text-sm"
@@ -944,7 +944,7 @@
                 <div>
                   <label class="text-xs text-slate-500">Konu</label
                   ><input
-                    id="pomo-topic"
+                    id="pomo-topic" aria-label="Pomodoro topic"
                     type="text"
                     value="Problemler"
                     class="w-full mt-1 px-3 py-2 rounded-xl border text-sm"
@@ -1037,7 +1037,7 @@
               >
             </div>
             <textarea
-              id="personal-study-note"
+              id="personal-study-note" aria-label="Personal study notes"
               maxlength="2000"
               oninput="savePersonalNote()"
               rows="3"
@@ -1047,7 +1047,7 @@
           </div>
           <div class="flex flex-wrap gap-3 items-center justify-between">
             <input
-              id="topic-search"
+              id="topic-search" aria-label="Search subjects and topics"
               oninput="renderTopics()"
               type="text"
               placeholder="Ders ara..."
@@ -1085,21 +1085,21 @@
             class="hidden grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border"
           >
             <input
-              id="res-name"
+              id="res-name" aria-label="Resource or book title"
               type="text"
               placeholder="Kitap / Kaynak Adı"
               class="px-3 py-2 rounded-xl border text-sm"
               required
             />
             <input
-              id="res-subject"
+              id="res-subject" aria-label="Resource subject"
               type="text"
               placeholder="Ders (örn. Matematik)"
               class="px-3 py-2 rounded-xl border text-sm"
               required
             />
             <input
-              id="res-pages"
+              id="res-pages" aria-label="Total pages"
               type="number"
               min="1"
               max="5000"
@@ -1203,7 +1203,7 @@
             class="grid grid-cols-2 md:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border"
           >
             <input
-              id="q-subject"
+              id="q-subject" aria-label="Question log subject"
               type="text"
               placeholder="Ders"
               value="TYT Matematik"
@@ -1211,7 +1211,7 @@
               required
             />
             <input
-              id="q-correct"
+              id="q-correct" aria-label="Correct answers count"
               type="number"
               min="0"
               placeholder="Doğru"
@@ -1219,7 +1219,7 @@
               required
             />
             <input
-              id="q-wrong"
+              id="q-wrong" aria-label="Wrong answers count"
               type="number"
               min="0"
               placeholder="Yanlış"
@@ -1227,7 +1227,7 @@
               required
             />
             <input
-              id="q-blank"
+              id="q-blank" aria-label="Blank answers count"
               type="number"
               min="0"
               placeholder="Boş"
@@ -1311,7 +1311,7 @@
             </button>
             <div class="flex items-center gap-2 flex-1 min-w-[200px]">
               <input
-                id="wpm-slider"
+                id="wpm-slider" aria-label="Reading speed words per minute"
                 type="range"
                 min="80"
                 max="1000"
@@ -1349,7 +1349,7 @@
             </button>
           </div>
           <textarea
-            id="speed-text-input"
+            id="speed-text-input" aria-label="Custom speed reading text"
             rows="3"
             placeholder="Kendi metnini buraya yapıştır..."
             class="w-full p-3 rounded-xl border text-sm"
@@ -1425,21 +1425,21 @@
             onsubmit="addBranchExam(event)"
             class="hidden grid grid-cols-2 md:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border"
           >
-            <select id="be-subject" class="px-3 py-2 rounded-xl border text-sm">
+            <select id="be-subject" aria-label="Branch exam subject" class="px-3 py-2 rounded-xl border text-sm">
               <option>Türkçe</option>
               <option>Matematik</option>
               <option>Fen</option>
               <option>Sosyal</option>
             </select>
             <input
-              id="be-name"
+              id="be-name" aria-label="Branch exam name"
               type="text"
               placeholder="Deneme Adı"
               class="px-3 py-2 rounded-xl border text-sm"
               required
             />
             <input
-              id="be-d"
+              id="be-d" aria-label="Branch exam correct count"
               type="number"
               min="0"
               placeholder="Doğru"
@@ -1447,7 +1447,7 @@
               required
             />
             <input
-              id="be-y"
+              id="be-y" aria-label="Branch exam wrong count"
               type="number"
               min="0"
               placeholder="Yanlış"
@@ -1503,14 +1503,14 @@
             class="hidden grid grid-cols-2 md:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border"
           >
             <input
-              id="ge-name"
+              id="ge-name" aria-label="General exam name"
               type="text"
               placeholder="Deneme Adı (ör. TYT-4)"
               class="px-3 py-2 rounded-xl border text-sm"
               required
             />
             <input
-              id="ge-net"
+              id="ge-net" aria-label="General exam total net score"
               type="number"
               step="0.25"
               placeholder="Toplam Net"
@@ -1518,7 +1518,7 @@
               required
             />
             <input
-              id="ge-date"
+              id="ge-date" aria-label="General exam date"
               type="date"
               class="px-3 py-2 rounded-xl border text-sm"
               required
@@ -1554,14 +1554,14 @@
             class="grid grid-cols-2 md:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border"
           >
             <input
-              id="sg-subject"
+              id="sg-subject" aria-label="School grade subject"
               type="text"
               placeholder="Ders"
               class="px-3 py-2 rounded-xl border text-sm"
               required
             />
             <input
-              id="sg-written"
+              id="sg-written" aria-label="Written exam grade"
               type="number"
               min="0"
               max="100"
@@ -1570,7 +1570,7 @@
               required
             />
             <input
-              id="sg-oral"
+              id="sg-oral" aria-label="Oral exam grade"
               type="number"
               min="0"
               max="100"
@@ -1579,7 +1579,7 @@
               required
             />
             <input
-              id="sg-project"
+              id="sg-project" aria-label="Project grade"
               type="number"
               min="0"
               max="100"
@@ -1635,21 +1635,21 @@
             class="hidden grid grid-cols-1 md:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border"
           >
             <input
-              id="m-subject"
+              id="m-subject" aria-label="Mistake log subject"
               type="text"
               placeholder="Ders"
               class="px-3 py-2 rounded-xl border text-sm"
               required
             />
             <input
-              id="m-topic"
+              id="m-topic" aria-label="Mistake log topic"
               type="text"
               placeholder="Konu"
               class="px-3 py-2 rounded-xl border text-sm"
               required
             />
             <input
-              id="m-note"
+              id="m-note" aria-label="Mistake reason note"
               type="text"
               placeholder="Hata nedeni"
               class="px-3 py-2 rounded-xl border text-sm"
@@ -1733,14 +1733,14 @@
             class="hidden grid grid-cols-1 md:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border"
           >
             <input
-              id="goal-title"
+              id="goal-title" aria-label="Goal title"
               type="text"
               placeholder="Hedef başlığı"
               class="px-3 py-2 rounded-xl border text-sm"
               required
             />
             <input
-              id="goal-target"
+              id="goal-target" aria-label="Goal target metric"
               type="text"
               placeholder="Hedef ölçütü (ör. 100 soru)"
               class="px-3 py-2 rounded-xl border text-sm"
@@ -1813,7 +1813,7 @@
                   ><span id="obp-diploma-val">85</span>
                 </div>
                 <input
-                  id="obp-diploma-range"
+                  id="obp-diploma-range" aria-label="Diploma score slider"
                   type="range"
                   min="50"
                   max="100"
@@ -1823,7 +1823,7 @@
                   class="w-full"
                 />
                 <input
-                  id="obp-diploma-input"
+                  id="obp-diploma-input" aria-label="Diploma score"
                   type="number"
                   min="50"
                   max="100"
@@ -1838,7 +1838,7 @@
                   >Tahmini Ham Sınav Puanı (100–500)</label
                 >
                 <input
-                  id="obp-raw-score"
+                  id="obp-raw-score" aria-label="Raw exam score"
                   type="number"
                   min="100"
                   max="500"
@@ -1896,7 +1896,7 @@
             class="flex flex-wrap gap-2 items-center"
           >
             <input
-              id="chat-input"
+              id="chat-input" aria-label="Message your coach"
               type="text"
               placeholder="Koçuna mesaj yaz..."
               class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border text-sm"
@@ -1935,7 +1935,7 @@
               <div>
                 <label class="text-xs text-slate-500">Ad Soyad</label
                 ><input
-                  id="set-name"
+                  id="set-name" aria-label="Student full name"
                   type="text"
                   value="Öğrenci Adayı"
                   class="w-full mt-1 px-3 py-2 rounded-xl border text-sm bg-white"
@@ -1945,7 +1945,7 @@
               <div>
                 <label class="text-xs text-slate-500">Hedef Sınav</label
                 ><select
-                  id="set-exam"
+                  id="set-exam" aria-label="Target exam type"
                   class="w-full mt-1 px-3 py-2 rounded-xl border text-sm bg-white"
                 >
                   <option value="YKS">YKS Adayı</option>
@@ -1955,7 +1955,7 @@
               <div>
                 <label class="text-xs text-slate-500">Sınıf / Alan</label
                 ><input
-                  id="set-grade"
+                  id="set-grade" aria-label="Grade level"
                   type="text"
                   value="12. Sınıf - Sayısal"
                   class="w-full mt-1 px-3 py-2 rounded-xl border text-sm bg-white"
@@ -1977,7 +1977,7 @@
               <div>
                 <label class="text-xs text-slate-500">Mevcut Şifre</label
                 ><input
-                  id="pw-current"
+                  id="pw-current" aria-label="Current password"
                   type="password"
                   autocomplete="current-password"
                   class="w-full mt-1 px-3 py-2 rounded-xl border text-sm bg-white"
@@ -1987,7 +1987,7 @@
               <div>
                 <label class="text-xs text-slate-500">Yeni Şifre</label
                 ><input
-                  id="pw-new"
+                  id="pw-new" aria-label="New password"
                   type="password"
                   autocomplete="new-password"
                   minlength="8"
@@ -1998,7 +1998,7 @@
               <div>
                 <label class="text-xs text-slate-500">Yeni Şifre (Tekrar)</label
                 ><input
-                  id="pw-confirm"
+                  id="pw-confirm" aria-label="Confirm new password"
                   type="password"
                   autocomplete="new-password"
                   minlength="8"
