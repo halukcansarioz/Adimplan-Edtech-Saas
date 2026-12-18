@@ -2174,7 +2174,7 @@ header.topbar .top-controls {
       
       </div>
     </aside>
-    <div class="container">
+    <div class="container" role="main">
       <div
         id="offlineBanner"
         class="no-print"
@@ -2315,7 +2315,7 @@ header.topbar .top-controls {
           <button onclick="openStudentModal()">+ Yeni Öğrenci</button>
           <input
             type="file"
-            id="backupFileInput"
+            id="backupFileInput" aria-label="Import backup JSON file"
             accept=".json,application/json"
             style="display: none"
             onchange="importBackup(event)"
@@ -2731,7 +2731,7 @@ header.topbar .top-controls {
             <div class="home-notes-form">
               <input
                 type="text"
-                id="homeNoteInput"
+                id="homeNoteInput" aria-label="Add quick coaching note"
                 class="home-notes-input"
                 placeholder="Kısa koçluk notu ekle..."
                 onkeydown="if(event.key==='Enter'){event.preventDefault();addHomeNote();}"
@@ -2789,7 +2789,7 @@ header.topbar .top-controls {
           >
             <input
               type="text"
-              id="targetExamName"
+              id="targetExamName" aria-label="Target exam name"
               placeholder="Sınav adı (örn. YKS)"
               onchange="updateTargetExamMeta()"
               style="
@@ -2801,7 +2801,7 @@ header.topbar .top-controls {
               "
             /><input
               type="date"
-              id="targetExamDate"
+              id="targetExamDate" aria-label="Target exam date"
               onchange="updateTargetExamMeta()"
               style="
                 padding: 6px 10px;
@@ -2892,14 +2892,14 @@ header.topbar .top-controls {
             <div id="dayFilters" class="day-filters no-print"></div>
             <form class="form-row no-print" onsubmit="addTask(event)">
               <input
-                id="taskTitle"
+                id="taskTitle" aria-label="Task or topic title"
                 placeholder="Görev / Konu (örn. Türev 40 Soru)"
                 required
               />
               <select id="taskSubject" aria-label="Ders">
                 <option value="">Ders seç (isteğe bağlı)</option>
               </select>
-              <select id="taskDay">
+              <select id="taskDay" aria-label="Task day">
                 <option>Pzt</option>
                 <option>Sal</option>
                 <option>Çar</option>
@@ -2917,7 +2917,7 @@ header.topbar .top-controls {
                 <option value="Branş Denemesi">Branş Denemesi</option>
                 <option value="Tekrar">Tekrar</option>
                 <option value="Video">Video</option></select
-              ><input id="taskMeta" placeholder="Süre / Hedef (örn. 45 dk)" />
+              ><input id="taskMeta" aria-label="Task duration or target" placeholder="Süre / Hedef (örn. 45 dk)" />
               <button class="btn-primary" type="submit">Ekle</button>
             </form>
             <div id="taskList"></div>
@@ -3075,14 +3075,14 @@ header.topbar .top-controls {
               style="display: flex; flex-direction: column; gap: 10px"
             >
               <input
-                id="examName"
+                id="examName" aria-label="Mock exam name"
                 placeholder="Deneme Adı (örn. Özdebir TYT-4)"
                 required
               />
               <div class="form-row">
-                <input id="examDate" type="date" required />
+                <input id="examDate" aria-label="Mock exam date" type="date" required />
                 <input
-                  id="examNet"
+                  id="examNet" aria-label="Mock exam total net score"
                   type="number"
                   step="0.25"
                   min="0"
@@ -3092,9 +3092,9 @@ header.topbar .top-controls {
                 />
               </div>
               <div class="form-row">
-                <input id="examTopic" placeholder="Öne çıkan konu" required />
+                <input id="examTopic" aria-label="Highlighted exam topic" placeholder="Öne çıkan konu" required />
                 <input
-                  id="examMastery"
+                  id="examMastery" aria-label="Topic mastery percentage"
                   type="number"
                   min="0"
                   max="100"
@@ -3168,13 +3168,13 @@ header.topbar .top-controls {
               margin-bottom: 14px;
             "
           >
-            <select id="curTopicSubject" style="flex: 1 1 160px">
+            <select id="curTopicSubject" aria-label="Curriculum subject" style="flex: 1 1 160px">
               <option value="TYT Matematik">TYT Matematik</option>
               <option value="TYT Türkçe">TYT Türkçe</option>
               <option value="TYT Fizik">TYT Fizik</option>
               <option value="TYT Kimya">TYT Kimya</option></select
             ><input
-              id="curTopicTitle"
+              id="curTopicTitle" aria-label="New curriculum topic title"
               placeholder="Yeni konu adı (ör. Üslü Sayılar)"
               style="flex: 2 1 200px"
               required
@@ -3504,24 +3504,24 @@ header.topbar .top-controls {
               style="display: flex; flex-direction: column; gap: 10px"
             >
               <input
-                id="cardTopic"
+                id="cardTopic" aria-label="Flashcard subject or topic"
                 placeholder="Ders / Konu (örn. Fizik - Optik)"
                 required
               />
               <textarea
-                id="cardFront"
+                id="cardFront" aria-label="Flashcard question or mistake note"
                 rows="3"
                 placeholder="Soru / Hata Notu"
                 required
               ></textarea>
               <textarea
-                id="cardBack"
+                id="cardBack" aria-label="Flashcard answer or hint"
                 rows="3"
                 placeholder="Doğru Çözüm / İpucu"
                 required
               ></textarea>
               <input
-                id="cardImg"
+                id="cardImg" aria-label="Flashcard image URL"
                 type="url"
                 placeholder="Soru Görseli URL (opsiyonel)"
               /><select id="cardReason" aria-label="Hata Nedeni">
@@ -3554,12 +3554,12 @@ header.topbar .top-controls {
             "
           >
             <input
-              id="bookTitle"
+              id="bookTitle" aria-label="Book title"
               placeholder="Kitap Adı (ör. 345 TYT Matematik)"
               style="flex: 2 1 180px"
               required
             /><input
-              id="bookSubject"
+              id="bookSubject" aria-label="Book subject"
               placeholder="Ders (ör. Matematik)"
               style="flex: 1 1 130px"
               required
