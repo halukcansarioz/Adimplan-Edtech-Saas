@@ -55,7 +55,7 @@
       subtitle: "Open coach management workspace",
       category: "Page",
       keywords: "coach panel mentor students",
-      href: "./coach-panel.html"
+      href: "./app.html"
     },
     {
       id: "nav-parent-portal",
